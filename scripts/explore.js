@@ -33,8 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function initMarqueeArrows(track) {
   const panel = track.closest(".explorer-project-display-panel");
-  const prevBtn = panel?.querySelector(".explorer-marquee-arrow--prev");
-  const nextBtn = panel?.querySelector(".explorer-marquee-arrow--next");
+  const prevBtn = panel?.querySelector(".explorer-marquee-arrow-prev");
+  const nextBtn = panel?.querySelector(".explorer-marquee-arrow-next");
   if (!panel || (!prevBtn && !nextBtn)) return;
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

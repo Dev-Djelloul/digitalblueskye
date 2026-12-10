@@ -294,14 +294,14 @@ function createConsentUI() {
   banner.innerHTML = `
     <div class="consent-banner__content">
       <div class="consent-banner__header">
-        <h3 class="consent-banner__title" data-consent="title"></h3>
-        <p class="consent-banner__description" data-consent="description"></p>
+        <h3 class="consent-banner-title" data-consent="title"></h3>
+        <p class="consent-banner-description" data-consent="description"></p>
       </div>
-      <div class="consent-banner__details" hidden>
+      <div class="consent-banner-details" hidden>
         <div class="consent-toggle">
-          <div class="consent-toggle__text">
-            <span class="consent-toggle__badge" data-consent="necessary-note"></span>
-            <span class="consent-toggle__label" data-consent="necessary"></span>
+          <div class="consent-toggle-text">
+            <span class="consent-toggle-badge" data-consent="necessary-note"></span>
+            <span class="consent-toggle-label" data-consent="necessary"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" checked disabled />
@@ -309,9 +309,9 @@ function createConsentUI() {
           </label>
         </div>
         <div class="consent-toggle">
-          <div class="consent-toggle__text">
-            <span class="consent-toggle__badge" data-consent="analytics-note"></span>
-            <span class="consent-toggle__label" data-consent="analytics"></span>
+          <div class="consent-toggle-text">
+            <span class="consent-toggle-badge" data-consent="analytics-note"></span>
+            <span class="consent-toggle-label" data-consent="analytics"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" id="consent-analytics" />
@@ -319,29 +319,29 @@ function createConsentUI() {
           </label>
         </div>
         <div class="consent-toggle">
-          <div class="consent-toggle__text">
-            <span class="consent-toggle__badge" data-consent="marketing-note"></span>
-            <span class="consent-toggle__label" data-consent="marketing"></span>
+          <div class="consent-toggle-text">
+            <span class="consent-toggle-badge" data-consent="marketing-note"></span>
+            <span class="consent-toggle-label" data-consent="marketing"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" id="consent-marketing" />
             <span class="consent-slider"></span>
           </label>
         </div>
-        <p class="consent-banner__info" data-consent="info"></p>
-        <div class="consent-banner__links">
+        <p class="consent-banner-info" data-consent="info"></p>
+        <div class="consent-banner-links">
           <a href="/pages/privacy.html" data-consent="privacy"></a>
           <a href="/pages/cookies-policy.html" data-consent="cookies"></a>
           <a href="/pages/terms.html" data-consent="terms"></a>
         </div>
       </div>
-      <div class="consent-banner__actions">
-        <button class="consent-btn consent-btn--ghost" data-action="reject" data-consent="reject"></button>
-        <button class="consent-btn consent-btn--secondary" data-action="customize" data-consent="customize"></button>
-        <button class="consent-btn consent-btn--primary" data-action="accept" data-consent="accept"></button>
+      <div class="consent-banner-actions">
+        <button class="consent-btn consent-btn-ghost" data-action="reject" data-consent="reject"></button>
+        <button class="consent-btn consent-btn-secondary" data-action="customize" data-consent="customize"></button>
+        <button class="consent-btn consent-btn-primary" data-action="accept" data-consent="accept"></button>
       </div>
-      <div class="consent-banner__actions consent-banner__actions--save" hidden>
-        <button class="consent-btn consent-btn--secondary" data-action="save" data-consent="save"></button>
+      <div class="consent-banner-actions consent-banner-actions-save" hidden>
+        <button class="consent-btn consent-btn-secondary" data-action="save" data-consent="save"></button>
       </div>
     </div>
   `;
@@ -359,9 +359,9 @@ function createConsentUI() {
 
   updateConsentText(banner, floatingButton);
 
-  const details = banner.querySelector('.consent-banner__details');
-  const actions = banner.querySelector('.consent-banner__actions');
-  const saveActions = banner.querySelector('.consent-banner__actions--save');
+  const details = banner.querySelector('.consent-banner-details');
+  const actions = banner.querySelector('.consent-banner-actions');
+  const saveActions = banner.querySelector('.consent-banner-actions-save');
   const customizeButton = banner.querySelector('[data-action="customize"]');
   const analyticsInput = banner.querySelector('#consent-analytics');
   const marketingInput = banner.querySelector('#consent-marketing');
@@ -382,7 +382,7 @@ function createConsentUI() {
     details.hidden = false;
     saveActions.hidden = false;
     actions.hidden = true;
-    banner.classList.add('consent-banner--expanded');
+    banner.classList.add('consent-banner-expanded');
     setCustomizeLabel(true);
   }
 
@@ -390,7 +390,7 @@ function createConsentUI() {
     details.hidden = true;
     saveActions.hidden = true;
     actions.hidden = false;
-    banner.classList.remove('consent-banner--expanded');
+    banner.classList.remove('consent-banner-expanded');
     setCustomizeLabel(false);
   }
 
@@ -400,19 +400,19 @@ function createConsentUI() {
   }
 
   function hideBanner() {
-    banner.classList.remove('consent-banner--visible');
-    banner.classList.add('consent-banner--hidden');
+    banner.classList.remove('consent-banner-visible');
+    banner.classList.add('consent-banner-hidden');
     if (floatingButton) {
-      floatingButton.classList.add('consent-floating--visible');
+      floatingButton.classList.add('consent-floating-visible');
     }
     setScrollLock(false);
   }
 
   function showBanner() {
-    banner.classList.remove('consent-banner--hidden');
-    banner.classList.add('consent-banner--visible');
+    banner.classList.remove('consent-banner-hidden');
+    banner.classList.add('consent-banner-visible');
     if (floatingButton) {
-      floatingButton.classList.remove('consent-floating--visible');
+      floatingButton.classList.remove('consent-floating-visible');
     }
     setScrollLock(true);
   }
@@ -422,7 +422,7 @@ function createConsentUI() {
     if (!action) return;
 
     if (action === 'customize') {
-      if (banner.classList.contains('consent-banner--expanded')) {
+      if (banner.classList.contains('consent-banner-expanded')) {
         closePreferences();
       } else {
         openPreferences();

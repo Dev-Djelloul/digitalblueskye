@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setMergedToggleState(card, expanded) {
-    const button = card.querySelector('.trust-cert-toggle--merged');
+    const button = card.querySelector('.trust-cert-toggle-merged');
     const contents = Array.from(card.querySelectorAll('.trust-cert-content'));
     const columns = Array.from(card.querySelectorAll('.trust-card-merged-col'));
     if (!button || !contents.length) return;
@@ -33,9 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
     button.setAttribute('title', getToggleLabel(expanded));
   }
 
-  const mergedCards = Array.from(document.querySelectorAll('.trust-card--merged'));
+  const mergedCards = Array.from(document.querySelectorAll('.trust-card-variant-merged'));
   mergedCards.forEach((card) => {
-    const button = card.querySelector('.trust-cert-toggle--merged');
+    const button = card.querySelector('.trust-cert-toggle-merged');
     if (!button) return;
     setMergedToggleState(card, false);
     button.addEventListener('click', () => {
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const card = entry.target;
-          const button = card.querySelector('.trust-cert-toggle--merged');
+          const button = card.querySelector('.trust-cert-toggle-merged');
           if (button && button.getAttribute('aria-expanded') !== 'true') {
             setMergedToggleState(card, true);
           }
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('translationCompleted', () => {
     mergedCards.forEach((card) => {
-      const button = card.querySelector('.trust-cert-toggle--merged');
+      const button = card.querySelector('.trust-cert-toggle-merged');
       if (!button) return;
       const isExpanded = button.getAttribute('aria-expanded') === 'true';
       button.setAttribute('aria-label', getToggleLabel(isExpanded));

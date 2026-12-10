@@ -387,7 +387,7 @@
     "cert1Title": "OpenClassrooms 100% online",
     "cert1Desc": "<span class='trust-highlight'>Web Integrator</span><br>HTML5, CSS3, JavaScript, React, API integration<br><span class='trust-highlight'>Digital Project Manager</span><br>Project leadership, digital strategy, team coordination",
     "cert2Title": "Studi 100% online",
-    "cert2Desc": "<span class='trust-highlight'>Graduate Front-End Developer</span><br><span class='trust-highlight trust-highlight--blue'>Front-end</span> : Responsive interfaces, accessibility<br><span class='trust-highlight trust-highlight--blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight--blue'>Databases</span> : MySQL, MongoDB",
+    "cert2Desc": "<span class='trust-highlight'>Graduate Front-End Developer</span><br><span class='trust-highlight trust-highlight-blue'>Front-end</span> : Responsive interfaces, accessibility<br><span class='trust-highlight trust-highlight-blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight-blue'>Databases</span> : MySQL, MongoDB",
     "skillsList": "<span class='trust-highlight'>Frontend</span> HTML, CSS, JavaScript, React, Bootstrap<br><span class='trust-highlight'>Backend</span> PHP, Node.js<br><span class='trust-highlight'>Databases</span> MySQL, MongoDB<br><span class='trust-highlight'>Design & UX</span> Figma, Canva<br><span class='trust-highlight'>SEO & digital strategy</span> Google Ads, Meta Ads",
     "partner1": "OpenClassrooms 100% online",
     "partner2": "Studi 100% online"
