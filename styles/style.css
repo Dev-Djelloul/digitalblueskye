@@ -1761,11 +1761,6 @@ body.body-menu-open .compact-header {
   width: 52px;
 }
 
-.dropdown-menu .social-media img {
-  height: 32px;
-  width: 32px;
-}
-
 .dropdown-menu .social-media a:hover {
   transform: translateY(-4px) scale(1.05);
 }
@@ -5388,6 +5383,7 @@ h1.main-title-animated .title-icon {
 .page-about .skill-group h3 {
   background: none;
   color: #79e6ff;
+  margin-top: 0;
   -webkit-text-fill-color: currentcolor;
 }
 
@@ -5433,10 +5429,6 @@ h1.main-title-animated .title-icon {
   border: 1px solid rgb(93 93 255 / 18%);
   border-radius: 22px;
   padding: 18px 22px;
-}
-
-.page-about .skill-group h3 {
-  margin-top: 0;
 }
 
 .page-about .skill-item {
@@ -6601,12 +6593,14 @@ h1.main-title-animated .title-icon {
 
 .inspiration-card {
   background: transparent;
+  border: 3px solid rgb(176 146 104 / 75%);
   border-radius: 18px;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 8%);
+  box-shadow: 0 18px 36px rgb(0 0 0 / 18%);
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  padding: 8px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -6643,12 +6637,6 @@ h1.main-title-animated .title-icon {
   height: 100%;
   object-position: center;
   width: 100%;
-}
-
-.inspiration-card {
-  border: 3px solid rgb(176 146 104 / 75%);
-  box-shadow: 0 18px 36px rgb(0 0 0 / 18%);
-  padding: 8px;
 }
 
 .card-tag {
@@ -7351,11 +7339,6 @@ h1.main-title-animated .title-icon {
   -webkit-text-fill-color: transparent;
 }
 
-.project-detail .project-tech span {
-  align-items: center;
-  display: inline-flex;
-}
-
 .project-detail h1,
 .project-detail h2,
 .project-detail h3,
@@ -7370,8 +7353,10 @@ h1.main-title-animated .title-icon {
 }
 
 .project-detail .project-tech span {
+  align-items: center;
   background: transparent;
   color: #5d5dff;
+  display: inline-flex;
   -webkit-text-fill-color: initial;
 }
 
@@ -7972,10 +7957,6 @@ h1.main-title-animated .title-icon {
   width: 100%;
 }
 
-.skills-category {
-  display: contents;
-}
-
 :root:not([data-theme="light"]) .home-page .skills-category {
   background-color: rgb(16 18 26 / 70%);
   border: 1px solid rgb(43 16 82 / 35%);
@@ -7992,10 +7973,6 @@ h1.main-title-animated .title-icon {
   color: transparent;
   display: none;
   font-family: var(--font-title);
-}
-
-.skills-grid {
-  display: contents;
 }
 
 .skill {
