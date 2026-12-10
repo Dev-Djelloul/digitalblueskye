@@ -17573,8 +17573,8 @@ a.ai-source-card:focus-visible {
   border-color: rgb(121 230 255 / 48%);
 }
 
-.ai-assistant-table-figure:hover .ai-assistant-table-copy-btn,
-.ai-assistant-table-copy-btn:focus-visible {
+.ai-assistant-table-copy-btn:focus-visible,
+.ai-assistant-table-figure:hover .ai-assistant-table-copy-btn {
   opacity: 1;
 }
 
