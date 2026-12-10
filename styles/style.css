@@ -2014,6 +2014,8 @@ h3.title-banner {
 .home-page main {
   margin-inline: auto;
   max-width: 100%;
+  overflow: visible;
+  position: relative;
   width: 100%;
 }
 
@@ -2021,11 +2023,6 @@ h3.title-banner {
   margin-inline: 0;
   max-width: 100%;
   width: 100%;
-}
-
-.home-page main {
-  overflow: visible;
-  position: relative;
 }
 
 .home-page main::before,
@@ -4344,14 +4341,11 @@ h1.main-title-animated .title-icon {
 
 .detail-like {
   align-self: center;
-  margin-top: 10px;
-}
-
-.detail-like {
   background: transparent;
   border: none;
   box-shadow: none;
   color: inherit;
+  margin-top: 10px;
   padding: 0;
 }
 
@@ -5373,7 +5367,10 @@ h1.main-title-animated .title-icon {
 }
 
 .page-about .timeline-org {
+  background: none;
+  color: #fff;
   display: inline-block;
+  -webkit-text-fill-color: currentcolor;
 }
 
 .page-about .timeline-links {
@@ -5386,12 +5383,6 @@ h1.main-title-animated .title-icon {
 
 .page-about .timeline-links .timeline-link {
   margin: 0;
-}
-
-.page-about .timeline-org {
-  background: none;
-  color: #fff;
-  -webkit-text-fill-color: currentcolor;
 }
 
 .page-about .skill-group h3 {
@@ -6270,6 +6261,9 @@ h1.main-title-animated .title-icon {
 }
 
 .inspiration-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   margin-top: 3rem;
 }
 
@@ -6301,12 +6295,6 @@ h1.main-title-animated .title-icon {
   font-size: 0.95rem;
   margin-bottom: 1.5rem;
   text-align: center;
-}
-
-.inspiration-grid {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
 .inspiration-detail {
@@ -6480,11 +6468,6 @@ h1.main-title-animated .title-icon {
 
 .detail-tags {
   align-items: center;
-  display: inline-flex;
-  gap: 0.5rem;
-}
-
-.detail-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
