@@ -141,6 +141,12 @@ body {
 
 html,
 body {
+  /* ---------------------------------------------------------------------
+   Page profile.html — layout applicatif compact (auth locale UX only,
+   voir scripts/dbs-auth.js). Scope sur body.profile-page pour ne jamais
+   impacter la home / les autres pages qui partagent style.css.
+   --------------------------------------------------------------------- */
+  min-height: 100%;
   overflow-x: hidden;
 }
 
@@ -1317,13 +1323,6 @@ header .social-media img {
   color: var(--text-color);
 }
 
-[data-theme="light"] .dropdown-nav a {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
 [data-theme="light"] .dropdown-nav a:hover {
   filter: brightness(0.9);
 }
@@ -1755,10 +1754,10 @@ body.body-menu-open .compact-header {
   border-radius: 50%;
   box-shadow: 0 5px 15px var(--shadow-color);
   display: inline-flex;
-  height: 52px;
+  height: 38px;
   justify-content: center;
   transition: transform 0.3s ease;
-  width: 52px;
+  width: 38px;
 }
 
 .dropdown-menu .social-media a:hover {
@@ -5857,8 +5856,10 @@ h1.main-title-animated .title-icon {
 .project-links a:hover,
 .project-detail .project-links a:hover {
   background: linear-gradient(135deg, #4a4aff, #c822ff);
-  box-shadow: 0 10px 28px rgb(93 93 255 / 45%);
-  transform: translateY(-3px) scale(1.02);
+
+  /* Effet survol commun pour les liens de projet (y compris GitHub) */
+  box-shadow: 0 5px 15px rgb(0 0 0 / 20%);
+  transform: translateY(-3px);
 }
 
 .project-links a:hover::before,
@@ -5911,13 +5912,6 @@ h1.main-title-animated .title-icon {
   background-color: rgb(35 36 54 / 80%);
   border: 2px solid var(--accent-color);
   color: #fff;
-}
-
-/* Effet survol commun pour les liens de projet (y compris GitHub) */
-.project-links a:hover,
-.project-detail .project-links a:hover {
-  box-shadow: 0 5px 15px rgb(0 0 0 / 20%);
-  transform: translateY(-3px);
 }
 
 /* Bouton "Scroll to Top" (remonter en haut) */
@@ -7568,8 +7562,14 @@ h1.main-title-animated .title-icon {
 
 .project-detail .project-links a {
   background: none;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
   color: white;
+  font-size: 1rem;
+  min-width: 150px;
+  padding: 8px 25px;
   -webkit-text-fill-color: initial;
+
+  /* Style des liens */
 }
 
 .project-detail .project-tech {
@@ -7580,12 +7580,6 @@ h1.main-title-animated .title-icon {
   justify-content: center;
   margin: 25px 0;
 } /* Liens centrés */
-.project-detail .project-links a {
-  box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
-  font-size: 1rem;
-  min-width: 150px;
-  padding: 8px 25px;
-} /* Style des liens */
 
 .project-detail .project-links a.btn-back-projects {
   background: #4a4aff !important;
@@ -8676,16 +8670,6 @@ h1.main-title-animated .title-icon {
   box-shadow: 0 8px 20px var(--shadow-color);
 }
 
-/* =========================
-   FOOTER
-   ========================= */
-#footer {
-  background: var(--deep-black);
-  border-top: 1px solid var(--accent-color);
-  padding: 60px 40px 30px;
-  width: 100%;
-}
-
 :root:not([data-theme="light"]) #footer {
   background: var(--deep-black) !important;
   background-image: none !important;
@@ -9745,11 +9729,6 @@ body.body-menu-open #footer {
     width: 100%;
   }
 
-  .dropdown-menu .social-media a {
-    height: 38px;
-    width: 38px;
-  }
-
   .dropdown-menu .social-media img {
     height: 24px;
     width: 24px;
@@ -9792,11 +9771,17 @@ body.body-menu-open #footer {
 }
 
 #footer {
+  /* =========================
+   FOOTER
+   ========================= */
+  background: var(--deep-black);
+  border-top: 1px solid var(--accent-color);
   flex-direction: row-reverse; /* Garde l'ordre inversé même en mobile */
   gap: 0;
   justify-content: flex-start;
   margin-top: 0;
   padding: 15px;
+  width: 100%;
 }
 
 #footer p {
@@ -11945,16 +11930,6 @@ body.profile-page [hidden] {
 .dbs-profile-identity-provider {
   color: rgb(235 240 255 / 78%);
   font-size: 0.84rem;
-}
-
-/* ---------------------------------------------------------------------
-   Page profile.html — layout applicatif compact (auth locale UX only,
-   voir scripts/dbs-auth.js). Scope sur body.profile-page pour ne jamais
-   impacter la home / les autres pages qui partagent style.css.
-   --------------------------------------------------------------------- */
-html,
-body {
-  min-height: 100%;
 }
 
 body.profile-page {
