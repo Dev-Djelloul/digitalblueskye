@@ -680,7 +680,7 @@
 
     const newRow = document.createElement('button');
     newRow.type = 'button';
-    newRow.className = 'ai-assistant-search-result ai-assistant-search-result--new';
+    newRow.className = 'ai-assistant-search-result ai-assistant-search-result-new';
     newRow.setAttribute('data-search-new', '');
     newRow.innerHTML = `<img src="${createNewIconUrl}" alt="" aria-hidden="true"><span>${i18n.newChat}</span>`;
     results.appendChild(newRow);
@@ -754,8 +754,8 @@
           <input id="ai-assistant-project-name-input" class="ai-assistant-input-modal-field" type="text" maxlength="80" autocomplete="off" placeholder="${en ? 'e.g. Trip to Istanbul' : 'Ex. Voyage à Istanbul'}">
           <p class="ai-assistant-input-modal-hint">${en ? 'Projects keep chats, files and sources together in one place.' : 'Les projets regroupent les discussions, fichiers et sources en un seul endroit.'}</p>
           <div class="ai-assistant-input-modal-actions">
-            <button class="ai-assistant-input-modal-btn ai-assistant-input-modal-btn--ghost" type="button" data-project-close>${en ? 'Cancel' : 'Annuler'}</button>
-            <button class="ai-assistant-input-modal-btn ai-assistant-input-modal-btn--primary" type="button" data-project-confirm>${en ? 'Create project' : 'Créer un projet'}</button>
+            <button class="ai-assistant-input-modal-btn ai-assistant-input-modal-btn-ghost" type="button" data-project-close>${en ? 'Cancel' : 'Annuler'}</button>
+            <button class="ai-assistant-input-modal-btn ai-assistant-input-modal-btn-primary" type="button" data-project-confirm>${en ? 'Create project' : 'Créer un projet'}</button>
           </div>
         </div>
       </div>`);
@@ -829,7 +829,7 @@
   function createVoiceControlsMarkup(micIconUrl, voiceIconUrl) {
     // Voice selection is managed from profile.html#ai-settings. The composer only keeps immediate voice actions.
     return `
-      <select id="ai-assistant-voice-select" class="ai-assistant-voice-select ai-assistant-voice-select--composer" aria-hidden="true" tabindex="-1"></select>
+      <select id="ai-assistant-voice-select" class="ai-assistant-voice-select ai-assistant-voice-select-composer" aria-hidden="true" tabindex="-1"></select>
       <div class="ai-assistant-voice-controls">
         <button id="ai-assistant-mic" type="button" class="ai-assistant-voice-btn" title="${i18n.micOn}" aria-label="${i18n.micOn}">
           <img src="${micIconUrl}" alt="" aria-hidden="true">
@@ -848,7 +848,7 @@
     if (!launcher || !panel) {
       const markup = `
         <button id="ai-assistant-launcher" class="ai-assistant-launcher" type="button">
-          <img class="ai-assistant-launcher__robot" src="/assets/images/logo/Robot.png" alt="" width="56" height="56" loading="lazy" aria-hidden="true">
+          <img class="ai-assistant-launcher-robot" src="/assets/images/logo/Robot.png" alt="" width="56" height="56" loading="lazy" aria-hidden="true">
         </button>
         <aside id="ai-assistant-panel" class="ai-assistant-panel" aria-hidden="true">
           <header class="ai-assistant-header">
@@ -880,10 +880,10 @@
               <button type="submit" class="ai-assistant-send-btn"><img src="${sendIconUrl}" alt="${i18n.send}"></button>
             </div>
           </form>
-          <span class="ai-assistant-resize-handle ai-assistant-resize-handle--nw" data-resize-corner="nw" aria-hidden="true"></span>
-          <span class="ai-assistant-resize-handle ai-assistant-resize-handle--ne" data-resize-corner="ne" aria-hidden="true"></span>
-          <span class="ai-assistant-resize-handle ai-assistant-resize-handle--sw" data-resize-corner="sw" aria-hidden="true"></span>
-          <span class="ai-assistant-resize-handle ai-assistant-resize-handle--se" data-resize-corner="se" aria-hidden="true"></span>
+          <span class="ai-assistant-resize-handle ai-assistant-resize-handle-nw" data-resize-corner="nw" aria-hidden="true"></span>
+          <span class="ai-assistant-resize-handle ai-assistant-resize-handle-ne" data-resize-corner="ne" aria-hidden="true"></span>
+          <span class="ai-assistant-resize-handle ai-assistant-resize-handle-sw" data-resize-corner="sw" aria-hidden="true"></span>
+          <span class="ai-assistant-resize-handle ai-assistant-resize-handle-se" data-resize-corner="se" aria-hidden="true"></span>
           ${createMediaPreviewMarkup()}
         </aside>`;
       document.body.insertAdjacentHTML('beforeend', markup);
@@ -1021,7 +1021,7 @@
       const submitButton = form.querySelector('.ai-assistant-send-btn') || form.querySelector('button[type="submit"]');
       const select = document.createElement('select');
       select.id = 'ai-assistant-voice-select';
-      select.className = 'ai-assistant-voice-select ai-assistant-voice-select--composer';
+      select.className = 'ai-assistant-voice-select ai-assistant-voice-select-composer';
       select.setAttribute('aria-hidden', 'true');
       select.tabIndex = -1;
       if (submitButton) {
@@ -4458,7 +4458,7 @@
     card.title = doc.name;
 
     const thumb = document.createElement('span');
-    thumb.className = `ai-assistant-media-card-thumb ai-assistant-media-card-thumb--${doc.kind || 'document'}`;
+    thumb.className = `ai-assistant-media-card-thumb ai-assistant-media-card-thumb-${doc.kind || 'document'}`;
     renderLibraryDocumentThumb(doc, thumb);
 
     const body = document.createElement('span');
@@ -6546,8 +6546,8 @@
     cancelBtn.textContent = en ? 'Cancel' : 'Annuler';
     confirmBtn.textContent = confirmLabel || (en ? 'Confirm' : 'Confirmer');
     confirmBtn.id = 'ai-assistant-confirm-dialog-confirm';
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm--danger', danger !== false);
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm--neutral', danger === false);
+    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-danger', danger !== false);
+    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-neutral', danger === false);
     cancelBtn.onclick = () => resolveConfirmDialog(false);
     confirmBtn.onclick = () => resolveConfirmDialog(true);
     dialog.hidden = false;
@@ -6649,21 +6649,21 @@
               <strong>${en ? 'Clear project memory' : 'Vider la mémoire du projet'}</strong>
               <small>${en ? 'Erases what the assistant remembers. Conversations are kept.' : 'Efface ce que l’assistant a retenu. Les conversations sont conservées.'}</small>
             </span>
-            <button type="button" data-danger-action="clear-memory" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn--amber">${en ? 'Clear' : 'Vider'}</button>
+            <button type="button" data-danger-action="clear-memory" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn-amber">${en ? 'Clear' : 'Vider'}</button>
           </div>
           <div class="ai-assistant-settings-row">
             <span class="ai-assistant-settings-row-text">
               <strong>${en ? 'Unlink all sources' : 'Délier toutes les sources'}</strong>
               <small>${en ? 'Detaches the documents. The files stay in the library.' : 'Détache les documents. Les fichiers restent dans la bibliothèque.'}</small>
             </span>
-            <button type="button" data-danger-action="unlink-sources" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn--purple">${en ? 'Unlink' : 'Délier'}</button>
+            <button type="button" data-danger-action="unlink-sources" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn-purple">${en ? 'Unlink' : 'Délier'}</button>
           </div>
           <div class="ai-assistant-settings-row">
             <span class="ai-assistant-settings-row-text">
               <strong>${en ? 'Delete project' : 'Supprimer le projet'}</strong>
               <small>${en ? 'Removes the project, its memory and its conversations.' : 'Supprime le projet, sa mémoire et ses conversations.'}</small>
             </span>
-            <button type="button" data-danger-action="delete-project" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn--red">${en ? 'Delete' : 'Supprimer'}</button>
+            <button type="button" data-danger-action="delete-project" class="ai-assistant-settings-danger-btn ai-assistant-settings-danger-btn-red">${en ? 'Delete' : 'Supprimer'}</button>
           </div>
         </div>
       </section>`;
@@ -7368,7 +7368,7 @@
     const bestVoice = chooseBestTtsVoice(lang);
     const selectedVoice = selectedTtsVoices[lang] || bestVoice;
     const selects = [voiceSelect, document.getElementById('ai-assistant-settings-voice-select')]
-      .filter((select) => select && !select.classList.contains('ai-assistant-voice-select--composer'));
+      .filter((select) => select && !select.classList.contains('ai-assistant-voice-select-composer'));
     selects.forEach((select) => {
       select.innerHTML = '';
       const autoOption = document.createElement('option');
@@ -7778,7 +7778,7 @@
     document.addEventListener('click', (event) => {
       if (sessionContextMenu.classList.contains('is-open') && !sessionContextMenu.contains(event.target)) closeSessionContextMenu();
       if (projectContextMenu?.classList.contains('is-open') && !projectContextMenu.contains(event.target)) closeProjectContextMenu();
-      if (sourcesPanel?.classList.contains('ai-sources-panel--open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger')) closeSourcesPanel();
+      if (sourcesPanel?.classList.contains('ai-sources-panel-open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger')) closeSourcesPanel();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeSessionContextMenu();
@@ -8504,23 +8504,23 @@
       const lang = language.toLowerCase();
       if (/^(js|javascript|ts|typescript)$/.test(lang)) {
         output = output
-          .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token--keyword">$1</span>')
-          .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token--literal">$1</span>')
-          .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token--string">$1</span>')
-          .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token--comment">$1</span>');
+          .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
+          .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
+          .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
+          .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
       } else if (/^(html|xml)$/.test(lang)) {
         output = output
-          .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token--tag">$2</span>')
-          .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token--attr">$1</span>=<span class="ai-token ai-token--string">$2</span>');
+          .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
+          .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
       } else if (/^(css|scss)$/.test(lang)) {
         output = output
-          .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token--attr">$1</span>$2')
-          .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token--literal">$1</span>');
+          .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
+          .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
       } else if (/^(json)$/.test(lang)) {
         output = output
-          .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token--attr">$1</span>$2')
-          .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token--string">$1</span>')
-          .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token--literal">$1</span>');
+          .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
+          .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
+          .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
       }
       return output;
     }
@@ -8865,23 +8865,23 @@
     const lang = String(language || '').toLowerCase();
     if (/^(js|javascript|ts|typescript)$/.test(lang)) {
       output = output
-        .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token--keyword">$1</span>')
-        .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token--literal">$1</span>')
-        .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token--string">$1</span>')
-        .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token--comment">$1</span>');
+        .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
+        .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
+        .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
+        .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
     } else if (/^(html|xml)$/.test(lang)) {
       output = output
-        .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token--tag">$2</span>')
-        .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token--attr">$1</span>=<span class="ai-token ai-token--string">$2</span>');
+        .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
+        .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
     } else if (/^(css|scss)$/.test(lang)) {
       output = output
-        .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token--attr">$1</span>$2')
-        .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token--literal">$1</span>');
+        .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
+        .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
     } else if (/^(json)$/.test(lang)) {
       output = output
-        .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token--attr">$1</span>$2')
-        .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token--string">$1</span>')
-        .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token--literal">$1</span>');
+        .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
+        .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
+        .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
     }
     return output;
   }
@@ -9799,7 +9799,7 @@
         const label = getWebSourceDomain(src.link) || src.title || '';
         if (!label) return;
         const link = document.createElement('a');
-        link.className = 'ai-source-ref ai-source-ref--web';
+        link.className = 'ai-source-ref ai-source-ref-web';
         link.href = src.link;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
@@ -9812,7 +9812,7 @@
 
   function addMessage(kind, text, sourcesMeta) {
     const bubble = document.createElement('article');
-    bubble.className = `ai-assistant-message ai-assistant-message--${kind}`;
+    bubble.className = `ai-assistant-message ai-assistant-message-${kind}`;
     bubble.setAttribute('data-role', kind === 'bot' ? 'assistant' : 'user');
     if (kind === 'bot') {
       const normalizedText = normalizeAssistantMarkdown(text);
@@ -9883,7 +9883,7 @@
         preview.size ? fileSizeLabel(preview.size) : ''
       ].filter(Boolean).join(' · ');
       return `
-        <article class="ai-assistant-attachment-preview ${isImage ? 'ai-assistant-attachment-preview--image' : 'ai-assistant-attachment-preview--file'}" data-attachment-id="${escapeHtml(id)}">
+        <article class="ai-assistant-attachment-preview ${isImage ? 'ai-assistant-attachment-preview-image' : 'ai-assistant-attachment-preview--file'}" data-attachment-id="${escapeHtml(id)}">
           ${body}
           <div class="ai-assistant-attachment-preview-meta">
             <strong>${escapeHtml(name)}</strong>
@@ -9916,7 +9916,7 @@
   // figé, exactement comme ces assistants le font pour les réponses lentes.
   function addTypingMessage() {
     const bubble = document.createElement('article');
-    bubble.className = 'ai-assistant-message ai-assistant-message--bot ai-assistant-message--typing';
+    bubble.className = 'ai-assistant-message ai-assistant-message-bot ai-assistant-message-typing';
     bubble.setAttribute('data-role', 'assistant');
     bubble.innerHTML = `
       <div class="ai-assistant-message-content">
@@ -10000,7 +10000,7 @@
   function beginLiveBotMessage() {
     const bubble = document.createElement('article');
     const content = document.createElement('div');
-    bubble.className = 'ai-assistant-message ai-assistant-message--bot is-streaming';
+    bubble.className = 'ai-assistant-message ai-assistant-message-bot is-streaming';
     bubble.setAttribute('data-role', 'assistant');
     content.className = 'ai-assistant-message-content';
     bubble.appendChild(content);
@@ -10049,7 +10049,7 @@
     const bubble = document.createElement('article');
     const content = document.createElement('div');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    bubble.className = 'ai-assistant-message ai-assistant-message--bot is-streaming';
+    bubble.className = 'ai-assistant-message ai-assistant-message-bot is-streaming';
     bubble.setAttribute('data-role', 'assistant');
     bubble._assistantRawText = fullText;
     content.className = 'ai-assistant-message-content';
@@ -10277,7 +10277,7 @@
   function addLibraryDocumentMessage(doc) {
     if (!doc || !messagesContainer) return null;
     const bubble = document.createElement('article');
-    bubble.className = 'ai-assistant-message ai-assistant-message--bot ai-assistant-message--library-media';
+    bubble.className = 'ai-assistant-message ai-assistant-message-bot ai-assistant-message-library-media';
     bubble.setAttribute('data-role', 'assistant');
 
     const card = document.createElement('div');
@@ -10285,7 +10285,7 @@
 
     const thumb = document.createElement('button');
     thumb.type = 'button';
-    thumb.className = `ai-assistant-chat-media-thumb ai-assistant-chat-media-thumb--${doc.kind || 'document'}`;
+    thumb.className = `ai-assistant-chat-media-thumb ai-assistant-chat-media-thumb-${doc.kind || 'document'}`;
     thumb.title = doc.name;
     renderLibraryDocumentThumb(doc, thumb);
     thumb.addEventListener('click', () => openKnowledgeDocumentPreview(doc));
@@ -10523,7 +10523,7 @@
       font-style: normal;
       font-weight: 650;
     }
-    .ai-source-ref--doc {
+    .ai-source-ref-doc {
       align-items: center;
       background: rgb(158 232 255 / 14%);
       border: 0;
@@ -10535,14 +10535,14 @@
       padding: .05em .42em;
       white-space: nowrap;
     }
-    .ai-source-ref__icon {
+    .ai-source-ref-icon {
       fill: currentcolor;
       flex: 0 0 auto;
       height: .92em;
       margin-right: .28em;
       width: .72em;
     }
-    .ai-source-ref__open-indicator { display: none; }
+    .ai-source-ref-open-indicator { display: none; }
     @media (max-width: 760px) {
       body { padding: 14px; }
       main { border-radius: 20px; padding: 22px 16px; }
@@ -10560,7 +10560,7 @@
       h2 { border-left-color: #5d5dff; color: #2929d8; }
       p, li, td { color: #1f2140; }
       .ai-source-ref { color: #2929d8; }
-      .ai-source-ref--doc { background: #eef1ff; }
+      .ai-source-ref-doc { background: #eef1ff; }
       .ai-assistant-table-wrap { border: 1px solid #d7d8ef; box-shadow: none; overflow: visible; }
       table { min-width: 0; page-break-inside: auto; }
       tr { page-break-inside: avoid; page-break-after: auto; }
@@ -12037,7 +12037,7 @@
     const wrap = document.createElement('span');
     wrap.className = 'ai-source-favicon';
     if (!domain) {
-      wrap.classList.add('ai-source-favicon--fallback');
+      wrap.classList.add('ai-source-favicon-variant-fallback');
       wrap.textContent = '?';
       return wrap;
     }
@@ -12055,7 +12055,7 @@
     img.addEventListener('error', () => {
       img.hidden = true;
       fallback.hidden = false;
-      wrap.classList.add('ai-source-favicon--fallback');
+      wrap.classList.add('ai-source-favicon-variant-fallback');
     }, { once: true });
 
     wrap.appendChild(img);
@@ -12113,7 +12113,7 @@
     }
 
     const badge = document.createElement('span');
-    badge.className = 'ai-source-badge ai-source-badge--web';
+    badge.className = 'ai-source-badge ai-source-badge-web';
     badge.textContent = currentLanguage === 'en' ? 'WEB' : 'WEB';
     contentWrapper.appendChild(badge);
 
@@ -12247,7 +12247,7 @@
     const thumb = document.createElement('span');
     const isProjectMemory = source?.documentType === 'project_memory';
     const kind = localDoc?.kind || (isProjectMemory ? 'project_memory' : inferDocumentKindFromName(source.documentName));
-    thumb.className = `ai-source-thumb ai-source-thumb--${kind}`;
+    thumb.className = `ai-source-thumb ai-source-thumb-${kind}`;
     if (localDoc) {
       renderLibraryDocumentThumb(localDoc, thumb);
       return thumb;
@@ -12277,7 +12277,7 @@
     const isGlobal = source.sourceScope === 'global';
     const doc = getKnowledgeDocumentById(source.documentId);
     const card = document.createElement('article');
-    card.className = `ai-source-card ai-source-card--openable ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
+    card.className = `ai-source-card ai-source-card-openable ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
@@ -12298,7 +12298,7 @@
 
     const isProjectMemory = source?.documentType === 'project_memory';
     const titleEl = document.createElement('div');
-    titleEl.className = `ai-source-title ${isProjectMemory ? 'ai-source-title--centered' : ''}`;
+    titleEl.className = `ai-source-title ${isProjectMemory ? 'ai-source-title-centered' : ''}`;
     titleEl.textContent = source.documentName;
     head.appendChild(titleEl);
     const openIndicator = document.createElement('img');
@@ -12327,7 +12327,7 @@
     }
 
     const badge = document.createElement('span');
-    badge.className = `ai-source-badge ${isGlobal ? 'ai-source-badge--global' : 'ai-source-badge--project'}`;
+    badge.className = `ai-source-badge ${isGlobal ? 'ai-source-badge-global' : 'ai-source-badge-project'}`;
     badge.textContent = isGlobal
       ? (en ? 'Global library' : 'Bibliothèque globale')
       : (en ? 'Project' : 'Projet');
@@ -12361,10 +12361,10 @@
     const showUnavailableFeedback = () => {
       clearTimeout(feedbackTimer);
       const previousText = meta.textContent;
-      card.classList.add('ai-source-card--unavailable');
+      card.classList.add('ai-source-card-unavailable');
       meta.textContent = i18n.sourceDocumentUnavailable;
       feedbackTimer = window.setTimeout(() => {
-        card.classList.remove('ai-source-card--unavailable');
+        card.classList.remove('ai-source-card-unavailable');
         meta.textContent = previousText;
       }, 2200);
     };
@@ -12448,7 +12448,7 @@
       setHistoryPanelOpen(false, false);
     }
     renderSourcesPanelBody(payload);
-    sourcesPanel.classList.add('ai-sources-panel--open', 'ai-assistant-sources-panel--open');
+    sourcesPanel.classList.add('ai-sources-panel-open', 'ai-assistant-sources-panel-open');
     sourcesPanel.setAttribute('aria-hidden', 'false');
     panel?.classList.add('has-sources-open');
     document.body.classList.add('has-sources-open');
@@ -12456,7 +12456,7 @@
 
   function closeSourcesPanel() {
     if (!sourcesPanel) return;
-    sourcesPanel.classList.remove('ai-sources-panel--open', 'ai-assistant-sources-panel--open');
+    sourcesPanel.classList.remove('ai-sources-panel-open', 'ai-assistant-sources-panel-open');
     sourcesPanel.setAttribute('aria-hidden', 'true');
     panel?.classList.remove('has-sources-open');
     document.body.classList.remove('has-sources-open');

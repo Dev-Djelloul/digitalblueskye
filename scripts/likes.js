@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (eyebrowRow) {
-      eyebrowRow.classList.remove("detail-eyebrow-row--hidden");
+      eyebrowRow.classList.remove("detail-eyebrow-row-hidden");
       if (!eyebrowRow.contains(likeButton.closest(".like-reaction-picker") || likeButton)) {
         eyebrowRow.appendChild(likeButton.closest(".like-reaction-picker") || likeButton);
       }

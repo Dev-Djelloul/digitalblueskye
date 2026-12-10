@@ -384,7 +384,7 @@
     "cert1Title": "OpenClassrooms 100% en ligne",
     "cert1Desc": "<span class='trust-highlight'>Intégrateur Web</span><br>HTML5, CSS3, JavaScript, React, intégration APIs<br><span class='trust-highlight'>Chef de projet digital</span><br>Pilotage de projet, stratégie digitale, coordination d'équipes",
     "cert2Title": "Studi 100% en ligne",
-    "cert2Desc": "<span class='trust-highlight'>Graduate Développeur Front-End</span><br><span class='trust-highlight trust-highlight--blue'>Front-end</span> : Interfaces responsives, accessibilité<br><span class='trust-highlight trust-highlight--blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight--blue'>Bases de données</span> : MySQL, MongoDB",
+    "cert2Desc": "<span class='trust-highlight'>Graduate Développeur Front-End</span><br><span class='trust-highlight trust-highlight-blue'>Front-end</span> : Interfaces responsives, accessibilité<br><span class='trust-highlight trust-highlight-blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight-blue'>Bases de données</span> : MySQL, MongoDB",
     "skillsList": "<span class='trust-highlight'>Frontend</span> HTML, CSS, JavaScript, React, Bootstrap<br><span class='trust-highlight'>Backend</span> PHP, Node.js<br><span class='trust-highlight'>Bases de données</span> MySQL, MongoDB<br><span class='trust-highlight'>Design & UX</span> Figma, Canva<br><span class='trust-highlight'>SEO & stratégie digitale</span> Google Ads, Meta Ads",
     "partner1": "OpenClassrooms 100% en ligne",
     "partner2": "Studi 100% en ligne"
