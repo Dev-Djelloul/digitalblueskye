@@ -47,16 +47,16 @@
 :root {
   /* Variables pour le thème sombre (par défaut) */
   --background-color: #1e1f2f; /* Couleur de fond principale */
-  --r6MHXQ: #1e1232; /* Stop haut du gradient Canva */
-  --Ypt7xQ: #16171e; /* Stop bas du gradient Canva */
+  --canva-gradient-top: #1e1232; /* Stop haut du gradient Canva */
+  --canva-gradient-bottom: #16171e; /* Stop bas du gradient Canva */
   --deep-black: #0b0b10; /* Noir du bas du dégradé */
   --header-bg: linear-gradient(to left, #2b1052 45%, #0b284c);
   --background-gradient: linear-gradient(
     to bottom,
     #0b284c 0%,
     #2b1052 22%,
-    var(--r6MHXQ) 45%,
-    var(--Ypt7xQ) 80%,
+    var(--canva-gradient-top) 45%,
+    var(--canva-gradient-bottom) 80%,
     var(--deep-black) 100%
   ),
   linear-gradient(to left, #2b1052 45%, #0b284c); /* Dégradé global du fond */
@@ -660,8 +660,8 @@ section#skills,
   align-items: center;
 
   /* Nouvelles animations en boucle continue */
-  animation: floatButton 3s ease-in-out infinite, pulseButton 2s infinite,
-    textShine 3s linear infinite;
+  animation: float-button 3s ease-in-out infinite, pulse-button 2s infinite,
+    text-shine 3s linear infinite;
   background: linear-gradient(45deg, var(--accent-color), #5d5dff);
 
   /* Effet brillant en mode sombre */
@@ -695,7 +695,7 @@ section#skills,
 /* Style spécifique pour le thème clair */
 [data-theme="light"] .btn-download-cv {
   /* Choisissez UNE SEULE animation selon votre préférence : */
-  animation: floatButton 3s ease-in-out infinite, pulseButtonLight 2s infinite;
+  animation: float-button 3s ease-in-out infinite, pulse-button-light 2s infinite;
   background: linear-gradient(45deg, #c822ff, #ffb3ff);
   background-clip: initial;
   color: white;
@@ -722,7 +722,7 @@ section#skills,
 /* Keyframes pour les animations */
 
 /* Animation de flottement intensifiée */
-@keyframes floatButton {
+@keyframes float-button {
   0% {
     opacity: 0.7;
     transform: translateY(0) translateX(0) rotate(0deg);
@@ -749,7 +749,7 @@ section#skills,
   }
 }
 
-@keyframes fadeInScale {
+@keyframes fade-in-scale {
   0% {
     opacity: 0;
     transform: scale(0.8);
@@ -761,7 +761,7 @@ section#skills,
   }
 }
 
-@keyframes fadeInLeft {
+@keyframes fade-in-left {
   from {
     opacity: 0;
     transform: translateX(-500px);
@@ -773,7 +773,7 @@ section#skills,
   }
 }
 
-@keyframes fadeInUp {
+@keyframes fade-in-up {
   from {
     opacity: 0;
     transform: translateY(-500px);
@@ -785,7 +785,7 @@ section#skills,
   }
 }
 
-@keyframes textShine {
+@keyframes text-shine {
   0% {
     background-position: 0% center;
   }
@@ -796,7 +796,7 @@ section#skills,
 }
 
 /* Animation d'arrivée depuis la gauche pour le texte */
-@keyframes SlideInLeft {
+@keyframes slide-in-left {
   from {
     opacity: 0;
     transform: translateX(
@@ -807,7 +807,7 @@ section#skills,
 }
 
 /* Animation d'arrivée depuis la droite pour le texte */
-@keyframes slideInRight {
+@keyframes slide-in-right {
   from {
     opacity: 0;
     transform: translateX(500px); /* Ou une autre valeur comme 50vw ou 300px */
@@ -816,7 +816,7 @@ section#skills,
 }
 
 /* Animation de pulsation pour le bouton */
-@keyframes pulseButton {
+@keyframes pulse-button {
   0% {
     box-shadow: 0 5px 15px rgb(var(--accent-rgb), 0.4);
   }
@@ -852,9 +852,9 @@ section#skills,
 
 /* Style du bouton explorer en thème clair */
 [data-theme="light"] .intro-text .btn-explore {
-  animation: fadeInUp 0.8s ease forwards 3.5s, pulseButtonLight 2s infinite 3s,
-    textShine 3s linear infinite 3s,
-    /* textShine commence à 3s */ floatButton 3s ease-in-out infinite 5.5s; /* floatButton commence après 4s */
+  animation: fade-in-up 0.8s ease forwards 3.5s, pulse-button-light 2s infinite 3s,
+    text-shine 3s linear infinite 3s,
+    /* text-shine commence à 3s */ float-button 3s ease-in-out infinite 5.5s; /* float-button commence après 4s */
 
   /* Fond et style de base */
   background: linear-gradient(
@@ -890,7 +890,7 @@ section#skills,
 }
 
 /* Keyframe spécifique pour le thème clair */
-@keyframes pulseButtonLight {
+@keyframes pulse-button-light {
   0% {
     box-shadow: 0 5px 15px rgb(var(--accent-rgb), 0.3);
   }
@@ -2390,13 +2390,13 @@ h1.main-title-animated .title-icon {
   display: none; /* Chrome, Safari, Edge */
 }
 
-#explorerProjectList {
+#explorer-project-list {
   list-style-type: none;
   margin: 0;
   padding-left: 0;
 }
 
-#explorerProjectList li {
+#explorer-project-list li {
   border-radius: 6px;
   color: var(--accent-color); /* Couleur d'accentuation */
   cursor: pointer;
@@ -2410,15 +2410,15 @@ h1.main-title-animated .title-icon {
  /* Bordure gauche pour le style */
 }
 
-#explorerProjectList li:hover {
+#explorer-project-list li:hover {
   background-color: var(--accent-color-lighter);
   color: var(--accent-color);
   transform: translateX(3px);
 }
 
 /* État actif - Thème Sombre (et par défaut) */
-#explorerProjectList li.manual-active-project,
-#explorerProjectList li.auto-active-project {
+#explorer-project-list li.manual-active-project,
+#explorer-project-list li.auto-active-project {
   /* background-color: var(--accent-color); */
 
  /* Supprimé pour que seul le texte change */
@@ -2428,7 +2428,7 @@ h1.main-title-animated .title-icon {
 }
 
 /* Styles pour les titres et catégories dans la liste */
-#explorerProjectList li .project-list-title {
+#explorer-project-list li .project-list-title {
   display: block;
   font-family: var(--font-title);
   font-size: 1.3rem;
@@ -2436,14 +2436,14 @@ h1.main-title-animated .title-icon {
   margin-bottom: 4px;
 }
 
-#explorerProjectList li .project-list-category {
+#explorer-project-list li .project-list-category {
   display: block;
   font-size: 0.85rem;
   opacity: 0.8;
 }
 
 /* Thème Clair pour la liste des projets */
-[data-theme="light"] #explorerProjectList li {
+[data-theme="light"] #explorer-project-list li {
   border-left-color: var(
     --border-color-subtle
   ); /* Utilise la variable du thème clair */
@@ -2451,7 +2451,7 @@ h1.main-title-animated .title-icon {
   color: var(--accent-color); /* Couleur d'accentuation du thème clair */
 }
 
-[data-theme="light"] #explorerProjectList li:hover {
+[data-theme="light"] #explorer-project-list li:hover {
   background-color: var(
     --accent-color-lighter
   ); /* Utilise la variable du thème clair */
@@ -2460,8 +2460,8 @@ h1.main-title-animated .title-icon {
 }
 
 /* État actif - Thème Clair */
-[data-theme="light"] #explorerProjectList li.manual-active-project,
-[data-theme="light"] #explorerProjectList li.auto-active-project {
+[data-theme="light"] #explorer-project-list li.manual-active-project,
+[data-theme="light"] #explorer-project-list li.auto-active-project {
   /* background-color: var(--accent-color); */
 
  /* Supprimé */
@@ -2761,7 +2761,7 @@ h1.main-title-animated .title-icon {
   }
 }
 
-@keyframes fadeInProjectDisplay {
+@keyframes fade-in-project-display {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -9565,7 +9565,7 @@ body.body-menu-open #footer {
     width: 42px;
   }
 
-  #explorerProjectList li {
+  #explorer-project-list li {
     font-size: 0.9rem; /* Réduit la taille de la police */
     padding: 10px; /* Réduit le padding des éléments de la liste */
   }
@@ -20305,7 +20305,7 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 .chat-logout-confirmation-panel {
-  animation: slideUp 0.3s ease-out;
+  animation: slide-up 0.3s ease-out;
   background: var(--background-color, #1e1f2f);
   border: 1px solid var(--border-color, #3d3b52);
   border-radius: 12px;
@@ -20366,7 +20366,7 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background: var(--border-secondary, #4a4760);
 }
 
-@keyframes slideUp {
+@keyframes slide-up {
   from {
     opacity: 0;
     transform: translateY(20px);
