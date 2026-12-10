@@ -451,21 +451,21 @@ body.body-menu-open {
 }
 
 /* Marge spécifique pour l'ancre #about pour compenser le header fixe */
-section#about,
-#about {
+#about,
+section#about {
   border-radius: 25%;
   margin-top: 50px;
   scroll-margin-top: 100px;
 }
 
-section#projects,
-#projects {
+#projects,
+section#projects {
   margin-top: 100px;
   scroll-margin-top: 100px;
 }
 
-section#skills,
-#skills {
+#skills,
+section#skills {
   margin-top: 100px;
   scroll-margin-top: 100px;
 }
@@ -598,7 +598,6 @@ section#skills,
 .intro-text .profile-photo {
   object-fit: cover;
   border-radius: 2%;
-  box-shadow: 2 2px 3px rgb(0 0 0 / 15%);
   height: 330px;
   width: 480px;
 }
@@ -728,11 +727,11 @@ section#skills,
   white-space: normal;
 }
 
-.trust-section .section-title,
-.trust-section .section-subtitle,
 .trust-section h3,
 .trust-section p,
-.trust-section a {
+.trust-section a,
+.trust-section .section-title,
+.trust-section .section-subtitle {
   background: linear-gradient(45deg, var(--accent-color), #c822ff);
   background-clip: text;
   color: transparent;
@@ -1393,8 +1392,8 @@ body.ai-assistant-sidebar-is-resizing * {
 /* =========================
    HEADER (Normal & Compact)
    ========================= */
-header:not(.page-intro-card, .ai-assistant-header),
-.compact-header {
+.compact-header,
+header:not(.page-intro-card, .ai-assistant-header) {
   /* background: var(--header-bg);/* Dégradé pour le header */
   border-bottom: 3px solid transparent;
   border-image: linear-gradient(45deg, var(--accent-color), #c822ff) 1;
@@ -1410,8 +1409,8 @@ header:not(.page-intro-card, .ai-assistant-header),
 }
 
 /* Classe pour cacher le header */
-header:not(.page-intro-card, .ai-assistant-header).header-hidden,
-.compact-header.header-hidden {
+.compact-header.header-hidden,
+header:not(.page-intro-card, .ai-assistant-header).header-hidden {
   transform: translateY(-100%);
 }
 
@@ -2087,17 +2086,6 @@ header .social-media {
   transition: all 0.3s ease;
 } /* Lien email */
 
-/* Taille réduite pour les icônes dans le header */
-header .social-media a {
-  border-radius: 50%;
-  box-shadow: 0 5px 15px var(--shadow-color); /* Ombre légèrement réduite */
-  height: 45px; /* Plus petit que les 66px d'origine */
-  overflow: hidden;
-  position: relative;
-  transition: all 0.4s ease;
-  width: 45px; /* Plus petit que les 66px d'origine */
-}
-
 .menu-controls button {
   background: none;
   border: none;
@@ -2110,35 +2098,6 @@ header .social-media a {
 .menu-controls :hover {
   color: #c822ff;
   transform: scale(1.1);
-}
-
-/* Thème clair pour le menu dropdown */
-
-[data-theme="light"] .consent-banner-links a {
-  color: #5d5dff;
-}
-
-.consent-banner-links a:hover {
-  text-decoration: underline;
-}
-
-.legal-container a:hover {
-  text-decoration: underline;
-}
-
-.article-body a:hover {
-  text-decoration: none;
-}
-
-.dropdown-menu .social-media a {
-  align-items: center;
-  border-radius: 50%;
-  box-shadow: 0 5px 15px var(--shadow-color);
-  display: inline-flex;
-  height: 38px;
-  justify-content: center;
-  transition: transform 0.3s ease;
-  width: 38px;
 }
 
 /* =========================
@@ -2222,23 +2181,12 @@ header .social-media a {
   transition: transform 0.3s;
 } /* Style des labels */
 
-[data-theme="light"] .contact-container .title-banner,
-[data-theme="light"] .contact-container label,
 [data-theme="light"] .contact-email,
-[data-theme="light"] .contact-email a {
+[data-theme="light"] .contact-container .title-banner {
   background: linear-gradient(45deg, #5d5dff, #c822ff);
   background-clip: text;
   color: transparent !important;
   -webkit-text-fill-color: transparent;
-}
-
-/* Effet au survol adapté pour le header */
-header .social-media a:hover {
-  transform: translateY(-5px) scale(1.1); /* Moins prononcé que l'original */
-}
-
-[data-theme="light"] .dropdown-nav a:hover {
-  filter: brightness(0.9);
 }
 
 [data-theme="light"] .menu-controls {
@@ -2291,29 +2239,29 @@ header .social-media a:hover {
 }
 
 /* Classes pour masquer/afficher le header au scroll */
-header:not(.page-intro-card, .ai-assistant-header).nav-hidden,
-.compact-header.nav-hidden {
+.compact-header.nav-hidden,
+header:not(.page-intro-card, .ai-assistant-header).nav-hidden {
   transform: translateY(-100%);
 } /* Cache le header en le déplaçant vers le haut */
 
 /* Style optionnel quand le header est visible après scroll */
-header:not(.page-intro-card, .ai-assistant-header).nav-scrolled,
-.compact-header.nav-scrolled {
+.compact-header.nav-scrolled,
+header:not(.page-intro-card, .ai-assistant-header).nav-scrolled {
   background: var(--header-bg);
   box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
 }
 
 /* Styles du header en thème clair */
-[data-theme="light"] header:not(.page-intro-card, .ai-assistant-header),
-[data-theme="light"] .compact-header {
+[data-theme="light"] .compact-header,
+[data-theme="light"] header:not(.page-intro-card, .ai-assistant-header) {
   border-bottom-color: transparent;
   border-image: linear-gradient(45deg, #5d5dff, #c822ff) 1;
   border-radius: 0;
   box-shadow: 0 4px 15px var(--shadow-color);
 }
 
-body.body-menu-open header:not(.page-intro-card, .ai-assistant-header),
-body.body-menu-open .compact-header {
+body.body-menu-open .compact-header,
+body.body-menu-open header:not(.page-intro-card, .ai-assistant-header) {
   background: var(--header-bg);
 }
 
@@ -2324,6 +2272,7 @@ body.body-menu-open .compact-header {
   justify-content: space-between;
   width: 100%;
 } /* Utilisé dans le header compact pour structurer */
+
 .compact-header #logo-video {
   height: 35px;
 } /* Logo légèrement plus petit dans le header compact */
@@ -2334,6 +2283,7 @@ body.body-menu-open .compact-header {
   display: flex;
   gap: 15px;
 } /* Côté gauche du header compact */
+
 .header-right {
   align-items: center;
   display: flex;
@@ -2343,6 +2293,7 @@ body.body-menu-open .compact-header {
 .compact-header .header-left .language-switch {
   order: 2;
 } /* Sélecteur de langue ensuite */
+
 .compact-header .header-left .page-title {
   color: var(--accent-color);
   font-family: var(--font-title);
@@ -2350,6 +2301,7 @@ body.body-menu-open .compact-header {
   margin: 0;
   order: 3;
 } /* Titre de la page en dernier */
+
 [data-theme="light"] .compact-header .header-left .page-title {
   color: var(--accent-color);
 } /* Assure la couleur en thème clair */
@@ -2437,8 +2389,8 @@ body.body-menu-open .compact-header {
   padding: 7px 10px;
 }
 
-.ai-assistant-project-source-actions button,
-.ai-assistant-project-row-action {
+.ai-assistant-project-row-action,
+.ai-assistant-project-source-actions button {
   background: rgb(121 230 255 / 12%);
   border: 1px solid rgb(121 230 255 / 22%);
   border-radius: 8px;
@@ -2725,10 +2677,6 @@ body.body-menu-open .compact-header {
   width: min(90%, 520px);
 }
 
-.dropdown-menu .social-media a:hover {
-  transform: translateY(-4px) scale(1.05);
-}
-
 /* =========================
    SOUS-MENU DÉROULANT
    ========================= */
@@ -2848,7 +2796,6 @@ h3.title-banner {
   background: var(--accent-color);
 }
 
-
 /* =========================
    HERO PAGE ACCUEIL
    ========================= */
@@ -2952,17 +2899,10 @@ h3.title-banner {
   width: 100%;
 }
 
-.home-page #footer {
-  margin-inline: 0;
-  max-width: 100%;
-  width: 100%;
-}
-
 .home-page main::before,
 .home-page main::after {
   content: none;
 }
-
 
 /* =========================
    SECTION RADAR DIGITAL
@@ -3350,26 +3290,6 @@ h1.main-title-animated .title-icon {
   padding-left: 0.15rem;
 }
 
-.page-about .about-text-box p,
-.page-about .about-text-box li {
-  background: none;
-  color: var(--text-color);
-}
-
-.page-about .about-text-box li {
-  padding-left: 24px;
-  position: relative;
-}
-
-.inspirations-hero .hero-badges li {
-  background: rgb(255 255 255 / 14%);
-  border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 12px;
-  color: #fff;
-  font-size: 0.85rem;
-  padding: 0.45rem 0.75rem;
-}
-
 /* Styles pour le titre h3 existant dans .project-card-overlay */
 .project-card-overlay h3 {
   background: linear-gradient(45deg, var(--accent-color), #c822ff);
@@ -3389,8 +3309,8 @@ h1.main-title-animated .title-icon {
   white-space: normal; /* Permet le retour à la ligne si nécessaire */
 }
 
-.agility-practice-block h3,
 .agility-table-title,
+.agility-practice-block h3,
 .agility-vision-block h3 {
   color: #ffd6a1;
   font-family: var(--font-title);
@@ -3467,8 +3387,7 @@ h1.main-title-animated .title-icon {
 } /* Correction: var(--accent-color) et non var (--accent-color) */
 
 [data-theme="light"] .skills-section .title-banner,
-[data-theme="light"] .skills-section .category-title,
-[data-theme="light"] .skills-section p {
+[data-theme="light"] .skills-section .category-title {
   background: linear-gradient(45deg, #5d5dff, #c822ff);
   background-clip: text;
   color: transparent !important;
@@ -3534,30 +3453,6 @@ h1.main-title-animated .title-icon {
   transform: translateY(20px);
   transition: all 0.5s ease 0.1s;
 } /* Titre dans l'overlay (animation) */
-
-.page-about .timeline-content p {
-  margin: 6px 0 0;
-}
-
-.page-about .ai-tool-item p {
-  grid-column: 1 / -1;
-}
-
-.page-about .about-ai-tools p {
-  color: var(--text-color);
-  font-size: 0.94rem;
-  line-height: 1.55;
-  margin: 0;
-}
-
-.page-about .process-body p {
-  margin: 0 0 8px;
-}
-
-/* Styles "À propos" en thème clair */
-[data-theme="light"] .about-text-box p {
-  color: var(--accent-color);
-} /* Couleur du texte en thème clair */
 
 /* État actif - Thème Sombre (et par défaut) */
 #explorer-project-list li.manual-active-project,
@@ -4325,8 +4220,8 @@ h1.main-title-animated .title-icon {
   line-height: 1.25;
 }
 
-.ai-assistant-project-row span,
-.ai-assistant-project-empty {
+.ai-assistant-project-empty,
+.ai-assistant-project-row span {
   color: rgb(246 247 255 / 92%);
   font-family: var(--font-body);
   font-size: 0.66rem;
@@ -6384,19 +6279,6 @@ body.body-menu-open main {
   padding: 20px;
 }
 
-.page-about .about-text-box {
-  background: linear-gradient(145deg, rgb(16 18 34 / 92%), rgb(22 26 44 / 86%));
-  border: 1px solid rgb(93 93 255 / 25%);
-  border-radius: 28px;
-  box-shadow: 0 30px 80px rgb(5 8 20 / 60%);
-  margin: 36px auto 40px;
-  max-width: 920px;
-  overflow: hidden;
-  padding: 70px;
-  position: relative;
-  text-align: justify;
-}
-
 .page-about .about-text-box::before {
   background: radial-gradient(circle, rgb(93 93 255 / 18%), transparent 65%);
   content: "";
@@ -6565,7 +6447,6 @@ body.body-menu-open main {
 .page-about .consent-floating {
   display: none;
 }
-
 
 .page-about .about-timeline {
   display: grid;
@@ -6849,12 +6730,6 @@ body.body-menu-open main {
   box-shadow: 0 10px 24px rgb(255 102 196 / 10%);
 }
 
-[data-theme="light"] .page-about .about-text-box {
-  background: #fff;
-  border-color: rgb(93 93 255 / 20%);
-  box-shadow: 0 22px 50px rgb(93 93 255 / 18%);
-}
-
 [data-theme="light"] .page-about .about-timeline::before {
   opacity: 0.5;
 }
@@ -6932,7 +6807,6 @@ body.body-menu-open main {
 
 [data-theme="light"] .link-schools-openclassrooms:hover,
 [data-theme="light"] .link-schools-studi:hover {
-  border-bottom-color: solid;
   color: #c822ff;
 }
 
@@ -6953,11 +6827,9 @@ body.body-menu-open main {
 .btn,
 .btn-back-home,
 .btn-view-project,
-.view-all-projects .btn,
-.project-links a:first-child,
 .contact-form button,
-.project-detail .project-links a:first-child,
-.project-links a {
+.project-links a,
+.view-all-projects .btn {
   background: linear-gradient(45deg, var(--accent-color), rgb(0 0 0 / 20%));
   border: none;
   border-radius: 5%;
@@ -7026,10 +6898,8 @@ body.body-menu-open main {
 .btn:hover,
 .btn-back-home:hover,
 .btn-view-project:hover,
-.view-all-projects .btn:hover,
-.project-links a:first-child:hover,
 .contact-form button:hover,
-.project-detail .project-links a:first-child:hover {
+.view-all-projects .btn:hover {
   background: linear-gradient(
     45deg,
     #4a4aff,
@@ -7046,15 +6916,20 @@ body.body-menu-open main {
 } /* Bouton retour en premier */
 
 /* Effet stylisé sur les boutons des projets */
-.project-links a,
-.project-detail .project-links a {
+.project-links a {
   background: linear-gradient(135deg, var(--accent-color), #c822ff);
   border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 999px;
+  border-radius: 5%;
   box-shadow: 0 8px 22px rgb(93 93 255 / 28%);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
   isolation: isolate;
+  min-width: 120px;
   overflow: hidden;
+  padding: 10px 20px;
   position: relative;
+  text-decoration: none;
   z-index: 0;
 }
 
@@ -7074,15 +6949,6 @@ body.body-menu-open main {
   transition: left 0.6s ease;
   width: 100%;
   z-index: -1;
-}
-
-.project-links a:hover,
-.project-detail .project-links a:hover {
-  background: linear-gradient(135deg, #4a4aff, #c822ff);
-
-  /* Effet survol commun pour les liens de projet (y compris GitHub) */
-  box-shadow: 0 5px 15px rgb(0 0 0 / 20%);
-  transform: translateY(-3px);
 }
 
 .project-links a:hover::before,
@@ -7110,6 +6976,7 @@ body.body-menu-open main {
   transition: left 0.5s ease;
   width: 100%;
 } /* Effet "shine" au survol */
+
 .contact-form button:hover::before {
   left: 100%;
 }
@@ -7368,11 +7235,6 @@ body.body-menu-open main {
   padding: 0.8rem 1rem 1.2rem;
 }
 
-.inspirations-subnav a:hover {
-  border-color: #0288d1;
-  color: #0288d1;
-}
-
 .inspirations-feed {
   margin: 0 auto 3.5rem;
   max-width: 1200px;
@@ -7576,10 +7438,6 @@ body.body-menu-open main {
 
 .detail-hero-content .detail-links {
   margin-top: auto;
-}
-
-.detail-links a:hover {
-  text-decoration: underline;
 }
 
 .detail-eyebrow .flag-emoji {
@@ -8094,7 +7952,6 @@ body.body-menu-open main {
 .projects-filter-chips {
   display: flex;
   gap: 8px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
   -ms-overflow-style: none;
   overflow-x: auto;
@@ -8233,6 +8090,7 @@ body.body-menu-open main {
   overflow: hidden;
   position: relative;
 } /* Conteneur */
+
 .parallax-image {
   object-fit: cover;
   height: 250%;
@@ -8311,16 +8169,6 @@ body.body-menu-open main {
   margin-top: auto;
 }
 
-.project-links a {
-  border-radius: 5%;
-  color: white;
-  font-size: 1.2rem;
-  font-weight: 600;
-  min-width: 120px;
-  padding: 10px 20px;
-  text-decoration: none;
-}
-
 #projects .title-banner {
   background-clip: text;
   background-image: linear-gradient(45deg, #5d5dff, #c822ff);
@@ -8333,175 +8181,18 @@ body.body-menu-open main {
 .project-detail h3,
 .project-detail h4,
 .project-detail p,
-.project-detail li,
-.project-detail .project-links a:not(.btn-live, .btn-github, .btn-view-code) {
+.project-detail li {
   background-clip: text;
   background-image: linear-gradient(45deg, #5d5dff, #c822ff);
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
-.ia-page .project-list li {
-  margin-bottom: 0.4rem;
-  padding-left: 0;
-}
-
-.page-about .process-body h3 {
-  background: linear-gradient(45deg, var(--accent-color), #c822ff);
-  background-clip: text;
-  color: transparent;
-  display: inline-block;
-  margin: 0 0 6px;
-  -webkit-text-fill-color: transparent;
-}
-
-.page-about .about-ai-tools h3 {
-  background: linear-gradient(45deg, #79e6ff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  display: inline-block;
-  font-size: 1.55rem;
-  margin: 0 0 12px;
-  -webkit-text-fill-color: transparent;
-}
-
-.ia-page .hero h1 {
-  background: linear-gradient(45deg, var(--accent-color), #c822ff);
-  background-clip: text;
-  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-optical-sizing: auto;
-  font-size: 1.75rem;
-  font-variation-settings: "wdth" 100;
-  margin-bottom: 10px;
-  -webkit-text-fill-color: transparent;
-}
-
-.ia-page .code-box li {
-  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  margin-bottom: 0.6rem;
-  padding-left: 0;
-}
-
-.page-about .skill-group h3 {
-  background: none;
-  color: #79e6ff;
-  margin-top: 0;
-  -webkit-text-fill-color: currentcolor;
-}
-
-.ia-page section h2 {
-  color: var(--text-color);
-  font-family: var(--font-title);
-  font-size: 1.4rem;
-  margin-bottom: 25px;
-}
-
-.dropdown-nav a h2 {
-  font-size: inherit;
-  margin: 0;
-}
-
-[data-theme="light"] .article-body h2 {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-.page-about .about-text-box h2 {
-  margin-top: clamp(3.6rem, 6vw, 5.2rem);
-}
-
-/* Titres et paragraphes dans la section texte */
-.intro-text .text-content p,
-.intro-text .text-content h1 {
-  background: linear-gradient(90deg,
-    #4fd1ff 0%,    /* IA - Cyan */
-    #7c5cff 16%,   /* RAG - Violet */
-    #30d158 32%,   /* Observabilité - Vert */
-    #ffb547 48%,   /* Agents - Orange */
-    #ff5f6d 64%,   /* Analytics - Rose */
-    #b16cff 100%   /* Gouvernance - Violet */
-  );
-  background-clip: text;
-  color: transparent;
-  text-decoration: none;
-  -webkit-text-fill-color: transparent;
-  transition: transform 0.3s;
-}
-
-.page-about .timeline-content h3 {
-  background: none;
-  color: #ff8c42;
-  margin: 0;
-  -webkit-text-fill-color: currentcolor;
-}
-
-[data-theme="light"] .project-preview-overlay h3 {
-  color: var(--accent-color);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 10%);
-}
-
-[data-theme="light"] .project-info h3 {
-  color: var(--accent-color);
-  font-size: 1.5rem;
-  margin: 0 0 15px;
-}
-
-[data-theme="light"] .page-about .about-text-box h1,
-[data-theme="light"] .page-about .about-text-box h2,
-[data-theme="light"] .page-about .about-text-box h3,
-[data-theme="light"] .page-about .about-text-box p,
-[data-theme="light"] .page-about .about-text-box li {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent;
-}
-
-#explorer-project-list li {
-  border-radius: 6px;
-  color: var(--accent-color); /* Couleur d'accentuation */
-  cursor: pointer;
-  margin-bottom: 8px;
-  padding: 12px 15px;
-  transition: background-color 0.3s ease, color 0.3s ease,
-    border-left-color 0.3s ease, transform 0.2s ease;
-
-  /* border-left: 4px solid var(--border-color-subtle); */
-
- /* Bordure gauche pour le style */
-}
-
-#explorer-project-list li:hover {
-  background-color: var(--accent-color-lighter);
-  color: var(--accent-color);
-  transform: translateX(3px);
-}
-
-/* Thème Clair pour la liste des projets */
-[data-theme="light"] #explorer-project-list li {
-  border-left-color: var(
-    --border-color-subtle
-  ); /* Utilise la variable du thème clair */
-
-  color: var(--accent-color); /* Couleur d'accentuation du thème clair */
-}
-
-[data-theme="light"] .page-about .timeline-org,
-[data-theme="light"] .page-about .skill-group h3 {
+[data-theme="light"] .page-about .timeline-org {
   background: linear-gradient(90deg, #7f5bf4, #d654a4);
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
-
-.project-detail .project-tech span {
-  align-items: center;
-  background: transparent;
-  color: #5d5dff;
-  display: inline-flex;
-  -webkit-text-fill-color: initial;
 }
 
 /* Grille d'aperçu des projets (page d'accueil) */
@@ -8523,14 +8214,17 @@ body.body-menu-open main {
   position: relative;
   transition: all 0.5s ease;
 } /* Conteneur avec image */
+
 .project-preview:hover {
   box-shadow: 0 20px 40px rgb(93 93 255 / 40%);
   transform: translateY(-10px);
 } /* Effet survol conteneur */
+
 .project-preview:hover img {
   filter: brightness(0.7) blur(2px);
   transform: scale(1.1);
 } /* Effet survol image (zoom, assombrissement, flou) */
+
 .project-preview-overlay {
   align-items: center;
   background: linear-gradient(
@@ -8554,11 +8248,6 @@ body.body-menu-open main {
   transform: translateY(100%);
   transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-
-.project-preview:hover .project-preview-overlay h3 {
-  opacity: 1;
-  transform: translateY(0);
-} /* Animation titre au survol */
 
 .project-preview .btn-view-project {
   font-size: 0.9rem; /* Réduits la taille de la police */
@@ -8602,6 +8291,7 @@ body.body-menu-open main {
   filter: saturate(1.2) contrast(1.1);
   transform: scale(1.08);
 } /* Effet zoom sur image */
+
 .project-hero::before {
   background: linear-gradient(135deg, rgb(93 93 255 / 18%), rgb(200 34 255 / 18%));
   content: "";
@@ -8648,6 +8338,7 @@ body.body-menu-open main {
   margin-bottom: 40px;
   padding: 30px;
 } /* Conteneur du contenu du projet */
+
 .project-content p {
   /* Taille du texte */
   background: linear-gradient(45deg, var(--accent-color), #c822ff);
@@ -8659,6 +8350,7 @@ body.body-menu-open main {
   margin-top: 50px;
   text-align: center;
 } /* Paragraphes */
+
 .project-content h4 {
   background: linear-gradient(45deg, var(--accent-color), #c822ff);
   background-clip: text;
@@ -8680,76 +8372,16 @@ body.body-menu-open main {
   -webkit-text-fill-color: transparent;
 }
 
-.project-detail .project-links a {
-  /* Style des liens */
-  background: none;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
-  color: white;
-  font-size: 1.1rem;
-  min-width: 150px;
-  padding: 8px 25px;
-  -webkit-text-fill-color: initial;
-}
-
 .project-detail .project-tech {
   justify-content: center;
   margin: 20px 0;
 } /* Technologies centrées */
+
 .project-detail .project-links {
   flex-direction: column;
   justify-content: center;
   margin: 25px 0;
 } /* Liens centrés */
-
-.project-detail .project-links a.btn-back-projects {
-  background: #4a4aff !important;
-  background-image: none !important;
-  border: 1px solid rgb(74 74 255 / 60%);
-  border-radius: 999px !important;
-  color: #fff !important;
-  position: relative;
-  -webkit-text-fill-color: #fff !important;
-}
-
-.project-detail .project-links a.btn-back-projects:hover {
-  background: #5757ff;
-  background-image: none;
-  box-shadow: 0 0 26px 4px rgb(74 74 255 / 65%), 0 8px 18px rgb(0 0 0 / 25%);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  transform: translateY(-2px);
-}
-
-.project-detail .project-links a.btn-live {
-  background: linear-gradient(45deg, #4a4aff, #20e3b2);
-  color: white;
-  position: relative;
-}
-
-.project-detail .project-links a.btn-live:hover {
-  background: linear-gradient(45deg, #4a4aff, #20e3b2);
-  box-shadow: 0 0 26px 4px rgb(32 227 178 / 45%), 0 10px 24px rgb(93 93 255 / 35%);
-  transform: translateY(-2px);
-}
-
-.project-detail .project-links a.btn-github,
-.project-detail .project-links a.btn-view-code {
-  background: linear-gradient(135deg, rgb(20 20 35 / 90%), rgb(60 60 90 / 90%));
-  background-image: linear-gradient(135deg, rgb(20 20 35 / 90%), rgb(60 60 90 / 90%));
-  border: 1px solid rgb(93 93 255 / 35%);
-  color: #f3f0ff;
-  -webkit-text-fill-color: #f3f0ff;
-}
-
-.project-detail .project-links a.btn-github:hover,
-.project-detail .project-links a.btn-view-code:hover {
-  background: linear-gradient(135deg, rgb(15 15 26 / 95%), rgb(45 45 70 / 95%));
-  background-image: linear-gradient(135deg, rgb(15 15 26 / 95%), rgb(45 45 70 / 95%));
-  box-shadow: 0 10px 22px rgb(0 0 0 / 45%);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  transform: translateY(-2px);
-}
 
 /* Navigation entre projets (Précédent/Suivant) */
 .project-navigation {
@@ -8819,15 +8451,18 @@ body.body-menu-open main {
   overflow: visible;
   padding: 0;
 } /* Conteneur galerie */
+
 .project-gallery:hover {
   box-shadow: none;
 } /* Effet survol galerie */
+
 .gallery-grid {
   display: grid;
   gap: 24px;
   grid-template-columns: 1fr;
   margin-top: 25px;
 } /* Grille responsive */
+
 .gallery-item {
   align-items: center; /* Centrage vertical */
   background: transparent;
@@ -8908,23 +8543,6 @@ body.body-menu-open main {
   box-shadow: 0 8px 20px var(--shadow-color);
 }
 
-[data-theme="light"] .project-info p {
-  color: var(--accent-color);
-}
-
-/* Applique le dégradé aux textes de l'intro dans le thème clair */
-[data-theme="light"] .intro-text .text-content p,
-[data-theme="light"] .intro-text .text-content h2 {
-  background: linear-gradient(45deg, var(--accent-color), #5d5dff);
-}
-
-[data-theme="light"] .project-tech span {
-  background: rgb(93 93 255 / 20%);
-  border-color: rgb(93 93 255 / 30%);
-  box-shadow: 0 2px 5px rgb(93 93 255 / 10%);
-  color: var(--accent-color);
-}
-
 [data-theme="light"] .project-preview {
   box-shadow: 0 10px 30px var(--shadow-color);
 }
@@ -8948,10 +8566,6 @@ body.body-menu-open main {
   box-shadow: 0 8px 25px var(--shadow-color);
 }
 
-[data-theme="light"] .project-content p {
-  color: var(--accent-color);
-}
-
 .ai-assistant-settings-section h4 {
   color: rgb(246 247 255 / 92%);
   font-family: var(--font-body);
@@ -8973,20 +8587,6 @@ body.body-menu-open main {
 [data-theme="light"] .gallery-item:hover {
   border: none;
   box-shadow: none;
-}
-
-[data-theme="light"] .project-navigation a {
-  background-color: var(--card-bg);
-  border-color: rgb(93 93 255 / 30%);
-  box-shadow: 0 4px 10px var(--shadow-color);
-  color: #5d5dff;
-}
-
-[data-theme="light"] .project-navigation a:hover {
-  background-color: #f0f4ff;
-  border-color: var(--accent-color);
-  box-shadow: 0 6px 15px rgb(93 93 255 / 20%);
-  color: #5d5dff;
 }
 
 /* MODIFIÉ: Cible les nouvelles classes */
@@ -9123,10 +8723,6 @@ body.body-menu-open main {
   box-shadow: 0 8px 15px rgb(93 93 255 / 20%);
 }
 
-[data-theme="light"] .skill p {
-  color: var(--accent-color);
-}
-
 /* Ligne héro : badge d'accroche + colonne étoile */
 
 /* Étoile interactive pour les compétences */
@@ -9177,11 +8773,17 @@ body.body-menu-open main {
 }
 
 .skills-constellation-hands use:nth-child(2) { animation-delay: 0.6s; }
+
 .skills-constellation-hands use:nth-child(3) { animation-delay: 1.2s; }
+
 .skills-constellation-hands use:nth-child(4) { animation-delay: 1.8s; }
+
 .skills-constellation-hands use:nth-child(5) { animation-delay: 2.4s; }
+
 .skills-constellation-hands use:nth-child(6) { animation-delay: 3s; }
+
 .skills-constellation-hands use:nth-child(7) { animation-delay: 3.6s; }
+
 .skills-constellation-hands use:nth-child(8) { animation-delay: 4.2s; }
 
 @keyframes skills-constellation-twinkle {
@@ -9294,7 +8896,7 @@ body.body-menu-open main {
 .skills-branch:focus-visible .skills-dot,
 .skills-branch.active .skills-dot {
   fill: #fff;
-  r: 14;
+  r: 14px;
 }
 
 .skills-branch:hover .skills-branch-label,
@@ -9352,6 +8954,7 @@ body.body-menu-open main {
   top: 19%;
   transform: translate(-50%, 0) scale(0.85);
 }
+
 .skill-drawer[data-drawer="frontend"].open { transform: translate(-50%, 0) scale(1); }
 
 .skill-drawer[data-drawer="backend"] {
@@ -9359,6 +8962,7 @@ body.body-menu-open main {
   top: 30%;
   transform: translate(-100%, 0) scale(0.85);
 }
+
 .skill-drawer[data-drawer="backend"].open { transform: translate(-100%, 0) scale(1); }
 
 .skill-drawer[data-drawer="databases"] {
@@ -9366,6 +8970,7 @@ body.body-menu-open main {
   top: 50%;
   transform: translate(-100%, -50%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="databases"].open { transform: translate(-100%, -50%) scale(1); }
 
 .skill-drawer[data-drawer="design"] {
@@ -9373,6 +8978,7 @@ body.body-menu-open main {
   top: 70%;
   transform: translate(-100%, -100%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="design"].open { transform: translate(-100%, -100%) scale(1); }
 
 .skill-drawer[data-drawer="pm-agile"] {
@@ -9380,6 +8986,7 @@ body.body-menu-open main {
   top: 81%;
   transform: translate(-50%, -100%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="pm-agile"].open { transform: translate(-50%, -100%) scale(1); }
 
 .skill-drawer[data-drawer="tools"] {
@@ -9387,6 +8994,7 @@ body.body-menu-open main {
   top: 70%;
   transform: translate(0, -100%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="tools"].open { transform: translate(0, -100%) scale(1); }
 
 .skill-drawer[data-drawer="environnement"] {
@@ -9394,6 +9002,7 @@ body.body-menu-open main {
   top: 50%;
   transform: translate(0, -50%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="environnement"].open { transform: translate(0, -50%) scale(1); }
 
 .skill-drawer[data-drawer="ai"] {
@@ -9401,6 +9010,7 @@ body.body-menu-open main {
   top: 27%;
   transform: translate(0, -100%) scale(0.85);
 }
+
 .skill-drawer[data-drawer="ai"].open { transform: translate(0, -100%) scale(1); }
 
 /* Pastille blanche : lisible dans les deux thèmes pour tous les logos */
@@ -9455,11 +9065,13 @@ body.body-menu-open main {
   box-shadow: 0 15px 40px rgb(93 93 255 / 30%);
   transform: translateY(-5px);
 } /* Effet survol */
+
 .contact-form form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 } /* Structure interne formulaire */
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -9498,7 +9110,6 @@ body.body-menu-open main {
   margin-bottom: 0;
 }
 
-
 /* Carte Google Maps */
 .contact-map {
   margin-bottom: 60px;
@@ -9519,10 +9130,6 @@ body.body-menu-open main {
   box-shadow: 0 15px 30px rgb(93 93 255 / 20%);
   transform: translateY(-5px);
 } /* Effet survol */
-.contact-email a:hover {
-  border-bottom-style: solid;
-  color: var(--accent-color);
-} /* Effet survol lien */
 
 /* Effet d'agrandissement au survol */
 #logo-video-dropdown:hover {
@@ -9535,10 +9142,6 @@ body.body-menu-open main {
   background: linear-gradient(180deg, rgb(255 246 250 / 96%), rgb(255 239 246 / 96%));
   border-top-color: var(--accent-color);
   box-shadow: 0 10px 30px var(--shadow-color);
-}
-
-[data-theme="light"] .contact-form label {
-  color: var(--accent-color);
 }
 
 .ai-assistant-form input::placeholder,
@@ -9561,6 +9164,7 @@ body.body-menu-open main {
 [data-theme="light"] .map {
   filter: grayscale(20%) contrast(90%);
 } /* Léger filtre sur la carte */
+
 [data-theme="light"] .contact-email {
   background: var(--card-bg);
   border-left: 5px solid var(--accent-color);
@@ -9571,55 +9175,10 @@ body.body-menu-open main {
   transition: all 0.3s ease; /* Ombre, bordure gauche, texte, transition */
 }
 
-[data-theme="light"] .contact-email span {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
 [data-theme="light"] .contact-email:hover {
   box-shadow: 0 15px 30px rgb(93 93 255 / 20%);
   transform: translateY(-5px);
 } /* Effet survol */
-[data-theme="light"] .contact-email a {
-  border-bottom: 2px dotted #5d5dff;
-  color: #5d5dff;
-  font-weight: bold;
-  padding-bottom: 2px;
-  text-decoration: none;
-  transition: all 0.3s ease;
-} /* Lien email */
-[data-theme="light"] .contact-email a:hover {
-  border-bottom-style: solid;
-  color: #5d5dff;
-} /* Effet survol lien */
-[data-theme="light"] .social-media a {
-  background: var(--card-bg);
-  box-shadow: 0 8px 20px var(--shadow-color);
-}
-
-/* Thème clair pour le FOOTER */
-[data-theme="light"] #footer {
-  background-color: var(--background-color) !important;
-  background-image: none !important;
-  border-top-color: var(--accent-color);
-}
-
-/* Décaler le footer lors du menu ouvert */
-body.body-menu-open #footer {
-  transition: padding-left 0.4s ease;
-}
-
-:root:not([data-theme="light"]) #footer {
-  background: var(--deep-black) !important;
-  background-image: none !important;
-}
-
-:root:not([data-theme="light"]) .blog-articles-page #footer {
-  background: var(--deep-black) !important;
-  background-image: none !important;
-}
 
 #footer .footer-container {
   display: grid;
@@ -9645,32 +9204,8 @@ body.body-menu-open #footer {
   width: 100%;
 }
 
-
 #footer .footer-section.footer-about {
   max-width: 100%;
-}
-
-#footer .footer-section h3 {
-  color: var(--accent-color);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  margin: 0 0 10px;
-  text-transform: uppercase;
-}
-
-#footer p {
-  color: #8a8a9e;
-  font-size: 0.9rem;
-  margin-right: auto;
-  text-align: center;
-}
-
-#footer .footer-section p {
-  color: #b0b0c3;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  margin: 0;
 }
 
 .ai-assistant-panel.is-density-compact .assistant-markdown ul,
@@ -9686,45 +9221,6 @@ body.body-menu-open #footer {
   padding: 0;
 }
 
-#footer .footer-section li {
-  font-size: 0.9rem;
-  margin-bottom: 0.7rem;
-}
-
-[data-theme="light"] #explorer-project-list li:hover {
-  background-color: var(
-    --accent-color-lighter
-  ); /* Utilise la variable du thème clair */
-
-  color: var(--accent-color);
-}
-
-#footer .footer-section a {
-  color: #b0b0c3;
-  display: inline-block;
-  font-size: 0.85rem;
-  padding-left: 0;
-  text-decoration: none;
-  transition: color 0.3s ease, padding-left 0.3s ease;
-}
-
-#footer .footer-social a {
-  align-items: center;
-  background: rgb(200 34 255 / 10%);
-  border-radius: 50%;
-  display: flex;
-  height: 40px;
-  justify-content: center;
-  padding: 0 !important;
-  transition: all 0.3s ease;
-  width: 40px;
-}
-
-#footer .footer-section a:hover {
-  color: var(--accent-color);
-  padding-left: 5px;
-}
-
 #footer .footer-social {
   align-items: center;
   display: inline-flex;
@@ -9732,12 +9228,6 @@ body.body-menu-open #footer {
   justify-content: left;
   margin-top: 0.5rem;
   width: 100%;
-}
-
-#footer .footer-social a:hover {
-  background: rgb(200 34 255 / 25%);
-  padding-left: 0 !important;
-  transform: translateY(-3px);
 }
 
   .dropdown-menu .social-media img {
@@ -9837,12 +9327,6 @@ body.body-menu-open #footer {
   text-align: center;
 }
 
-#footer .footer-bottom p {
-  color: #8a8a9e;
-  font-size: 0.9rem;
-  margin: 0;
-}
-
 #footer .footer-bottom .admin-export-link {
   color: rgb(93 93 255 / 65%);
   display: inline-block;
@@ -9868,40 +9352,6 @@ body.body-menu-open #footer {
   color: var(--accent-color);
 }
 
-[data-theme="light"] #footer .footer-section h3 {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] #footer .footer-section p,
-[data-theme="light"] #footer .footer-section a {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] #footer .footer-social a {
-  background: rgb(200 34 255 / 8%);
-}
-
-[data-theme="light"] #footer .footer-section a:hover {
-  filter: brightness(0.9);
-}
-
-[data-theme="light"] #footer .footer-bottom p {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] #footer .footer-social a:hover {
-  background: rgb(200 34 255 / 15%);
-}
-
 [data-theme="light"] #footer .footer-social a:hover img {
   filter: brightness(0.4);
 }
@@ -9923,41 +9373,6 @@ body.body-menu-open #footer {
   }
 }
 
-/* Responsive: Mobile */
-@media (width <= 768px) {
-  #footer {
-    padding: 50px 20px 24px;
-  }
-
-  #footer .footer-container {
-    display: grid;
-    gap: 30px;
-    grid-template-columns: 1fr;
-    margin-bottom: 30px;
-    padding: 10px 10px 12px;
-  }
-
-  #footer .footer-section {
-    gap: 0.8rem;
-  }
-
-  #footer .footer-section h3 {
-    font-size: 0.85rem;
-    margin: 0 0 6px;
-  }
-
-
-  #footer .footer-social {
-    justify-content: flex-start;
-    margin-top: 0;
-  }
-
-  /* Empêcher le décalage du footer en mobile */
-  body.body-menu-open #footer {
-    padding-left: 20px;
-  }
-}
-
 /* =========================
    UTILITAIRES & EFFETS
    ========================= */
@@ -9967,652 +9382,13 @@ body.body-menu-open #footer {
   opacity: 0;
   transition: all 0.8s ease;
 } /* Caché par défaut */
+
 [data-aos].aos-animate {
   opacity: 1;
 } /* Visible quand animé */
 
-/* =========================
-   RESPONSIVE (Adaptation écrans)
-   ========================= */
-
-@media (width >= 1400px) {
-  /* Grands écrans */
-  .project-detail {
-    padding: 50px 80px 0;
-  }
-
-  .gallery-item {
-    height: 180px; /* Hauteur plus grande sur grands écrans */
-  }
-
-  .profile-photo {
-    object-fit: contain;
-    border: 1px solid var(--border-color);
-    border-radius: 0;
-    box-shadow: 0 5px 100px #5d5dff;
-    height: 320px;
-    width: 300px;
-  }
-}
-
-@media (width <= 1200px) {
-  /* Tablettes larges et ordinateurs moyens */
-  .dropdown-menu {
-    padding: 30px 76px 35px 40px;
-    width: 100vw;
-  }
-
-  .intro-text .animated-paragraph {
-    font-size: 1.05rem; /* Ajuster la taille de la police pour les tablettes */
-  }
-}
-
-/* Tablettes et petits ordinateurs */
-@media (width <= 992px) {
-  header:not(.page-intro-card, .ai-assistant-header) {
-    min-height: 68px;
-    padding: 0;
-  }
-
-  header.site-header {
-    gap: 0;
-    height: 106px;
-    justify-content: flex-start;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .header-social-strip {
-    flex-basis: 30px;
-    gap: 12px;
-    height: 30px;
-    justify-content: flex-end;
-    min-height: 0;
-    padding: 0 14px;
-  }
-
-  .header-logo {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-  }
-
-  .header-portfolio-avatar {
-    right: 14px;
-    top: calc(var(--site-header-social-height, 30px) + 8px);
-  }
-
-  .dropdown-close {
-    right: 26px;
-    top: 30px;
-  }
-
-  .header-social-links {
-    gap: 10px;
-  }
-
-  .header-social-link {
-    height: 26px;
-    width: 26px;
-  }
-
-  .header-social-icon {
-    height: 16px;
-    width: 16px;
-  }
-
-  .header-social-strip .menu-controls {
-    gap: 10px;
-  }
-
-  .header-social-strip .lang-button,
-  .header-social-strip #theme-switch {
-    height: 26px;
-    width: 26px;
-  }
-
-  .header-social-strip .lang-button img,
-  .header-social-strip #theme-switch svg {
-    height: 20px;
-    width: 20px;
-  }
-
-  .compact-header {
-    height: 64px;
-    padding: 0 18px;
-  }
-
-  section#skills,
-  #skills {
-    margin-top: 50px;
-    scroll-margin-top: 100px;
-  }
-
-  section#contact,
-  #contact {
-    margin-top: 0;
-    scroll-margin-top: 100px;
-  }
-
-  .dropdown-menu {
-    background-color: #1e1f2f;
-    padding: 26px 28px 35px;
-    width: 100vw;
-  }
-
-  .intro-text {
-    padding: 0 25px;
-  }
-
-  .home-page .intro-text .hero-media {
-    margin-top: 0;
-    min-height: clamp(320px, 56vw, 520px);
-    width: 100vw;
-  }
-
-  .intro-text .animated-paragraph {
-    font-size: 1rem; /* Ajuster la taille de la police pour les tablettes */
-  }
-
-  .intro-text .profile-photo-container {
-    height: 450px;
-    max-width: 100%;
-    width: 375px;
-  }
-
-  .page-about .page-intro-card {
-    max-width: 820px;
-    padding: 26px 24px;
-    width: calc(100% - 32px);
-  }
-
-  .page-about .page-intro-card .page-intro-title {
-    font-size: clamp(2.1rem, 6vw, 3rem);
-  }
-
-  .page-about .page-intro-card .page-intro-lead {
-    font-size: 1.02rem;
-    line-height: 1.65;
-    max-width: 680px;
-  }
-
-  .intro-text .profile-photo {
-    height: 350px;
-    width: 500px;
-  }
-
-  .about-text-box {
-    margin: 50px;
-    padding: 0;
-  }
-
-  .projects-grid {
-    display: grid;
-    gap: 28px;
-    margin: 0 auto;
-    max-width: 100%;
-  }
-}
-
-@media (width <= 576px) {
-  /* Mobiles */
-
-  /* Bloquer le scroll du body quand le menu est ouvert */
-  body.body-menu-open {
-    overflow: hidden; /* ✅ Empêche le scroll de la page */
-    position: fixed; /* ✅ Fixe la position du body */
-    width: 100%; /* ✅ Maintient la largeur */
-  }
-
-  .page-about main {
-    padding: 40px 0 80px;
-  }
-
-  /* Empêcher le décalage du main en mobile */
-  body.body-menu-open main {
-    opacity: 0.2;
-    padding-left: 0 !important; /* ✅ Annule le décalage */
-  }
-
-  /* Empêcher le décalage du footer en mobile */
-  body.body-menu-open #footer {
-    padding-left: 20px !important; /* ✅ Garde le padding normal */
-  }
-
-  /* Faire que le menu passe au-dessus avec un overlay plus visible */
-  .menu-overlay.active {
-    background-color: rgb(35 36 54); /* ✅ Overlay sombre visible */
-    pointer-events: auto; /* ✅ Permet de fermer en cliquant sur l'overlay */
-  }
-
-  /* Ajuster la largeur du menu pour mobile */
-  .dropdown-menu {
-    height: calc(100vh - var(--site-header-height, 104px)); /* Hauteur restante */
-    overflow-y: auto; /* ✅ Scroll interne au menu */
-    padding: 22px 18px 32px; /* Padding réduit */
-    position: fixed; /* ✅ Menu fixe */
-    scrollbar-color: rgb(93 93 255 / 65%) transparent;
-    scrollbar-width: thin;
-    top: var(--site-header-height, 104px); /* Positionné sous le header compact */
-    width: 100%; /* ✅ Plus large que les 30% actuels pour une meilleure UX */
-    z-index: 2000; /* ✅ S'assure qu'il passe au-dessus */
-  }
-
-  .dropdown-menu::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .dropdown-menu::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .dropdown-menu::-webkit-scrollbar-thumb {
-    background-color: rgb(93 93 255 / 55%);
-    border-radius: 999px;
-  }
-
-  body {
-    padding-top: 72px;
-  } /* Ajuster le padding du body pour le header compact */
-
-
-  section#contact,
-  #contact {
-    margin-top: 0;
-    padding: 20px;
-    scroll-margin-top: 100px;
-  }
-
-  #loader-video {
-    height: min(300px, 75vw);
-    width: min(300px, 75vw);
-  }
-
-  .page-about #loader-video {
-    height: min(420px, 85vw);
-    width: min(420px, 85vw);
-  }
-
-  /* Ajuster le Header Compact pour Mobile */
-  header:not(.page-intro-card, .ai-assistant-header) {
-    height: 80px;
-    padding: 0;
-  } /* Header compact */
-
-  header.site-header {
-    height: 94px;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .header-logo {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-  }
-
-  header:not(.page-intro-card, .ai-assistant-header) h1 {
-    font-size: 1rem;
-    margin: 0 10px;
-  } /* Titre plus petit */
-
-  .header-logo img {
-    border-radius: 50%;
-    height: 38px;
-    margin: 0 0 13px 8px;
-    width: auto;
-  }
-
-  .header-portfolio-avatar,
-  .header-portfolio-avatar img {
-    height: 38px;
-    width: 38px;
-  }
-
-  .header-portfolio-avatar {
-    right: 8px;
-    top: calc(var(--site-header-social-height, 30px) + 7px);
-  }
-
-  .dropdown-close {
-    right: 18px;
-    top: 36px
-  }
-
-  .hamburger {
-    font-size: 1rem;
-  } /* Taille de l'icône */
-
-  /* Ajuster le Header Compact pour Mobile */
-  .compact-header {
-    height: 64px;
-    padding: 0 16px;
-  } /* Header compact */
-  .compact-header .header-left {
-    gap: 8px;
-  } /* Espacement entre logo et titre */
-  .compact-header .page-title {
-    font-size: 1rem;
-  } /* Titre plus petit */
-  .compact-header #logo-video {
-    height: 30px;
-  } /* Logo plus petit */
-  .compact-header .language-switch img {
-    height: 32px;
-    width: 32px;
-  } /* Icône langue plus petite */
-  .menu-toggle {
-    font-size: 1.8rem;
-    padding: 8px;
-  } /* Bouton menu plus petit */
-  .theme-toggle button {
-    height: 35px;
-    width: 35px;
-  } /* Bouton thème plus petit */
-  .theme-toggle button svg {
-    height: 18px;
-    width: 18px;
-  }
-
-  /* Ajuste le titre bannière pour mobile */
-  .title-banner {
-    font-size: 1.9rem; /* Réduire la taille de la police (ajustez si besoin) */
-    padding: 15px; /* Réduire le padding */
-  }
-
-  h3.title-banner {
-    font-size: 1.7rem; /* Réduire la taille de la police */
-    margin-bottom: 50px; /* Réduire la marge inférieure */
-  }
-
-  .intro-text {
-    margin: 0;
-    padding: 0;
-  }
-
-  .home-page .intro-text .hero-media {
-    aspect-ratio: 1920 / 1082;
-    height: auto;
-    margin-top: 0;
-    min-height: 420px;
-    width: 100%;
-  }
-
-  .home-page .intro-text .hero-media::before {
-    inset: -24px 0;
-  }
-
-  .home-page main::before,
-  .home-page main::after {
-    display: none;
-  }
-
-  /* Taille de la photo de profil sur mobile */
-  .intro-text .content-wrapper {
-    flex-direction: column;
-    gap: 30px;
-    max-width: 100%;
-    padding: 16px;
-    width: 100%;
-  }
-
-  .home-page .intro-text .content-wrapper {
-    align-items: center;
-    gap: 12px;
-    justify-content: center;
-    padding: clamp(42px, 9vh, 72px) 16px 10px;
-  }
-
-  .home-page .intro-text .text-content {
-    align-items: center;
-    gap: 10px;
-    text-align: center;
-    width: 100%;
-  }
-
-  .intro-text .animated-title {
-    font-size: 3rem; /* Réduire la taille de la police */
-    padding: 12px;
-  }
-
-  .home-page .intro-text .job-title,
-  .home-page .intro-text .animated-title {
-    text-align: center;
-    width: 100%;
-  }
-
-  .intro-text .animated-paragraph {
-    font-size: 1rem; /* Réduire la taille de la police */
-    margin-bottom: 10px;
-    padding: 10px;
-  }
-
-  /* .intro-text .profile-photo-container { */
-
-  /* width: 375px; /* Largeur maximale réduite */
-
-  /* height: 400px; /* Hauteur maximale réduite */
-
-  /* margin: 0 auto;} /* Centrage horizontal */
-
-  .intro-text .profile-photo-container {
-    height: auto;
-    margin: 0 auto;
-    width: min(95vw, 360px);
-  }
-
-  .intro-text .profile-photo {
-    height: auto;
-    max-height: 360px;
-    width: 100%;
-  }
-
-  .intro-text .btn-explore {
-    font-size: 1.2rem; /* Réduire la taille de la police */
-    margin: 20px; /* Marge supérieure réduite */
-    padding: 8px 15px; /* Réduire le padding vertical et horizontal */
-    width: 250px; /* Permettre au bouton de prendre une largeur plus naturelle */
-  }
-
-  .home-page .intro-text .btn-explore {
-    display: inline-flex;
-    font-size: 0.8rem;
-    justify-content: center;
-    margin: 25px auto 0;
-    min-width: 0;
-    padding: 7px 18px;
-    width: auto;
-  }
-
-  .btn-download-cv {
-    font-size: 1.2rem; /* Réduire la taille de la police */
-    margin: 60px 0 0; /* Marge supérieure réduite */
-    padding: 8px 25px; /* Réduire le padding vertical et horizontal */
-  }
-
-  .btn-download-cv i {
-    margin-right: 8px; /* Réduire l'espace de l'icône si besoin */
-  }
-
-  .page-about .btn-download-cv {
-    max-width: 320px;
-  }
-
-  .page-about .intro-text {
-    padding: 12px 12px 0;
-  }
-
-  .page-about .intro-text .content-wrapper {
-    gap: 20px;
-    padding: 12px;
-  }
-
-  .page-about .about-text-box {
-    margin: 20px 12px 28px;
-    padding: 24px 18px;
-  }
-
-  .page-intro,
-  .page-intro-card {
-    margin-left: 12px;
-    margin-right: 12px;
-    padding: 20px 18px;
-  }
-
-  .page-about .page-intro-card {
-    width: calc(100% - 24px);
-  }
-
-  .page-intro-lead {
-    font-size: 1rem;
-    max-width: 100%;
-  }
-
-  .explorer-layout-container {
-    grid-template-areas:
-      "explorer-title"
-      "explorer-display";
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 68px;
-    padding-top: 24px;
-  }
-
-  .main-page-title-container {
-    margin-bottom: 26px;
-    margin-top: 0;
-    padding: 8px 0;
-  }
-
-  h1.main-title-animated {
-    font-size: 2.2rem; /* Réduit la taille du titre sur les petits écrans */
-    margin: 6px 12px;
-  }
-
-  .explorer-projects-list-panel {
-    border-right: none; /* AJOUT : Supprimer la bordure droite si elle était active */
-    flex: 0 0 100%; /* Panneau de gauche prend toute la largeur */
-    padding: 10px; /* Réduit le padding */
-  }
-
-  .explorer-project-display-panel {
-    padding: 26px 0 30px;
-  }
-
-  .explorer-project-display-panel::before,
-  .explorer-project-display-panel::after {
-    width: 44px;
-  }
-
-  .explorer-project-marquee-track {
-    animation-duration: 42s;
-    padding: 6px 18px 14px;
-  }
-
-  .explorer-project-marquee-track .project-display-content {
-    flex-basis: clamp(220px, 72vw, 300px);
-    margin-right: 16px;
-  }
-
-  .project-card-link {
-    aspect-ratio: 4 / 3;
-  }
-
-  .project-card-overlay h3 {
-    font-size: clamp(0.95rem, 5vw, 1.2rem);
-    line-height: 1.12;
-  }
-
-  .project-view-icon {
-    font-size: 1.25rem;
-    height: 42px;
-    width: 42px;
-  }
-
-  #explorer-project-list li {
-    font-size: 0.9rem; /* Réduit la taille de la police */
-    padding: 10px; /* Réduit le padding des éléments de la liste */
-  }
-
-
-  /* Menu dropdown en mode thème clair */
-  [data-theme="light"] .dropdown-menu {
-    background: var(--background-gradient);
-  }
-
-  /* Si vous voulez aussi modifier l'overlay en mode clair */
-  [data-theme="light"] .menu-overlay.active {
-    background-color: rgb(240 238 255 / 90%) !important;
-  }
-
-  /* Pour harmoniser les éléments du menu en mode clair */
-  [data-theme="light"] .dropdown-nav a {
-    color: var(--accent-color); /* Utilise la couleur de texte du thème clair */
-  }
-
-  [data-theme="light"] .dropdown-nav a:hover {
-    color: #5d5dff;
-  }
-}
-
-.about-text-box {
-  background: transparent;
-  margin: 30px auto; /* ✅ Centrage automatique horizontal */
-  max-width: calc(
-    100% - 80px
-  ); /* Optionnel: éviter que la box touche les bords */
-
-  padding: 0; /* Optionnel: réduire le padding pour mobile */
-} /* Texte projet plus petit */ /* Liens projet plus petits */
-
-@media (width <= 992px) {
-  .projects-grid {
-    padding: 34px;
-  }
-}
-
-@media (width <= 576px) {
-  .projects-grid {
-    grid-template-columns: 1fr;
-    padding: 30px 22px 60px;
-  }
-} /* Liens projet plus petits */ /* Taille police tech projet plus petite */ /* Image carte projet plus haute */ /* Grille aperçu 1 colonne */ /* Aperçu moins haut */
-
 .skills-grid {
   display: contents;
-}
-
-@media (width <= 700px) {
-  .skills-categories {
-    gap: 1rem;
-    grid-template-columns: none;
-  }
-
-  .skills-category {
-    display: block;
-  }
-
-  .skills-compact-grid {
-    gap: 1rem;
-    justify-content: center;
-  }
-} /* Taille police label plus petite */ /* Bouton formulaire plus petit */ /* Taille police email plus petite */ /* Lien email plus petit */
-
-/* Ajustements dropdown pour mobile : liens plus petits */
-
-/* Menu dropdown en mode thème clair */
-[data-theme="light"] .dropdown-menu {
-  background: var(--background-gradient) !important;
-
-  /* Fond dégradé pour le menu déroulant */
-  color: var(--text-color);
-}
-
-/* Pour harmoniser les éléments du menu en mode clair */
-[data-theme="light"] .dropdown-nav a {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-  color: transparent; /* Utilise la couleur de texte du thème clair */
-  -webkit-text-fill-color: transparent;
 }
 
 [data-theme="light"] .dropdown-nav .dropdown-gamma-link {
@@ -10620,20 +9396,6 @@ body.body-menu-open #footer {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 } /* Contrôles dropdown */
-
-#footer {
-  /* =========================
-   FOOTER
-   ========================= */
-  background: var(--deep-black);
-  border-top: 1px solid var(--accent-color);
-  flex-direction: row-reverse; /* Garde l'ordre inversé même en mobile */
-  gap: 0;
-  justify-content: flex-start;
-  margin-top: 0;
-  padding: 15px;
-  width: 100%;
-}
 
 .ai-assistant-project-rag div {
   background: rgb(255 255 255 / 6%);
@@ -10703,12 +9465,12 @@ body.body-menu-open #footer {
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-[data-theme="light"] .ai-assistant-project-rag div,
 [data-theme="light"] .ai-assistant-project-row,
 [data-theme="light"] .ai-assistant-settings-link,
 [data-theme="light"] .ai-assistant-sidebar-empty-state,
 [data-theme="light"] .ai-assistant-project-empty-panel,
-[data-theme="light"] .ai-assistant-project-tabs {
+[data-theme="light"] .ai-assistant-project-tabs,
+[data-theme="light"] .ai-assistant-project-rag div {
   background: linear-gradient(135deg, rgb(200 215 255 / 48%), rgb(180 200 255 / 48%));
   border-color: rgb(93 93 255 / 28%);
 }
@@ -10726,195 +9488,6 @@ body.body-menu-open #footer {
   gap: 5px;
   justify-content: left;
   width: 100%;
-}
-
-/* =========================
-   RESPONSIVE BLOG + ARTICLES
-   ========================= */
-
-/* Ajustements pour les écrans moyens et petits */
-@media (width <= 576px) {
-  section {
-    margin-bottom: 0;
-    padding: 0;
-  }
-
-  .main-page-title {
-    color: whitesmoke;
-    font-size: 1.9rem;
-    font-weight: bold;
-    padding: 50px;
-  }
-
-  .page-subtitle { /* Taille de police responsive pour le sous-titre */
-    font-size: 1rem;
-    padding: 20px;
-  }
-
-  .news-teaser-section,
-  .all-news-list {
-    padding: 20px; /* Ajustez le padding selon vos besoins */
-  }
-
-  .news-grid {
-    grid-template-columns: 1fr; /* Une colonne sur mobile */
-  }
-
-  .news-card-title {
-    font-size: 1.9rem;
-  }
-
-  .article-title-main {
-    font-size: clamp(1.7rem, 6vw, 2.3rem);
-  }
-
-  .article-body {
-    font-size: 1rem;
-  }
-
-  .blog-hero {
-    padding: 40px 0;
-  }
-
-  .blog-title {
-    font-size: 2.8rem;
-  }
-
-  .blog-card-title {
-    font-size: 1.3rem;
-  }
-
-  .filter-container {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .articles-grid {
-    gap: 50px;
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-
-  .page-title-container {
-    background: linear-gradient(45deg, rgb(200 34 255 / 6%), rgb(200 34 255 / 18%));
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 100px;
-    margin-top: 100px;
-    padding: 30px;
-  }
-
-  .page-title-container .page-subtitle {
-    background: linear-gradient(45deg, #5d5dff, #c822ff);
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .page-title-container .news-page-title {
-    background: linear-gradient(45deg, #ffdbe7, #ffeaf2);
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .home-page .trust-methodology {
-    margin-top: 50px;
-    padding: 0 8px;
-    width: 100%;
-  }
-
-  .home-page .trust-methodology .methodology-item-combined {
-    background-position: center;
-    background-size: cover;
-    height: clamp(420px, 66vw, 760px);
-    max-width: none;
-    padding: 0;
-    width: 100%;
-  }
-
-  .methodology-item-combined .methodology-subtitle {
-    margin-top: 24px;
-  }
-
-  .methodology-item-combined p {
-    line-height: 1.75;
-    margin-bottom: 12px;
-  }
-
-  .home-page .trust-cards-grid {
-    margin: 14px auto 0;
-    max-width: 100%;
-    padding: 0;
-    width: 100%;
-  }
-
-  .home-page .trust-section .section-subtitle {
-    margin-bottom: 40px;
-  }
-
-  .home-page .trust-card-variant-merged {
-    align-items: stretch;
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 auto;
-    max-width: 100%;
-    overflow: visible;
-    padding: 18px 10px;
-    position: relative;
-    width: 100%;
-  }
-
-  .home-page .trust-card-merged-col {
-    min-width: 0;
-    padding: 0 6px;
-  }
-
-  .home-page .trust-card-merged-col + .trust-card-merged-col {
-    border-left: 0;
-    padding-left: 6px;
-  }
-
-  .trust-card-variant-merged h3 {
-    font-size: 1rem;
-    line-height: 1.25;
-  }
-
-  .trust-card-variant-merged h3 a {
-    display: inline-flex;
-    hyphens: auto;
-    overflow-wrap: anywhere;
-  }
-
-  .trust-cert-header {
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .trust-cert-toggle {
-    height: 30px;
-    margin-left: 4px;
-    width: 30px;
-  }
-
-  .home-page .trust-card-variant-merged p {
-    font-size: 0.9rem;
-    line-height: 1.45;
-  }
-
-  .trust-title-brand {
-    align-items: center;
-    display: inline-flex !important;
-    flex-direction: column;
-    gap: 6px 0;
-    justify-content: center;
-  }
-
-  .trust-title-logo {
-    height: 16px;
-    width: 16px;
-  }
 }
 
 /* =========================
@@ -10963,7 +9536,6 @@ body.body-menu-open #footer {
   font-style: normal;
   font-weight: 400;
 }
-
 
 /* Testimonials Grid */
 .testimonials-grid {
@@ -11020,52 +9592,6 @@ body.body-menu-open #footer {
   padding: 0;
 }
 
-.logos-list li:hover {
-  background-color: rgb(var(--accent-rgb), 0.15);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-}
-
-.logos-list a:hover {
-  background: linear-gradient(45deg, var(--accent-color), #c822ff);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Responsive adjustments */
-@media (width <= 768px) {
-  .trust-section {
-    padding: 40px 20px;
-    width: 95%;
-  }
-
-  .trust-section h2 {
-    font-size: 2rem;
-  }
-
-  .trust-section .subtitle {
-    font-size: 1rem;
-  }
-
-  .testimonials-grid {
-    gap: 20px;
-    grid-template-columns: 1fr;
-  }
-
-  .partners-section h3 {
-    font-size: 1.4rem;
-  }
-
-  .logos-list {
-    gap: 15px;
-  }
-
-  .logos-list li {
-    min-width: 120px;
-  }
-}
-
 /* Grille de cartes pour certifications et formations */
 .trust-cards-grid {
   display: grid;
@@ -11112,30 +9638,6 @@ body.body-menu-open #footer {
   box-shadow: 0 18px 35px rgb(0 0 0 / 30%);
 }
 
-.trust-card h3 {
-  color: var(--accent-color);
-  font-size: 1.3rem;
-  margin-bottom: 12px;
-}
-
-.trust-title-brand {
-  align-items: center;
-  display: inline-flex !important;
-  flex-wrap: nowrap;
-  gap: 4px 8px;
-  justify-content: center;
-  white-space: normal;
-}
-
-.trust-title-logo {
-  object-fit: contain;
-  border-radius: 4px;
-  flex: 0 0 auto;
-  height: 50px;
-  opacity: 0.9;
-  width: 50px;
-}
-
 .trust-card-variant-merged {
   display: grid;
   gap: 28px;
@@ -11169,74 +9671,10 @@ body.body-menu-open #footer {
   border-left: 0;
 }
 
-.trust-cert-header {
-  align-items: flex-end;
-  display: flex;
-  flex-flow: column-reverse wrap;
-  gap: 15px;
-  place-content: center space-evenly;
-}
-
-.trust-cert-header h3 {
-  margin-bottom: 0;
-}
-
-.trust-cert-toggle {
-  align-items: center;
-  background: rgb(var(--accent-rgb), 0.12);
-  border: 1px solid rgb(var(--accent-rgb), 0.35);
-  border-radius: 999px;
-  cursor: pointer;
-  display: inline-flex;
-  flex: 0 0 auto;
-  height: 34px;
-  justify-content: center;
-  margin-left: 10px;
-  padding: 0;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-  width: 34px;
-}
-
 .trust-cert-content {
   margin-top: 12px;
 }
 
-.ai-assistant-collapse-handle.is-collapsed span {
-  border-color: transparent #fff transparent transparent;
-  border-width: 3px 4px 3px 0;
-  left: 6px;
-}
-
-[data-theme="light"] .ai-assistant-collapse-handle span {
-  border-color: transparent transparent transparent #2f2b5f;
-}
-
-.dbs-usage-bar.is-warning span {
-  background: linear-gradient(90deg, #ffcf6a, #ff8a5c);
-}
-
-.dbs-usage-bar.is-critical span {
-  background: linear-gradient(90deg, #ff8a5c, #ff5c7a);
-}
-
-.ai-assistant-segmented-option:hover span {
-  color: rgb(246 247 255 / 90%);
-}
-
-[data-theme="light"] .ai-assistant-segmented-option span {
-  color: rgb(47 43 95 / 62%);
-}
-
-.ai-assistant-expand.is-active span {
-  height: 10px;
-  width: 10px;
-}
-
-.trust-section .trust-card h3,
-.trust-section .trust-card p,
-.trust-section .trust-card a,
-.trust-section .methodology-item h3,
-.trust-section .methodology-item p,
 .trust-section .section-title,
 .trust-section .section-subtitle {
   background: linear-gradient(45deg, #5d5dff, #c822ff);
@@ -11245,24 +9683,10 @@ body.body-menu-open #footer {
   -webkit-text-fill-color: transparent;
 }
 
-.trust-section .section-subtitle,
-.trust-section .trust-card p,
-.trust-section .methodology-item p {
-  font-family: var(--font-body);
-}
-
-[data-theme="dark"] .trust-section .section-subtitle,
-[data-theme="dark"] .trust-section .trust-card p,
-[data-theme="dark"] .trust-section .methodology-item p {
+[data-theme="dark"] .trust-section .section-subtitle {
   background: none;
   color: #fff !important;
   font-family: var(--font-body);
-  -webkit-text-fill-color: #fff;
-}
-
-[data-theme="dark"] .trust-section .trust-card p a,
-[data-theme="dark"] .trust-section .methodology-item p a {
-  color: #fff;
   -webkit-text-fill-color: #fff;
 }
 
@@ -11321,449 +9745,6 @@ body.body-menu-open #footer {
 
 .methodology-item-combined .methodology-subtitle {
   margin-top: 36px;
-}
-
-.methodology-item-combined p:last-child {
-  margin-bottom: 0;
-}
-
-@media (width <= 768px) {
-  .trust-cards-grid {
-    gap: 15px;
-    grid-template-columns: 1fr;
-  }
-
-  .trust-methodology {
-    gap: 20px;
-    grid-template-columns: 1fr;
-    padding: 20px;
-  }
-
-  .trust-card h3 {
-    font-size: 1.2rem;
-  }
-
-  .methodology-item h3 {
-    font-size: 1.3rem;
-  }
-}
-
-@media (width <= 600px) {
-  .intro-text .animated-title {
-    font-size: 2rem;
-  }
-
-  .intro-text .animated-paragraph {
-    font-size: 1rem;
-  }
-
-  .intro-text {
-    padding: 0 4px;
-  }
-
-  .intro-text .content-wrapper {
-    padding: 0 4px;
-  }
-
-  .title-banner {
-    font-size: 1.6rem;
-  }
-
-  h3.title-banner {
-    font-size: 1.5rem;
-    margin-bottom: 32px;
-  }
-
-  .contact-container .title-banner {
-    font-size: 2.1rem;
-  }
-
-  .contact-container h3.title-banner {
-    font-size: 1.5rem;
-  }
-
-  .page-about .btn-download-cv {
-    font-size: 1rem;
-    margin-top: 30px;
-    padding: 8px 16px;
-  }
-
-  .page-about .intro-text {
-    padding: 0 4px;
-  }
-
-  .page-about .intro-text .content-wrapper {
-    padding: 0 4px;
-  }
-
-  .page-about .about-text-box {
-    margin: 20px 4px 28px;
-    padding: 20px 14px;
-  }
-
-  .trust-section h2 {
-    font-size: 1.9rem;
-  }
-
-  .article-body h2 {
-    font-size: 1.4rem;
-  }
-
-  .page-about .about-text-box h2 {
-    margin-top: 2.7rem;
-  }
-
-  .page-about .about-timeline,
-  .page-about .skill-grid,
-  .page-about .process-steps,
-  .page-about .about-values {
-    margin-bottom: 2.6rem;
-  }
-
-  .page-about .about-cta {
-    margin-top: 2.5rem;
-  }
-
-  .page-about .page-intro-card {
-    display: grid;
-    gap: 8px;
-    margin: 20px 12px 45px;
-    overflow: hidden;
-    padding: 18px 16px;
-    width: calc(100% - 24px);
-  }
-
-  .page-about .page-intro-card .page-intro-title,
-  .page-about .page-intro-card .page-intro-lead {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .page-about .page-intro-card .page-intro-title {
-    font-size: clamp(2.25rem, 8vw, 3.15rem);
-    line-height: 1.08;
-  }
-
-  .page-about .page-intro-card .page-intro-lead {
-    font-size: 0.95rem;
-    hyphens: auto;
-    line-height: 1.62;
-    overflow-wrap: break-word;
-    text-wrap: pretty;
-  }
-
-  .btn-download-cv i {
-    margin-right: 10px;
-  }
-
-  .main-page-title {
-    font-size: 1.5rem;
-  }
-
-  .page-subtitle {
-    font-size: 0.95rem;
-  }
-
-  .news-card-title {
-    font-size: 1.4rem;
-  }
-
-  .blog-title {
-    font-size: 2.1rem;
-  }
-
-  .blog-card-title {
-    font-size: 1.35rem;
-  }
-
-  .article-title-main {
-    font-size: clamp(1.5rem, 5.5vw, 2rem);
-  }
-
-  .page-title-container {
-    font-size: 1.6rem;
-    height: 275px;
-    margin: 25px;
-    padding: 20px;
-  }
-
-  .inspirations-hero .hero-eyebrow {
-    font-size: 1.1rem;
-  }
-
-  .detail-actions {
-    gap: 0.75rem;
-  }
-
-  .detail-nav {
-    flex-direction: column;
-    gap: 0.6rem;
-    width: 100%;
-  }
-
-  .detail-nav-link {
-    font-size: 0.9rem;
-    justify-content: center;
-    padding: 0.4rem 0.8rem;
-    width: 100%;
-  }
-
-  .detail-back,
-  .detail-cta {
-    font-size: 0.9rem;
-    justify-content: center;
-    padding: 0.5rem 1rem;
-    width: 100%;
-  }
-
-  .about-text-box p,
-  .project-info p,
-  .project-content p,
-  .contact-form label,
-  .contact-form button,
-  .contact-email,
-  .contact-email a,
-  .project-links a,
-  .project-detail .project-links a {
-    font-size: 1rem;
-  }
-
-  .trust-section .section-subtitle {
-    font-size: 1.05rem;
-  }
-
-  .testimonial-text {
-    font-size: 1rem;
-  }
-
-  .partners-section h3 {
-    font-size: 1.4rem;
-  }
-
-  .logos-list li {
-    font-size: 0.9rem;
-  }
-
-  .trust-section {
-    padding: 32px 14px;
-    width: 100%;
-  }
-
-  .trust-methodology {
-    gap: 16px;
-    padding: 16px;
-    width: 100%;
-  }
-
-  .methodology-item {
-    padding: 20px;
-    width: 100%;
-  }
-
-  .article-detail-page .article-content-full {
-    padding: 32px 12px;
-  }
-
-  .article-body {
-    font-size: 1rem;
-    margin: 0;
-    max-width: none;
-    padding: 0 4px;
-    width: 100%;
-  }
-
-  .article-detail-page .container {
-    max-width: none;
-    padding: 0;
-    width: 100%;
-  }
-
-  .article-body p,
-  .article-body ul,
-  .article-body ol {
-    font-size: 1rem;
-  }
-
-  .article-body h3 {
-    font-size: 1.15rem;
-  }
-
-  .article-share,
-  .article-comments {
-    margin: 28px 0 0;
-    max-width: none;
-    padding: 20px 16px;
-    width: 100%;
-  }
-
-  .article-section-title {
-    font-size: 1.4rem;
-  }
-
-  .article-section-subtitle {
-    font-size: 0.95rem;
-  }
-
-  .like-reaction-palette {
-    gap: 6px;
-    padding: 7px 8px;
-    top: -50px;
-  }
-
-  .like-reaction-choice {
-    font-size: 1.08rem;
-  }
-
-  .like-reaction-trigger {
-    font-size: 0.9rem;
-    gap: 6px;
-    padding: 6px 10px;
-  }
-
-  .comments-list {
-    margin: 0 0 24px;
-    max-width: none;
-    width: 100%;
-  }
-
-  .comment-item {
-    border-radius: 12px;
-    padding: 13px 12px;
-  }
-
-  .comment-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .comment-date {
-    font-size: 0.78rem;
-    line-height: 1.35;
-  }
-
-  .comment-message {
-    font-size: 0.95rem;
-    line-height: 1.55;
-  }
-
-  .comment-actions {
-    flex-wrap: wrap;
-  }
-
-  .comment-action-btn {
-    font-size: 0.85rem;
-    padding: 6px 10px;
-  }
-
-  .comment-reaction-trigger {
-    font-size: 0.82rem;
-    gap: 5px;
-    padding: 6px 10px;
-  }
-
-  .comment-reaction-palette {
-    border-radius: 16px;
-    gap: 6px;
-    max-width: calc(100vw - 56px);
-    padding: 7px 8px;
-    top: -48px;
-  }
-
-  .comment-reaction-choice {
-    font-size: 1.08rem;
-  }
-
-  .comment-replies {
-    margin-top: 10px;
-    padding-left: 8px;
-  }
-
-  .comment-item-reply {
-    padding: 12px 10px;
-  }
-
-  .comment-item-reply .comment-replies {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .comment-actions-row {
-    flex-wrap: wrap;
-    gap: 7px;
-    justify-content: flex-end;
-  }
-
-  .reply-form {
-    padding: 10px;
-  }
-
-  .detail-title-row {
-    gap: 8px;
-  }
-
-  .detail-title-label {
-    font-size: 0.95rem;
-  }
-}
-
-@media (width >= 769px) {
-  .dropdown-menu {
-    overflow-y: auto;
-    padding-right: 86px;
-    scrollbar-color: rgb(93 93 255 / 65%) transparent;
-    scrollbar-width: thin;
-    text-align: left;
-  }
-
-  .dropdown-nav ul {
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .dropdown-nav a {
-    font-size: 1.2rem;
-    text-align: left;
-  }
-
-  .dropdown-nav .nav-link {
-    font-size: 1.2rem;
-  }
-
-  .dropdown-submenu > .submenu-list {
-    align-items: flex-start;
-    padding-left: 20px;
-  }
-
-  .dropdown-submenu .submenu-link {
-    text-align: left;
-  }
-
-  .dropdown-menu .social-media {
-    justify-content: flex-start;
-  }
-
-  .dropdown-menu .social-media a {
-    height: 35px;
-    width: 35px;
-  }
-
-  .dropdown-menu .social-media img {
-    height: 22px;
-    width: 22px;
-  }
-
-  .dropdown-menu::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .dropdown-menu::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .dropdown-menu::-webkit-scrollbar-thumb {
-    background-color: rgb(93 93 255 / 55%);
-    border-radius: 999px;
-  }
 }
 
 /* =========================
@@ -12071,32 +10052,6 @@ body.chat-page {
 
 .ai-assistant-panel.is-expanded .ai-assistant-resize-handle {
   display: none;
-}
-
-@media (width >= 769px) {
-  .ai-assistant-panel {
-    max-height: calc(100dvh - 16px);
-    max-width: calc(100vw - 16px);
-    min-height: 420px;
-    min-width: 560px;
-  }
-}
-
-@media (width <= 768px) {
-  .ai-assistant-header {
-    cursor: default;
-    min-height: 58px;
-    padding-left: 98px;
-    padding-right: 104px;
-  }
-
-  .ai-assistant-panel {
-    resize: none;
-  }
-
-  .ai-assistant-resize-handle {
-    display: none;
-  }
 }
 
 /* Le detail des reglages mobile (<=576px) pour l'assistant IA vit tout en bas
@@ -12414,12 +10369,6 @@ body.chat-page {
   color: rgb(255 170 170 / 100%);
 }
 
-@media (width <= 640px) {
-  .dbs-account-popover {
-    min-width: 220px;
-  }
-}
-
 /* Modale de connexion legere (UX only, voir scripts/dbs-auth.js). */
 .dbs-auth-modal {
   align-items: center;
@@ -12595,6 +10544,7 @@ body.chat-page {
 }
 
 .dbs-oauth-btn.is-google { border-color: rgb(234 67 53 / 45%); }
+
 .dbs-oauth-btn.is-github { border-color: rgb(200 200 200 / 40%); }
 
 .dbs-oauth-icon {
@@ -12710,13 +10660,6 @@ body.profile-page :where(button, input, textarea, select, h1, h2, h3, h4, p, spa
   z-index: 30;
 }
 
-@media (width <= 576px) {
-  .profile-floating-logo img {
-    height: 50px;
-    width: 50px;
-  }
-}
-
 /* Zone centrale : remplit tout l'espace restant, fond transparent (le fond
    sombre vient de body.profile-page) => aucune bande blanche possible.
    Le padding en haut ET a gauche reserve une bande/marge dediee au logo
@@ -12728,12 +10671,6 @@ body.profile-page .profile-main {
   display: grid;
   flex: 1 1 auto;
   place-items: start center;
-}
-
-@media (width <= 720px) {
-  body.profile-page .profile-main {
-    padding-top: clamp(6rem, 20vw, 7rem);
-  }
 }
 
 /* La carte profil reprend le glassmorphism de l'assistant, sans marge haute
@@ -12948,45 +10885,6 @@ body.profile-page .profile-main {
   gap: 8px;
 }
 
-@media (width <= 720px) {
-  .dbs-profile-shell-header {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-
-  /* Reinitialise le placement explicite (grid-column: 1/2/3) du layout
-     desktop : sans ca, la grille cree des colonnes implicites pour honorer
-     ces placements et le fond a une seule colonne (mobile) ne s'applique
-     jamais vraiment. */
-  .dbs-profile-shell-logo-block,
-  .dbs-profile-identity-block,
-  .dbs-profile-status-block {
-    grid-column: 1;
-  }
-
-  .dbs-profile-shell-logo {
-    height: clamp(84px, 22vw, 110px);
-  }
-
-  .dbs-profile-identity-block {
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
-    justify-self: center;
-    text-align: center;
-  }
-
-  .dbs-profile-status-block {
-    align-items: center;
-    justify-self: center;
-  }
-
-  .dbs-profile-status-row {
-    align-items: center;
-  }
-}
-
 .dbs-profile-kicker {
   color: rgb(121 230 255 / 82%);
   font-size: 0.74rem;
@@ -13178,8 +11076,8 @@ body.profile-page .profile-main {
 
 /* Panels Identité et Sécurité : centrer le contenu max-width pour ne pas
    étirer les petits écrans ni faire des lignes trop longues en grand écran. */
-#dbs-panel-identity .dbs-profile-grid,
-#dbs-panel-security {
+#dbs-panel-security,
+#dbs-panel-identity .dbs-profile-grid {
   margin-left: auto;
   margin-right: auto;
   max-width: 600px;
@@ -13335,22 +11233,6 @@ body.profile-page .profile-main {
   outline-offset: 2px;
 }
 
-@media (width <= 640px) {
-  .dbs-settings-row {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .dbs-settings-row-control {
-    margin-left: 36px;
-  }
-
-  .dbs-settings-row-control select {
-    min-width: 0;
-    width: 100%;
-  }
-}
-
 .dbs-setting-field {
   display: flex;
   flex-direction: column;
@@ -13368,8 +11250,8 @@ body.profile-page .profile-main {
   padding: 8px 10px;
 }
 
-.contact-form input:not([type="checkbox"]),
-.contact-form textarea {
+.contact-form textarea,
+.contact-form input:not([type="checkbox"]) {
   background: rgb(11 40 76 / 22%);
   border: 2px solid rgb(43 16 82 / 45%);
   border-radius: 10px;
@@ -13436,35 +11318,6 @@ body.profile-page .profile-main {
 [data-theme="light"] .ai-assistant-form textarea {
   background: transparent;
   color: #2f2b5f;
-}
-
-[data-theme="light"] .article-comments-form input:-webkit-autofill,
-[data-theme="light"] .article-comments-form textarea:-webkit-autofill,
-[data-theme="light"] .article-comments-form input:-webkit-autofill:hover,
-[data-theme="light"] .article-comments-form textarea:-webkit-autofill:hover,
-[data-theme="light"] .article-comments-form input:-webkit-autofill:focus,
-[data-theme="light"] .article-comments-form textarea:-webkit-autofill:focus {
-  box-shadow: 0 0 0 1000px rgb(255 244 249 / 96%) inset;
-  caret-color: var(--text-color);
-  -webkit-text-fill-color: var(--text-color);
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-[data-theme="light"] .contact-form input:-webkit-autofill,
-[data-theme="light"] .contact-form textarea:-webkit-autofill,
-[data-theme="light"] .contact-form input:-webkit-autofill:hover,
-[data-theme="light"] .contact-form textarea:-webkit-autofill:hover,
-[data-theme="light"] .contact-form input:-webkit-autofill:focus,
-[data-theme="light"] .contact-form textarea:-webkit-autofill:focus {
-  box-shadow: 0 0 0 1000px rgb(255 255 255 / 96%) inset;
-  caret-color: var(--text-color);
-  -webkit-text-fill-color: var(--text-color);
-}
-
-[data-theme="light"] .contact-form input:focus,
-[data-theme="light"] .contact-form textarea:focus {
-  border-color: #5d5dff;
-  box-shadow: 0 0 0 3px rgb(93 93 255 / 30%);
 }
 
 .dbs-setting-field input[disabled] {
@@ -13707,12 +11560,6 @@ body.profile-page .profile-main {
   grid-template-columns: repeat(2, 1fr);
 }
 
-@media (width <= 640px) {
-  .dbs-info-grid-pair {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Cartes de sécurité/utilisation : gradient de fond, border subtle, padding
    généreux pour une apparence plus spacieuse. Transition au survol. */
 .dbs-security-card,
@@ -13850,21 +11697,6 @@ body.profile-page .profile-main {
   line-height: 1.45;
   margin: 0;
   text-align: left;
-}
-
-@media (width <= 760px) {
-  .dbs-profile-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dbs-profile-nav {
-    flex-flow: row wrap;
-    overflow-x: auto;
-  }
-
-  .dbs-profile-tab {
-    white-space: nowrap;
-  }
 }
 
 /* Avatar de profil ancre tout en bas du panneau lateral deplie (facon ChatGPT),
@@ -15747,8 +13579,7 @@ button.ai-assistant-project-row {
 [data-theme="light"] .ai-assistant-rag-doc-chunks,
 [data-theme="light"] .ai-assistant-stats-hero-label,
 [data-theme="light"] .ai-assistant-stats-breakdown-title,
-[data-theme="light"] .ai-assistant-rag-description,
-[data-theme="light"] .ai-assistant-rag-footer p {
+[data-theme="light"] .ai-assistant-rag-description {
   color: rgb(47 43 95 / 55%);
 }
 
@@ -15776,11 +13607,6 @@ button.ai-assistant-project-row {
 
 [data-theme="light"] .ai-assistant-identity-photo-remove:hover {
   background: rgb(93 93 255 / 10%);
-}
-
-[data-theme="light"] .ai-assistant-settings-head p,
-[data-theme="light"] .ai-assistant-settings-row-text small {
-  color: rgb(47 43 95 / 58%);
 }
 
 [data-theme="light"] .ai-assistant-project-settings .ai-assistant-settings-row {
@@ -15869,8 +13695,8 @@ button.ai-assistant-project-row {
   justify-content: flex-end;
 }
 
-#ai-assistant-project-delete-confirm,
-.ai-assistant-confirm-dialog-confirm-danger {
+.ai-assistant-confirm-dialog-confirm-danger,
+#ai-assistant-project-delete-confirm {
   background: rgb(255 82 132 / 18%);
   border-color: rgb(255 82 132 / 38%);
   color: #ffd8e4;
@@ -16491,16 +14317,16 @@ button.ai-assistant-project-row {
   width: 60px;
 }
 
-a.ai-source-card,
-.ai-source-card-openable {
+.ai-source-card-openable,
+a.ai-source-card {
   color: inherit;
   cursor: pointer;
   text-decoration: none;
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
-a.ai-source-card:hover,
-.ai-source-card-openable:hover {
+.ai-source-card-openable:hover,
+a.ai-source-card:hover {
   background:
     linear-gradient(180deg, rgb(26 30 62 / 97%), rgb(17 20 44 / 97%)),
     rgb(19 22 48 / 96%);
@@ -16819,8 +14645,7 @@ a.ai-source-card:focus-visible {
   width: 3px;
 }
 
-.ai-assistant-sidebar-resize:hover::before,
-.ai-assistant-panel.is-sidebar-resizing .ai-assistant-sidebar-resize::before {
+.ai-assistant-sidebar-resize:hover::before {
   background: rgb(121 230 255 / 74%);
   box-shadow: 0 0 16px rgb(121 230 255 / 30%);
   height: 82px;
@@ -17191,28 +15016,6 @@ a.ai-source-card:focus-visible {
   border-color: rgb(121 230 255 / 60%);
 }
 
-@keyframes web-search-spin {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes web-search-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgb(121 230 255 / 40%);
-    opacity: 1;
-  }
-
-  50% {
-    box-shadow: 0 0 0 4px rgb(121 230 255 / 0%);
-    opacity: 0.85;
-  }
-}
-
 .ai-assistant-voice-btn.is-active {
   background: rgb(93 93 255 / 18%);
   box-shadow: inset 0 0 0 1px rgb(93 93 255 / 34%);
@@ -17234,11 +15037,6 @@ a.ai-source-card:focus-visible {
    Markdown (tables, code) qui garde ses propres regles. */
 .ai-assistant-panel.is-density-compact .ai-assistant-messages {
   gap: 14px;
-}
-
-.ai-assistant-panel.is-density-compact .assistant-markdown p,
-.ai-assistant-panel.is-density-compact .ai-markdown p {
-  margin: 0 0 0.6rem;
 }
 
 .ai-assistant-scroll-bottom.is-visible {
@@ -17275,6 +15073,556 @@ a.ai-source-card:focus-visible {
 .ai-assistant-message span {
   font-family: var(--font-ai-assistant) !important;
   letter-spacing: 0 !important;
+}
+
+/* Taille réduite pour les icônes dans le header */
+header .social-media a {
+  border-radius: 50%;
+  box-shadow: 0 5px 15px var(--shadow-color); /* Ombre légèrement réduite */
+  height: 45px; /* Plus petit que les 66px d'origine */
+  overflow: hidden;
+  position: relative;
+  transition: all 0.4s ease;
+  width: 45px; /* Plus petit que les 66px d'origine */
+}
+
+/* Thème clair pour le menu dropdown */
+
+[data-theme="light"] .consent-banner-links a {
+  color: #5d5dff;
+}
+
+.consent-banner-links a:hover {
+  text-decoration: underline;
+}
+
+.legal-container a:hover {
+  text-decoration: underline;
+}
+
+.article-body a:hover {
+  text-decoration: none;
+}
+
+.dropdown-menu .social-media a {
+  align-items: center;
+  border-radius: 50%;
+  box-shadow: 0 5px 15px var(--shadow-color);
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  transition: transform 0.3s ease;
+  width: 38px;
+}
+
+[data-theme="light"] .contact-container label,
+[data-theme="light"] .contact-email a {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .skills-section p {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-about .timeline-content p {
+  margin: 6px 0 0;
+}
+
+.page-about .ai-tool-item p {
+  grid-column: 1 / -1;
+}
+
+.page-about .about-ai-tools p {
+  color: var(--text-color);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.page-about .process-body p {
+  margin: 0 0 8px;
+}
+
+.project-links a:first-child {
+  background: linear-gradient(45deg, var(--accent-color), rgb(0 0 0 / 20%));
+  border: none;
+  border-radius: 5%;
+  box-shadow: 0 4px 15px rgb(0 0 0 / 20%); /* Style texte, forme, ombre */
+  color: white; /* Affichage, padding, fond dégradé, couleur texte */
+  cursor: pointer;
+  display: inline-block;
+  font-family: inherit; /* Transition, reset bordure, curseur, alignement */
+  font-weight: bold;
+  padding: 8px 16px;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.project-links a:hover {
+  background: linear-gradient(135deg, #4a4aff, #c822ff);
+
+  /* Effet survol commun pour les liens de projet (y compris GitHub) */
+  box-shadow: 0 5px 15px rgb(0 0 0 / 20%);
+  transform: translateY(-3px);
+}
+
+.inspirations-subnav a:hover {
+  border-color: #0288d1;
+  color: #0288d1;
+}
+
+.detail-links a:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   RESPONSIVE BLOG + ARTICLES
+   ========================= */
+
+/* Ajustements pour les écrans moyens et petits */
+@media (width <= 576px) {
+  section {
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  .main-page-title {
+    color: whitesmoke;
+    font-size: 1.9rem;
+    font-weight: bold;
+    padding: 50px;
+  }
+
+  .page-subtitle { /* Taille de police responsive pour le sous-titre */
+    font-size: 1rem;
+    padding: 20px;
+  }
+
+  .news-teaser-section,
+  .all-news-list {
+    padding: 20px; /* Ajustez le padding selon vos besoins */
+  }
+
+  .news-grid {
+    grid-template-columns: 1fr; /* Une colonne sur mobile */
+  }
+
+  .news-card-title {
+    font-size: 1.9rem;
+  }
+
+  .article-title-main {
+    font-size: clamp(1.7rem, 6vw, 2.3rem);
+  }
+
+  .article-body {
+    font-size: 1rem;
+  }
+
+  .blog-hero {
+    padding: 40px 0;
+  }
+
+  .blog-title {
+    font-size: 2.8rem;
+  }
+
+  .blog-card-title {
+    font-size: 1.3rem;
+  }
+
+  .filter-container {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .articles-grid {
+    gap: 50px;
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+
+  .page-title-container {
+    background: linear-gradient(45deg, rgb(200 34 255 / 6%), rgb(200 34 255 / 18%));
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 100px;
+    margin-top: 100px;
+    padding: 30px;
+  }
+
+  .page-title-container .page-subtitle {
+    background: linear-gradient(45deg, #5d5dff, #c822ff);
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .page-title-container .news-page-title {
+    background: linear-gradient(45deg, #ffdbe7, #ffeaf2);
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .home-page .trust-methodology {
+    margin-top: 50px;
+    padding: 0 8px;
+    width: 100%;
+  }
+
+  .home-page .trust-methodology .methodology-item-combined {
+    background-position: center;
+    background-size: cover;
+    height: clamp(420px, 66vw, 760px);
+    max-width: none;
+    padding: 0;
+    width: 100%;
+  }
+
+  .methodology-item-combined .methodology-subtitle {
+    margin-top: 24px;
+  }
+
+  .methodology-item-combined p {
+    line-height: 1.75;
+    margin-bottom: 12px;
+  }
+
+  .home-page .trust-cards-grid {
+    margin: 14px auto 0;
+    max-width: 100%;
+    padding: 0;
+    width: 100%;
+  }
+
+  .home-page .trust-section .section-subtitle {
+    margin-bottom: 40px;
+  }
+
+  .home-page .trust-card-variant-merged {
+    align-items: stretch;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 auto;
+    max-width: 100%;
+    overflow: visible;
+    padding: 18px 10px;
+    position: relative;
+    width: 100%;
+  }
+
+  .home-page .trust-card-merged-col {
+    min-width: 0;
+    padding: 0 6px;
+  }
+
+  .home-page .trust-card-merged-col + .trust-card-merged-col {
+    border-left: 0;
+    padding-left: 6px;
+  }
+
+  .trust-card-variant-merged h3 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .trust-card-variant-merged h3 a {
+    display: inline-flex;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .trust-cert-header {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .trust-cert-toggle {
+    height: 30px;
+    margin-left: 4px;
+    width: 30px;
+  }
+
+  .home-page .trust-card-variant-merged p {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .trust-title-brand {
+    align-items: center;
+    display: inline-flex !important;
+    flex-direction: column;
+    gap: 6px 0;
+    justify-content: center;
+  }
+
+  .trust-title-logo {
+    height: 16px;
+    width: 16px;
+  }
+}
+
+.trust-card h3 {
+  color: var(--accent-color);
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+}
+
+.trust-cert-header h3 {
+  margin-bottom: 0;
+}
+
+.page-about .process-body h3 {
+  background: linear-gradient(45deg, var(--accent-color), #c822ff);
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  margin: 0 0 6px;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-about .about-ai-tools h3 {
+  background: linear-gradient(45deg, #79e6ff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  font-size: 1.55rem;
+  margin: 0 0 12px;
+  -webkit-text-fill-color: transparent;
+}
+
+.ia-page .hero h1 {
+  background: linear-gradient(45deg, var(--accent-color), #c822ff);
+  background-clip: text;
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-optical-sizing: auto;
+  font-size: 1.75rem;
+  font-variation-settings: "wdth" 100;
+  margin-bottom: 10px;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-about .skill-group h3 {
+  background: none;
+  color: #79e6ff;
+  margin-top: 0;
+  -webkit-text-fill-color: currentcolor;
+}
+
+.ia-page section h2 {
+  color: var(--text-color);
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  margin-bottom: 25px;
+}
+
+.dropdown-nav a h2 {
+  font-size: inherit;
+  margin: 0;
+}
+
+[data-theme="light"] .article-body h2 {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-about .about-text-box h2 {
+  margin-top: clamp(3.6rem, 6vw, 5.2rem);
+}
+
+/* Titres et paragraphes dans la section texte */
+.intro-text .text-content p,
+.intro-text .text-content h1 {
+  background: linear-gradient(90deg,
+    #4fd1ff 0%,    /* IA - Cyan */
+    #7c5cff 16%,   /* RAG - Violet */
+    #30d158 32%,   /* Observabilité - Vert */
+    #ffb547 48%,   /* Agents - Orange */
+    #ff5f6d 64%,   /* Analytics - Rose */
+    #b16cff 100%   /* Gouvernance - Violet */
+  );
+  background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  -webkit-text-fill-color: transparent;
+  transition: transform 0.3s;
+}
+
+.page-about .timeline-content h3 {
+  background: none;
+  color: #ff8c42;
+  margin: 0;
+  -webkit-text-fill-color: currentcolor;
+}
+
+[data-theme="light"] .project-preview-overlay h3 {
+  color: var(--accent-color);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+
+[data-theme="light"] .project-info h3 {
+  color: var(--accent-color);
+  font-size: 1.5rem;
+  margin: 0 0 15px;
+}
+
+.project-detail .project-tech span {
+  align-items: center;
+  background: transparent;
+  color: #5d5dff;
+  display: inline-flex;
+  -webkit-text-fill-color: initial;
+}
+
+.project-detail .project-links a {
+  /* Style des liens */
+  background: none;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
+  color: white;
+  font-size: 1.1rem;
+  isolation: isolate;
+  min-width: 150px;
+  overflow: hidden;
+  padding: 8px 25px;
+  position: relative;
+  -webkit-text-fill-color: initial;
+  z-index: 0;
+}
+
+[data-theme="light"] .project-info p {
+  color: var(--accent-color);
+}
+
+[data-theme="light"] .project-tech span {
+  background: rgb(93 93 255 / 20%);
+  border-color: rgb(93 93 255 / 30%);
+  box-shadow: 0 2px 5px rgb(93 93 255 / 10%);
+  color: var(--accent-color);
+}
+
+[data-theme="light"] .project-content p {
+  color: var(--accent-color);
+}
+
+[data-theme="light"] .project-navigation a {
+  background-color: var(--card-bg);
+  border-color: rgb(93 93 255 / 30%);
+  box-shadow: 0 4px 10px var(--shadow-color);
+  color: #5d5dff;
+}
+
+[data-theme="light"] .skill p {
+  color: var(--accent-color);
+}
+
+.contact-email a:hover {
+  border-bottom-style: solid;
+  color: var(--accent-color);
+} /* Effet survol lien */
+
+[data-theme="light"] .contact-form label {
+  color: var(--accent-color);
+}
+
+[data-theme="light"] .contact-email span {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .contact-email a {
+  border-bottom: 2px dotted #5d5dff;
+  color: #5d5dff;
+  font-weight: bold;
+  padding-bottom: 2px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+} /* Lien email */
+
+[data-theme="light"] .social-media a {
+  background: var(--card-bg);
+  box-shadow: 0 8px 20px var(--shadow-color);
+}
+
+.logos-list a:hover {
+  background: linear-gradient(45deg, var(--accent-color), #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-assistant-collapse-handle.is-collapsed span {
+  border-color: transparent #fff transparent transparent;
+  border-width: 3px 4px 3px 0;
+  left: 6px;
+}
+
+[data-theme="light"] .ai-assistant-collapse-handle span {
+  border-color: transparent transparent transparent #2f2b5f;
+}
+
+.dbs-usage-bar.is-warning span {
+  background: linear-gradient(90deg, #ffcf6a, #ff8a5c);
+}
+
+.dbs-usage-bar.is-critical span {
+  background: linear-gradient(90deg, #ff8a5c, #ff5c7a);
+}
+
+.ai-assistant-segmented-option:hover span {
+  color: rgb(246 247 255 / 90%);
+}
+
+[data-theme="light"] .ai-assistant-segmented-option span {
+  color: rgb(47 43 95 / 62%);
+}
+
+.ai-assistant-expand.is-active span {
+  height: 10px;
+  width: 10px;
+}
+
+.trust-section .trust-card h3,
+.trust-section .trust-card p,
+.trust-section .trust-card a,
+.trust-section .methodology-item h3,
+.trust-section .methodology-item p {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.trust-section .trust-card p,
+.trust-section .methodology-item p {
+  font-family: var(--font-body);
+}
+
+.methodology-item-combined p:last-child {
+  margin-bottom: 0;
+}
+
+[data-theme="light"] .ai-assistant-rag-footer p {
+  color: rgb(47 43 95 / 55%);
+}
+
+[data-theme="light"] .ai-assistant-settings-head p,
+[data-theme="light"] .ai-assistant-settings-row-text small {
+  color: rgb(47 43 95 / 58%);
 }
 
 [data-theme="light"] .consent-banner-description,
@@ -18223,193 +16571,6 @@ a.ai-source-card:focus-visible {
   transform: translateY(-1px);
 }
 
-@keyframes ai-message-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes ai-typing-dot {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-
-  50% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes ai-stream-caret {
-  0%,
-  45% {
-    opacity: 1;
-  }
-
-  46%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@container (max-width: 760px) {
-  .ai-assistant-panel {
-    --ai-thread-gutter: 16px;
-  }
-
-  /* Sur fenetre etroite, la sidebar devient un tiroir qui couvre toute la zone
-     de contenu (du rail au bord droit), au lieu d'une demi-largeur qui chevauche
-     le composer. Le rail (z-index superieur) reste visible/cliquable a gauche
-     pour le refermer. */
-  .ai-assistant-session-bar {
-    left: var(--ai-rail-space, 74px);
-    right: 12px;
-    width: auto;
-  }
-
-  .ai-assistant-sidebar-resize {
-    display: none;
-  }
-
-  .ai-assistant-form {
-    display: grid;
-    gap: 8px;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .ai-assistant-library-view,
-  .ai-assistant-project-view,
-  .ai-assistant-settings-view {
-    padding: 22px 16px;
-  }
-
-  .ai-assistant-panel.has-history-open .ai-assistant-messages,
-  .ai-assistant-panel.has-history-open .ai-assistant-quick-actions,
-  .ai-assistant-panel.has-history-open .ai-assistant-form,
-  .ai-assistant-panel.has-history-open .ai-assistant-library-view,
-  .ai-assistant-panel.has-history-open .ai-assistant-project-view,
-  .ai-assistant-panel.has-history-open .ai-assistant-settings-view {
-    margin-left: 0;
-    padding-left: var(--ai-thread-gutter, 16px);
-  }
-
-  .ai-assistant-panel.has-history-open .ai-assistant-scroll-bottom {
-    left: 50%;
-  }
-
-  .ai-sources-panel {
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-
-  .ai-assistant-panel.has-sources-open .ai-assistant-messages,
-  .ai-assistant-panel.has-sources-open .ai-assistant-quick-actions,
-  .ai-assistant-panel.has-sources-open .ai-assistant-form {
-    margin-right: 0;
-    padding-right: var(--ai-thread-gutter, 16px);
-  }
-
-  .ai-assistant-panel.has-sources-open .ai-assistant-scroll-bottom {
-    left: 50%;
-  }
-
-  .ai-assistant-library-view-head {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .ai-assistant-library-import {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .ai-assistant-library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  }
-
-  .ai-assistant-media-preview {
-    padding: 62px 8px 8px;
-  }
-
-  .ai-assistant-media-preview-toolbar {
-    flex-wrap: wrap;
-  }
-
-  .ai-assistant-media-preview-title {
-    flex-basis: 100%;
-  }
-
-  .ai-assistant-attach {
-    grid-column: 1;
-  }
-
-  .ai-assistant-form input,
-  .ai-assistant-form textarea {
-    flex: initial;
-    grid-column: 2;
-    min-width: 0;
-  }
-
-  .ai-assistant-send-btn {
-    grid-column: 3;
-  }
-
-  .ai-assistant-stop-btn {
-    grid-column: 3;
-  }
-
-  .ai-assistant-voice-select {
-    grid-column: 1 / span 2;
-    max-width: none;
-    min-width: 0;
-  }
-
-  .ai-assistant-voice-controls {
-    grid-column: 3;
-    justify-self: end;
-  }
-
-  .ai-assistant-project-export-submenu,
-  .ai-assistant-project-sources-submenu {
-    box-shadow: none;
-    left: auto;
-    margin: 2px 0 4px 14px;
-    position: static;
-    top: auto;
-  }
-
-  /* Menus contextuels (projet/conversation) en feuille pleine largeur ancree
-     en haut de la fenetre sur petit ecran, plutot qu'un menu ancre au point
-     de clic/glissement : sur un ecran etroit, un menu ancre pres du bord peut
-     toujours deborder (ex. sous-menus imbriques), alors qu'une feuille pleine
-     largeur ne deborde jamais quelle que soit sa hauteur de contenu (scroll
-     vertical si besoin). .ai-assistant-panel a un backdrop-filter, ce qui en
-     fait le conteneur englobant de tout descendant en position:fixed (regle
-     CSS standard) : "fixed" ici positionne donc bien la feuille en haut DU
-     PANNEAU (qui occupe tout l'ecran en mode mobile), pas du viewport brut.
-     !important necessaire : la position par defaut est posee en style inline
-     par openProjectContextMenu()/openSessionContextMenu() (JS), plus
-     specifique que toute regle de feuille de style classique. */
-  .ai-assistant-project-context-menu,
-  .ai-assistant-session-context-menu {
-    inset: 12px 12px auto !important;
-    max-height: calc(100vh - 24px);
-    max-width: none;
-    overflow-y: auto;
-    position: fixed !important;
-    width: auto !important;
-  }
-}
-
 .ai-assistant-launcher,
 .ai-assistant-panel,
 .ai-assistant-panel :where(button, input, textarea, select, h2, h3, h4, p, span, label, small, div, a, li) {
@@ -18623,14 +16784,13 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   color: rgb(47 43 95 / 55%);
 }
 
-
 [data-theme="light"] .ai-assistant-sidebar-action {
   color: #2f2b5f;
 }
 
+[data-theme="light"] .ai-assistant-session-library,
 [data-theme="light"] .ai-assistant-sidebar-action:hover,
-[data-theme="light"] .ai-assistant-sidebar-action.is-active,
-[data-theme="light"] .ai-assistant-session-library {
+[data-theme="light"] .ai-assistant-sidebar-action.is-active {
   background: rgb(93 93 255 / 16%);
   border-color: rgb(93 93 255 / 34%);
 }
@@ -18741,8 +16901,8 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   color: #24235c;
 }
 
-[data-theme="light"] .ai-assistant-project-source-actions button,
-[data-theme="light"] .ai-assistant-project-row-action {
+[data-theme="light"] .ai-assistant-project-row-action,
+[data-theme="light"] .ai-assistant-project-source-actions button {
   background: rgb(37 99 235 / 10%);
   border-color: rgb(37 99 235 / 35%);
   color: #1e3a8a;
@@ -18776,12 +16936,12 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 [data-theme="light"] .ai-assistant-library-empty,
+[data-theme="light"] .ai-assistant-project-empty,
 [data-theme="light"] .ai-assistant-project-hero p,
 [data-theme="light"] .ai-assistant-settings-head p,
 [data-theme="light"] .ai-assistant-project-rag span,
 [data-theme="light"] .ai-assistant-project-row span,
 [data-theme="light"] .ai-assistant-settings-link span,
-[data-theme="light"] .ai-assistant-project-empty,
 [data-theme="light"] .ai-assistant-sidebar-empty-state p,
 [data-theme="light"] .ai-assistant-project-empty-panel p,
 [data-theme="light"] .ai-assistant-project-settings label,
@@ -18822,10 +16982,10 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   transform: scale(1.1); /* Léger zoom */
 }
 
-[data-theme="light"] .ai-assistant-project-source-actions button:hover,
-[data-theme="light"] .ai-assistant-project-source-actions button:focus-visible,
 [data-theme="light"] .ai-assistant-project-row-action:hover,
-[data-theme="light"] .ai-assistant-project-row-action:focus-visible {
+[data-theme="light"] .ai-assistant-project-row-action:focus-visible,
+[data-theme="light"] .ai-assistant-project-source-actions button:hover,
+[data-theme="light"] .ai-assistant-project-source-actions button:focus-visible {
   background: rgb(37 99 235 / 16%);
   border-color: rgb(37 99 235 / 55%);
   color: #172554;
@@ -18927,6 +17087,13 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background: rgb(93 93 255 / 24%);
 }
 
+.ai-assistant-panel.is-sidebar-resizing .ai-assistant-sidebar-resize::before {
+  background: rgb(121 230 255 / 74%);
+  box-shadow: 0 0 16px rgb(121 230 255 / 30%);
+  height: 82px;
+  opacity: 1;
+}
+
 [data-theme="light"] .ai-assistant-sidebar-resize:hover::before,
 [data-theme="light"] .ai-assistant-panel.is-sidebar-resizing .ai-assistant-sidebar-resize::before {
   background: rgb(93 93 255 / 70%);
@@ -18978,8 +17145,8 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   color: #a72658 !important;
 }
 
-[data-theme="light"] #ai-assistant-project-delete-confirm,
-[data-theme="light"] .ai-assistant-confirm-dialog-confirm-danger {
+[data-theme="light"] .ai-assistant-confirm-dialog-confirm-danger,
+[data-theme="light"] #ai-assistant-project-delete-confirm {
   background: rgb(255 82 132 / 13%);
   border-color: rgb(255 82 132 / 28%);
   color: #a72658;
@@ -19278,6 +17445,2492 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   color: rgb(47 43 95 / 57%);
 }
 
+/* Shared home-page heading panels: gallery, training and digital trends. */
+.home-page .home-section-heading {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--accent-rgb), 0.08),
+    rgb(200 34 255 / 12%)
+  );
+  border: 1px solid rgb(var(--accent-rgb), 0.24);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 12%);
+  box-sizing: border-box;
+  height: auto;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: clamp(24px, 4vw, 44px);
+  text-align: center;
+  width: calc(100% - 48px);
+}
+
+.home-page .home-section-heading .main-page-title,
+.home-page .home-section-heading .section-title {
+  background: linear-gradient(45deg, #ffdbe7, #ffeaf2);
+  background-clip: text;
+  color: transparent !important;
+  font-family: var(--font-title);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1.3;
+  margin: 0 0 12px;
+  max-width: 100%;
+  padding: 0 0 0.12em;
+  text-align: center;
+  -webkit-text-fill-color: transparent;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+[data-theme="light"] .home-page .home-section-heading .main-page-title,
+[data-theme="light"] .home-page .home-section-heading .section-title {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+}
+
+.home-page .trust-section[aria-labelledby="trust-title"] {
+  padding: var(--home-block-gap) clamp(12px, 4vw, 40px);
+}
+
+.home-page #gallery-section + .explorer-project-display-panel {
+  padding-block: var(--home-block-gap) 0;
+}
+
+.home-page .explorer-project-display-panel + .trust-section {
+  padding-block: var(--home-block-gap) 0;
+}
+
+.home-page #radar {
+  margin-top: var(--home-block-gap);
+}
+
+.home-page #radar + .all-news-list {
+  padding-top: var(--home-block-gap);
+}
+
+/* AI Markdown rendering layer — conteneur dedie .ai-markdown / .assistant-markdown pour les reponses de l'assistant IA. Variables de couleur dediees, independantes du theme global, pour garantir un contraste fiable en mode clair et sombre. */
+
+:root,
+[data-theme="dark"] {
+  --ai-text: #f5f0ff;
+  --ai-text-muted: #d9d0f5;
+  --ai-surface: rgb(24 28 58 / 85%);
+  --ai-surface-soft: rgb(255 255 255 / 12%);
+  --ai-border: rgb(121 230 255 / 26%);
+  --ai-accent: #79e6ff;
+}
+
+[data-theme="light"] {
+  /* Variables pour le thème clair. Couleur d'accentuation change en rose. Valeur RGB de #ff66c4 pour les ombres en mode clair. */
+  --background-color: #fff;
+  --header-bg: var(--background-gradient);
+  --background-gradient: #fff;
+  --text-color: #5d5dff;
+  --card-bg: rgb(255 255 255 / 80%);
+  --accent-color: #c822ff;
+  --secondary-bg: rgb(229 227 255 / 80%);
+  --border-color: #5d5dff;
+  --shadow-color: rgb(93 93 255 / 15%);
+  --input-bg: rgb(0 0 0 / 5%);
+  --skill-icon-bg: rgb(255 255 255 / 80%);
+  --skill-text-color: #555;
+  --accent-rgb: 255, 102, 196;
+  --ai-text: #17142a;
+  --ai-text-muted: #50476f;
+  --ai-surface: rgb(255 255 255 / 88%);
+  --ai-surface-soft: rgb(94 79 190 / 8%);
+  --ai-border: rgb(70 55 130 / 18%);
+  --ai-accent: #5b45d6;
+}
+
+.assistant-markdown,
+.ai-markdown {
+  color: var(--ai-text, #f4f0ff);
+  font-size: clamp(0.85rem, 0.82rem + 0.1vw, 0.9rem);
+  line-height: 1.7;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  width: 100%;
+  word-break: normal;
+}
+
+.cascade-container.slide-visible > *:nth-child(2) {
+  transition-delay: 0.3s;
+}
+
+/* Délais pour les enfants en cascade */
+.cascade-container.slide-visible > *:nth-child(1) {
+  transition-delay: 0.1s;
+}
+
+.assistant-markdown li + li,
+.ai-markdown li + li {
+  margin-top: 0;
+}
+
+.page-about .about-text-box p,
+.page-about .about-text-box li {
+  background: none;
+  color: var(--text-color);
+}
+
+.page-about .about-text-box li {
+  padding-left: 24px;
+  position: relative;
+}
+
+.inspirations-hero .hero-badges li {
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.75rem;
+}
+
+/* Styles "À propos" en thème clair */
+[data-theme="light"] .about-text-box p {
+  color: var(--accent-color);
+} /* Couleur du texte en thème clair */
+
+.ia-page .project-list li {
+  margin-bottom: 0.4rem;
+  padding-left: 0;
+}
+
+.ia-page .code-box li {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-bottom: 0.6rem;
+  padding-left: 0;
+}
+
+.logos-list li:hover {
+  background-color: rgb(var(--accent-rgb), 0.15);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.assistant-markdown li::marker,
+.ai-markdown li::marker {
+  color: var(--ai-accent, #8ab4ff);
+  font-weight: 700;
+}
+
+.assistant-markdown em,
+.ai-markdown em {
+  color: var(--ai-text-muted, #d8ceff);
+}
+
+.assistant-markdown table,
+.ai-markdown table {
+  border: 1px solid var(--ai-border, rgb(255 255 255 / 16%));
+  border-collapse: collapse;
+  border-radius: 14px;
+
+  /* display:table (et non block) directement ici : une table en display:block
+     se retrecit a son contenu et s'aligne a gauche (grand vide a droite sur
+     les tables courtes). table-layout:auto + width:100% remplissent
+     reellement la largeur. Le defilement horizontal eventuel est porte par
+     .ai-assistant-table-wrap, pas par la table elle-meme. */
+  display: table;
+  margin: 1rem 0;
+  overflow: visible;
+  table-layout: auto;
+  width: 100%;
+}
+
+[data-theme="light"] .agility-table th,
+[data-theme="light"] .agility-table td {
+  border-bottom-color: rgb(93 93 255 / 16%);
+}
+
+.assistant-markdown blockquote,
+.ai-markdown blockquote {
+  background: var(--ai-surface-soft, rgb(255 255 255 / 7%));
+  border-left: 4px solid var(--ai-accent, #8ab4ff);
+  border-radius: 12px;
+  color: var(--ai-text, #f4f0ff);
+  margin: 1.2rem 0;
+  padding: 0.9rem 1.1rem;
+}
+
+.assistant-markdown code,
+.ai-markdown code {
+  background: var(--ai-surface-soft, rgb(255 255 255 / 10%));
+  border-radius: 7px;
+  color: var(--ai-text, #fff);
+  font-size: 0.9em;
+  padding: 0.15rem 0.35rem;
+}
+
+.assistant-markdown pre code,
+.ai-markdown pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+[data-theme="light"] .ai-assistant-code-block code {
+  color: #25234e;
+  -webkit-text-fill-color: #25234e;
+}
+
+.assistant-markdown hr,
+.ai-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--ai-border, rgb(255 255 255 / 14%));
+  margin: 1.2rem 0;
+}
+
+/* Garde-fou mode clair explicite : la couche .ai-markdown ci-dessus repose
+   entierement sur les variables --ai-* definies en [data-theme="light"] plus
+   haut. Ces regles forcent ces memes variables sur chaque element, pour ne
+   jamais dependre silencieusement de leur seule resolution en cascade. */
+[data-theme="light"] .ai-markdown,
+[data-theme="light"] .ai-markdown p,
+[data-theme="light"] .ai-markdown li {
+  color: var(--ai-text);
+}
+
+.ai-assistant-panel.is-density-compact .assistant-markdown,
+.ai-assistant-panel.is-density-compact .ai-markdown {
+  line-height: 1.5;
+}
+
+[data-theme="light"] .ai-markdown h1,
+[data-theme="light"] .ai-markdown h2,
+[data-theme="light"] .ai-markdown h3,
+[data-theme="light"] .ai-markdown h4,
+[data-theme="light"] .ai-markdown strong {
+  color: var(--ai-text);
+  -webkit-text-fill-color: var(--ai-text);
+}
+
+[data-theme="light"] .dbs-auth-panel-title,
+[data-theme="light"] .dbs-account-popover-name,
+[data-theme="light"] .dbs-profile-page h1,
+[data-theme="light"] .dbs-identity-card strong {
+  color: rgb(20 22 40 / 94%);
+}
+
+.page-about .about-text-box h2:first-child {
+  margin-top: 0;
+}
+
+[data-theme="light"] .intro-text .text-content h1 {
+  background: linear-gradient(90deg,
+    #4fd1ff 0%,
+    #7c5cff 16%,
+    #30d158 32%,
+    #ffb547 48%,
+    #ff5f6d 64%,
+    #b16cff 100%
+  );
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .ai-markdown em {
+  color: var(--ai-text-muted);
+}
+
+[data-theme="light"] .ai-markdown table,
+[data-theme="light"] .ai-markdown th,
+[data-theme="light"] .ai-markdown td {
+  border-color: var(--ai-border);
+}
+
+[data-theme="light"] .ai-markdown th {
+  background: var(--ai-surface-soft);
+  color: var(--ai-text);
+}
+
+[data-theme="light"] .ai-markdown td {
+  color: var(--ai-text);
+}
+
+[data-theme="light"] .ai-markdown blockquote {
+  background: var(--ai-surface-soft);
+  border-left-color: var(--ai-accent);
+  color: var(--ai-text);
+}
+
+[data-theme="light"] .ai-markdown code,
+[data-theme="light"] .ai-markdown pre {
+  background: var(--ai-surface-soft);
+  color: var(--ai-text);
+}
+
+[data-theme="light"] .ai-markdown pre code {
+  background: transparent;
+}
+
+[data-theme="light"] .ai-markdown hr {
+  border-top-color: var(--ai-border);
+}
+
+/* AI message layout layer — corrige la largeur de la bulle assistant. .ai-assistant-message-bot a "align-self: flex-start" (defini plus haut), ce qui desactive l'etirement par defaut du conteneur flex .ai-assistant-messages (flex-direction: column) et fait dependre la largeur de la bulle de son seul contenu : d'ou une colonne tassee a gauche avec un grand vide a droite. On force une largeur explicite pour retrouver une vraie colonne de lecture, bornee a 980px, sans toucher aux variantes compactes (typing, library-media). */
+.ai-assistant-message-bot:not(.ai-assistant-message-typing, .ai-assistant-message-library-media) {
+  max-width: 100%;
+
+  /* min-width: 0 indispensable : sans cela un flex-item prend pour largeur
+     minimale son contenu insecable le plus large (longue ligne de code), ce qui
+     empeche la bulle de retrecir quand le panneau Sources s'ouvre et la fait
+     deborder. Avec min-width: 0, le bloc de code scrolle au lieu d'elargir. */
+  min-width: 0;
+
+  /* width 100% moins la gouttiere avatar (margin-left: 40px) pour remplir la
+     bande de lecture centree sans deborder a droite. */
+  width: calc(100% - 40px);
+}
+
+.ai-assistant-message-content.ai-markdown {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.ai-assistant-message-content.ai-markdown pre {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* display:table est desormais pose directement sur la regle canonique
+   .ai-markdown table ci-dessus ; on garde juste la contrainte de largeur max
+   propre au conteneur de bulle. */
+.ai-assistant-message-content.ai-markdown table.ai-assistant-table {
+  max-width: 100%;
+}
+
+/* Le bloc de code garde overflow:hidden (coins arrondis) ; c'est son <pre>
+   interne qui scrolle. Il doit juste pouvoir retrecir avec la bulle. */
+.ai-assistant-message-content.ai-markdown .ai-assistant-code-block {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* RAG sources block — liste deterministe des documents projet reellement utilises pour la reponse, ajoutee en JS apres le rendu Markdown (cf. appendRagSources). Reprend les variables --ai-* du calque Markdown pour rester coherent dans les deux themes. */
+.rag-sources-section {
+  border-top: 1px solid var(--ai-border, rgb(255 255 255 / 15%));
+  margin-top: 18px;
+  padding-top: 16px;
+}
+
+.rag-sources-title {
+  color: var(--ai-text, #f2efff);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.rag-sources-list {
+  display: grid;
+  gap: 10px;
+}
+
+.rag-source-card {
+  background: var(--ai-surface-soft, rgb(255 255 255 / 7%));
+  border: 1px solid var(--ai-border, rgb(255 255 255 / 15%));
+  border-radius: 10px;
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+}
+
+.rag-source-id {
+  color: var(--ai-accent, #8ab4ff);
+  font-weight: 750;
+  margin-right: 6px;
+}
+
+.rag-source-name {
+  color: var(--ai-text, #f2efff);
+  font-weight: 650;
+}
+
+.rag-source-meta {
+  color: var(--ai-text-muted, #d9d0f5);
+  display: block;
+  font-size: 0.78rem;
+}
+
+/* Non utilisee par appendRagSources pour l'instant (extrait stocke en data-excerpt, non affiche) ; reservee a un futur "Voir l'extrait" repliable. */
+.rag-source-excerpt {
+  color: var(--ai-text-muted, #d9d0f5);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+/* MODALE DE CONFIRMATION DE DÉCONNEXION (chat.html) */
+.chat-logout-confirmation {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  transition: all 0.2s ease;
+  visibility: hidden;
+  width: 100%;
+  z-index: 9999;
+}
+
+.chat-logout-confirmation.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.chat-logout-confirmation-backdrop {
+  background: rgb(0 0 0 / 50%);
+  cursor: pointer;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.chat-logout-confirmation-panel {
+  animation: slide-up 0.3s ease-out;
+  background: var(--background-color, #1e1f2f);
+  border: 1px solid var(--border-color, #3d3b52);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 30%);
+  max-width: 420px;
+  padding: 32px;
+  position: relative;
+  width: 90%;
+  z-index: 1;
+}
+
+.chat-logout-confirmation-actions {
+  display: flex;
+  gap: 12px;
+  justify-content:center;
+}
+
+.chat-logout-confirmation-yes,
+.chat-logout-confirmation-no {
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 10px 20px;
+  transition: all 0.2s ease;
+}
+
+.chat-logout-confirmation-yes {
+  background: #e74c3c;
+  color: white;
+}
+
+.chat-logout-confirmation-yes:hover {
+  background: #c0392b;
+}
+
+.chat-logout-confirmation-no {
+  background: var(--border-color, #3d3b52);
+  color: #f8f9fa;
+}
+
+.chat-logout-confirmation-no:hover {
+  background: var(--border-secondary, #4a4760);
+}
+
+/* =========================================================================
+   profile.html — MODE CLAIR (data-theme="light")
+   Le reste de ce fichier (section "profile.html — coquille Mon profil...")
+   suppose un fond sombre fixe : body.profile-page et les conteneurs
+   (.dbs-profile-page, .dbs-profile-shell, .dbs-auth-panel) ont un gradient
+   sombre CODE EN DUR, jamais pilote par data-theme, donc le mode clair
+   choisi depuis le menu du chatbot (Apparence) ne changeait strictement
+   rien sur cette page. Palette alignee sur les overrides clairs deja en
+   place pour .dbs-account-popover plus haut dans ce fichier.
+   ========================================================================= */
+[data-theme="light"] body.profile-page {
+  background:
+    radial-gradient(circle at top, rgb(93 93 255 / 12%), transparent 40%),
+    linear-gradient(180deg, #f7f7ff 0%, #efeeff 52%, #f9f6ff 100%);
+  color: #1e2037;
+}
+
+[data-theme="light"] .dbs-profile-page,
+[data-theme="light"] .dbs-profile-shell,
+[data-theme="light"] .dbs-auth-panel {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 97%), rgb(244 246 255 / 97%)),
+    rgb(255 255 255 / 97%);
+  border-color: rgb(93 93 255 / 20%);
+  box-shadow: 0 18px 44px rgb(88 74 136 / 12%);
+}
+
+[data-theme="light"] .dbs-auth-panel-desc,
+[data-theme="light"] .dbs-user-status,
+[data-theme="light"] .dbs-auth-label,
+[data-theme="light"] .dbs-profile-signed-out-text,
+[data-theme="light"] .dbs-profile-identity-provider,
+[data-theme="light"] .dbs-profile-shell-subtitle,
+[data-theme="light"] .dbs-settings-group-title,
+[data-theme="light"] .dbs-profile-note,
+[data-theme="light"] .dbs-companion-desc,
+[data-theme="light"] .dbs-session-item-meta,
+[data-theme="light"] .dbs-auth-sep,
+[data-theme="light"] .dbs-profile-field label,
+[data-theme="light"] .dbs-profile-panel-heading p,
+[data-theme="light"] .dbs-identity-card span,
+[data-theme="light"] .dbs-setting-field label,
+[data-theme="light"] .dbs-toggle-field > span,
+[data-theme="light"] .dbs-setting-field small,
+[data-theme="light"] .dbs-security-card span,
+[data-theme="light"] .dbs-usage-card span,
+[data-theme="light"] .dbs-usage-card small,
+[data-theme="light"] .dbs-companion-option span,
+[data-theme="light"] .dbs-local-data-card dd {
+  color: rgb(30 32 55 / 74%);
+}
+
+/* Applique le dégradé aux textes de l'intro dans le thème clair */
+[data-theme="light"] .intro-text .text-content p,
+[data-theme="light"] .intro-text .text-content h2 {
+  background: linear-gradient(45deg, var(--accent-color), #5d5dff);
+}
+
+[data-theme="dark"] .trust-section .trust-card p,
+[data-theme="dark"] .trust-section .methodology-item p {
+  background: none;
+  color: #fff !important;
+  font-family: var(--font-body);
+  -webkit-text-fill-color: #fff;
+}
+
+.ai-assistant-panel.is-density-compact .assistant-markdown p,
+.ai-assistant-panel.is-density-compact .ai-markdown p {
+  margin: 0 0 0.6rem;
+}
+
+.ai-assistant-segmented-option input:checked + span {
+  background: color-mix(in srgb, var(--project-color, #79e6ff) 26%, rgb(255 255 255 / 10%));
+  color: #fff;
+}
+
+.ai-assistant-segmented-option input:focus-visible + span {
+  outline: 2px solid rgb(121 230 255 / 55%);
+  outline-offset: 1px;
+}
+
+.trust-section .trust-card .trust-title-brand span {
+  background: none !important;
+  color: var(--text-color) !important;
+  text-decoration: none !important;
+  -webkit-text-fill-color: var(--text-color) !important;
+}
+
+[data-theme="light"] .ai-assistant-collapse-handle.is-collapsed span {
+  border-color: transparent #2f2b5f transparent transparent;
+}
+
+.ai-assistant-library-grid.is-list .ai-assistant-media-card-body span {
+  white-space: normal;
+}
+
+[data-theme="light"] .trust-section .trust-card .trust-title-brand span {
+  color: #2f2b5f !important;
+  -webkit-text-fill-color: #2f2b5f !important;
+}
+
+[data-theme="dark"] .trust-section .trust-card .trust-title-brand span {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+[data-theme="light"] .dbs-security-card strong,
+[data-theme="light"] .dbs-usage-card strong,
+[data-theme="light"] .dbs-companion-option strong,
+[data-theme="light"] .dbs-local-data-card dt,
+[data-theme="light"] .dbs-local-data-card h3,
+[data-theme="light"] .dbs-account-popover-header strong {
+  color: rgb(20 22 40 / 90%);
+}
+
+[data-theme="light"] .page-about .about-text-box h1,
+[data-theme="light"] .page-about .about-text-box h2,
+[data-theme="light"] .page-about .about-text-box h3,
+[data-theme="light"] .page-about .about-text-box p,
+[data-theme="light"] .page-about .about-text-box li {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+#explorer-project-list li {
+  border-radius: 6px;
+  color: var(--accent-color); /* Couleur d'accentuation */
+  cursor: pointer;
+  margin-bottom: 8px;
+  padding: 12px 15px;
+  transition: background-color 0.3s ease, color 0.3s ease,
+    border-left-color 0.3s ease, transform 0.2s ease;
+
+  /* border-left: 4px solid var(--border-color-subtle); */
+
+ /* Bordure gauche pour le style */
+}
+
+#explorer-project-list li:hover {
+  background-color: var(--accent-color-lighter);
+  color: var(--accent-color);
+  transform: translateX(3px);
+}
+
+/* Thème Clair pour la liste des projets */
+[data-theme="light"] #explorer-project-list li {
+  border-left-color: var(
+    --border-color-subtle
+  ); /* Utilise la variable du thème clair */
+
+  color: var(--accent-color); /* Couleur d'accentuation du thème clair */
+}
+
+[data-theme="light"] .page-about .skill-group h3 {
+  background: linear-gradient(90deg, #7f5bf4, #d654a4);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.project-preview:hover .project-preview-overlay h3 {
+  opacity: 1;
+  transform: translateY(0);
+} /* Animation titre au survol */
+
+#footer .footer-section h3 {
+  color: var(--accent-color);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  margin: 0 0 10px;
+  text-transform: uppercase;
+}
+
+#footer p {
+  color: #8a8a9e;
+  font-size: 0.9rem;
+  margin-right: auto;
+  text-align: center;
+}
+
+#footer .footer-section p {
+  color: #b0b0c3;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+#footer .footer-section li {
+  font-size: 0.9rem;
+  margin-bottom: 0.7rem;
+}
+
+[data-theme="light"] #explorer-project-list li:hover {
+  background-color: var(
+    --accent-color-lighter
+  ); /* Utilise la variable du thème clair */
+
+  color: var(--accent-color);
+}
+
+#footer .footer-bottom p {
+  color: #8a8a9e;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+[data-theme="light"] #footer .footer-section h3 {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] #footer .footer-bottom p {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Responsive: Mobile */
+@media (width <= 768px) {
+  #footer {
+    padding: 50px 20px 24px;
+  }
+
+  #footer .footer-container {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: 1fr;
+    margin-bottom: 30px;
+    padding: 10px 10px 12px;
+  }
+
+  #footer .footer-section {
+    gap: 0.8rem;
+  }
+
+  #footer .footer-section h3 {
+    font-size: 0.85rem;
+    margin: 0 0 6px;
+  }
+
+  #footer .footer-social {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  /* Empêcher le décalage du footer en mobile */
+  body.body-menu-open #footer {
+    padding-left: 20px;
+  }
+}
+
+/* =========================
+   RESPONSIVE (Adaptation écrans)
+   ========================= */
+
+@media (width >= 1400px) {
+  /* Grands écrans */
+  .project-detail {
+    padding: 50px 80px 0;
+  }
+
+  .gallery-item {
+    height: 180px; /* Hauteur plus grande sur grands écrans */
+  }
+
+  .profile-photo {
+    object-fit: contain;
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    box-shadow: 0 5px 100px #5d5dff;
+    height: 320px;
+    width: 300px;
+  }
+}
+
+@media (width <= 1200px) {
+  /* Tablettes larges et ordinateurs moyens */
+  .dropdown-menu {
+    padding: 30px 76px 35px 40px;
+    width: 100vw;
+  }
+
+  .intro-text .animated-paragraph {
+    font-size: 1.05rem; /* Ajuster la taille de la police pour les tablettes */
+  }
+}
+
+/* Tablettes et petits ordinateurs */
+@media (width <= 992px) {
+  header:not(.page-intro-card, .ai-assistant-header) {
+    min-height: 68px;
+    padding: 0;
+  }
+
+  header.site-header {
+    gap: 0;
+    height: 106px;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .header-social-strip {
+    flex-basis: 30px;
+    gap: 12px;
+    height: 30px;
+    justify-content: flex-end;
+    min-height: 0;
+    padding: 0 14px;
+  }
+
+  .header-logo {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .header-portfolio-avatar {
+    right: 14px;
+    top: calc(var(--site-header-social-height, 30px) + 8px);
+  }
+
+  .dropdown-close {
+    right: 26px;
+    top: 30px;
+  }
+
+  .header-social-links {
+    gap: 10px;
+  }
+
+  .header-social-link {
+    height: 26px;
+    width: 26px;
+  }
+
+  .header-social-icon {
+    height: 16px;
+    width: 16px;
+  }
+
+  .header-social-strip .menu-controls {
+    gap: 10px;
+  }
+
+  .header-social-strip .lang-button,
+  .header-social-strip #theme-switch {
+    height: 26px;
+    width: 26px;
+  }
+
+  .header-social-strip .lang-button img,
+  .header-social-strip #theme-switch svg {
+    height: 20px;
+    width: 20px;
+  }
+
+  .compact-header {
+    height: 64px;
+    padding: 0 18px;
+  }
+
+  section#skills,
+  #skills {
+    margin-top: 50px;
+    scroll-margin-top: 100px;
+  }
+
+  section#contact,
+  #contact {
+    margin-top: 0;
+    scroll-margin-top: 100px;
+  }
+
+  .dropdown-menu {
+    background-color: #1e1f2f;
+    padding: 26px 28px 35px;
+    width: 100vw;
+  }
+
+  .intro-text {
+    padding: 0 25px;
+  }
+
+  .home-page .intro-text .hero-media {
+    margin-top: 0;
+    min-height: clamp(320px, 56vw, 520px);
+    width: 100vw;
+  }
+
+  .intro-text .animated-paragraph {
+    font-size: 1rem; /* Ajuster la taille de la police pour les tablettes */
+  }
+
+  .intro-text .profile-photo-container {
+    height: 450px;
+    max-width: 100%;
+    width: 375px;
+  }
+
+  .page-about .page-intro-card {
+    max-width: 820px;
+    padding: 26px 24px;
+    width: calc(100% - 32px);
+  }
+
+  .page-about .page-intro-card .page-intro-title {
+    font-size: clamp(2.1rem, 6vw, 3rem);
+  }
+
+  .page-about .page-intro-card .page-intro-lead {
+    font-size: 1.02rem;
+    line-height: 1.65;
+    max-width: 680px;
+  }
+
+  .intro-text .profile-photo {
+    height: 350px;
+    width: 500px;
+  }
+
+  .about-text-box {
+    margin: 50px;
+    padding: 0;
+  }
+
+  .projects-grid {
+    display: grid;
+    gap: 28px;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+}
+
+.about-text-box {
+  background: transparent;
+  margin: 30px auto; /* ✅ Centrage automatique horizontal */
+  max-width: calc(
+    100% - 80px
+  ); /* Optionnel: éviter que la box touche les bords */
+
+  padding: 0; /* Optionnel: réduire le padding pour mobile */
+} /* Texte projet plus petit */ /* Liens projet plus petits */
+
+.page-about .about-text-box {
+  background: linear-gradient(145deg, rgb(16 18 34 / 92%), rgb(22 26 44 / 86%));
+  border: 1px solid rgb(93 93 255 / 25%);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgb(5 8 20 / 60%);
+  margin: 36px auto 40px;
+  max-width: 920px;
+  overflow: hidden;
+  padding: 70px;
+  position: relative;
+  text-align: justify;
+}
+
+[data-theme="light"] .page-about .about-text-box {
+  background: #fff;
+  border-color: rgb(93 93 255 / 20%);
+  box-shadow: 0 22px 50px rgb(93 93 255 / 18%);
+}
+
+@media (width <= 576px) {
+  /* Mobiles */
+
+  /* Bloquer le scroll du body quand le menu est ouvert */
+  body.body-menu-open {
+    overflow: hidden; /* ✅ Empêche le scroll de la page */
+    position: fixed; /* ✅ Fixe la position du body */
+    width: 100%; /* ✅ Maintient la largeur */
+  }
+
+  .page-about main {
+    padding: 40px 0 80px;
+  }
+
+  /* Empêcher le décalage du main en mobile */
+  body.body-menu-open main {
+    opacity: 0.2;
+    padding-left: 0 !important; /* ✅ Annule le décalage */
+  }
+
+  /* Empêcher le décalage du footer en mobile */
+  body.body-menu-open #footer {
+    padding-left: 20px !important; /* ✅ Garde le padding normal */
+  }
+
+  /* Faire que le menu passe au-dessus avec un overlay plus visible */
+  .menu-overlay.active {
+    background-color: rgb(35 36 54); /* ✅ Overlay sombre visible */
+    pointer-events: auto; /* ✅ Permet de fermer en cliquant sur l'overlay */
+  }
+
+  /* Ajuster la largeur du menu pour mobile */
+  .dropdown-menu {
+    height: calc(100vh - var(--site-header-height, 104px)); /* Hauteur restante */
+    overflow-y: auto; /* ✅ Scroll interne au menu */
+    padding: 22px 18px 32px; /* Padding réduit */
+    position: fixed; /* ✅ Menu fixe */
+    scrollbar-color: rgb(93 93 255 / 65%) transparent;
+    scrollbar-width: thin;
+    top: var(--site-header-height, 104px); /* Positionné sous le header compact */
+    width: 100%; /* ✅ Plus large que les 30% actuels pour une meilleure UX */
+    z-index: 2000; /* ✅ S'assure qu'il passe au-dessus */
+  }
+
+  .dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .dropdown-menu::-webkit-scrollbar-thumb {
+    background-color: rgb(93 93 255 / 55%);
+    border-radius: 999px;
+  }
+
+  body {
+    padding-top: 72px;
+  } /* Ajuster le padding du body pour le header compact */
+
+  section#contact,
+  #contact {
+    margin-top: 0;
+    padding: 20px;
+    scroll-margin-top: 100px;
+  }
+
+  #loader-video {
+    height: min(300px, 75vw);
+    width: min(300px, 75vw);
+  }
+
+  .page-about #loader-video {
+    height: min(420px, 85vw);
+    width: min(420px, 85vw);
+  }
+
+  /* Ajuster le Header Compact pour Mobile */
+  header:not(.page-intro-card, .ai-assistant-header) {
+    height: 80px;
+    padding: 0;
+  } /* Header compact */
+
+  header.site-header {
+    height: 94px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .header-logo {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  header:not(.page-intro-card, .ai-assistant-header) h1 {
+    font-size: 1rem;
+    margin: 0 10px;
+  } /* Titre plus petit */
+
+  .header-logo img {
+    border-radius: 50%;
+    height: 38px;
+    margin: 0 0 13px 8px;
+    width: auto;
+  }
+
+  .header-portfolio-avatar,
+  .header-portfolio-avatar img {
+    height: 38px;
+    width: 38px;
+  }
+
+  .header-portfolio-avatar {
+    right: 8px;
+    top: calc(var(--site-header-social-height, 30px) + 7px);
+  }
+
+  .dropdown-close {
+    right: 18px;
+    top: 36px
+  }
+
+  .hamburger {
+    font-size: 1rem;
+  } /* Taille de l'icône */
+
+  /* Ajuster le Header Compact pour Mobile */
+  .compact-header {
+    height: 64px;
+    padding: 0 16px;
+  } /* Header compact */
+  .compact-header .header-left {
+    gap: 8px;
+  } /* Espacement entre logo et titre */
+  .compact-header .page-title {
+    font-size: 1rem;
+  } /* Titre plus petit */
+  .compact-header #logo-video {
+    height: 30px;
+  } /* Logo plus petit */
+  .compact-header .language-switch img {
+    height: 32px;
+    width: 32px;
+  } /* Icône langue plus petite */
+  .menu-toggle {
+    font-size: 1.8rem;
+    padding: 8px;
+  } /* Bouton menu plus petit */
+  .theme-toggle button {
+    height: 35px;
+    width: 35px;
+  } /* Bouton thème plus petit */
+  .theme-toggle button svg {
+    height: 18px;
+    width: 18px;
+  }
+
+  /* Ajuste le titre bannière pour mobile */
+  .title-banner {
+    font-size: 1.9rem; /* Réduire la taille de la police (ajustez si besoin) */
+    padding: 15px; /* Réduire le padding */
+  }
+
+  h3.title-banner {
+    font-size: 1.7rem; /* Réduire la taille de la police */
+    margin-bottom: 50px; /* Réduire la marge inférieure */
+  }
+
+  .intro-text {
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-page .intro-text .hero-media {
+    aspect-ratio: 1920 / 1082;
+    height: auto;
+    margin-top: 0;
+    min-height: 420px;
+    width: 100%;
+  }
+
+  .home-page .intro-text .hero-media::before {
+    inset: -24px 0;
+  }
+
+  .home-page main::before,
+  .home-page main::after {
+    display: none;
+  }
+
+  /* Taille de la photo de profil sur mobile */
+  .intro-text .content-wrapper {
+    flex-direction: column;
+    gap: 30px;
+    max-width: 100%;
+    padding: 16px;
+    width: 100%;
+  }
+
+  .home-page .intro-text .content-wrapper {
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    padding: clamp(42px, 9vh, 72px) 16px 10px;
+  }
+
+  .home-page .intro-text .text-content {
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    width: 100%;
+  }
+
+  .intro-text .animated-title {
+    font-size: 3rem; /* Réduire la taille de la police */
+    padding: 12px;
+  }
+
+  .home-page .intro-text .job-title,
+  .home-page .intro-text .animated-title {
+    text-align: center;
+    width: 100%;
+  }
+
+  .intro-text .animated-paragraph {
+    font-size: 1rem; /* Réduire la taille de la police */
+    margin-bottom: 10px;
+    padding: 10px;
+  }
+
+  /* .intro-text .profile-photo-container { */
+
+  /* width: 375px; /* Largeur maximale réduite */
+
+  /* height: 400px; /* Hauteur maximale réduite */
+
+  /* margin: 0 auto;} /* Centrage horizontal */
+
+  .intro-text .profile-photo-container {
+    height: auto;
+    margin: 0 auto;
+    width: min(95vw, 360px);
+  }
+
+  .intro-text .profile-photo {
+    height: auto;
+    max-height: 360px;
+    width: 100%;
+  }
+
+  .intro-text .btn-explore {
+    font-size: 1.2rem; /* Réduire la taille de la police */
+    margin: 20px; /* Marge supérieure réduite */
+    padding: 8px 15px; /* Réduire le padding vertical et horizontal */
+    width: 250px; /* Permettre au bouton de prendre une largeur plus naturelle */
+  }
+
+  .home-page .intro-text .btn-explore {
+    display: inline-flex;
+    font-size: 0.8rem;
+    justify-content: center;
+    margin: 25px auto 0;
+    min-width: 0;
+    padding: 7px 18px;
+    width: auto;
+  }
+
+  .btn-download-cv {
+    font-size: 1.2rem; /* Réduire la taille de la police */
+    margin: 60px 0 0; /* Marge supérieure réduite */
+    padding: 8px 25px; /* Réduire le padding vertical et horizontal */
+  }
+
+  .btn-download-cv i {
+    margin-right: 8px; /* Réduire l'espace de l'icône si besoin */
+  }
+
+  .page-about .btn-download-cv {
+    max-width: 320px;
+  }
+
+  .page-about .intro-text {
+    padding: 12px 12px 0;
+  }
+
+  .page-about .intro-text .content-wrapper {
+    gap: 20px;
+    padding: 12px;
+  }
+
+  .page-about .about-text-box {
+    margin: 20px 12px 28px;
+    padding: 24px 18px;
+  }
+
+  .page-intro,
+  .page-intro-card {
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 20px 18px;
+  }
+
+  .page-about .page-intro-card {
+    width: calc(100% - 24px);
+  }
+
+  .page-intro-lead {
+    font-size: 1rem;
+    max-width: 100%;
+  }
+
+  .explorer-layout-container {
+    grid-template-areas:
+      "explorer-title"
+      "explorer-display";
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 68px;
+    padding-top: 24px;
+  }
+
+  .main-page-title-container {
+    margin-bottom: 26px;
+    margin-top: 0;
+    padding: 8px 0;
+  }
+
+  h1.main-title-animated {
+    font-size: 2.2rem; /* Réduit la taille du titre sur les petits écrans */
+    margin: 6px 12px;
+  }
+
+  .explorer-projects-list-panel {
+    border-right: none; /* AJOUT : Supprimer la bordure droite si elle était active */
+    flex: 0 0 100%; /* Panneau de gauche prend toute la largeur */
+    padding: 10px; /* Réduit le padding */
+  }
+
+  .explorer-project-display-panel {
+    padding: 26px 0 30px;
+  }
+
+  .explorer-project-display-panel::before,
+  .explorer-project-display-panel::after {
+    width: 44px;
+  }
+
+  .explorer-project-marquee-track {
+    animation-duration: 42s;
+    padding: 6px 18px 14px;
+  }
+
+  .explorer-project-marquee-track .project-display-content {
+    flex-basis: clamp(220px, 72vw, 300px);
+    margin-right: 16px;
+  }
+
+  .project-card-link {
+    aspect-ratio: 4 / 3;
+  }
+
+  .project-card-overlay h3 {
+    font-size: clamp(0.95rem, 5vw, 1.2rem);
+    line-height: 1.12;
+  }
+
+  .project-view-icon {
+    font-size: 1.25rem;
+    height: 42px;
+    width: 42px;
+  }
+
+  #explorer-project-list li {
+    font-size: 0.9rem; /* Réduit la taille de la police */
+    padding: 10px; /* Réduit le padding des éléments de la liste */
+  }
+
+  /* Menu dropdown en mode thème clair */
+  [data-theme="light"] .dropdown-menu {
+    background: var(--background-gradient);
+  }
+
+  /* Si vous voulez aussi modifier l'overlay en mode clair */
+  [data-theme="light"] .menu-overlay.active {
+    background-color: rgb(240 238 255 / 90%) !important;
+  }
+
+  /* Pour harmoniser les éléments du menu en mode clair */
+  [data-theme="light"] .dropdown-nav a {
+    color: var(--accent-color); /* Utilise la couleur de texte du thème clair */
+  }
+
+  [data-theme="light"] .dropdown-nav a:hover {
+    color: #5d5dff;
+  }
+}
+
+@media (width <= 992px) {
+  .projects-grid {
+    padding: 34px;
+  }
+}
+
+@media (width <= 576px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+    padding: 30px 22px 60px;
+  }
+} /* Liens projet plus petits */ /* Taille police tech projet plus petite */ /* Image carte projet plus haute */ /* Grille aperçu 1 colonne */ /* Aperçu moins haut */
+
+@media (width <= 700px) {
+  .skills-categories {
+    gap: 1rem;
+    grid-template-columns: none;
+  }
+
+  .skills-category {
+    display: block;
+  }
+
+  .skills-compact-grid {
+    gap: 1rem;
+    justify-content: center;
+  }
+} /* Taille police label plus petite */ /* Bouton formulaire plus petit */ /* Taille police email plus petite */ /* Lien email plus petit */
+
+/* Ajustements dropdown pour mobile : liens plus petits */
+
+/* Menu dropdown en mode thème clair */
+[data-theme="light"] .dropdown-menu {
+  background: var(--background-gradient) !important;
+
+  /* Fond dégradé pour le menu déroulant */
+  color: var(--text-color);
+}
+
+/* Pour harmoniser les éléments du menu en mode clair */
+[data-theme="light"] .dropdown-nav a {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent; /* Utilise la couleur de texte du thème clair */
+  -webkit-text-fill-color: transparent;
+}
+
+/* Effet au survol adapté pour le header */
+header .social-media a:hover {
+  transform: translateY(-5px) scale(1.1); /* Moins prononcé que l'original */
+}
+
+[data-theme="light"] .dropdown-nav a:hover {
+  filter: brightness(0.9);
+}
+
+.dropdown-menu .social-media a:hover {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.project-detail .project-links a:first-child {
+  background: linear-gradient(45deg, var(--accent-color), rgb(0 0 0 / 20%));
+  border: none;
+  border-radius: 5%;
+  box-shadow: 0 4px 15px rgb(0 0 0 / 20%); /* Style texte, forme, ombre */
+  color: white; /* Affichage, padding, fond dégradé, couleur texte */
+  cursor: pointer;
+  display: inline-block;
+  font-family: inherit; /* Transition, reset bordure, curseur, alignement */
+  font-weight: bold;
+  padding: 8px 16px;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.project-links a:first-child:hover {
+  background: linear-gradient(
+    45deg,
+    #4a4aff,
+    #4b75ff
+  ); /* Léger déplacement, ombre accentuée, dégradé modifié */
+
+  box-shadow: 0 7px 20px rgb(93 93 255 / 40%);
+  transform: translateY(-3px);
+}
+
+.project-detail .project-links a:hover {
+  background: linear-gradient(135deg, #4a4aff, #c822ff);
+
+  /* Effet survol commun pour les liens de projet (y compris GitHub) */
+  box-shadow: 0 5px 15px rgb(0 0 0 / 20%);
+  transform: translateY(-3px);
+}
+
+.project-detail .project-links a:not(.btn-live, .btn-github, .btn-view-code) {
+  background-clip: text;
+  background-image: linear-gradient(45deg, #5d5dff, #c822ff);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.project-detail .project-links a.btn-back-projects {
+  background: #4a4aff !important;
+  background-image: none !important;
+  border: 1px solid rgb(74 74 255 / 60%);
+  border-radius: 999px !important;
+  color: #fff !important;
+  position: relative;
+  -webkit-text-fill-color: #fff !important;
+}
+
+.project-detail .project-links a.btn-live {
+  background: linear-gradient(45deg, #4a4aff, #20e3b2);
+  color: white;
+  position: relative;
+}
+
+.project-detail .project-links a.btn-live:hover {
+  background: linear-gradient(45deg, #4a4aff, #20e3b2);
+  box-shadow: 0 0 26px 4px rgb(32 227 178 / 45%), 0 10px 24px rgb(93 93 255 / 35%);
+  transform: translateY(-2px);
+}
+
+.project-detail .project-links a.btn-github,
+.project-detail .project-links a.btn-view-code {
+  background: linear-gradient(135deg, rgb(20 20 35 / 90%), rgb(60 60 90 / 90%));
+  background-image: linear-gradient(135deg, rgb(20 20 35 / 90%), rgb(60 60 90 / 90%));
+  border: 1px solid rgb(93 93 255 / 35%);
+  color: #f3f0ff;
+  -webkit-text-fill-color: #f3f0ff;
+}
+
+.project-detail .project-links a.btn-github:hover,
+.project-detail .project-links a.btn-view-code:hover {
+  background: linear-gradient(135deg, rgb(15 15 26 / 95%), rgb(45 45 70 / 95%));
+  background-image: linear-gradient(135deg, rgb(15 15 26 / 95%), rgb(45 45 70 / 95%));
+  box-shadow: 0 10px 22px rgb(0 0 0 / 45%);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  transform: translateY(-2px);
+}
+
+[data-theme="light"] .project-navigation a:hover {
+  background-color: #f0f4ff;
+  border-color: var(--accent-color);
+  box-shadow: 0 6px 15px rgb(93 93 255 / 20%);
+  color: #5d5dff;
+}
+
+[data-theme="light"] .contact-email a:hover {
+  border-bottom-style: solid;
+  color: #5d5dff;
+} /* Effet survol lien */
+
+#footer {
+  /* =========================
+   FOOTER
+   ========================= */
+  background: var(--deep-black);
+  border-top: 1px solid var(--accent-color);
+  flex-direction: row-reverse; /* Garde l'ordre inversé même en mobile */
+  gap: 0;
+  justify-content: flex-start;
+  margin-top: 0;
+  padding: 15px;
+  width: 100%;
+}
+
+.home-page #footer {
+  margin-inline: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Thème clair pour le FOOTER */
+[data-theme="light"] #footer {
+  background-color: var(--background-color) !important;
+  background-image: none !important;
+  border-top-color: var(--accent-color);
+}
+
+/* Décaler le footer lors du menu ouvert */
+body.body-menu-open #footer {
+  transition: padding-left 0.4s ease;
+}
+
+:root:not([data-theme="light"]) #footer {
+  background: var(--deep-black) !important;
+  background-image: none !important;
+}
+
+:root:not([data-theme="light"]) .blog-articles-page #footer {
+  background: var(--deep-black) !important;
+  background-image: none !important;
+}
+
+/* Responsive adjustments */
+@media (width <= 768px) {
+  .trust-section {
+    padding: 40px 20px;
+    width: 95%;
+  }
+
+  .trust-section h2 {
+    font-size: 2rem;
+  }
+
+  .trust-section .subtitle {
+    font-size: 1rem;
+  }
+
+  .testimonials-grid {
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+
+  .partners-section h3 {
+    font-size: 1.4rem;
+  }
+
+  .logos-list {
+    gap: 15px;
+  }
+
+  .logos-list li {
+    min-width: 120px;
+  }
+}
+
+.trust-title-brand {
+  align-items: center;
+  display: inline-flex !important;
+  flex-wrap: nowrap;
+  gap: 4px 8px;
+  justify-content: center;
+  white-space: normal;
+}
+
+.trust-title-logo {
+  object-fit: contain;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  height: 50px;
+  opacity: 0.9;
+  width: 50px;
+}
+
+.trust-cert-header {
+  align-items: flex-end;
+  display: flex;
+  flex-flow: column-reverse wrap;
+  gap: 15px;
+  place-content: center space-evenly;
+}
+
+.trust-cert-toggle {
+  align-items: center;
+  background: rgb(var(--accent-rgb), 0.12);
+  border: 1px solid rgb(var(--accent-rgb), 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 34px;
+  justify-content: center;
+  margin-left: 10px;
+  padding: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  width: 34px;
+}
+
+[data-theme="dark"] .trust-section .trust-card p a,
+[data-theme="dark"] .trust-section .methodology-item p a {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+.project-detail .project-links a:first-child:hover {
+  background: linear-gradient(
+    45deg,
+    #4a4aff,
+    #4b75ff
+  ); /* Léger déplacement, ombre accentuée, dégradé modifié */
+
+  box-shadow: 0 7px 20px rgb(93 93 255 / 40%);
+  transform: translateY(-3px);
+}
+
+.project-detail .project-links a.btn-back-projects:hover {
+  background: #5757ff;
+  background-image: none;
+  box-shadow: 0 0 26px 4px rgb(74 74 255 / 65%), 0 8px 18px rgb(0 0 0 / 25%);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  transform: translateY(-2px);
+}
+
+#footer .footer-section a {
+  color: #b0b0c3;
+  display: inline-block;
+  font-size: 0.85rem;
+  padding-left: 0;
+  text-decoration: none;
+  transition: color 0.3s ease, padding-left 0.3s ease;
+}
+
+#footer .footer-social a {
+  align-items: center;
+  background: rgb(200 34 255 / 10%);
+  border-radius: 50%;
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  padding: 0 !important;
+  transition: all 0.3s ease;
+  width: 40px;
+}
+
+#footer .footer-section a:hover {
+  color: var(--accent-color);
+  padding-left: 5px;
+}
+
+#footer .footer-social a:hover {
+  background: rgb(200 34 255 / 25%);
+  padding-left: 0 !important;
+  transform: translateY(-3px);
+}
+
+[data-theme="light"] #footer .footer-section p,
+[data-theme="light"] #footer .footer-section a {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] #footer .footer-social a {
+  background: rgb(200 34 255 / 8%);
+}
+
+[data-theme="light"] #footer .footer-section a:hover {
+  filter: brightness(0.9);
+}
+
+[data-theme="light"] #footer .footer-social a:hover {
+  background: rgb(200 34 255 / 15%);
+}
+
+@media (width <= 768px) {
+  .trust-cards-grid {
+    gap: 15px;
+    grid-template-columns: 1fr;
+  }
+
+  .trust-methodology {
+    gap: 20px;
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .trust-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .methodology-item h3 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (width <= 600px) {
+  .intro-text .animated-title {
+    font-size: 2rem;
+  }
+
+  .intro-text .animated-paragraph {
+    font-size: 1rem;
+  }
+
+  .intro-text {
+    padding: 0 4px;
+  }
+
+  .intro-text .content-wrapper {
+    padding: 0 4px;
+  }
+
+  .title-banner {
+    font-size: 1.6rem;
+  }
+
+  h3.title-banner {
+    font-size: 1.5rem;
+    margin-bottom: 32px;
+  }
+
+  .contact-container .title-banner {
+    font-size: 2.1rem;
+  }
+
+  .contact-container h3.title-banner {
+    font-size: 1.5rem;
+  }
+
+  .page-about .btn-download-cv {
+    font-size: 1rem;
+    margin-top: 30px;
+    padding: 8px 16px;
+  }
+
+  .page-about .intro-text {
+    padding: 0 4px;
+  }
+
+  .page-about .intro-text .content-wrapper {
+    padding: 0 4px;
+  }
+
+  .page-about .about-text-box {
+    margin: 20px 4px 28px;
+    padding: 20px 14px;
+  }
+
+  .trust-section h2 {
+    font-size: 1.9rem;
+  }
+
+  .article-body h2 {
+    font-size: 1.4rem;
+  }
+
+  .page-about .about-text-box h2 {
+    margin-top: 2.7rem;
+  }
+
+  .page-about .about-timeline,
+  .page-about .skill-grid,
+  .page-about .process-steps,
+  .page-about .about-values {
+    margin-bottom: 2.6rem;
+  }
+
+  .page-about .about-cta {
+    margin-top: 2.5rem;
+  }
+
+  .page-about .page-intro-card {
+    display: grid;
+    gap: 8px;
+    margin: 20px 12px 45px;
+    overflow: hidden;
+    padding: 18px 16px;
+    width: calc(100% - 24px);
+  }
+
+  .page-about .page-intro-card .page-intro-title,
+  .page-about .page-intro-card .page-intro-lead {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .page-about .page-intro-card .page-intro-title {
+    font-size: clamp(2.25rem, 8vw, 3.15rem);
+    line-height: 1.08;
+  }
+
+  .page-about .page-intro-card .page-intro-lead {
+    font-size: 0.95rem;
+    hyphens: auto;
+    line-height: 1.62;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .btn-download-cv i {
+    margin-right: 10px;
+  }
+
+  .main-page-title {
+    font-size: 1.5rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .news-card-title {
+    font-size: 1.4rem;
+  }
+
+  .blog-title {
+    font-size: 2.1rem;
+  }
+
+  .blog-card-title {
+    font-size: 1.35rem;
+  }
+
+  .article-title-main {
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
+  }
+
+  .page-title-container {
+    font-size: 1.6rem;
+    height: 275px;
+    margin: 25px;
+    padding: 20px;
+  }
+
+  .inspirations-hero .hero-eyebrow {
+    font-size: 1.1rem;
+  }
+
+  .detail-actions {
+    gap: 0.75rem;
+  }
+
+  .detail-nav {
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .detail-nav-link {
+    font-size: 0.9rem;
+    justify-content: center;
+    padding: 0.4rem 0.8rem;
+    width: 100%;
+  }
+
+  .detail-back,
+  .detail-cta {
+    font-size: 0.9rem;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    width: 100%;
+  }
+
+  .about-text-box p,
+  .project-info p,
+  .project-content p,
+  .contact-form label,
+  .contact-form button,
+  .contact-email,
+  .contact-email a,
+  .project-links a,
+  .project-detail .project-links a {
+    font-size: 1rem;
+  }
+
+  .trust-section .section-subtitle {
+    font-size: 1.05rem;
+  }
+
+  .testimonial-text {
+    font-size: 1rem;
+  }
+
+  .partners-section h3 {
+    font-size: 1.4rem;
+  }
+
+  .logos-list li {
+    font-size: 0.9rem;
+  }
+
+  .trust-section {
+    padding: 32px 14px;
+    width: 100%;
+  }
+
+  .trust-methodology {
+    gap: 16px;
+    padding: 16px;
+    width: 100%;
+  }
+
+  .methodology-item {
+    padding: 20px;
+    width: 100%;
+  }
+
+  .article-detail-page .article-content-full {
+    padding: 32px 12px;
+  }
+
+  .article-body {
+    font-size: 1rem;
+    margin: 0;
+    max-width: none;
+    padding: 0 4px;
+    width: 100%;
+  }
+
+  .article-detail-page .container {
+    max-width: none;
+    padding: 0;
+    width: 100%;
+  }
+
+  .article-body p,
+  .article-body ul,
+  .article-body ol {
+    font-size: 1rem;
+  }
+
+  .article-body h3 {
+    font-size: 1.15rem;
+  }
+
+  .article-share,
+  .article-comments {
+    margin: 28px 0 0;
+    max-width: none;
+    padding: 20px 16px;
+    width: 100%;
+  }
+
+  .article-section-title {
+    font-size: 1.4rem;
+  }
+
+  .article-section-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .like-reaction-palette {
+    gap: 6px;
+    padding: 7px 8px;
+    top: -50px;
+  }
+
+  .like-reaction-choice {
+    font-size: 1.08rem;
+  }
+
+  .like-reaction-trigger {
+    font-size: 0.9rem;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .comments-list {
+    margin: 0 0 24px;
+    max-width: none;
+    width: 100%;
+  }
+
+  .comment-item {
+    border-radius: 12px;
+    padding: 13px 12px;
+  }
+
+  .comment-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .comment-date {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .comment-message {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .comment-actions {
+    flex-wrap: wrap;
+  }
+
+  .comment-action-btn {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+  }
+
+  .comment-reaction-trigger {
+    font-size: 0.82rem;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+
+  .comment-reaction-palette {
+    border-radius: 16px;
+    gap: 6px;
+    max-width: calc(100vw - 56px);
+    padding: 7px 8px;
+    top: -48px;
+  }
+
+  .comment-reaction-choice {
+    font-size: 1.08rem;
+  }
+
+  .comment-replies {
+    margin-top: 10px;
+    padding-left: 8px;
+  }
+
+  .comment-item-reply {
+    padding: 12px 10px;
+  }
+
+  .comment-item-reply .comment-replies {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .comment-actions-row {
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: flex-end;
+  }
+
+  .reply-form {
+    padding: 10px;
+  }
+
+  .detail-title-row {
+    gap: 8px;
+  }
+
+  .detail-title-label {
+    font-size: 0.95rem;
+  }
+}
+
+@media (width >= 769px) {
+  .dropdown-menu {
+    overflow-y: auto;
+    padding-right: 86px;
+    scrollbar-color: rgb(93 93 255 / 65%) transparent;
+    scrollbar-width: thin;
+    text-align: left;
+  }
+
+  .dropdown-nav ul {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .dropdown-nav a {
+    font-size: 1.2rem;
+    text-align: left;
+  }
+
+  .dropdown-nav .nav-link {
+    font-size: 1.2rem;
+  }
+
+  .dropdown-submenu > .submenu-list {
+    align-items: flex-start;
+    padding-left: 20px;
+  }
+
+  .dropdown-submenu .submenu-link {
+    text-align: left;
+  }
+
+  .dropdown-menu .social-media {
+    justify-content: flex-start;
+  }
+
+  .dropdown-menu .social-media a {
+    height: 35px;
+    width: 35px;
+  }
+
+  .dropdown-menu .social-media img {
+    height: 22px;
+    width: 22px;
+  }
+
+  .dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .dropdown-menu::-webkit-scrollbar-thumb {
+    background-color: rgb(93 93 255 / 55%);
+    border-radius: 999px;
+  }
+}
+
+@media (width >= 769px) {
+  .ai-assistant-panel {
+    max-height: calc(100dvh - 16px);
+    max-width: calc(100vw - 16px);
+    min-height: 420px;
+    min-width: 560px;
+  }
+}
+
+@media (width <= 768px) {
+  .ai-assistant-header {
+    cursor: default;
+    min-height: 58px;
+    padding-left: 98px;
+    padding-right: 104px;
+  }
+
+  .ai-assistant-panel {
+    resize: none;
+  }
+
+  .ai-assistant-resize-handle {
+    display: none;
+  }
+}
+
+@media (width <= 640px) {
+  .dbs-account-popover {
+    min-width: 220px;
+  }
+}
+
+@media (width <= 576px) {
+  .profile-floating-logo img {
+    height: 50px;
+    width: 50px;
+  }
+}
+
+@media (width <= 720px) {
+  body.profile-page .profile-main {
+    padding-top: clamp(6rem, 20vw, 7rem);
+  }
+}
+
+@media (width <= 720px) {
+  .dbs-profile-shell-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* Reinitialise le placement explicite (grid-column: 1/2/3) du layout
+     desktop : sans ca, la grille cree des colonnes implicites pour honorer
+     ces placements et le fond a une seule colonne (mobile) ne s'applique
+     jamais vraiment. */
+  .dbs-profile-shell-logo-block,
+  .dbs-profile-identity-block,
+  .dbs-profile-status-block {
+    grid-column: 1;
+  }
+
+  .dbs-profile-shell-logo {
+    height: clamp(84px, 22vw, 110px);
+  }
+
+  .dbs-profile-identity-block {
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .dbs-profile-status-block {
+    align-items: center;
+    justify-self: center;
+  }
+
+  .dbs-profile-status-row {
+    align-items: center;
+  }
+}
+
+@media (width <= 640px) {
+  .dbs-settings-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dbs-settings-row-control {
+    margin-left: 36px;
+  }
+
+  .dbs-settings-row-control select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (width <= 640px) {
+  .dbs-info-grid-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (width <= 760px) {
+  .dbs-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dbs-profile-nav {
+    flex-flow: row wrap;
+    overflow-x: auto;
+  }
+
+  .dbs-profile-tab {
+    white-space: nowrap;
+  }
+}
+
+@keyframes web-search-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes web-search-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgb(121 230 255 / 40%);
+    opacity: 1;
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px rgb(121 230 255 / 0%);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ai-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ai-typing-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes ai-stream-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@container (max-width: 760px) {
+  .ai-assistant-panel {
+    --ai-thread-gutter: 16px;
+  }
+
+  /* Sur fenetre etroite, la sidebar devient un tiroir qui couvre toute la zone
+     de contenu (du rail au bord droit), au lieu d'une demi-largeur qui chevauche
+     le composer. Le rail (z-index superieur) reste visible/cliquable a gauche
+     pour le refermer. */
+  .ai-assistant-session-bar {
+    left: var(--ai-rail-space, 74px);
+    right: 12px;
+    width: auto;
+  }
+
+  .ai-assistant-sidebar-resize {
+    display: none;
+  }
+
+  .ai-assistant-form {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .ai-assistant-library-view,
+  .ai-assistant-project-view,
+  .ai-assistant-settings-view {
+    padding: 22px 16px;
+  }
+
+  .ai-assistant-panel.has-history-open .ai-assistant-messages,
+  .ai-assistant-panel.has-history-open .ai-assistant-quick-actions,
+  .ai-assistant-panel.has-history-open .ai-assistant-form,
+  .ai-assistant-panel.has-history-open .ai-assistant-library-view,
+  .ai-assistant-panel.has-history-open .ai-assistant-project-view,
+  .ai-assistant-panel.has-history-open .ai-assistant-settings-view {
+    margin-left: 0;
+    padding-left: var(--ai-thread-gutter, 16px);
+  }
+
+  .ai-assistant-panel.has-history-open .ai-assistant-scroll-bottom {
+    left: 50%;
+  }
+
+  .ai-sources-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .ai-assistant-panel.has-sources-open .ai-assistant-messages,
+  .ai-assistant-panel.has-sources-open .ai-assistant-quick-actions,
+  .ai-assistant-panel.has-sources-open .ai-assistant-form {
+    margin-right: 0;
+    padding-right: var(--ai-thread-gutter, 16px);
+  }
+
+  .ai-assistant-panel.has-sources-open .ai-assistant-scroll-bottom {
+    left: 50%;
+  }
+
+  .ai-assistant-library-view-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ai-assistant-library-import {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .ai-assistant-library-grid {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  }
+
+  .ai-assistant-media-preview {
+    padding: 62px 8px 8px;
+  }
+
+  .ai-assistant-media-preview-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .ai-assistant-media-preview-title {
+    flex-basis: 100%;
+  }
+
+  .ai-assistant-attach {
+    grid-column: 1;
+  }
+
+  .ai-assistant-form input,
+  .ai-assistant-form textarea {
+    flex: initial;
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .ai-assistant-send-btn {
+    grid-column: 3;
+  }
+
+  .ai-assistant-stop-btn {
+    grid-column: 3;
+  }
+
+  .ai-assistant-voice-select {
+    grid-column: 1 / span 2;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .ai-assistant-voice-controls {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .ai-assistant-project-export-submenu,
+  .ai-assistant-project-sources-submenu {
+    box-shadow: none;
+    left: auto;
+    margin: 2px 0 4px 14px;
+    position: static;
+    top: auto;
+  }
+
+  /* Menus contextuels (projet/conversation) en feuille pleine largeur ancree
+     en haut de la fenetre sur petit ecran, plutot qu'un menu ancre au point
+     de clic/glissement : sur un ecran etroit, un menu ancre pres du bord peut
+     toujours deborder (ex. sous-menus imbriques), alors qu'une feuille pleine
+     largeur ne deborde jamais quelle que soit sa hauteur de contenu (scroll
+     vertical si besoin). .ai-assistant-panel a un backdrop-filter, ce qui en
+     fait le conteneur englobant de tout descendant en position:fixed (regle
+     CSS standard) : "fixed" ici positionne donc bien la feuille en haut DU
+     PANNEAU (qui occupe tout l'ecran en mode mobile), pas du viewport brut.
+     !important necessaire : la position par defaut est posee en style inline
+     par openProjectContextMenu()/openSessionContextMenu() (JS), plus
+     specifique que toute regle de feuille de style classique. */
+  .ai-assistant-project-context-menu,
+  .ai-assistant-session-context-menu {
+    inset: 12px 12px auto !important;
+    max-height: calc(100vh - 24px);
+    max-width: none;
+    overflow-y: auto;
+    position: fixed !important;
+    width: auto !important;
+  }
+}
+
 @media (width <= 768px) {
   .ai-assistant-launcher {
     right: 0;
@@ -19497,48 +20150,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   }
 }
 
-/* Shared home-page heading panels: gallery, training and digital trends. */
-.home-page .home-section-heading {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--accent-rgb), 0.08),
-    rgb(200 34 255 / 12%)
-  );
-  border: 1px solid rgb(var(--accent-rgb), 0.24);
-  border-radius: 20px;
-  box-shadow: 0 12px 36px rgb(0 0 0 / 12%);
-  box-sizing: border-box;
-  height: auto;
-  margin: 0 auto;
-  max-width: 1120px;
-  padding: clamp(24px, 4vw, 44px);
-  text-align: center;
-  width: calc(100% - 48px);
-}
-
-.home-page .home-section-heading .main-page-title,
-.home-page .home-section-heading .section-title {
-  background: linear-gradient(45deg, #ffdbe7, #ffeaf2);
-  background-clip: text;
-  color: transparent !important;
-  font-family: var(--font-title);
-  font-size: clamp(1.7rem, 3.6vw, 3rem);
-  line-height: 1.3;
-  margin: 0 0 12px;
-  max-width: 100%;
-  padding: 0 0 0.12em;
-  text-align: center;
-  -webkit-text-fill-color: transparent;
-  text-wrap: balance;
-  white-space: normal;
-}
-
-[data-theme="light"] .home-page .home-section-heading .main-page-title,
-[data-theme="light"] .home-page .home-section-heading .section-title {
-  background: linear-gradient(45deg, #5d5dff, #c822ff);
-  background-clip: text;
-}
-
 .home-page .home-section-heading .page-subtitle,
 .home-page .home-section-heading .section-subtitle {
   background: linear-gradient(45deg, #5d5dff, #c822ff);
@@ -19552,32 +20163,12 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   -webkit-text-fill-color: transparent;
 }
 
-.home-page .trust-section[aria-labelledby="trust-title"] {
-  padding: var(--home-block-gap) clamp(12px, 4vw, 40px);
-}
-
 .home-page .trust-cards-grid {
   margin: var(--home-block-gap) 0 0;
 }
 
-.home-page #gallery-section + .explorer-project-display-panel {
-  padding-block: var(--home-block-gap) 0;
-}
-
-.home-page .explorer-project-display-panel + .trust-section {
-  padding-block: var(--home-block-gap) 0;
-}
-
 .home-page .trust-methodology {
   margin-bottom: 0;
-}
-
-.home-page #radar {
-  margin-top: var(--home-block-gap);
-}
-
-.home-page #radar + .all-news-list {
-  padding-top: var(--home-block-gap);
 }
 
 @media (width <= 768px) {
@@ -19712,407 +20303,11 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   }
 }
 
-/* AI Markdown rendering layer — conteneur dedie .ai-markdown / .assistant-markdown pour les reponses de l'assistant IA. Variables de couleur dediees, independantes du theme global, pour garantir un contraste fiable en mode clair et sombre. */
-
-:root,
-[data-theme="dark"] {
-  --ai-text: #f5f0ff;
-  --ai-text-muted: #d9d0f5;
-  --ai-surface: rgb(24 28 58 / 85%);
-  --ai-surface-soft: rgb(255 255 255 / 12%);
-  --ai-border: rgb(121 230 255 / 26%);
-  --ai-accent: #79e6ff;
-}
-
-[data-theme="light"] {
-  /* Variables pour le thème clair. Couleur d'accentuation change en rose. Valeur RGB de #ff66c4 pour les ombres en mode clair. */
-  --background-color: #fff;
-  --header-bg: var(--background-gradient);
-  --background-gradient: #fff;
-  --text-color: #5d5dff;
-  --card-bg: rgb(255 255 255 / 80%);
-  --accent-color: #c822ff;
-  --secondary-bg: rgb(229 227 255 / 80%);
-  --border-color: #5d5dff;
-  --shadow-color: rgb(93 93 255 / 15%);
-  --input-bg: rgb(0 0 0 / 5%);
-  --skill-icon-bg: rgb(255 255 255 / 80%);
-  --skill-text-color: #555;
-  --accent-rgb: 255, 102, 196;
-  --ai-text: #17142a;
-  --ai-text-muted: #50476f;
-  --ai-surface: rgb(255 255 255 / 88%);
-  --ai-surface-soft: rgb(94 79 190 / 8%);
-  --ai-border: rgb(70 55 130 / 18%);
-  --ai-accent: #5b45d6;
-}
-
-.assistant-markdown,
-.ai-markdown {
-  color: var(--ai-text, #f4f0ff);
-  font-size: clamp(0.85rem, 0.82rem + 0.1vw, 0.9rem);
-  line-height: 1.7;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  width: 100%;
-  word-break: normal;
-}
-
-.cascade-container.slide-visible > *:nth-child(2) {
-  transition-delay: 0.3s;
-}
-
-/* Délais pour les enfants en cascade */
-.cascade-container.slide-visible > *:nth-child(1) {
-  transition-delay: 0.1s;
-}
-
-.assistant-markdown li + li,
-.ai-markdown li + li {
-  margin-top: 0;
-}
-
-.assistant-markdown li::marker,
-.ai-markdown li::marker {
-  color: var(--ai-accent, #8ab4ff);
-  font-weight: 700;
-}
-
-.assistant-markdown em,
-.ai-markdown em {
-  color: var(--ai-text-muted, #d8ceff);
-}
-
-.assistant-markdown table,
-.ai-markdown table {
-  border: 1px solid var(--ai-border, rgb(255 255 255 / 16%));
-  border-collapse: collapse;
-  border-radius: 14px;
-
-  /* display:table (et non block) directement ici : une table en display:block
-     se retrecit a son contenu et s'aligne a gauche (grand vide a droite sur
-     les tables courtes). table-layout:auto + width:100% remplissent
-     reellement la largeur. Le defilement horizontal eventuel est porte par
-     .ai-assistant-table-wrap, pas par la table elle-meme. */
-  display: table;
-  margin: 1rem 0;
-  overflow: visible;
-  table-layout: auto;
-  width: 100%;
-}
-
-[data-theme="light"] .agility-table th,
-[data-theme="light"] .agility-table td {
-  border-bottom-color: rgb(93 93 255 / 16%);
-}
-
-.assistant-markdown blockquote,
-.ai-markdown blockquote {
-  background: var(--ai-surface-soft, rgb(255 255 255 / 7%));
-  border-left: 4px solid var(--ai-accent, #8ab4ff);
-  border-radius: 12px;
-  color: var(--ai-text, #f4f0ff);
-  margin: 1.2rem 0;
-  padding: 0.9rem 1.1rem;
-}
-
-.assistant-markdown code,
-.ai-markdown code {
-  background: var(--ai-surface-soft, rgb(255 255 255 / 10%));
-  border-radius: 7px;
-  color: var(--ai-text, #fff);
-  font-size: 0.9em;
-  padding: 0.15rem 0.35rem;
-}
-
-.assistant-markdown pre code,
-.ai-markdown pre code {
-  background: transparent;
-  color: inherit;
-  padding: 0;
-}
-
-[data-theme="light"] .ai-assistant-code-block code {
-  color: #25234e;
-  -webkit-text-fill-color: #25234e;
-}
-
-.assistant-markdown hr,
-.ai-markdown hr {
-  border: 0;
-  border-top: 1px solid var(--ai-border, rgb(255 255 255 / 14%));
-  margin: 1.2rem 0;
-}
-
-/* Garde-fou mode clair explicite : la couche .ai-markdown ci-dessus repose
-   entierement sur les variables --ai-* definies en [data-theme="light"] plus
-   haut. Ces regles forcent ces memes variables sur chaque element, pour ne
-   jamais dependre silencieusement de leur seule resolution en cascade. */
-[data-theme="light"] .ai-markdown,
-[data-theme="light"] .ai-markdown p,
-[data-theme="light"] .ai-markdown li {
-  color: var(--ai-text);
-}
-
-.ai-assistant-panel.is-density-compact .assistant-markdown,
-.ai-assistant-panel.is-density-compact .ai-markdown {
-  line-height: 1.5;
-}
-
-[data-theme="light"] .ai-markdown h1,
-[data-theme="light"] .ai-markdown h2,
-[data-theme="light"] .ai-markdown h3,
-[data-theme="light"] .ai-markdown h4,
-[data-theme="light"] .ai-markdown strong {
-  color: var(--ai-text);
-  -webkit-text-fill-color: var(--ai-text);
-}
-
-[data-theme="light"] .dbs-profile-page h1,
-[data-theme="light"] .dbs-auth-panel-title,
-[data-theme="light"] .dbs-identity-card strong,
-[data-theme="light"] .dbs-account-popover-name {
-  color: rgb(20 22 40 / 94%);
-}
-
-.page-about .about-text-box h2:first-child {
-  margin-top: 0;
-}
-
-[data-theme="light"] .intro-text .text-content h1 {
-  background: linear-gradient(90deg,
-    #4fd1ff 0%,
-    #7c5cff 16%,
-    #30d158 32%,
-    #ffb547 48%,
-    #ff5f6d 64%,
-    #b16cff 100%
-  );
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] .ai-markdown em {
-  color: var(--ai-text-muted);
-}
-
-[data-theme="light"] .ai-markdown table,
-[data-theme="light"] .ai-markdown th,
-[data-theme="light"] .ai-markdown td {
-  border-color: var(--ai-border);
-}
-
-[data-theme="light"] .ai-markdown th {
-  background: var(--ai-surface-soft);
-  color: var(--ai-text);
-}
-
-[data-theme="light"] .ai-markdown td {
-  color: var(--ai-text);
-}
-
-[data-theme="light"] .ai-markdown blockquote {
-  background: var(--ai-surface-soft);
-  border-left-color: var(--ai-accent);
-  color: var(--ai-text);
-}
-
-[data-theme="light"] .ai-markdown code,
-[data-theme="light"] .ai-markdown pre {
-  background: var(--ai-surface-soft);
-  color: var(--ai-text);
-}
-
-[data-theme="light"] .ai-markdown pre code {
-  background: transparent;
-}
-
-[data-theme="light"] .ai-markdown hr {
-  border-top-color: var(--ai-border);
-}
-
 @media (width <= 640px) {
   .assistant-markdown,
   .ai-markdown {
     font-size: 0.93rem;
   }
-}
-
-/* AI message layout layer — corrige la largeur de la bulle assistant. .ai-assistant-message-bot a "align-self: flex-start" (defini plus haut), ce qui desactive l'etirement par defaut du conteneur flex .ai-assistant-messages (flex-direction: column) et fait dependre la largeur de la bulle de son seul contenu : d'ou une colonne tassee a gauche avec un grand vide a droite. On force une largeur explicite pour retrouver une vraie colonne de lecture, bornee a 980px, sans toucher aux variantes compactes (typing, library-media). */
-.ai-assistant-message-bot:not(.ai-assistant-message-typing, .ai-assistant-message-library-media) {
-  max-width: 100%;
-
-  /* min-width: 0 indispensable : sans cela un flex-item prend pour largeur
-     minimale son contenu insecable le plus large (longue ligne de code), ce qui
-     empeche la bulle de retrecir quand le panneau Sources s'ouvre et la fait
-     deborder. Avec min-width: 0, le bloc de code scrolle au lieu d'elargir. */
-  min-width: 0;
-
-  /* width 100% moins la gouttiere avatar (margin-left: 40px) pour remplir la
-     bande de lecture centree sans deborder a droite. */
-  width: calc(100% - 40px);
-}
-
-.ai-assistant-message-content.ai-markdown {
-  max-width: 100%;
-  min-width: 0;
-  width: 100%;
-}
-
-.ai-assistant-message-content.ai-markdown pre {
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-}
-
-/* display:table est desormais pose directement sur la regle canonique
-   .ai-markdown table ci-dessus ; on garde juste la contrainte de largeur max
-   propre au conteneur de bulle. */
-.ai-assistant-message-content.ai-markdown table.ai-assistant-table {
-  max-width: 100%;
-}
-
-/* Le bloc de code garde overflow:hidden (coins arrondis) ; c'est son <pre>
-   interne qui scrolle. Il doit juste pouvoir retrecir avec la bulle. */
-.ai-assistant-message-content.ai-markdown .ai-assistant-code-block {
-  max-width: 100%;
-  min-width: 0;
-}
-
-/* RAG sources block — liste deterministe des documents projet reellement utilises pour la reponse, ajoutee en JS apres le rendu Markdown (cf. appendRagSources). Reprend les variables --ai-* du calque Markdown pour rester coherent dans les deux themes. */
-.rag-sources-section {
-  border-top: 1px solid var(--ai-border, rgb(255 255 255 / 15%));
-  margin-top: 18px;
-  padding-top: 16px;
-}
-
-.rag-sources-title {
-  color: var(--ai-text, #f2efff);
-  font-size: 0.92rem;
-  font-weight: 700;
-  margin: 0 0 12px;
-}
-
-.rag-sources-list {
-  display: grid;
-  gap: 10px;
-}
-
-.rag-source-card {
-  background: var(--ai-surface-soft, rgb(255 255 255 / 7%));
-  border: 1px solid var(--ai-border, rgb(255 255 255 / 15%));
-  border-radius: 10px;
-  display: grid;
-  gap: 5px;
-  padding: 10px 12px;
-}
-
-.rag-source-id {
-  color: var(--ai-accent, #8ab4ff);
-  font-weight: 750;
-  margin-right: 6px;
-}
-
-.rag-source-name {
-  color: var(--ai-text, #f2efff);
-  font-weight: 650;
-}
-
-.rag-source-meta {
-  color: var(--ai-text-muted, #d9d0f5);
-  display: block;
-  font-size: 0.78rem;
-}
-
-/* Non utilisee par appendRagSources pour l'instant (extrait stocke en data-excerpt, non affiche) ; reservee a un futur "Voir l'extrait" repliable. */
-.rag-source-excerpt {
-  color: var(--ai-text-muted, #d9d0f5);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  margin: 4px 0 0;
-}
-
-/* MODALE DE CONFIRMATION DE DÉCONNEXION (chat.html) */
-.chat-logout-confirmation {
-  align-items: center;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  left: 0;
-  opacity: 0;
-  pointer-events: none;
-  position: fixed;
-  top: 0;
-  transition: all 0.2s ease;
-  visibility: hidden;
-  width: 100%;
-  z-index: 9999;
-}
-
-.chat-logout-confirmation.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-}
-
-.chat-logout-confirmation-backdrop {
-  background: rgb(0 0 0 / 50%);
-  cursor: pointer;
-  height: 100%;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 100%;
-}
-
-.chat-logout-confirmation-panel {
-  animation: slide-up 0.3s ease-out;
-  background: var(--background-color, #1e1f2f);
-  border: 1px solid var(--border-color, #3d3b52);
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 30%);
-  max-width: 420px;
-  padding: 32px;
-  position: relative;
-  width: 90%;
-  z-index: 1;
-}
-
-.chat-logout-confirmation-actions {
-  display: flex;
-  gap: 12px;
-  justify-content:center;
-}
-
-.chat-logout-confirmation-yes,
-.chat-logout-confirmation-no {
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-  padding: 10px 20px;
-  transition: all 0.2s ease;
-}
-
-.chat-logout-confirmation-yes {
-  background: #e74c3c;
-  color: white;
-}
-
-.chat-logout-confirmation-yes:hover {
-  background: #c0392b;
-}
-
-.chat-logout-confirmation-no {
-  background: var(--border-color, #3d3b52);
-  color: #f8f9fa;
-}
-
-.chat-logout-confirmation-no:hover {
-  background: var(--border-secondary, #4a4760);
 }
 
 @keyframes slide-up {
@@ -20127,104 +20322,25 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   }
 }
 
-/* =========================================================================
-   profile.html — MODE CLAIR (data-theme="light")
-   Le reste de ce fichier (section "profile.html — coquille Mon profil...")
-   suppose un fond sombre fixe : body.profile-page et les conteneurs
-   (.dbs-profile-page, .dbs-profile-shell, .dbs-auth-panel) ont un gradient
-   sombre CODE EN DUR, jamais pilote par data-theme, donc le mode clair
-   choisi depuis le menu du chatbot (Apparence) ne changeait strictement
-   rien sur cette page. Palette alignee sur les overrides clairs deja en
-   place pour .dbs-account-popover plus haut dans ce fichier.
-   ========================================================================= */
-[data-theme="light"] body.profile-page {
-  background:
-    radial-gradient(circle at top, rgb(93 93 255 / 12%), transparent 40%),
-    linear-gradient(180deg, #f7f7ff 0%, #efeeff 52%, #f9f6ff 100%);
-  color: #1e2037;
-}
-
-[data-theme="light"] .dbs-profile-page,
-[data-theme="light"] .dbs-profile-shell,
-[data-theme="light"] .dbs-auth-panel {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 97%), rgb(244 246 255 / 97%)),
-    rgb(255 255 255 / 97%);
-  border-color: rgb(93 93 255 / 20%);
-  box-shadow: 0 18px 44px rgb(88 74 136 / 12%);
-}
-
-[data-theme="light"] .dbs-auth-panel-desc,
-[data-theme="light"] .dbs-user-status,
-[data-theme="light"] .dbs-auth-label,
-[data-theme="light"] .dbs-profile-field label,
-[data-theme="light"] .dbs-profile-signed-out-text,
-[data-theme="light"] .dbs-profile-identity-provider,
-[data-theme="light"] .dbs-profile-shell-subtitle,
-[data-theme="light"] .dbs-profile-panel-heading p,
-[data-theme="light"] .dbs-identity-card span,
-[data-theme="light"] .dbs-setting-field label,
-[data-theme="light"] .dbs-toggle-field > span,
-[data-theme="light"] .dbs-setting-field small,
-[data-theme="light"] .dbs-settings-group-title,
-[data-theme="light"] .dbs-profile-note,
-[data-theme="light"] .dbs-security-card span,
-[data-theme="light"] .dbs-usage-card span,
-[data-theme="light"] .dbs-usage-card small,
-[data-theme="light"] .dbs-companion-option span,
-[data-theme="light"] .dbs-companion-desc,
-[data-theme="light"] .dbs-local-data-card dd,
-[data-theme="light"] .dbs-session-item-meta,
-[data-theme="light"] .dbs-auth-sep {
-  color: rgb(30 32 55 / 74%);
-}
-
-.ai-assistant-segmented-option input:checked + span {
-  background: color-mix(in srgb, var(--project-color, #79e6ff) 26%, rgb(255 255 255 / 10%));
-  color: #fff;
-}
-
-.ai-assistant-segmented-option input:focus-visible + span {
-  outline: 2px solid rgb(121 230 255 / 55%);
-  outline-offset: 1px;
-}
-
 /* Titre des cartes certification sans surlignage/soulignement */
-.trust-section .trust-card .trust-title-brand,
-.trust-section .trust-card .trust-title-brand span {
+.trust-section .trust-card .trust-title-brand {
   background: none !important;
   color: var(--text-color) !important;
   text-decoration: none !important;
   -webkit-text-fill-color: var(--text-color) !important;
 }
 
-[data-theme="light"] .ai-assistant-collapse-handle.is-collapsed span {
-  border-color: transparent #2f2b5f transparent transparent;
-}
-
-.ai-assistant-library-grid.is-list .ai-assistant-media-card-body span {
-  white-space: normal;
-}
-
-[data-theme="light"] .trust-section .trust-card .trust-title-brand,
-[data-theme="light"] .trust-section .trust-card .trust-title-brand span {
+[data-theme="light"] .trust-section .trust-card .trust-title-brand {
   color: #2f2b5f !important;
   -webkit-text-fill-color: #2f2b5f !important;
 }
 
-[data-theme="dark"] .trust-section .trust-card .trust-title-brand,
-[data-theme="dark"] .trust-section .trust-card .trust-title-brand span {
+[data-theme="dark"] .trust-section .trust-card .trust-title-brand {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
 
-[data-theme="light"] .dbs-security-card strong,
-[data-theme="light"] .dbs-usage-card strong,
-[data-theme="light"] .dbs-companion-option strong,
-[data-theme="light"] .dbs-local-data-card dt,
-[data-theme="light"] .dbs-local-data-card h3,
-[data-theme="light"] .dbs-session-item-device,
-[data-theme="light"] .dbs-account-popover-header strong {
+[data-theme="light"] .dbs-session-item-device {
   color: rgb(20 22 40 / 90%);
 }
 
@@ -20252,6 +20368,46 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background: rgb(93 93 255 / 6%);
   border-color: rgb(93 93 255 / 26%);
   color: rgb(20 22 40 / 92%);
+}
+
+[data-theme="light"] .article-comments-form input:-webkit-autofill,
+[data-theme="light"] .article-comments-form textarea:-webkit-autofill {
+  box-shadow: 0 0 0 1000px rgb(255 244 249 / 96%) inset;
+  caret-color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+[data-theme="light"] .contact-form input:-webkit-autofill,
+[data-theme="light"] .contact-form textarea:-webkit-autofill {
+  box-shadow: 0 0 0 1000px rgb(255 255 255 / 96%) inset;
+  caret-color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
+}
+
+[data-theme="light"] .contact-form input:focus,
+[data-theme="light"] .contact-form textarea:focus {
+  border-color: #5d5dff;
+  box-shadow: 0 0 0 3px rgb(93 93 255 / 30%);
+}
+
+[data-theme="light"] .article-comments-form input:-webkit-autofill:hover,
+[data-theme="light"] .article-comments-form textarea:-webkit-autofill:hover,
+[data-theme="light"] .article-comments-form input:-webkit-autofill:focus,
+[data-theme="light"] .article-comments-form textarea:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px rgb(255 244 249 / 96%) inset;
+  caret-color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+[data-theme="light"] .contact-form input:-webkit-autofill:hover,
+[data-theme="light"] .contact-form textarea:-webkit-autofill:hover,
+[data-theme="light"] .contact-form input:-webkit-autofill:focus,
+[data-theme="light"] .contact-form textarea:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px rgb(255 255 255 / 96%) inset;
+  caret-color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
 }
 
 [data-theme="light"] .dbs-profile-field input[disabled],
