@@ -252,7 +252,6 @@ body :where(
 .visually-hidden,
 .seo-only {
   border: 0;
-  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   height: 1px;
   margin: -1px;
@@ -4710,7 +4709,6 @@ h1.main-title-animated .title-icon {
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .comment-actions {
@@ -10028,7 +10026,6 @@ body.body-menu-open #footer {
     display: inline-flex;
     hyphens: auto;
     overflow-wrap: anywhere;
-    word-break: break-word;
   }
 
   .trust-cert-header {
@@ -15183,6 +15180,7 @@ button.ai-assistant-project-row {
 
 .ai-assistant-rag-doc-name {
   color: #fff;
+
   /* min-width: 0 indispensable : un enfant flex a par defaut min-width:auto
      (= largeur intrinseque de son contenu), ce qui empechait ce nom de
      document (souvent long) de retrecir et declenchait l'ellipsis - la ligne
@@ -16437,7 +16435,7 @@ a.ai-source-card:focus-visible {
   line-height: 1.35;
   min-width: 0;
   overflow: hidden;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ai-source-title--centered {
@@ -17247,7 +17245,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   padding: 12px 14px;
   position: relative;
   text-align: left;
-  word-break: break-word;
 }
 
 .ai-assistant-message,
@@ -17342,7 +17339,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 .ai-assistant-export-btn span {
-  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
@@ -17352,9 +17348,9 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 .ai-assistant-export-btn img {
+  object-fit: contain;
   display: block;
   height: 38px;
-  object-fit: contain;
   width: 38px;
 }
 
@@ -17382,7 +17378,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 .ai-assistant-regenerate-btn span {
-  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
