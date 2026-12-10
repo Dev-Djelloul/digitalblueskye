@@ -11784,14 +11784,13 @@ body.chat-page {
 }
 
 .dbs-auth-panel-title {
-  color: transparent;
   background: linear-gradient(45deg, rgb(93 93 255), rgb(200 34 255));
   background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: transparent;
   font-family: var(--font-body);
   font-size: 1.15rem;
   margin: 0 0 10px;
+  -webkit-text-fill-color: transparent;
 }
 
 .dbs-auth-panel-desc {
@@ -12966,6 +12965,7 @@ body.profile-page .profile-main {
 }
 
 .dbs-companion-try {
+  align-self: flex-start;
   background: transparent;
   border: 1px solid rgb(93 93 255 / 30%);
   border-radius: 8px;
@@ -12974,7 +12974,6 @@ body.profile-page .profile-main {
   font-family: var(--font-body);
   font-size: 0.74rem;
   margin-top: 8px;
-  align-self: flex-start;
   padding: 6px 10px;
 }
 
@@ -14136,11 +14135,11 @@ body.profile-page .profile-main {
 }
 
 .ai-assistant-swipe-action {
+  align-items: center;
   background: rgb(121 230 255 / 16%);
   border: 0;
   color: #fff;
   cursor: pointer;
-  align-items: center;
   display: flex;
   font-size: 1.05rem;
   justify-content: center;
@@ -16428,16 +16427,16 @@ a.ai-source-card:focus-visible {
 }
 
 .ai-source-title {
+  -webkit-box-orient: vertical;
   color: rgb(246 247 255 / 92%);
+  display: -webkit-box;
+  flex: 1;
   font-size: 0.82rem;
   font-weight: 650;
-  line-height: 1.35;
-  flex: 1;
-  min-width: 0;
-  -webkit-box-orient: vertical;
-  display: -webkit-box;
-  overflow: hidden;
   -webkit-line-clamp: 2;
+  line-height: 1.35;
+  min-width: 0;
+  overflow: hidden;
   word-break: break-word;
 }
 
@@ -17396,8 +17395,8 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   object-fit: contain;
   display: block;
   height: 44px;
-  width: 44px;
   transition: transform 0.35s ease;
+  width: 44px;
 }
 
 .ai-assistant-regenerate-btn:hover {
@@ -18578,11 +18577,11 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
      specifique que toute regle de feuille de style classique. */
   .ai-assistant-project-context-menu,
   .ai-assistant-session-context-menu {
-    position: fixed !important;
     inset: 12px 12px auto !important;
     max-height: calc(100vh - 24px);
     max-width: none;
     overflow-y: auto;
+    position: fixed !important;
     width: auto !important;
   }
 }
