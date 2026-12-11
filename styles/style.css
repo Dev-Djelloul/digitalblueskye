@@ -3374,9 +3374,10 @@ h1.main-title-animated .title-icon {
   font-family: var(--font-title);
   font-size: 2rem;
   font-weight: bold;
-  line-height: 1.15;
-  margin: 0 0 10px;
-  padding-bottom: 0.08em;
+  line-height: 1.2;
+  margin: auto 0;
+  padding: 0.1em 0.1em 0.3em;
+  text-align: center;
   -webkit-text-fill-color: transparent;
 }
 
@@ -8252,8 +8253,7 @@ body.body-menu-open main {
   display: flex;
   flex-direction: column;
   inset: 0;
-  justify-content: flex-end;
-  padding: 18px 20px;
+  padding: 58px 20px 18px;
   position: absolute;
   z-index: 1;
 }
@@ -8262,6 +8262,7 @@ body.body-menu-open main {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  justify-content: center;
 }
 
 .project-card-date {
