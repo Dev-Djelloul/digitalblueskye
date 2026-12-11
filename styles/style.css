@@ -6556,17 +6556,17 @@ body.body-menu-open main {
 }
 
 .page-about .timeline-link.timeline-link-featured {
-  background: linear-gradient(135deg, #ff8c42, #ffb347);
-  border-color: #ffb347;
-  box-shadow: 0 6px 18px rgb(255 140 66 / 35%);
-  color: #1a1205;
+  background: linear-gradient(135deg, #9184d9 0%, #6366f1 40%, #06b6d4 100%);
+  border-color: #6366f1;
+  box-shadow: 0 6px 18px rgb(99 102 241 / 40%);
+  color: #0a0f1f;
   font-weight: 700;
 }
 
 .page-about .timeline-link.timeline-link-featured:hover {
-  background: linear-gradient(135deg, #ffa05c, #ffc46b);
-  box-shadow: 0 10px 24px rgb(255 140 66 / 50%);
-  color: #1a1205;
+  background: linear-gradient(135deg, #a89de6 0%, #7c7ff5 40%, #22d3ee 100%);
+  box-shadow: 0 10px 24px rgb(99 102 241 / 55%);
+  color: #0a0f1f;
 }
 
 .page-about .timeline-link.timeline-link-portfolio {
@@ -6584,11 +6584,11 @@ body.body-menu-open main {
 }
 
 .page-about .about-text-box a.about-cta-button {
-  background: linear-gradient(135deg, #ff8c42, #ffb347);
-  border: 1px solid #ffb347;
+  background: linear-gradient(135deg, #9184d9 0%, #6366f1 40%, #06b6d4 100%);
+  border: 1px solid #6366f1;
   border-radius: 999px;
-  box-shadow: 0 6px 18px rgb(255 140 66 / 35%);
-  color: #1a1205;
+  box-shadow: 0 6px 18px rgb(99 102 241 / 40%);
+  color: #0a0f1f;
   display: inline-block;
   font-weight: 700;
   line-height: 1.35;
@@ -6598,9 +6598,9 @@ body.body-menu-open main {
 }
 
 .page-about .about-text-box a.about-cta-button:hover {
-  background: linear-gradient(135deg, #ffa05c, #ffc46b);
-  box-shadow: 0 10px 24px rgb(255 140 66 / 50%);
-  color: #1a1205;
+  background: linear-gradient(135deg, #a89de6 0%, #7c7ff5 40%, #22d3ee 100%);
+  box-shadow: 0 10px 24px rgb(99 102 241 / 55%);
+  color: #0a0f1f;
   transform: translateY(-1px);
 }
 
