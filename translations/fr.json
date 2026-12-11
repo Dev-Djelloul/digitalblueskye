@@ -131,7 +131,12 @@
     "viewTheRiots": "Découvrir le projet The Riots",
     "viewNidAilleurs": "Découvrir le projet Nid’Ailleurs",
     "viewIAeVolution": "Découvrir le projet IAeVolution",
-    "filterBy": "Filtrer par"
+    "filterBy": "Filtrer par",
+    "filterToolbarLabel": "Filtrer les projets par étiquette",
+    "activeFilters": "actif(s)",
+    "resetFilters": "Réinitialiser",
+    "resetFiltersLabel": "Réinitialiser les filtres",
+    "emptyState": "Aucun projet ne correspond à ce filtre."
   },
   "assistant": {
     "launcher": "Digital IA",

@@ -227,30 +227,30 @@
           <p>Portfolio de sites vitrines, interfaces responsives, applications connectées à des API et projets full-stack avec base de données, authentification et déploiement.</p>
         </header>
 
-        <div class="projects-filter-bar" role="toolbar" aria-label="Filtrer les projets par étiquette">
+        <div class="projects-filter-bar" role="toolbar" aria-label="Filtrer les projets par étiquette" data-i18n-aria-label="projects.filterToolbarLabel">
           <div class="projects-filter-header">
             <div class="projects-filter-title">
               <span class="projects-filter-label" data-i18n="projects.filterBy">Filtrer par</span>
-              <span class="projects-filter-meta">• <span id="active-filters-count">0</span> actif(s)</span>
+              <span class="projects-filter-meta">• <span id="active-filters-count">0</span> <span data-i18n="projects.activeFilters">actif(s)</span></span>
             </div>
-            <button id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" disabled>
+            <button id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="projects.resetFiltersLabel" data-i18n-aria-label="projects.resetFiltersLabel" disabled>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
               </svg>
-              Réinitialiser
+              <span data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
           </div>
           <div id="project-filter-chips" class="projects-filter-chips"></div>
         </div>
 
-        <p id="projects-empty-state" class="projects-empty-state" hidden>Aucun projet ne correspond à ce filtre.</p>
+        <p id="projects-empty-state" class="projects-empty-state" data-i18n="projects.emptyState" hidden>Aucun projet ne correspond à ce filtre.</p>
 
         <div class="projects-grid">
           <!-- Projet 1 -->
           <a
             href="/projects/riding-cities.html"
-            class="project-card" data-aos="fade-up" id="project-1" data-tags="HTML5,CSS3,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-1" data-tags="HTML,CSS,Responsive,Front-end"
             data-i18n-aria-label="projects.viewRidingCities" aria-label="Explorer le projet HTML/CSS Riding Cities"
           >
             <img src="/assets/images/projects/imagesRidingCities/header-optimized.webp" alt="Projet-Riding-Cities" width="1440" height="880" loading="lazy" />
@@ -258,7 +258,7 @@
               <span class="project-card-date" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
               <h3 data-i18n="projectNames.ridingCities">Riding Cities</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Front-end</span>
                 <span>Responsive</span>
               </div>
@@ -268,7 +268,7 @@
           <!-- Projet 2 - Booki -->
           <a
             href="/projects/booki.html"
-            class="project-card" data-aos="fade-up" id="project-2" data-tags="HTML5,CSS3,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-2" data-tags="HTML,CSS,Responsive,Front-end"
             data-i18n-aria-label="projects.viewBooki" aria-label="Voir les compétences front-end appliquées au projet Booki"
           >
             <img
@@ -279,7 +279,7 @@
               <span class="project-card-date" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
               <h3 data-i18n="projectNames.booki">Booki</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Responsive</span>
                 <span>Front-end</span>
               </div>
@@ -289,7 +289,7 @@
           <!-- Projet 3 - Ohmyfood -->
           <a
             href="/projects/ohmyfood.html"
-            class="project-card" data-aos="fade-up" id="project-3" data-tags="HTML5,CSS3,Sass,Animations,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-3" data-tags="HTML,CSS,Sass,Animations,Responsive,Front-end"
             data-i18n-aria-label="projects.viewOhmyfood" aria-label="Analyser les animations CSS du projet Ohmyfood"
           >
             <img
@@ -300,7 +300,7 @@
               <span class="project-card-date" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
               <h3 data-i18n="projectNames.ohmyfood">Ohmyfood</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Animations</span>
                 <span>Front-end</span>
               </div>
@@ -331,7 +331,7 @@
           <!-- Projet 4 - Print it -->
           <a
             href="/projects/print-it.html"
-            class="project-card" data-aos="fade-up" id="project-4" data-tags="HTML5,CSS3,JavaScript,Carousel,Frontend"
+            class="project-card" data-aos="fade-up" id="project-4" data-tags="HTML,CSS,JavaScript,Carousel,Front-end"
             data-i18n-aria-label="projects.viewPrintIt" aria-label="Découvrir le projet JavaScript Print it"
           >
             <img src="/assets/images/projects/imagesPrint-it/yellow-book.jpeg" alt="Project-Print-it" width="587" height="379" loading="lazy" />
@@ -339,7 +339,7 @@
               <span class="project-card-date" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
               <h3 data-i18n="projectNames.printIt">Print it</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>JavaScript</span>
                 <span>Front-end</span>
               </div>
@@ -349,7 +349,7 @@
           <!-- Projet 5 - Sophie Bluel -->
           <a
             href="/projects/sophie-bluel.html"
-            class="project-card" data-aos="fade-up" id="project-5" data-tags="HTML5,CSS3,JavaScript,API,JWT,Authentification,Frontend"
+            class="project-card" data-aos="fade-up" id="project-5" data-tags="HTML,CSS,JavaScript,API,JWT,Authentification,Front-end"
             data-i18n-aria-label="projects.viewSophieBluel" aria-label="Étudier l'intégration API du projet Sophie Bluel"
           >
             <img src="/assets/images/projects/imagesSophieBluel/sophie-bluel-optimized.webp" alt="Projet-Sophie-Bluel" width="948" height="710" loading="lazy" />
@@ -357,7 +357,7 @@
               <span class="project-card-date" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
               <h3 data-i18n="projectNames.sophieBluel">Sophie Bluel</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>JavaScript</span>
                 <span>API</span>
                 <span>Front-end</span>
@@ -368,7 +368,7 @@
           <!-- Projet 6 - Memory Game -->
           <a
             href="/projects/memory-game.html"
-            class="project-card" data-aos="fade-up" id="project-6" data-tags="HTML5,CSS3,JavaScript,Jeu,Animations,Frontend"
+            class="project-card" data-aos="fade-up" id="project-6" data-tags="HTML,CSS,JavaScript,Jeu,Animations,Front-end"
             data-i18n-aria-label="projects.viewMemoryGame" aria-label="Voir la logique JavaScript du Memory Game"
           >
             <img src="/assets/images/projects/imagesMemoryGame/jeu_de_memory.jpg" alt="Projet-Memory-Game" width="800" height="800" loading="lazy" />
@@ -395,7 +395,7 @@
               <h3 data-i18n="projectNames.arcadiaZoo">Arcadia Zoo</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
-                <span>PHP/MySQL</span>
+                <span>PHP / MySQL</span>
                 <span>Bootstrap</span>
                 <span>JavaScript</span>
               </div>
@@ -405,7 +405,7 @@
           <!-- Projet 8 - Budget Buddy -->
           <a
             href="/projects/budget-buddy.html"
-            class="project-card" data-aos="fade-up" id="project-8" data-tags="React,JavaScript,ChartJS,Frontend,SPA,Hooks,ContextAPI"
+            class="project-card" data-aos="fade-up" id="project-8" data-tags="React,JavaScript,Chart.js,Front-end,SPA,Hooks,ContextAPI"
             data-i18n-aria-label="projects.viewBudgetBuddy" aria-label="Découvrir le projet React Budget Buddy"
           >
             <img src="/assets/images/projects/imagesBudgetBuddy/blue-1761175.jpg" alt="Projet-Budget-Buddy" width="2645" height="2210" loading="lazy" />
@@ -424,7 +424,7 @@
           <!-- Projet 9 - Tetris Windsurf -->
           <a
             href="/projects/tetris-windsurf.html"
-            class="project-card" data-aos="fade-up" id="project-9" data-tags="JavaScript,Canvas,WebGL,Jeu,Responsive,Animations,Frontend"
+            class="project-card" data-aos="fade-up" id="project-9" data-tags="JavaScript,Canvas,WebGL,Jeu,Responsive,Animations,Front-end"
             data-i18n-aria-label="projects.viewTetrisWindsurf" aria-label="Tester le projet WebGL Tetris Windsurf"
           >
             <img
@@ -458,7 +458,7 @@
               <h3 data-i18n="projectNames.fermeDesAmandiers">Ferme des Amandiers</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
-                <span>PHP/MySQL</span>
+                <span>PHP / MySQL</span>
                 <span>Responsive</span>
                 <span>Front-end</span>
               </div>
@@ -490,7 +490,7 @@
           <!-- Projet 12 - World Wild Life -->
           <a
             href="/projects/world-wild-life.html"
-            class="project-card" data-aos="fade-up" id="project-12" data-tags="Full-stack,JavaScript,Leaflet.js,Chart.js,Cloudflare Workers,Cloudflare D1,API REST,Cartographie,Responsive"
+            class="project-card" data-aos="fade-up" id="project-12" data-tags="Full-stack,JavaScript,Leaflet,Chart.js,Cloudflare Workers,Cloudflare D1,API REST,Cartographie,Responsive"
             data-i18n-aria-label="projects.viewWorldWildLife" aria-label="Découvrir le projet World Wild Life"
           >
             <img
@@ -712,7 +712,7 @@
           <!-- Projet 22 - Widget Parcels -->
           <a
             href="/projects/widget-parcels.html"
-            class="project-card" data-aos="fade-up" id="project-22" data-tags="HTML,CSS,JavaScript,Cloudflare Pages,MapLibre,Open-Meteo,Windy,Parcel App,PWA"
+            class="project-card" data-aos="fade-up" id="project-22" data-tags="HTML,CSS,JavaScript,Cloudflare Pages,MapLibre GL,Open-Meteo,Windy,Parcel App,PWA"
             data-i18n-aria-label="projects.viewWidgetParcels" aria-label="Découvrir le projet Widget Parcels"
           >
             <img
@@ -725,7 +725,7 @@
               <h3 data-i18n="projectNames.widgetParcels">Widget Parcels</h3>
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
-                <span>MapLibre GL JS</span>
+                <span>MapLibre GL</span>
                 <span>Cloudflare Pages</span>
                 <span>PWA</span>
               </div>

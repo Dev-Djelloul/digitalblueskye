@@ -133,7 +133,12 @@
     "viewIAeVolution": "Discover the IAeVolution project",
     "prevProject": "Previous project: {projectName}",
     "nextProject": "Next project: {projectName}",
-    "filterBy": "Filter by"
+    "filterBy": "Filter by",
+    "filterToolbarLabel": "Filter projects by tag",
+    "activeFilters": "active",
+    "resetFilters": "Reset",
+    "resetFiltersLabel": "Reset filters",
+    "emptyState": "No project matches this filter."
   },
   "assistant": {
     "launcher": "Digital AI",
