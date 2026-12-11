@@ -1179,6 +1179,7 @@
           resultCount.textContent = visible.length;
           document.getElementById("shared-count-n").textContent = visible.length;
           document.getElementById("shared-count-total").textContent = cards.length;
+          document.querySelector(".projects-shared-count").hidden = active.size === 0;
           resetBtns[0].hidden = active.size === 0;
           resetBtns[1].disabled = active.size === 0;
           document.getElementById("shared-all-btn").hidden = active.size === 0;
