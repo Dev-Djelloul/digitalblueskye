@@ -259,6 +259,7 @@ La page des projets (`pages/projects.html`) permet de partager une sélection fi
 * `?pour=Acme&poste=Développeur full-stack` affiche un message d’accueil personnalisé, avec une phrase d’explication selon la sélection, la disponibilité et les boutons « Me contacter » et « Télécharger mon CV » (CV dans la langue du visiteur) ; le bouton « Partager » ajoute aussi `utm_source=candidature&utm_campaign=<nom>` pour repérer la visite dans GA4 (uniquement si le visiteur accepte la mesure d’audience) ;
 * le sélecteur de vue (icônes à droite de la barre de filtres) bascule entre les cartes et une liste compacte, façon Finder ; le choix est mémorisé dans le navigateur (`localStorage.projectsView`) ;
 * au survol (appareils à souris), la carte dévoile toute la capture du projet ; en vue Liste, la vignette s’agrandit en aperçu ;
+* chaque carte indique son origine (Projet personnel · Product Builder, OpenClassrooms, Studi) et sa date (mois et année, d’après la création du dépôt GitHub ; la balise `<time datetime>` de la carte est la source du tri) ;
 * un menu de tri (chronologique, plus récents, A → Z) réordonne les cartes ; le choix est mémorisé (`localStorage.projectsSort`) ;
 * la fenêtre « Partager » génère un QR code (SVG téléchargeable) avec `scripts/qr-code.js`, un générateur sans dépendance (limite : 213 octets) testé par `node --test tests/qr-code.test.mjs`.
 

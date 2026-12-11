@@ -503,14 +503,22 @@
     "other": "Other"
   },
   "projectDates": {
-      "trainingOcWeb": "OpenClassrooms · Web Integrator",
-      "trainingOcPm": "OpenClassrooms · Project Manager",
-      "trainingStudi": "Studi · Web Developer",
-      "m2024_11": "Personal project · Product Builder · Nov 2024",
-      "m2026_07": "Personal project · Product Builder · Jul 2026",
-      "m2026_09": "Personal project · Product Builder · Sep 2026",
-      "m2026_10": "Personal project · Product Builder · Oct 2026",
-      "m2026_11": "Personal project · Product Builder · Nov 2026"
+    "trainingOcWeb": "OpenClassrooms · Web Integrator",
+    "trainingOcPm": "OpenClassrooms · Project Manager",
+    "trainingStudi": "Studi · Web Developer",
+    "personalPb": "Personal project · Product Builder",
+    "m2023_05": "May 2023",
+    "m2023_07": "Jul 2023",
+    "m2024_05": "May 2024",
+    "m2024_07": "Jul 2024",
+    "m2024_08": "Aug 2024",
+    "m2024_10": "Oct 2024",
+    "m2024_11": "Nov 2024",
+    "m2025_04": "Apr 2025",
+    "m2026_07": "Jul 2026",
+    "m2026_09": "Sep 2026",
+    "m2026_10": "Oct 2026",
+    "m2026_11": "Nov 2026"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
