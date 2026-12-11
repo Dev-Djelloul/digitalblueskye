@@ -227,22 +227,47 @@
           <p>Portfolio de sites vitrines, interfaces responsives, applications connectées à des API et projets full-stack avec base de données, authentification et déploiement.</p>
         </header>
 
-        <div class="projects-filter-bar" role="toolbar" aria-label="Filtrer les projets par étiquette" data-i18n-aria-label="projects.filterToolbarLabel">
-          <div class="projects-filter-header">
-            <div class="projects-filter-title">
-              <span class="projects-filter-label" data-i18n="projects.filterBy">Filtrer par</span>
-              <span class="projects-filter-meta">• <span id="active-filters-count">0</span> <span data-i18n="projects.activeFilters">actif(s)</span></span>
-            </div>
-            <button id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="projects.resetFiltersLabel" data-i18n-aria-label="projects.resetFiltersLabel" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="projects-filter-bar">
+          <div class="projects-filter-top">
+            <button type="button" id="open-filters-btn" class="projects-filter-open" aria-haspopup="dialog" aria-controls="projects-filter-dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 5h18l-7 8v6l-4 2v-8z"></path>
+              </svg>
+              <span data-i18n="projects.filterButton">Filtrer</span>
+              <span id="active-filters-count" class="projects-filter-open-count" hidden>0</span>
+            </button>
+            <div id="project-filter-shortcuts" class="projects-filter-shortcuts" role="group" aria-label="Filtres rapides" data-i18n-aria-label="projects.quickFilters"></div>
+            <button type="button" id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="projects.resetFiltersLabel" data-i18n-aria-label="projects.resetFiltersLabel" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
               </svg>
               <span data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
           </div>
-          <div id="project-filter-chips" class="projects-filter-chips"></div>
+          <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
         </div>
+
+        <dialog id="projects-filter-dialog" class="projects-filter-dialog" aria-labelledby="projects-filter-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-filter-title" data-i18n="projects.filterTitle">Filtrer les projets</h2>
+            <button type="button" id="close-filters-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <input type="search" id="project-filter-search" class="projects-filter-search" placeholder="Rechercher une étiquette…" aria-label="Rechercher une étiquette" data-i18n-placeholder="projects.filterSearch" data-i18n-aria-label="projects.filterSearch" autocomplete="off" />
+          <div id="project-filter-groups" class="projects-filter-groups"></div>
+          <p id="project-filter-no-match" class="projects-filter-no-match" data-i18n="projects.filterNoTag" hidden>Aucune étiquette trouvée.</p>
+          <div class="projects-filter-dialog-footer">
+            <button type="button" id="dialog-reset-btn" class="projects-filter-reset" data-i18n="projects.resetFilters" disabled>Réinitialiser</button>
+            <button type="button" id="dialog-apply-btn" class="projects-filter-apply">
+              <span data-i18n="projects.filterShow">Voir les résultats</span>
+              <span>(<span id="filter-result-count">0</span>)</span>
+            </button>
+          </div>
+        </dialog>
 
         <p id="projects-empty-state" class="projects-empty-state" data-i18n="projects.emptyState" hidden>Aucun projet ne correspond à ce filtre.</p>
 
@@ -906,48 +931,54 @@
     </script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        const filterBar = document.getElementById("project-filter-chips");
-        const emptyState = document.getElementById("projects-empty-state");
-        const resetBtn = document.getElementById("reset-filters-btn");
-        const activeCountDisplay = document.getElementById("active-filters-count");
         const cards = Array.from(document.querySelectorAll(".projects-grid .project-card"));
+        const dialog = document.getElementById("projects-filter-dialog");
+        const groupsEl = document.getElementById("project-filter-groups");
+        if (!dialog || !groupsEl || !cards.length) return;
 
-        if (!filterBar || !cards.length) return;
+        const shortcutsEl = document.getElementById("project-filter-shortcuts");
+        const pillsEl = document.getElementById("active-filter-pills");
+        const openBtn = document.getElementById("open-filters-btn");
+        const closeBtn = document.getElementById("close-filters-btn");
+        const applyBtn = document.getElementById("dialog-apply-btn");
+        const resetBtns = [document.getElementById("reset-filters-btn"), document.getElementById("dialog-reset-btn")];
+        const countBadge = document.getElementById("active-filters-count");
+        const resultCount = document.getElementById("filter-result-count");
+        const searchInput = document.getElementById("project-filter-search");
+        const noMatch = document.getElementById("project-filter-no-match");
+        const emptyState = document.getElementById("projects-empty-state");
 
-        const allTags = Array.from(
-          new Set(
-            cards.flatMap((card) => {
-              const raw = card.getAttribute("data-tags") || "";
-              return raw
-                .split(",")
-                .map((tag) => tag.trim())
-                .filter(Boolean);
-            })
-          )
+        // "Formation" n'est pas une étiquette de carte : c'est le badge de formation de la carte.
+        const TRAINING = "Formation";
+        const parseTags = (card) =>
+          (card.getAttribute("data-tags") || "").split(",").map((t) => t.trim()).filter(Boolean);
+        const isTraining = (card) => {
+          const badge = card.querySelector(".project-card-date");
+          return !!badge && (badge.getAttribute("data-i18n") || "").indexOf("projectDates.training") === 0;
+        };
+        const hasTag = (card, tag) => (tag === TRAINING ? isTraining(card) : parseTags(card).includes(tag));
+        const countByTag = (tag) => cards.filter((card) => hasTag(card, tag)).length;
+
+        const groups = [
+          ["languages", "Langages", ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "PHP", "Sass"]],
+          ["frameworks", "Frameworks et outils", ["React", "TanStack Start", "Vite", "Hono", "FastAPI", "Node.js", "Bootstrap", "Tailwind CSS", "jQuery", "ContextAPI", "Hooks", "Chart.js", "Recharts", "WordPress", "CMS", "Docker"]],
+          ["cloud", "Cloud et bases de données", ["Cloudflare Workers", "Cloudflare D1", "Cloudflare KV", "Cloudflare Pages", "Cloudflare Pages Functions", "Cloudflare Queues", "Vectorize", "MySQL", "PostgreSQL", "MongoDB"]],
+          ["ai", "IA, API et données", ["Intelligence Artificielle", "Workers AI", "OpenRouter", "API", "API REST", "CoinGecko API", "Open-Meteo", "Open Data", "OpenStreetMap", "RSS"]],
+          ["maps", "Cartes et visualisation", ["Cartographie", "Géovisualisation", "CesiumJS", "Leaflet", "MapLibre GL", "globe.gl", "WebGL", "Canvas", "SVG", "Windy"]],
+          ["features", "Fonctionnalités", ["Accessibilité", "Animations", "Authentification", "JWT", "Carousel", "CRUD", "Dynamique", "Responsive", "Temps réel", "Paiement", "Crypto"]],
+          ["type", "Type de projet", [TRAINING, "Chef de projet digital", "Full-stack", "Front-end", "SaaS", "SPA", "PWA", "Jeu", "Éducation scientifique", "Parcel App"]],
+        ];
+        const shortcuts = ["Intelligence Artificielle", "Full-stack", "React", "Cloudflare Workers", "Cartographie", TRAINING];
+
+        const tagLabelKeys = {"Intelligence Artificielle": "ai", "Accessibilité": "accessibility", "Authentification": "authentication", "Cartographie": "cartography", "Chef de projet digital": "digitalProjectManager", "Dynamique": "dynamic", "Géovisualisation": "geovisualization", "Jeu": "game", "Paiement": "payment", "Temps réel": "realTime", "Éducation scientifique": "scienceEducation", "Formation": "training"};
+
+        const known = new Set(groups.flatMap((group) => group[2]));
+        const unknown = Array.from(
+          new Set(cards.flatMap(parseTags).filter((tag) => !known.has(tag)))
         ).sort((a, b) => a.localeCompare(b));
+        if (unknown.length) groups.push(["other", "Autres", unknown]);
 
-        const countProjectsByTag = (tag) => {
-          return cards.filter((card) => {
-            const cardTags = (card.getAttribute("data-tags") || "")
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean);
-            return cardTags.includes(tag);
-          }).length;
-        };
-
-        const updateFilterState = () => {
-          const activeChips = Array.from(document.querySelectorAll(".project-filter-chip.is-active"));
-          const activeCount = activeChips.filter((c) => c.dataset.filter !== "all").length;
-
-          if (activeCountDisplay) {
-            activeCountDisplay.textContent = activeCount;
-          }
-
-          if (resetBtn) {
-            resetBtn.disabled = activeCount === 0;
-          }
-        };
+        const active = new Set();
 
         // AOS (apparition au défilement) mémorise la position des cartes au chargement :
         // après un filtre, les cartes restantes remontent mais AOS les croit toujours
@@ -959,107 +990,145 @@
           }
         };
 
-        const tagLabelKeys = {"Intelligence Artificielle": "ai", "Accessibilité": "accessibility", "Authentification": "authentication", "Cartographie": "cartography", "Chef de projet digital": "digitalProjectManager", "Dynamique": "dynamic", "Géovisualisation": "geovisualization", "Jeu": "game", "Paiement": "payment", "Temps réel": "realTime", "Éducation scientifique": "scienceEducation"};
+        const labelSpan = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value;
+          if (tagLabelKeys[value]) span.setAttribute("data-i18n", "projectTags." + tagLabelKeys[value]);
+          return span;
+        };
 
-        const createChip = (value, label) => {
+        const createChip = (value) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "project-filter-chip";
           button.dataset.filter = value;
           button.setAttribute("aria-pressed", "false");
-
-          const labelSpan = document.createElement("span");
-          labelSpan.textContent = label;
-          if (value === "all") {
-            labelSpan.setAttribute("data-i18n", "projectTags.all");
-          } else if (tagLabelKeys[value]) {
-            labelSpan.setAttribute("data-i18n", "projectTags." + tagLabelKeys[value]);
-          }
-
-          if (value !== "all") {
-            const badge = document.createElement("span");
-            badge.className = "project-filter-chip-badge";
-            badge.textContent = countProjectsByTag(value);
-            button.appendChild(labelSpan);
-            button.appendChild(badge);
-          } else {
-            button.appendChild(labelSpan);
-          }
-
+          const badge = document.createElement("span");
+          badge.className = "project-filter-chip-badge";
+          badge.textContent = countByTag(value);
+          button.append(labelSpan(value), badge);
           button.addEventListener("click", () => {
-            if (value === "all") {
-              document.querySelectorAll(".project-filter-chip").forEach((chip) => {
-                chip.classList.remove("is-active");
-                chip.setAttribute("aria-pressed", "false");
-              });
-              button.classList.add("is-active");
-              button.setAttribute("aria-pressed", "true");
-            } else {
-              document.querySelector(".project-filter-chip[data-filter='all']").classList.remove("is-active");
-              document.querySelector(".project-filter-chip[data-filter='all']").setAttribute("aria-pressed", "false");
-              button.classList.toggle("is-active");
-              button.setAttribute("aria-pressed", button.classList.contains("is-active"));
-            }
-
-            const visibleCards = cards.filter((card) => {
-              const isAllActive = document.querySelector(".project-filter-chip[data-filter='all']").classList.contains("is-active");
-
-              if (isAllActive) return true;
-
-              const activeFilters = Array.from(document.querySelectorAll(".project-filter-chip.is-active"))
-                .map((c) => c.dataset.filter)
-                .filter((f) => f !== "all");
-
-              if (activeFilters.length === 0) return true;
-
-              const cardTags = (card.getAttribute("data-tags") || "")
-                .split(",")
-                .map((tag) => tag.trim())
-                .filter(Boolean);
-
-              return activeFilters.some((filter) => cardTags.includes(filter));
-            });
-
-            cards.forEach((card) => {
-              card.style.display = visibleCards.includes(card) ? "" : "none";
-            });
-            revealCards(visibleCards);
-
-            if (emptyState) {
-              emptyState.hidden = visibleCards.length > 0;
-            }
-
-            updateFilterState();
+            if (active.has(value)) active.delete(value);
+            else active.add(value);
+            update();
           });
-
           return button;
         };
 
-        filterBar.appendChild(createChip("all", "Tous"));
-        allTags.forEach((tag) => filterBar.appendChild(createChip(tag, tag)));
-
-        if (resetBtn) {
-          resetBtn.addEventListener("click", () => {
-            document.querySelectorAll(".project-filter-chip").forEach((chip) => {
-              chip.classList.remove("is-active");
-              chip.setAttribute("aria-pressed", "false");
+        const renderPills = () => {
+          pillsEl.replaceChildren();
+          active.forEach((value) => {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = labelSpan(value);
+            const source = Array.from(document.querySelectorAll(".project-filter-chip")).find(
+              (chip) => chip.dataset.filter === value
+            );
+            if (source) label.textContent = source.firstElementChild.textContent;
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              active.delete(value);
+              update();
             });
-            const allChip = document.querySelector(".project-filter-chip[data-filter='all']");
-            if (allChip) {
-              allChip.classList.add("is-active");
-              allChip.setAttribute("aria-pressed", "true");
-              allChip.click();
-            }
+            pillsEl.appendChild(pill);
           });
+          pillsEl.hidden = active.size === 0;
+        };
+
+        function update() {
+          document.querySelectorAll(".project-filter-chip").forEach((chip) => {
+            const on = active.has(chip.dataset.filter);
+            chip.classList.toggle("is-active", on);
+            chip.setAttribute("aria-pressed", String(on));
+          });
+
+          const visible = cards.filter(
+            (card) => active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))
+          );
+          cards.forEach((card) => {
+            card.style.display = visible.includes(card) ? "" : "none";
+          });
+          revealCards(visible);
+
+          emptyState.hidden = visible.length > 0;
+          countBadge.textContent = active.size;
+          countBadge.hidden = active.size === 0;
+          resultCount.textContent = visible.length;
+          resetBtns[0].hidden = active.size === 0;
+          resetBtns[1].disabled = active.size === 0;
+          renderPills();
         }
 
-        const firstChip = filterBar.querySelector(".project-filter-chip");
-        if (firstChip) {
-          firstChip.classList.add("is-active");
-          firstChip.setAttribute("aria-pressed", "true");
-        }
+        shortcuts.forEach((value) => shortcutsEl.appendChild(createChip(value)));
 
-        updateFilterState();
+        groups.forEach(([key, title, tags]) => {
+          const section = document.createElement("section");
+          section.className = "projects-filter-group";
+          const heading = document.createElement("h3");
+          heading.className = "projects-filter-group-title";
+          heading.textContent = title;
+          heading.setAttribute("data-i18n", "projectFilterGroups." + key);
+          const list = document.createElement("div");
+          list.className = "projects-filter-group-chips";
+          tags.filter((tag) => countByTag(tag) > 0).forEach((tag) => list.appendChild(createChip(tag)));
+          if (!list.children.length) return;
+          section.append(heading, list);
+          groupsEl.appendChild(section);
+        });
+
+        const normalize = (text) =>
+          text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+        searchInput.addEventListener("input", () => {
+          const query = normalize(searchInput.value.trim());
+          let shown = 0;
+          groupsEl.querySelectorAll(".projects-filter-group").forEach((section) => {
+            let sectionShown = 0;
+            section.querySelectorAll(".project-filter-chip").forEach((chip) => {
+              const match = !query || normalize(chip.textContent + " " + chip.dataset.filter).includes(query);
+              chip.hidden = !match;
+              if (match) sectionShown += 1;
+            });
+            section.hidden = sectionShown === 0;
+            shown += sectionShown;
+          });
+          noMatch.hidden = shown > 0;
+        });
+
+        const resetAll = () => {
+          active.clear();
+          update();
+        };
+        resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
+
+        const root = document.documentElement;
+        openBtn.addEventListener("click", () => {
+          root.classList.add("has-filter-dialog");
+          dialog.showModal();
+        });
+        // Nettoyage immédiat à la fermeture ; l'événement "close" couvre la touche Échap.
+        const cleanup = () => {
+          root.classList.remove("has-filter-dialog");
+          searchInput.value = "";
+          searchInput.dispatchEvent(new Event("input"));
+        };
+        const closeDialog = () => {
+          dialog.close();
+          cleanup();
+        };
+        closeBtn.addEventListener("click", closeDialog);
+        applyBtn.addEventListener("click", closeDialog);
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) closeDialog();
+        });
+        dialog.addEventListener("close", cleanup);
+
+        update();
       });
     </script>
     <script src="/scripts/translator.js"></script>

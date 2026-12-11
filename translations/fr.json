@@ -132,8 +132,13 @@
     "viewNidAilleurs": "Découvrir le projet Nid’Ailleurs",
     "viewIAeVolution": "Découvrir le projet IAeVolution",
     "filterBy": "Filtrer par",
-    "filterToolbarLabel": "Filtrer les projets par étiquette",
-    "activeFilters": "actif(s)",
+    "filterButton": "Filtrer",
+    "quickFilters": "Filtres rapides",
+    "filterTitle": "Filtrer les projets",
+    "filterClose": "Fermer",
+    "filterSearch": "Rechercher une étiquette…",
+    "filterNoTag": "Aucune étiquette trouvée.",
+    "filterShow": "Voir les résultats",
     "resetFilters": "Réinitialiser",
     "resetFiltersLabel": "Réinitialiser les filtres",
     "emptyState": "Aucun projet ne correspond à ce filtre."
@@ -434,6 +439,7 @@
   },
   "projectTags": {
     "all": "Tous",
+      "training": "Formation",
       "ai": "IA",
       "accessibility": "Accessibilité",
       "authentication": "Authentification",
@@ -445,6 +451,16 @@
       "payment": "Paiement",
       "realTime": "Temps réel",
       "scienceEducation": "Éducation scientifique"
+  },
+  "projectFilterGroups": {
+    "languages": "Langages",
+    "frameworks": "Frameworks et outils",
+    "cloud": "Cloud et bases de données",
+    "ai": "IA, API et données",
+    "maps": "Cartes et visualisation",
+    "features": "Fonctionnalités",
+    "type": "Type de projet",
+    "other": "Autres"
   },
   "projectDates": {
       "trainingOcWeb": "OpenClassrooms · Intégrateur web",

@@ -134,8 +134,13 @@
     "prevProject": "Previous project: {projectName}",
     "nextProject": "Next project: {projectName}",
     "filterBy": "Filter by",
-    "filterToolbarLabel": "Filter projects by tag",
-    "activeFilters": "active",
+    "filterButton": "Filter",
+    "quickFilters": "Quick filters",
+    "filterTitle": "Filter projects",
+    "filterClose": "Close",
+    "filterSearch": "Search a tag…",
+    "filterNoTag": "No tag found.",
+    "filterShow": "Show results",
     "resetFilters": "Reset",
     "resetFiltersLabel": "Reset filters",
     "emptyState": "No project matches this filter."
@@ -437,6 +442,7 @@
   },
   "projectTags": {
     "all": "All",
+      "training": "Training",
       "ai": "AI",
       "accessibility": "Accessibility",
       "authentication": "Authentication",
@@ -448,6 +454,16 @@
       "payment": "Payment",
       "realTime": "Real time",
       "scienceEducation": "Science education"
+  },
+  "projectFilterGroups": {
+    "languages": "Languages",
+    "frameworks": "Frameworks and tools",
+    "cloud": "Cloud and databases",
+    "ai": "AI, APIs and data",
+    "maps": "Maps and visualization",
+    "features": "Features",
+    "type": "Project type",
+    "other": "Other"
   },
   "projectDates": {
       "trainingOcWeb": "OpenClassrooms · Web Integrator",
