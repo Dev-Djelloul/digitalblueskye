@@ -6570,17 +6570,17 @@ body.body-menu-open main {
 }
 
 .page-about .timeline-link.timeline-link-portfolio {
-  background: linear-gradient(135deg, #2dd4bf, #5eead4);
-  border-color: #5eead4;
-  box-shadow: 0 6px 18px rgb(45 212 191 / 35%);
-  color: #04201c;
+  background: linear-gradient(135deg, #0540ad 0%, #0740df 50%, #2c88f7 100%);
+  border-color: #2c88f7;
+  box-shadow: 0 6px 18px rgb(7 64 223 / 40%);
+  color: #fff;
   font-weight: 700;
 }
 
 .page-about .timeline-link.timeline-link-portfolio:hover {
-  background: linear-gradient(135deg, #5eead4, #99f6e4);
-  box-shadow: 0 10px 24px rgb(45 212 191 / 50%);
-  color: #04201c;
+  background: linear-gradient(135deg, #0a52d6 0%, #1a5cf0 50%, #63acf7 100%);
+  box-shadow: 0 10px 24px rgb(44 136 247 / 55%);
+  color: #fff;
 }
 
 .page-about .about-text-box a.about-cta-button {
