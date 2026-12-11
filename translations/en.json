@@ -129,6 +129,7 @@
     "viewHumanBody": "Discover the Human Body project",
     "viewWidgetParcels": "Discover the Widget Parcels project",
     "viewVeille": "Discover the Veille project",
+    "viewNidAilleurs": "Discover the Nid’Ailleurs project",
     "prevProject": "Previous project: {projectName}",
     "nextProject": "Next project: {projectName}",
     "filterBy": "Filter by"
@@ -424,7 +425,8 @@
     "strategos": "STRATEGOS",
     "humanBody": "HUMAN BODY",
     "widgetParcels": "WIDGET PARCELS",
-    "veille": "VEILLE"
+    "veille": "VEILLE",
+    "nidAilleurs": "NID’AILLEURS"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
@@ -450,7 +452,8 @@
     "strategos": "Strategos",
     "humanBody": "Human Body",
     "widgetParcels": "Widget Parcels",
-    "veille": "Veille"
+    "veille": "Veille",
+    "nidAilleurs": "Nid’Ailleurs"
   },
   "projectDescriptions": {
     "ridingCities": {
@@ -548,6 +551,10 @@
     "veille": {
       "short": "Editorial monitoring with European archives, interactive maps and an AI assistant",
       "full": "Veille combines articles from 26 public RSS and Atom feeds with daily news searches across 48 European countries. Explore source-attributed coverage by date and topic, consult archives retained for up to 400 days, and compare country coverage and trends. Agora, the AI research assistant, answers open questions, translates and compares articles, searches the web and consults archives for selected dates. Categories and groupings are automated, map markers use textual clues, and coverage depends on available sources; Agora can make mistakes."
+    },
+    "nidAilleurs": {
+      "short": "Dashboard to organise a home search in France, Europe and Asia",
+      "full": "Nid’Ailleurs is a French-language dashboard for organising a home search in France, Europe and Southeast Asia. Pin listings on a 3D globe and maps, track rents, applications and viewings, prepare the move with a calendar and checklist, and find rental and flatshare resources. An account is optional: without one, data stays in the browser."
     }
   },
   "projectDetails": {
@@ -728,6 +735,12 @@
       "objective": "The goal is to bring current reporting and historical archives into one editorial monitoring workspace: preserve source attribution, explore coverage across Europe, and let readers ask questions about collected articles.",
       "technologiesDetail": "The static HTML, CSS and JavaScript interface uses Cloudflare Pages Functions for RSS/Atom aggregation, GNews searches and API routes. A scheduled Cloudflare Worker collects news for 48 European countries into Cloudflare KV archives retained for up to 400 days; GDELT can search historical dates. Leaflet renders geographic context from article text and open administrative data. Workers AI helps classify some ambiguous keyword matches when configured. Agora sends a limited set of recent or archived articles to OpenRouter Auto and can use OpenRouter Web Search; responses cite sources but may be mistaken. The PWA also supports personal HTTPS feeds, saved articles, alerts, shareable filters, coverage comparisons, trend charts and social-media searches.",
       "challengesSolutions": "The challenge is making a large multilingual collection explorable without obscuring how it is assembled. Feed availability and archive searches vary; keyword classification and place detection are automated, and map markers reflect textual clues rather than independently confirmed locations. Multiple outlets may carry the same wire report. Agora can translate and compare collected coverage, but its AI analysis and web results still require readers to consult the cited original sources."
+    },
+    "nidAilleurs": {
+      "title": "Nid’Ailleurs - Digitalblueskye Portfolio",
+      "objective": "The goal was to gather everything around a home search, sometimes in another country, in one place: saved listings, applications, viewings, deadlines, preparations and time zones.",
+      "technologiesDetail": "The HTML, CSS and JavaScript interface, with no build step, is served by Cloudflare Workers Static Assets. globe.gl renders the 3D globe and Leaflet the OpenStreetMap street view; Nominatim locates addresses and Open-Meteo provides the weather. A Worker handles optional accounts and synchronisation in a Cloudflare D1 database, with Cloudflare Turnstile verification. The calendar exports to .ics or Google Calendar.",
+      "challengesSolutions": "The challenge is offering cross-device synchronisation without requiring it or exposing sensitive documents. Without an account, everything stays in the browser's local storage; the identity document is encrypted on the device (AES-GCM) and never synchronised. Listings are added by hand: the app is not connected to any listings API."
     }
   },
   "navigation": {

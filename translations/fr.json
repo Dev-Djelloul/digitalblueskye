@@ -129,6 +129,7 @@
     "viewHumanBody": "Découvrir le projet Human Body",
     "viewWidgetParcels": "Découvrir le projet Widget Parcels",
     "viewVeille": "Découvrir le projet Veille",
+    "viewNidAilleurs": "Découvrir le projet Nid’Ailleurs",
     "filterBy": "Filtrer par"
   },
   "assistant": {
@@ -421,7 +422,8 @@
     "strategos": "STRATEGOS",
     "humanBody": "HUMAN BODY",
     "widgetParcels": "WIDGET PARCELS",
-    "veille": "VEILLE"
+    "veille": "VEILLE",
+    "nidAilleurs": "NID’AILLEURS"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
@@ -447,7 +449,8 @@
     "strategos": "Strategos",
     "humanBody": "Human Body",
     "widgetParcels": "Widget Parcels",
-    "veille": "Veille"
+    "veille": "Veille",
+    "nidAilleurs": "Nid’Ailleurs"
   },
   "projectDescriptions": {
     "ridingCities": {
@@ -545,6 +548,10 @@
     "veille": {
       "short": "Veille éditoriale avec archives européennes, cartes interactives et assistant IA",
       "full": "Veille rassemble des articles issus de 26 flux RSS et Atom publics et des recherches d’actualité quotidiennes dans 48 pays européens. Explorez la couverture attribuée à ses sources par date et sujet, consultez des archives conservées jusqu’à 400 jours et comparez la couverture et les tendances par pays. Agora, l’assistant de recherche IA, répond aux questions libres, traduit et compare des articles, effectue des recherches Web et consulte les archives à une date choisie. Les catégories et regroupements sont automatisés, les repères cartographiques s’appuient sur des indices textuels et la couverture dépend des sources disponibles ; Agora peut se tromper."
+    },
+    "nidAilleurs": {
+      "short": "Tableau de bord pour organiser une recherche de logement en France, en Europe et en Asie",
+      "full": "Nid’Ailleurs est un tableau de bord en français pour organiser une recherche de logement en France, en Europe et en Asie du Sud-Est. Repérez des annonces sur un globe 3D et des cartes, suivez loyers, candidatures et visites, préparez le déménagement avec un calendrier et une checklist, et retrouvez des ressources de location et de colocation. Le compte est facultatif : sans lui, les données restent dans le navigateur."
     }
   },
   "projectDetails": {
@@ -725,6 +732,12 @@
       "objective": "L’objectif est de réunir actualité et archives dans un espace de veille éditoriale : préserver l’attribution des articles à leurs sources, explorer la couverture médiatique en Europe et permettre aux lecteurs d’interroger les contenus collectés.",
       "technologiesDetail": "L’interface statique HTML, CSS et JavaScript s’appuie sur Cloudflare Pages Functions pour agréger les flux RSS/Atom, lancer les recherches GNews et fournir les routes API. Un Worker Cloudflare planifié collecte l’actualité dans 48 pays européens et la conserve dans Cloudflare KV jusqu’à 400 jours ; GDELT peut être utilisé pour rechercher des dates historiques. Leaflet affiche le contexte géographique à partir du texte des articles et de données administratives ouvertes. Workers AI aide à classer certains cas ambigus de mots-clés lorsqu’il est configuré. Agora transmet un lot limité d’articles récents ou archivés à OpenRouter Auto et peut utiliser OpenRouter Web Search ; ses réponses citent des sources, mais peuvent être erronées. La PWA propose aussi des flux HTTPS personnels, des articles enregistrés, des alertes, des filtres partageables, des comparaisons de couverture, des tendances et des recherches sur les réseaux sociaux.",
       "challengesSolutions": "L’enjeu est de rendre une collection multilingue importante explorable sans masquer la façon dont elle est constituée. La disponibilité des flux et des recherches d’archives varie ; classification par mots-clés et détection des lieux sont automatisées, et les repères cartographiques reposent sur des indices textuels, pas sur une confirmation indépendante. Plusieurs médias peuvent reprendre une même dépêche. Agora peut traduire et comparer la couverture collectée, mais ses analyses IA et les résultats Web invitent à consulter les sources originales citées."
+    },
+    "nidAilleurs": {
+      "title": "Nid’Ailleurs - Portfolio Digitalblueskye",
+      "objective": "L’objectif était de réunir au même endroit tout ce qui accompagne une recherche de logement, parfois dans un autre pays : annonces repérées, candidatures, visites, échéances, préparatifs et fuseaux horaires.",
+      "technologiesDetail": "L’interface en HTML, CSS et JavaScript, sans étape de compilation, est servie par Cloudflare Workers Static Assets. globe.gl affiche le globe 3D et Leaflet le plan des rues OpenStreetMap ; Nominatim localise les adresses et Open-Meteo fournit la météo. Un Worker gère les comptes facultatifs et la synchronisation dans une base Cloudflare D1, avec une vérification Cloudflare Turnstile. Le calendrier s’exporte au format .ics ou vers Google Agenda.",
+      "challengesSolutions": "L’enjeu est de proposer une synchronisation entre appareils sans l’imposer et sans exposer les documents sensibles. Sans compte, tout reste dans le stockage local du navigateur ; la pièce d’identité est chiffrée sur l’appareil (AES-GCM) et n’est jamais synchronisée. Les annonces sont ajoutées à la main : l’application n’est connectée à aucune API d’annonces."
     }
   },
   "navigation": {
