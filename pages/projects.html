@@ -949,6 +949,16 @@
           }
         };
 
+        // AOS (apparition au défilement) mémorise la position des cartes au chargement :
+        // après un filtre, les cartes restantes remontent mais AOS les croit toujours
+        // plus bas et les laisse invisibles. On les révèle donc explicitement.
+        const revealCards = (list) => {
+          list.forEach((card) => card.classList.add("aos-animate"));
+          if (window.AOS && typeof window.AOS.refresh === "function") {
+            requestAnimationFrame(() => window.AOS.refresh());
+          }
+        };
+
         const tagLabelKeys = {"Intelligence Artificielle": "ai", "Accessibilité": "accessibility", "Authentification": "authentication", "Cartographie": "cartography", "Chef de projet digital": "digitalProjectManager", "Dynamique": "dynamic", "Géovisualisation": "geovisualization", "Jeu": "game", "Paiement": "payment", "Temps réel": "realTime", "Éducation scientifique": "scienceEducation"};
 
         const createChip = (value, label) => {
@@ -1013,6 +1023,7 @@
             cards.forEach((card) => {
               card.style.display = visibleCards.includes(card) ? "" : "none";
             });
+            revealCards(visibleCards);
 
             if (emptyState) {
               emptyState.hidden = visibleCards.length > 0;
