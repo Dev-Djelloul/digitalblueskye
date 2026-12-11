@@ -156,6 +156,8 @@
     "noteCloud": "Projects deployed on Cloudflare Workers, close to the users.",
     "noteMaps": "Cartography and geographic data visualization projects.",
     "noteTraining": "Projects built during my OpenClassrooms and Studi training.",
+    "sharedLinksLabel": "Find me online",
+    "sharedPortfolio": "Portfolio",
     "sharedCountOf": "of",
     "sharedCountUnit": "projects",
     "sharedAll": "See all projects",

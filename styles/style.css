@@ -8318,6 +8318,36 @@ html.has-filter-dialog {
   text-align: left;
 }
 
+.projects-shared-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.projects-shared-link {
+  align-items: center;
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: rgb(255 255 255 / 88%);
+  display: inline-flex;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.projects-shared-link:hover,
+.projects-shared-link:focus-visible {
+  background: rgb(93 93 255 / 25%);
+  border-color: rgb(93 93 255 / 60%);
+  outline: none;
+}
+
 .projects-shared-availability {
   align-items: center;
   display: inline-flex;
@@ -8619,6 +8649,7 @@ html.has-filter-dialog {
   color: #1e1e3c;
 }
 
+[data-theme="light"] .projects-shared-link,
 [data-theme="light"] .projects-shared-meta,
 [data-theme="light"] .projects-shared-note,
 [data-theme="light"] .projects-shared-role,

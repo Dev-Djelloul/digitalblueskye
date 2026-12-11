@@ -240,6 +240,23 @@
               <span class="projects-shared-count"><span id="shared-count-n"></span> <span data-i18n="projects.sharedCountOf">sur</span> <span id="shared-count-total"></span> <span data-i18n="projects.sharedCountUnit">projets</span></span>
               <span class="projects-shared-availability" data-i18n="projects.sharedAvailability">Disponible dès janvier 2027</span>
             </p>
+            <nav class="projects-shared-links" aria-label="Retrouvez-moi en ligne" data-i18n-aria-label="projects.sharedLinksLabel">
+              <a class="projects-shared-link" href="https://www.linkedin.com/in/yellowblueskye/" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/images/ui/icons8-linkedin-64.png" alt="" width="18" height="18" />
+                <span>LinkedIn</span>
+              </a>
+              <a class="projects-shared-link" href="https://github.com/Dev-Djelloul" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/images/ui/icons8-github-64.png" alt="" width="18" height="18" />
+                <span>GitHub</span>
+              </a>
+              <a class="projects-shared-link" id="shared-portfolio-link" href="https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <path d="M3 9h18M8 14h8"></path>
+                </svg>
+                <span data-i18n="projects.sharedPortfolio">Portfolio</span>
+              </a>
+            </nav>
           </div>
           <div class="projects-shared-actions">
             <a class="projects-shared-cta" href="/pages/contact.html" data-i18n="projects.sharedContact">Me contacter</a>
@@ -1224,6 +1241,10 @@
         const refreshCv = () => {
           const lang = (document.documentElement.lang || localStorage.getItem("language") || "fr").slice(0, 2);
           cvLink.href = "/assets/docs/" + (lang === "en" ? "En" : "Fr") + "_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf";
+          document.getElementById("shared-portfolio-link").href =
+            lang === "en"
+              ? "https://gamma.app/docs/Djelloul-ABID-Professional-Portfolio-v8mrtkftqc53rg5?mode=doc"
+              : "https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc";
         };
         refreshCv();
         document.addEventListener("translationCompleted", refreshCv);
