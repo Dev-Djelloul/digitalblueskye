@@ -160,7 +160,7 @@
     "sharedPortfolio": "Portfolio",
     "sortLabel": "Sort projects",
     "sortDefault": "Chronological",
-    "sortRecent": "Newest first",
+    "sortRecent": "Newest",
     "sortAlpha": "A → Z",
     "viewLabel": "Project display",
     "viewGrid": "Card view",

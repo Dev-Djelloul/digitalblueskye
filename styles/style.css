@@ -21672,7 +21672,6 @@ body.body-menu-open #footer {
   font-size: 0.82rem;
   font-weight: 600;
   height: 38px;
-  margin-left: auto;
   padding: 0 34px 0 16px;
 }
 
@@ -21704,5 +21703,106 @@ body.body-menu-open #footer {
   .projects-sort {
     flex: 0 0 100%;
     order: 5;
+  }
+}
+
+/* Barre d'outils : Réinitialiser, Partager, tri et vue forment un groupe aligné à droite */
+.projects-filter-tools {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.projects-filter-tools .projects-filter-reset-label {
+  display: none;
+}
+
+.projects-filter-shortcuts :is(.project-filter-chip-badge) {
+  display: none;
+}
+
+@media (width <= 640px) {
+  .projects-filter-tools {
+    display: contents;
+  }
+}
+
+/* Vue Liste compacte sur ordinateur et tablette */
+@media (width > 640px) {
+  .projects-grid.is-list .project-card {
+    gap: 14px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding: 6px 12px 6px 6px;
+  }
+
+  .projects-grid.is-list .parallax-container {
+    border-radius: 7px;
+    height: 54px !important;
+  }
+
+  .projects-grid.is-list .project-card-info {
+    gap: 4px 14px;
+  }
+
+  .projects-grid.is-list .project-card-info :is(h3) {
+    font-size: 1.1rem;
+    padding: 0.05em 0.1em 0.25em;
+  }
+
+  .projects-grid.is-list .project-card-tags :is(span) {
+    font-size: 0.64rem;
+    padding: 2px 8px;
+  }
+
+  .projects-grid.is-list .project-card-date {
+    font-size: 0.7rem;
+    padding: 2px 10px;
+  }
+}
+
+/* Aperçu au survol : la carte dévoile toute la capture, la vignette de la liste s'agrandit */
+.projects-grid:not(.is-list) .parallax-container {
+  height: auto !important;
+  inset: 0;
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .projects-grid:not(.is-list) .parallax-image {
+    transition: height 0.4s ease, left 0.4s ease, top 0.4s ease, transform 0.2s ease-out, width 0.4s ease;
+  }
+
+  .projects-grid:not(.is-list) .project-card:hover .parallax-image,
+  .projects-grid:not(.is-list) .project-card:focus-visible .parallax-image {
+    height: 100%;
+    left: 0;
+    top: 0;
+    transform: none !important;
+    width: 100%;
+  }
+
+  .projects-grid:not(.is-list) .project-card:hover::after,
+  .projects-grid:not(.is-list) .project-card:focus-visible::after {
+    opacity: 0.3;
+  }
+
+  .projects-grid.is-list .project-card {
+    overflow: visible;
+  }
+
+  .projects-grid.is-list .project-card:hover {
+    z-index: 20;
+  }
+
+  .projects-grid.is-list .parallax-container {
+    transform-origin: left center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .projects-grid.is-list .parallax-container:hover {
+    box-shadow: 0 18px 40px rgb(0 0 0 / 60%);
+    transform: scale(3.2);
+    z-index: 30;
   }
 }

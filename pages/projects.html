@@ -280,6 +280,7 @@
               <span id="active-filters-count" class="projects-filter-open-count" hidden>0</span>
             </button>
             <div id="project-filter-shortcuts" class="projects-filter-shortcuts" role="group" aria-label="Filtres rapides" data-i18n-aria-label="projects.quickFilters"></div>
+            <div class="projects-filter-tools">
             <button type="button" id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="projects.resetFiltersLabel" data-i18n-aria-label="projects.resetFiltersLabel" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
@@ -296,7 +297,7 @@
             </button>
             <select id="projects-sort" class="projects-sort" aria-label="Trier les projets" data-i18n-aria-label="projects.sortLabel">
               <option value="default" data-i18n="projects.sortDefault">Chronologique</option>
-              <option value="recent" data-i18n="projects.sortRecent">Plus récents d’abord</option>
+              <option value="recent" data-i18n="projects.sortRecent">Plus récents</option>
               <option value="alpha" data-i18n="projects.sortAlpha">A → Z</option>
             </select>
             <div class="projects-view-toggle" role="group" aria-label="Affichage des projets" data-i18n-aria-label="projects.viewLabel">
@@ -306,6 +307,7 @@
               <button type="button" class="projects-view-btn" data-view="list" aria-pressed="false" title="Vue en liste" aria-label="Vue en liste" data-i18n-title="projects.viewList" data-i18n-aria-label="projects.viewList">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
               </button>
+            </div>
             </div>
           </div>
           <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
