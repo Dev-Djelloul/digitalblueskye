@@ -158,6 +158,10 @@
     "noteTraining": "Projects built during my OpenClassrooms and Studi training.",
     "sharedLinksLabel": "Find me online",
     "sharedPortfolio": "Portfolio",
+    "sortLabel": "Sort projects",
+    "sortDefault": "Chronological",
+    "sortRecent": "Newest first",
+    "sortAlpha": "A → Z",
     "viewLabel": "Project display",
     "viewGrid": "Card view",
     "viewList": "List view",
@@ -502,11 +506,11 @@
       "trainingOcWeb": "OpenClassrooms · Web Integrator",
       "trainingOcPm": "OpenClassrooms · Project Manager",
       "trainingStudi": "Studi · Web Developer",
-      "m2024_11": "Nov 2024",
-      "m2026_07": "Jul 2026",
-      "m2026_09": "Sep 2026",
-      "m2026_10": "Oct 2026",
-      "m2026_11": "Nov 2026"
+      "m2024_11": "Personal project · Product Builder · Nov 2024",
+      "m2026_07": "Personal project · Product Builder · Jul 2026",
+      "m2026_09": "Personal project · Product Builder · Sep 2026",
+      "m2026_10": "Personal project · Product Builder · Oct 2026",
+      "m2026_11": "Personal project · Product Builder · Nov 2026"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
