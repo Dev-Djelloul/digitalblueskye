@@ -294,6 +294,14 @@
               </svg>
               <span data-i18n="projects.shareButton">Partager</span>
             </button>
+            <div class="projects-view-toggle" role="group" aria-label="Affichage des projets" data-i18n-aria-label="projects.viewLabel">
+              <button type="button" class="projects-view-btn is-active" data-view="grid" aria-pressed="true" title="Vue en cartes" aria-label="Vue en cartes" data-i18n-title="projects.viewGrid" data-i18n-aria-label="projects.viewGrid">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              </button>
+              <button type="button" class="projects-view-btn" data-view="list" aria-pressed="false" title="Vue en liste" aria-label="Vue en liste" data-i18n-title="projects.viewList" data-i18n-aria-label="projects.viewList">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+              </button>
+            </div>
           </div>
           <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
         </div>
@@ -1215,6 +1223,36 @@
           renderPills();
           syncAddress();
         }
+
+        // Vue Cartes / Liste (comme le Finder) : choix mémorisé dans le navigateur.
+        const projectsGrid = document.querySelector(".projects-grid");
+        const viewButtons = Array.from(document.querySelectorAll(".projects-view-btn"));
+        const VIEW_KEY = "projectsView";
+        function setView(view, save) {
+          const next = view === "list" ? "list" : "grid";
+          projectsGrid.classList.toggle("is-list", next === "list");
+          viewButtons.forEach((btn) => {
+            const on = btn.dataset.view === next;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          if (save) {
+            try {
+              localStorage.setItem(VIEW_KEY, next);
+            } catch (e) {
+              /* stockage indisponible : le choix vaut pour la visite en cours */
+            }
+          }
+          revealCards(cards.filter((card) => card.style.display !== "none"));
+        }
+        viewButtons.forEach((btn) => btn.addEventListener("click", () => setView(btn.dataset.view, true)));
+        let storedView = null;
+        try {
+          storedView = localStorage.getItem(VIEW_KEY);
+        } catch (e) {
+          storedView = null;
+        }
+        if (storedView === "list") setView("list", false);
 
         // Ligne d'explication du bandeau : une phrase par raccourci, seulement quand une
         // seule étiquette est active (sinon le compteur suffit). Textes dans les traductions.
