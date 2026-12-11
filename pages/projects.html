@@ -230,11 +230,11 @@
         <aside id="shared-banner" class="projects-shared-banner" role="status" hidden>
           <div class="projects-shared-text">
             <p class="projects-shared-title">
-              <span id="shared-for-you" data-i18n="projects.sharedForYou">Sélection de projets préparée pour vous</span>
-              <span id="shared-for" data-i18n="projects.sharedFor" hidden>Sélection de projets préparée pour</span>
+              <span id="shared-for-you" data-i18n="projects.sharedForYou">Sélection préparée pour vous</span>
+              <span id="shared-for" data-i18n="projects.sharedFor" hidden>Sélection préparée pour</span>
               <strong id="shared-recipient"></strong>
             </p>
-            <p class="projects-shared-hint" data-i18n="projects.sharedHint">Découvrez ces réalisations choisies pour vous. Le reste du portfolio est à un clic.</p>
+            <p class="projects-shared-count"><span id="shared-count-n"></span> <span data-i18n="projects.sharedCountOf">sur</span> <span id="shared-count-total"></span> <span data-i18n="projects.sharedCountUnit">projets</span></p>
           </div>
           <div class="projects-shared-actions">
             <button type="button" id="shared-all-btn" class="projects-shared-all" data-i18n="projects.sharedAll">Voir tous les projets</button>
@@ -1177,6 +1177,8 @@
           countBadge.textContent = active.size;
           countBadge.hidden = active.size === 0;
           resultCount.textContent = visible.length;
+          document.getElementById("shared-count-n").textContent = visible.length;
+          document.getElementById("shared-count-total").textContent = cards.length;
           resetBtns[0].hidden = active.size === 0;
           resetBtns[1].disabled = active.size === 0;
           document.getElementById("shared-all-btn").hidden = active.size === 0;

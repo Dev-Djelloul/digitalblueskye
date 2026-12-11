@@ -7995,9 +7995,8 @@ body.body-menu-open main {
 .projects-filter-bar {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 0 auto 45px;
-  padding: 0 24px;
+  gap: 16px;
+  margin: 0 auto 40px;
   width: min(100% - 12vw, 1120px);
 }
 
@@ -8060,6 +8059,15 @@ body.body-menu-open main {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+#share-btn,
+#reset-filters-btn:not([hidden]) {
+  margin-left: auto;
+}
+
+#reset-filters-btn:not([hidden]) + #share-btn {
+  margin-left: 0;
 }
 
 .projects-filter-reset {
@@ -8246,7 +8254,7 @@ html.has-filter-dialog {
   flex-wrap: wrap;
   gap: 12px 20px;
   justify-content: space-between;
-  margin: 0 auto 28px;
+  margin: 0 auto 32px;
   padding: 16px 22px;
   width: min(100% - 12vw, 1120px);
 }
@@ -8262,7 +8270,7 @@ html.has-filter-dialog {
 .projects-shared-title {
   font-family: var(--font-title);
   font-size: 1.15rem;
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   text-align: left;
 }
 
@@ -8273,9 +8281,9 @@ html.has-filter-dialog {
   -webkit-text-fill-color: transparent;
 }
 
-.projects-shared-hint {
+.projects-shared-count {
   color: rgb(255 255 255 / 70%);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   margin: 0;
   text-align: left;
 }
@@ -8396,6 +8404,63 @@ html.has-filter-dialog {
   }
 }
 
+/* Rythme vertical de la page Projets (échelle de 8 px) : titre, introduction,
+   bandeau, filtres et grille partagent les mêmes bords et des écarts réguliers. */
+#projects .page-intro {
+  margin-bottom: 56px;
+  padding: 0;
+}
+
+#projects .page-intro-badge {
+  margin-top: 48px;
+  width: min(88vw, 760px);
+}
+
+@media (width <= 640px) {
+  #projects .page-intro {
+    margin-bottom: 40px;
+  }
+
+  #projects .page-intro-badge {
+    margin-top: 32px;
+    padding: 20px;
+  }
+
+  .projects-shared-banner {
+    gap: 10px 16px;
+    margin-bottom: 24px;
+    padding: 14px 16px;
+  }
+
+  .projects-filter-bar {
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .projects-filter-top {
+    gap: 10px;
+  }
+
+  .projects-filter-open {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .projects-filter-shortcuts {
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    order: 4;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .projects-filter-shortcuts::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes projects-filter-rise {
   from {
     opacity: 0;
@@ -8438,7 +8503,7 @@ html.has-filter-dialog {
   color: #1e1e3c;
 }
 
-[data-theme="light"] .projects-shared-hint,
+[data-theme="light"] .projects-shared-count,
 [data-theme="light"] .projects-share-hint {
   color: rgb(30 30 60 / 65%);
 }
