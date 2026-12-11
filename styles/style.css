@@ -6631,6 +6631,24 @@ body.body-menu-open main {
   color: #0e151d;
 }
 
+.page-about .about-text-box a.about-cta-button.about-cta-assistant {
+  align-items: center;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border-color: #8b7cf6;
+  box-shadow: 0 6px 18px rgb(124 58 237 / 40%);
+  color: #fff;
+  display: inline-flex;
+  gap: 6px;
+  padding: 0 14px 0 6px;
+  vertical-align: middle;
+}
+
+.page-about .about-text-box a.about-cta-button.about-cta-assistant:hover {
+  background: linear-gradient(135deg, #6258f0, #9254f5);
+  box-shadow: 0 10px 24px rgb(124 58 237 / 55%);
+  color: #fff;
+}
+
 .page-about .skill-grid {
   display: grid;
   gap: 22px;
