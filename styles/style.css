@@ -5745,11 +5745,15 @@ h1.main-title-animated .title-icon {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Le logo Networkee est large (~2:1) : on préserve son ratio d'origine au lieu
-   de le forcer dans un carré 24×24 (le bouton s'élargit légèrement en pilule). */
+/* Le logo Networkee est large (~2:1) : légèrement plus large que les autres icônes
+   pour un poids visuel équivalent, sans déformation ni élargir le bouton. */
+.share-btn.share-networkee {
+  padding-inline: 14px;
+}
+
 .share-btn.share-networkee img {
-  height: 26px;
-  width: auto;
+  object-fit: contain;
+  width: 28px;
 }
 
 .share-copy-label {
