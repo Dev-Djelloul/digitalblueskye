@@ -17,7 +17,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Créer un conteneur pour l'effet parallaxe
     const container = document.createElement('div');
     container.className = 'parallax-container';
-    container.style.height = img.offsetHeight + 'px';
+    // Une carte masquée (display:none, ex. filtre appliqué par un lien partagé) mesure 0 :
+    // on retombe alors sur la hauteur définie en CSS, sinon l'image resterait écrasée.
+    const imgHeight = img.offsetHeight || parseFloat(getComputedStyle(img).height);
+    if (imgHeight > 0) container.style.height = imgHeight + 'px';
     
     // Créer la nouvelle image avec classe parallaxe
     const parallaxImg = document.createElement('img');
