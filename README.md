@@ -256,7 +256,7 @@ La page des projets (`pages/projects.html`) permet de partager une sélection fi
 
 * les filtres actifs sont gardés dans l’adresse : `?filtre=ia,react` (identifiants indépendants de la langue) ;
 * des liens courts redirigent vers une sélection : `/ia`, `/fullstack`, `/react`, `/cloud`, `/cartes`, `/formation` (pages de redirection `*/index.html` + `scripts/short-link.js`, qui conservent les paramètres `pour` et `utm_*`) ;
-* `?pour=Acme` affiche un message d’accueil personnalisé ; le bouton « Partager » ajoute aussi `utm_source=candidature&utm_campaign=<nom>` pour repérer la visite dans GA4 (uniquement si le visiteur accepte la mesure d’audience) ;
+* `?pour=Acme&poste=Développeur full-stack` affiche un message d’accueil personnalisé, avec une phrase d’explication selon la sélection, la disponibilité et les boutons « Me contacter » et « Télécharger mon CV » (CV dans la langue du visiteur) ; le bouton « Partager » ajoute aussi `utm_source=candidature&utm_campaign=<nom>` pour repérer la visite dans GA4 (uniquement si le visiteur accepte la mesure d’audience) ;
 * la fenêtre « Partager » génère un QR code (SVG téléchargeable) avec `scripts/qr-code.js`, un générateur sans dépendance (limite : 213 octets) testé par `node --test tests/qr-code.test.mjs`.
 
 ⸻

@@ -233,10 +233,17 @@
               <span id="shared-for-you" data-i18n="projects.sharedForYou">Sélection préparée pour vous</span>
               <span id="shared-for" data-i18n="projects.sharedFor" hidden>Sélection préparée pour</span>
               <strong id="shared-recipient"></strong>
+              <span id="shared-role" class="projects-shared-role" hidden></span>
             </p>
-            <p class="projects-shared-count"><span id="shared-count-n"></span> <span data-i18n="projects.sharedCountOf">sur</span> <span id="shared-count-total"></span> <span data-i18n="projects.sharedCountUnit">projets</span></p>
+            <p id="shared-note" class="projects-shared-note" hidden><span data-note="noteAi" data-i18n="projects.noteAi" hidden>Des produits IA livrés de bout en bout, de l’idée à la mise en ligne.</span><span data-note="noteFullstack" data-i18n="projects.noteFullstack" hidden>Des applications full-stack complètes : interface, API et mise en production.</span><span data-note="noteReact" data-i18n="projects.noteReact" hidden>Des interfaces React, de la conception au déploiement.</span><span data-note="noteCloud" data-i18n="projects.noteCloud" hidden>Des projets déployés sur Cloudflare Workers, au plus près des utilisateurs.</span><span data-note="noteMaps" data-i18n="projects.noteMaps" hidden>Des projets de cartographie et de visualisation de données géographiques.</span><span data-note="noteTraining" data-i18n="projects.noteTraining" hidden>Les projets réalisés pendant mes formations OpenClassrooms et Studi.</span></p>
+            <p class="projects-shared-meta">
+              <span class="projects-shared-count"><span id="shared-count-n"></span> <span data-i18n="projects.sharedCountOf">sur</span> <span id="shared-count-total"></span> <span data-i18n="projects.sharedCountUnit">projets</span></span>
+              <span class="projects-shared-availability" data-i18n="projects.sharedAvailability">Disponible dès janvier 2027</span>
+            </p>
           </div>
           <div class="projects-shared-actions">
+            <a class="projects-shared-cta" href="/pages/contact.html" data-i18n="projects.sharedContact">Me contacter</a>
+            <a class="projects-shared-cv" id="shared-cv-link" href="/assets/docs/Fr_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf" target="_blank" rel="noopener" data-i18n="projects.sharedCv">Télécharger mon CV</a>
             <button type="button" id="shared-all-btn" class="projects-shared-all" data-i18n="projects.sharedAll">Voir tous les projets</button>
             <button type="button" id="shared-close-btn" class="projects-filter-close" aria-label="Fermer le message" data-i18n-aria-label="projects.sharedClose">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
@@ -261,7 +268,7 @@
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
               </svg>
-              <span data-i18n="projects.resetFilters">Réinitialiser</span>
+              <span class="projects-filter-reset-label" data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
             <button type="button" id="share-btn" class="projects-filter-reset" aria-haspopup="dialog" aria-controls="projects-share-dialog">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -308,6 +315,8 @@
             <label class="projects-share-label" for="share-recipient-input" data-i18n="projects.shareRecipientLabel">Pour qui ? (entreprise ou personne, facultatif)</label>
             <input type="text" id="share-recipient-input" class="projects-filter-search projects-share-input" maxlength="60" placeholder="Ex. : Acme" data-i18n-placeholder="projects.shareRecipientPlaceholder" autocomplete="off" />
             <p class="projects-share-hint" data-i18n="projects.shareRecipientHint">Son nom s'affichera dans le message d'accueil du lien et servira à repérer la visite dans les statistiques (uniquement si le visiteur accepte la mesure d'audience).</p>
+            <label class="projects-share-label" for="share-role-input" data-i18n="projects.shareRoleLabel">Poste visé (facultatif)</label>
+            <input type="text" id="share-role-input" class="projects-filter-search projects-share-input" maxlength="50" placeholder="Ex. : Développeur full-stack" data-i18n-placeholder="projects.shareRolePlaceholder" autocomplete="off" />
             <label class="projects-share-label" for="share-url-input" data-i18n="projects.shareLinkLabel">Lien à envoyer</label>
             <div class="projects-share-row">
               <input type="text" id="share-url-input" class="projects-filter-search projects-share-input" readonly />
@@ -1080,8 +1089,10 @@
             const value = slugToValue.get(slug.trim().toLowerCase());
             if (value) active.add(value);
           });
+        const cleanRole = (raw) => cleanName(raw).slice(0, 50);
         const recipient = cleanName(params.get("pour") || params.get("for"));
-        const arrivedWithSelection = active.size > 0 || recipient !== "";
+        const role = cleanRole(params.get("poste") || params.get("role"));
+        const arrivedWithSelection = active.size > 0 || recipient !== "" || role !== "";
 
         const syncAddress = () => {
           const keep = new URLSearchParams(window.location.search);
@@ -1180,12 +1191,42 @@
           document.getElementById("shared-count-n").textContent = visible.length;
           document.getElementById("shared-count-total").textContent = cards.length;
           document.querySelector(".projects-shared-count").hidden = active.size === 0;
+          renderSharedNote();
           resetBtns[0].hidden = active.size === 0;
           resetBtns[1].disabled = active.size === 0;
           document.getElementById("shared-all-btn").hidden = active.size === 0;
           renderPills();
           syncAddress();
         }
+
+        // Ligne d'explication du bandeau : une phrase par raccourci, seulement quand une
+        // seule étiquette est active (sinon le compteur suffit). Textes dans les traductions.
+        const noteKeys = {
+          "Intelligence Artificielle": "noteAi",
+          "Full-stack": "noteFullstack",
+          React: "noteReact",
+          "Cloudflare Workers": "noteCloud",
+          Cartographie: "noteMaps",
+          Formation: "noteTraining",
+        };
+        const noteEl = document.getElementById("shared-note");
+        function renderSharedNote() {
+          const only = active.size === 1 ? Array.from(active)[0] : "";
+          const key = noteKeys[only];
+          noteEl.hidden = !key;
+          noteEl.querySelectorAll("[data-note]").forEach((span) => {
+            span.hidden = span.dataset.note !== key;
+          });
+        }
+
+        // CV dans la langue du visiteur.
+        const cvLink = document.getElementById("shared-cv-link");
+        const refreshCv = () => {
+          const lang = (document.documentElement.lang || localStorage.getItem("language") || "fr").slice(0, 2);
+          cvLink.href = "/assets/docs/" + (lang === "en" ? "En" : "Fr") + "_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf";
+        };
+        refreshCv();
+        document.addEventListener("translationCompleted", refreshCv);
 
         shortcuts.forEach((value) => shortcutsEl.appendChild(createChip(value)));
 
@@ -1237,6 +1278,11 @@
             document.getElementById("shared-for").hidden = false;
             document.getElementById("shared-recipient").textContent = recipient;
           }
+          if (role) {
+            const roleEl = document.getElementById("shared-role");
+            roleEl.textContent = role;
+            roleEl.hidden = false;
+          }
           document.getElementById("shared-close-btn").addEventListener("click", () => {
             banner.hidden = true;
           });
@@ -1271,6 +1317,7 @@
         // Fenêtre de partage : lien (court si la sélection s'y prête), destinataire et QR code.
         const shareBtn = document.getElementById("share-btn");
         const shareInput = document.getElementById("share-recipient-input");
+        const shareRole = document.getElementById("share-role-input");
         const shareUrl = document.getElementById("share-url-input");
         const shareCopyBtn = document.getElementById("share-copy-btn");
         const shareCopyLabel = document.getElementById("share-copy-label");
@@ -1290,6 +1337,8 @@
           } else if (values.length) {
             query.push("filtre=" + values.map(toSlug).join(","));
           }
+          const jobTitle = cleanRole(shareRole.value);
+          if (jobTitle) query.push("poste=" + encodeURIComponent(jobTitle));
           if (name) {
             query.push("pour=" + encodeURIComponent(name));
             query.push("utm_source=candidature");
@@ -1336,6 +1385,7 @@
         });
 
         shareInput.addEventListener("input", refreshShare);
+        shareRole.addEventListener("input", refreshShare);
 
         const root = document.documentElement;
         openBtn.addEventListener("click", () => {
@@ -1361,6 +1411,7 @@
 
         shareBtn.addEventListener("click", () => {
           shareInput.value = recipient;
+          shareRole.value = role;
           refreshShare();
           root.classList.add("has-filter-dialog");
           shareDialog.showModal();
