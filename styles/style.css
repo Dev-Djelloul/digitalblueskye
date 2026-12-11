@@ -6569,6 +6569,20 @@ body.body-menu-open main {
   color: #0a0f1f;
 }
 
+.page-about .timeline-link.timeline-link-iae {
+  background: linear-gradient(135deg, #7fd8c0 0%, #a8d6c8 50%, #c8f56a 100%);
+  border-color: #a8d6c8;
+  box-shadow: 0 6px 18px rgb(127 216 192 / 35%);
+  color: #0e151d;
+  font-weight: 700;
+}
+
+.page-about .timeline-link.timeline-link-iae:hover {
+  background: linear-gradient(135deg, #99e6d2 0%, #c0e4d9 50%, #d9ff8a 100%);
+  box-shadow: 0 10px 24px rgb(168 214 200 / 50%);
+  color: #0e151d;
+}
+
 .page-about .timeline-link.timeline-link-portfolio {
   background: linear-gradient(135deg, #0540ad 0%, #0740df 50%, #2c88f7 100%);
   border-color: #2c88f7;
@@ -6602,6 +6616,19 @@ body.body-menu-open main {
   box-shadow: 0 10px 24px rgb(99 102 241 / 55%);
   color: #0a0f1f;
   transform: translateY(-1px);
+}
+
+.page-about .about-text-box a.about-cta-button.about-cta-iae {
+  background: linear-gradient(135deg, #7fd8c0 0%, #a8d6c8 50%, #c8f56a 100%);
+  border-color: #a8d6c8;
+  box-shadow: 0 6px 18px rgb(127 216 192 / 35%);
+  color: #0e151d;
+}
+
+.page-about .about-text-box a.about-cta-button.about-cta-iae:hover {
+  background: linear-gradient(135deg, #99e6d2 0%, #c0e4d9 50%, #d9ff8a 100%);
+  box-shadow: 0 10px 24px rgb(168 214 200 / 50%);
+  color: #0e151d;
 }
 
 .page-about .skill-grid {
