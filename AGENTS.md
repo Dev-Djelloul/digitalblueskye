@@ -9,11 +9,11 @@
 ## Git
 - Un commit clair en français par modification logique, puis push.
 - Regroupe les modifications en un minimum de commits/pushs.
-- Fusion dans `main` uniquement sur ma demande explicite.
+- Fusion dans `master` uniquement sur ma demande explicite.
 
 ## Déploiement
 - Hébergement principal : Cloudflare Pages, parfois Netlify.
-- Cloudflare Pages : déploiement avec wrangler (`npm run deploy` ou `npx wrangler pages deploy dist --project-name <projet>`). Une branche = preview ; production = `main`, uniquement sur ma demande explicite.
+- Cloudflare Pages : déploiement avec wrangler (`npm run deploy` ou `npx wrangler pages deploy dist --project-name <projet>`). Une branche = preview ; production = `master`, uniquement sur ma demande explicite.
 - Netlify (crédits payants, environ 15 crédits par déploiement de production) : jamais de déploiement de production sans mon accord explicite. Ne pousse jamais sur la branche de production : pousse sur une branche et ouvre une Pull Request pour utiliser Deploy Preview. Vérifie en local (build, tests) avant tout push.
 
 ## Sécurité

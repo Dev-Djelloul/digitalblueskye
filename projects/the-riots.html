@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="projectDetails.veille.title">Veille - Digitalblueskye Portfolio</title>
+    <title data-i18n="projectDetails.theRiots.title">The Riots - Digitalblueskye Portfolio</title>
     <meta
       name="description"
-      data-i18n="projectDescriptions.veille.full"
-      content="Veille combines attributed news coverage, European archives, interactive maps and Agora, an AI assistant with optional web search."
+      data-i18n="projectDescriptions.theRiots.full"
+      content="The Riots combines attributed news coverage, European archives, interactive maps and Agora, an AI assistant with optional web search."
     />
-    <link rel="canonical" href="https://digitalblueskye.com/projects/veille.html" />
+    <link rel="canonical" href="https://digitalblueskye.com/projects/the-riots.html" />
     <link rel="stylesheet" href="/styles/style.css" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -78,13 +78,13 @@
     <main>
       <section class="project-detail">
         <div class="project-hero" data-aos="fade-up">
-          <img src="/assets/images/projects/imagesVeille/veille-dashboard.png" alt="Veille editorial monitoring dashboard showing media coverage in France and Europe" width="2560" height="1530" />
+          <img src="/assets/images/projects/imagesTheRiots/the-riots-dashboard.png" alt="The Riots editorial monitoring dashboard showing media coverage in France and Europe" width="2560" height="1530" />
         </div>
 
         <div class="project-content" data-aos="fade-up">
-          <h1 class="title-banner" data-i18n="projectNames.veille">Veille</h1>
-          <p data-i18n="projectDescriptions.veille.full">
-            Veille combines articles from 26 public RSS and Atom feeds with daily news searches across 48 European countries. Explore source-attributed coverage by date and topic, consult archives retained for up to 400 days, and compare country coverage and trends. Agora, the AI research assistant, answers open questions, translates and compares articles, searches the web and consults archives for selected dates. Categories and groupings are automated, map markers use textual clues, and coverage depends on available sources; Agora can make mistakes.
+          <h1 class="title-banner" data-i18n="projectNames.theRiots">The Riots</h1>
+          <p data-i18n="projectDescriptions.theRiots.full">
+            The Riots combines articles from 26 public RSS and Atom feeds with daily news searches across 48 European countries. Explore source-attributed coverage by date and topic, consult archives retained for up to 400 days, and compare country coverage and trends. Agora, the AI research assistant, answers open questions, translates and compares articles, searches the web and consults archives for selected dates. Categories and groupings are automated, map markers use textual clues, and coverage depends on available sources; Agora can make mistakes.
           </p>
           <div class="project-tech">
             <span>HTML</span>
@@ -121,15 +121,15 @@
         <div class="project-content" data-aos="fade-up">
           <h3 class="title-banner section-title" data-i18n="projectDetails.details">Project details</h3>
           <h4 data-i18n="projectDetails.objective">Objective</h4>
-          <p data-i18n="projectDetails.veille.objective">
+          <p data-i18n="projectDetails.theRiots.objective">
             The goal is to bring current reporting and historical archives into one editorial monitoring workspace: preserve source attribution, explore coverage across Europe, and let readers ask questions about the collected articles.
           </p>
           <h4 data-i18n="projectDetails.technologies">Technologies used</h4>
-          <p data-i18n="projectDetails.veille.technologiesDetail">
-            The static HTML, CSS and JavaScript interface uses Cloudflare Pages Functions for RSS/Atom aggregation, GNews searches and API routes. A scheduled Cloudflare Worker collects news for 48 European countries into Cloudflare KV archives retained for up to 400 days; GDELT can search historical dates. Leaflet renders geographic context from article text and open administrative data. Workers AI helps classify some ambiguous keyword matches when configured. Agora sends a limited set of recent or archived articles to OpenRouter Auto and can use OpenRouter Web Search; responses cite sources but may be mistaken. The PWA also supports personal HTTPS feeds, saved articles, alerts, shareable filters, coverage comparisons, trend charts and social-media searches.
+          <p data-i18n="projectDetails.theRiots.technologiesDetail">
+            The static HTML, CSS and JavaScript interface uses Cloudflare Pages Functions for RSS/Atom aggregation, GNews searches and API routes. A scheduled Cloudflare Worker collects news for 48 European countries into Cloudflare KV archives retained for up to 400 days; GDELT can search historical dates. Leaflet renders geographic context from article text and open administrative data. Workers AI helps classify some ambiguous keyword matches when configured. Agora sends a limited set of recent or archived articles to DeepSeek V4.1 Flash through OpenRouter and can use OpenRouter Web Search; responses cite sources but may be mistaken. The PWA also supports personal HTTPS feeds, saved articles, alerts, shareable filters, coverage comparisons, trend charts and social-media searches.
           </p>
           <h4 data-i18n="projectDetails.challengesAndSolutions">Challenges and solutions</h4>
-          <p data-i18n="projectDetails.veille.challengesSolutions">
+          <p data-i18n="projectDetails.theRiots.challengesSolutions">
             The challenge is making a large multilingual collection explorable without obscuring how it is assembled. Feed availability and archive searches vary; keyword classification and place detection are automated, and map markers reflect textual clues rather than independently confirmed locations. Multiple outlets may carry the same wire report. Agora can translate and compare collected coverage, but its AI analysis and web results still require readers to consult the cited original sources.
           </p>
         </div>
@@ -137,12 +137,12 @@
         <div class="project-gallery" data-aos="fade-up">
           <h3 class="title-banner" data-i18n="projectDetails.gallery">Gallery</h3>
           <div class="gallery-grid">
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-dashboard.png" alt="Veille dashboard with a visual feed of recent media articles" width="2560" height="1530" loading="lazy" /></div>
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-agora-searching.png" alt="Agora assistant searching web sources for a news question" width="2560" height="1656" loading="lazy" /></div>
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-agora-response.png" alt="Agora assistant response with cited articles and a source preview" width="2560" height="1656" loading="lazy" /></div>
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-europe-live.png" alt="Official European news channel video players and broadcaster links" width="2556" height="1508" loading="lazy" /></div>
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-europe-map.png" alt="Interactive map of article mentions across pilot European countries" width="2556" height="1520" loading="lazy" /></div>
-            <div class="gallery-item"><img src="/assets/images/projects/imagesVeille/veille-coverage-analysis.png" alt="Media coverage timeline, country comparison and article trend chart" width="2558" height="1520" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-dashboard.png" alt="The Riots dashboard with a visual feed of recent media articles" width="2560" height="1530" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-agora-searching.png" alt="Agora assistant searching web sources for a news question" width="2560" height="1526" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-agora-response.png" alt="Agora assistant response with cited articles and a source preview" width="2560" height="1526" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-europe-live.png" alt="Official European news channel video players and broadcaster links" width="2556" height="1508" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-europe-map.png" alt="Interactive map of article mentions across pilot European countries" width="2556" height="1520" loading="lazy" /></div>
+            <div class="gallery-item"><img src="/assets/images/projects/imagesTheRiots/the-riots-coverage-analysis.png" alt="Media coverage timeline, country comparison and article trend chart" width="2558" height="1520" loading="lazy" /></div>
           </div>
         </div>
 
@@ -154,8 +154,8 @@
             </svg>
             <span class="project-name-display" data-i18n="projectNames.widgetParcels">Widget Parcels</span>
           </a>
-          <a href="/projects/riding-cities.html" class="next-project" data-project-key="ridingCities" data-i18n-title="projects.nextProject" title="Next project: Riding Cities">
-            <span class="project-name-display" data-i18n="projectNames.ridingCities">Riding Cities</span>
+          <a href="/projects/nidailleurs.html" class="next-project" data-project-key="nidAilleurs" data-i18n-title="projects.nextProject" title="Next project: Nid’Ailleurs">
+            <span class="project-name-display" data-i18n="projectNames.nidAilleurs">Nid’Ailleurs</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>

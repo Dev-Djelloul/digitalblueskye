@@ -266,8 +266,8 @@
 
           <!-- Certifications & Formation -->
           <div class="trust-cards-grid">
-            <div class="trust-card trust-card--cert trust-card--merged">
-              <button type="button" class="trust-cert-toggle trust-cert-toggle--merged" aria-expanded="false">
+            <div class="trust-card trust-card-cert trust-card-variant-merged">
+              <button type="button" class="trust-cert-toggle trust-cert-toggle-merged" aria-expanded="false">
                 <img src="/assets/images/ui/icons8-chevron-64.png" alt="" aria-hidden="true" />
               </button>
               <div class="trust-card-merged-col">
@@ -297,7 +297,7 @@
                   </h3>
                 </div>
                 <div class="trust-cert-content" hidden>
-                  <p data-i18n="trust.cert2Desc"><span class='trust-highlight'>Graduate Développeur Front-End</span><br><span class='trust-highlight trust-highlight--blue'>Front-end</span> : Interfaces responsives, accessibilité<br><span class='trust-highlight trust-highlight--blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight--blue'>Bases de données</span> : MySQL, MongoDB</p>
+                  <p data-i18n="trust.cert2Desc"><span class='trust-highlight'>Graduate Développeur Front-End</span><br><span class='trust-highlight trust-highlight-blue'>Front-end</span> : Interfaces responsives, accessibilité<br><span class='trust-highlight trust-highlight-blue'>Back-end</span> : PHP, Node.js<br><span class='trust-highlight trust-highlight-blue'>Bases de données</span> : MySQL, MongoDB</p>
                 </div>
               </div>
             </div>
@@ -319,7 +319,7 @@
       <section class="explorer-project-display-panel">
         <button
           type="button"
-          class="explorer-marquee-arrow explorer-marquee-arrow--prev"
+          class="explorer-marquee-arrow explorer-marquee-arrow-prev"
           data-direction="-1"
           data-i18n-aria-label="explorer.prevArrow"
           aria-label="Projet précédent"
@@ -490,17 +490,24 @@
               <div class="project-card-overlay"><h3 data-i18n="projectNames.widgetParcels">Widget Parcels</h3></div>
             </a>
           </div>
-          <div id="veille" class="project-display-content project-card-style">
-            <a href="/projects/veille.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesVeille/veille-dashboard.png" alt="Tableau de bord de Veille, outil de veille éditoriale en France et en Europe" class="project-display-image" width="2560" height="1530" loading="lazy" />
+          <div id="the-riots" class="project-display-content project-card-style">
+            <a href="/projects/the-riots.html" class="project-card-link">
+              <img src="/assets/images/projects/imagesTheRiots/the-riots-dashboard.png" alt="Tableau de bord de The Riots, outil de veille éditoriale en France et en Europe" class="project-display-image" width="2560" height="1530" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
-              <div class="project-card-overlay"><h3 data-i18n="projectNames.veille">Veille</h3></div>
+              <div class="project-card-overlay"><h3 data-i18n="projectNames.theRiots">The Riots</h3></div>
+            </a>
+          </div>
+          <div id="nidailleurs" class="project-display-content project-card-style">
+            <a href="/projects/nidailleurs.html" class="project-card-link">
+              <img src="/assets/images/projects/imagesNidAilleurs/nidailleurs-dashboard.webp" alt="Tableau de bord de Nid’Ailleurs, avec horloges mondiales et globe 3D" class="project-display-image" width="2560" height="1520" loading="lazy" />
+              <span class="project-view-icon"><i class="fas fa-eye"></i></span>
+              <div class="project-card-overlay"><h3 data-i18n="projectNames.nidAilleurs">Nid’Ailleurs</h3></div>
             </a>
           </div>
         </div>
         <button
           type="button"
-          class="explorer-marquee-arrow explorer-marquee-arrow--next"
+          class="explorer-marquee-arrow explorer-marquee-arrow-next"
           data-direction="1"
           data-i18n-aria-label="explorer.nextArrow"
           aria-label="Projet suivant"
@@ -516,7 +523,7 @@
         <div class="container">
           <!-- Compétences & Méthodologie -->
           <div class="trust-methodology">
-            <div class="methodology-item trust-card--cert methodology-item--combined">
+            <div class="methodology-item trust-card-cert methodology-item-combined">
             </div>
           </div>
         </div>
@@ -535,6 +542,20 @@
       <section class="all-news-list section-padding">
         <div class="container">
           <div class="news-grid">
+            <!-- Article 20 - Bilan 2026 -->
+            <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
+              <a href="/blog/digital/article-bilan-2026-projets-digitaux-2027.html" class="news-card-link">
+                <div class="news-card-image-container">
+                  <img src="/assets/images/blog/Bilan-2026/bilan-2026-robot-bureau.jpg" alt="Robot humanoïde devant une table tactile lumineuse" width="1600" height="1094" />
+                </div>
+                <div class="news-card-content">
+                  <h3 class="news-card-title" data-i18n="news.article20.title">Bilan 2026 : 5 leçons pour piloter un projet digital en 2027</h3>
+                  <p class="news-card-summary" data-i18n="news.article20.summary">Agents, Shadow AI, valeur, sobriété, réglementation : ce que 2026 a appris et les réflexes à garder.</p>
+                  <span class="news-card-dateline" data-i18n="news.article20.dateline">Prospective • Décembre 2026</span>
+                </div>
+              </a>
+            </article>
+
             <!-- Article 19 - Sobriété de l'IA -->
             <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
               <a href="/blog/digital/article-ia-frugale-projets-digitaux-2026.html" class="news-card-link">
@@ -569,39 +590,6 @@
                   </p>
                   <span class="news-card-dateline" data-i18n="news.article18.dateline"
                     >Technologie • Octobre 2026</span
-                  >
-                </div>
-              </a>
-            </article>
-
-            <!-- Article 17 - Claude Code Rentree 2026 -->
-            <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
-              <a
-                href="/blog/digital/article-claude-code-rentree-2026.html"
-                class="news-card-link"
-              >
-                <div class="news-card-image-container">
-                  <img
-                    src="/assets/images/blog/Claude-Code-Rentree/claude-code-rentree-hero.jpg"
-                    alt="Écran d'accueil de Claude Code dans une fenêtre de terminal stylisée"
-                    width="1920"
-                    height="1080"
-                  />
-                </div>
-                <div class="news-card-content">
-                  <h3 class="news-card-title" data-i18n="news.article17.title">
-                    Rentrée digitale 2026 : ce que Claude Code change concrètement au métier de chef de projet
-                  </h3>
-                  <p
-                    class="news-card-summary"
-                    data-i18n="news.article17.summary"
-                  >
-                    Retour d'expérience : comment un agent IA comme Claude Code transforme la manière de cadrer, coder et livrer un projet digital, sans remplacer le rôle de chef de projet.
-                  </p>
-                  <span
-                    class="news-card-dateline"
-                    data-i18n="news.article17.dateline"
-                    >Outils • Septembre 2026</span
                   >
                 </div>
               </a>
@@ -679,7 +667,7 @@
       title="Ouvrir l'assistant IA"
     >
       <img
-        class="ai-assistant-launcher__robot"
+        class="ai-assistant-launcher-robot"
         src="/assets/images/logo/Robot.png"
         alt=""
         width="56"
@@ -761,7 +749,7 @@
           rows="1"
         ></textarea>
         <div class="ai-assistant-composer-right">
-          <select id="ai-assistant-voice-select" class="ai-assistant-voice-select ai-assistant-voice-select--composer" aria-label="Voix" title="Voix"></select>
+          <select id="ai-assistant-voice-select" class="ai-assistant-voice-select ai-assistant-voice-select-composer" aria-label="Voix" title="Voix"></select>
           <button id="ai-assistant-mic" type="button" class="ai-assistant-voice-btn" title="Dicter" aria-label="Dicter">
             <img src="/assets/images/ui/icons8-mic-48.png" alt="" aria-hidden="true">
           </button>
@@ -776,10 +764,10 @@
           </button>
         </div>
       </form>
-      <span class="ai-assistant-resize-handle ai-assistant-resize-handle--nw" data-resize-corner="nw" aria-hidden="true"></span>
-      <span class="ai-assistant-resize-handle ai-assistant-resize-handle--ne" data-resize-corner="ne" aria-hidden="true"></span>
-      <span class="ai-assistant-resize-handle ai-assistant-resize-handle--sw" data-resize-corner="sw" aria-hidden="true"></span>
-      <span class="ai-assistant-resize-handle ai-assistant-resize-handle--se" data-resize-corner="se" aria-hidden="true"></span>
+      <span class="ai-assistant-resize-handle ai-assistant-resize-handle-nw" data-resize-corner="nw" aria-hidden="true"></span>
+      <span class="ai-assistant-resize-handle ai-assistant-resize-handle-ne" data-resize-corner="ne" aria-hidden="true"></span>
+      <span class="ai-assistant-resize-handle ai-assistant-resize-handle-sw" data-resize-corner="sw" aria-hidden="true"></span>
+      <span class="ai-assistant-resize-handle ai-assistant-resize-handle-se" data-resize-corner="se" aria-hidden="true"></span>
     </section>
 
     <!-- Bouton retour en haut -->

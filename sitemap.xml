@@ -32,13 +32,19 @@
   </url>
   <url>
     <loc>https://digitalblueskye.com/blog/digital/article-ai-act-2026.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://digitalblueskye.com/blog/digital/article-claude-code-rentree-2026.html</loc>
     <lastmod>2026-09-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://digitalblueskye.com/blog/digital/article-bilan-2026-projets-digitaux-2027.html</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -295,7 +301,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://digitalblueskye.com/projects/veille.html</loc>
+    <loc>https://digitalblueskye.com/projects/the-riots.html</loc>
     <lastmod>2026-10-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -363,6 +369,12 @@
   <url>
     <loc>https://digitalblueskye.com/projects/tetris-windsurf.html</loc>
     <lastmod>2026-07-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://digitalblueskye.com/projects/nidailleurs.html</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

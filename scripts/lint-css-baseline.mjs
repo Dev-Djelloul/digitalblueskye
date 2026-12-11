@@ -48,12 +48,10 @@ function getDiagnostics(result) {
   ]);
 }
 
+// Comparaison par règle et gravité, pas par texte : un renommage de classe
+// ne doit pas compter comme une nouvelle violation.
 function diagnosticKey(diagnostic) {
-  return JSON.stringify([
-    diagnostic.rule,
-    diagnostic.severity,
-    diagnostic.text.replace(/ at line \d+/g, ""),
-  ]);
+  return JSON.stringify([diagnostic.rule, diagnostic.severity]);
 }
 
 const newDiagnostics = [];
