@@ -130,6 +130,7 @@
     "viewWidgetParcels": "Discover the Widget Parcels project",
     "viewTheRiots": "Discover The Riots project",
     "viewNidAilleurs": "Discover the Nid’Ailleurs project",
+    "viewIAeVolution": "Discover the IAeVolution project",
     "prevProject": "Previous project: {projectName}",
     "nextProject": "Next project: {projectName}",
     "filterBy": "Filter by"
@@ -426,7 +427,8 @@
     "humanBody": "HUMAN BODY",
     "widgetParcels": "WIDGET PARCELS",
     "theRiots": "THE RIOTS",
-    "nidAilleurs": "NID’AILLEURS"
+    "nidAilleurs": "NID’AILLEURS",
+    "iaeVolution": "IAEVOLUTION"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
@@ -453,7 +455,8 @@
     "humanBody": "Human Body",
     "widgetParcels": "Widget Parcels",
     "theRiots": "The Riots",
-    "nidAilleurs": "Nid’Ailleurs"
+    "nidAilleurs": "Nid’Ailleurs",
+    "iaeVolution": "IAeVolution"
   },
   "projectDescriptions": {
     "ridingCities": {
@@ -555,6 +558,10 @@
     "nidAilleurs": {
       "short": "Dashboard to organise a home search in France, Europe and Asia",
       "full": "Nid’Ailleurs is a French-language dashboard for organising a home search in France, Europe and Southeast Asia. Pin listings on a 3D globe and maps, track rents, applications and viewings, prepare the move with a calendar and checklist, and find rental and flatshare resources. An account is optional: without one, data stays in the browser."
+    },
+    "iaeVolution": {
+      "short": "Editorial AI observatory with a sourced assistant, animated visual journeys and a twelve-language interface",
+      "full": "IAeVolution is an editorial observatory of artificial intelligence: a five-angle compass, seven sourced topic files, seven animated visual journeys, an interactive map of the world’s submarine networks and an AI assistant that answers from the site’s sources and states the model used, its cost and its token count. The interface is available in twelve languages."
     }
   },
   "projectDetails": {
@@ -741,6 +748,12 @@
       "objective": "The goal was to gather everything around a home search, sometimes in another country, in one place: saved listings, applications, viewings, deadlines, preparations and time zones.",
       "technologiesDetail": "The HTML, CSS and JavaScript interface, with no build step, is served by Cloudflare Workers Static Assets. globe.gl renders the 3D globe and Leaflet the OpenStreetMap street view; Nominatim locates addresses and Open-Meteo provides the weather. A Worker handles optional accounts and synchronisation in a Cloudflare D1 database, with Cloudflare Turnstile verification. The calendar exports to .ics or Google Calendar.",
       "challengesSolutions": "The challenge is offering cross-device synchronisation without requiring it or exposing sensitive documents. Without an account, everything stays in the browser's local storage; the identity document is encrypted on the device (AES-GCM) and never synchronised. Listings are added by hand: the app is not connected to any listings API."
+    },
+    "iaeVolution": {
+      "title": "IAeVolution - Digitalblueskye Portfolio",
+      "objective": "The goal was to make a fast-moving subject readable: observe AI beyond the models, from science to infrastructure, energy and society, with dated, sourced content and an assistant that stays grounded in that corpus instead of answering from memory.",
+      "technologiesDetail": "The site is built with HTML, CSS and vanilla JavaScript, bundled by Vite and served by Cloudflare Workers Static Assets. A Worker exposes the assistant API: it retrieves passages from the local corpus, then asks a model through OpenRouter, with streaming responses and rate limiting. Illustrations are animated SVG, the maps are drawn from Natural Earth data, and read-aloud and voice input rely on the browser’s Web Speech API.",
+      "challengesSolutions": "The challenge was to keep a generative assistant verifiable. Answers are built from retrieved passages with numbered references that open a source card, the model actually used is displayed, and questions and answers are never stored. Translations into twelve languages are generated and embedded at build time, so visitors trigger no translation request."
     }
   },
   "navigation": {

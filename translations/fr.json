@@ -130,6 +130,7 @@
     "viewWidgetParcels": "Découvrir le projet Widget Parcels",
     "viewTheRiots": "Découvrir le projet The Riots",
     "viewNidAilleurs": "Découvrir le projet Nid’Ailleurs",
+    "viewIAeVolution": "Découvrir le projet IAeVolution",
     "filterBy": "Filtrer par"
   },
   "assistant": {
@@ -423,7 +424,8 @@
     "humanBody": "HUMAN BODY",
     "widgetParcels": "WIDGET PARCELS",
     "theRiots": "THE RIOTS",
-    "nidAilleurs": "NID’AILLEURS"
+    "nidAilleurs": "NID’AILLEURS",
+    "iaeVolution": "IAEVOLUTION"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
@@ -450,7 +452,8 @@
     "humanBody": "Human Body",
     "widgetParcels": "Widget Parcels",
     "theRiots": "The Riots",
-    "nidAilleurs": "Nid’Ailleurs"
+    "nidAilleurs": "Nid’Ailleurs",
+    "iaeVolution": "IAeVolution"
   },
   "projectDescriptions": {
     "ridingCities": {
@@ -552,6 +555,10 @@
     "nidAilleurs": {
       "short": "Tableau de bord pour organiser une recherche de logement en France, en Europe et en Asie",
       "full": "Nid’Ailleurs est un tableau de bord en français pour organiser une recherche de logement en France, en Europe et en Asie du Sud-Est. Repérez des annonces sur un globe 3D et des cartes, suivez loyers, candidatures et visites, préparez le déménagement avec un calendrier et une checklist, et retrouvez des ressources de location et de colocation. Le compte est facultatif : sans lui, les données restent dans le navigateur."
+    },
+    "iaeVolution": {
+      "short": "Observatoire éditorial de l’IA avec assistant sourcé, parcours visuels animés et interface en douze langues",
+      "full": "IAeVolution est un observatoire éditorial de l’intelligence artificielle : une boussole à cinq angles, sept dossiers thématiques sourcés, sept parcours visuels animés, une carte interactive des réseaux sous-marins mondiaux et un assistant IA qui répond à partir des sources du site en indiquant le modèle utilisé, son coût et son nombre de tokens. L’interface est disponible en douze langues."
     }
   },
   "projectDetails": {
@@ -738,6 +745,12 @@
       "objective": "L’objectif était de réunir au même endroit tout ce qui accompagne une recherche de logement, parfois dans un autre pays : annonces repérées, candidatures, visites, échéances, préparatifs et fuseaux horaires.",
       "technologiesDetail": "L’interface en HTML, CSS et JavaScript, sans étape de compilation, est servie par Cloudflare Workers Static Assets. globe.gl affiche le globe 3D et Leaflet le plan des rues OpenStreetMap ; Nominatim localise les adresses et Open-Meteo fournit la météo. Un Worker gère les comptes facultatifs et la synchronisation dans une base Cloudflare D1, avec une vérification Cloudflare Turnstile. Le calendrier s’exporte au format .ics ou vers Google Agenda.",
       "challengesSolutions": "L’enjeu est de proposer une synchronisation entre appareils sans l’imposer et sans exposer les documents sensibles. Sans compte, tout reste dans le stockage local du navigateur ; la pièce d’identité est chiffrée sur l’appareil (AES-GCM) et n’est jamais synchronisée. Les annonces sont ajoutées à la main : l’application n’est connectée à aucune API d’annonces."
+    },
+    "iaeVolution": {
+      "title": "IAeVolution - Portfolio Digitalblueskye",
+      "objective": "L’objectif était de rendre lisible un sujet qui évolue vite : observer l’IA au-delà des modèles, de la science aux infrastructures, à l’énergie et à la société, avec des contenus datés et sourcés, et un assistant qui reste ancré dans ce corpus au lieu de répondre de mémoire.",
+      "technologiesDetail": "Le site est construit en HTML, CSS et JavaScript, empaqueté par Vite et servi par Cloudflare Workers Static Assets. Un Worker expose l’API de l’assistant : il retrouve des passages dans le corpus local, puis interroge un modèle via OpenRouter, avec réponses en streaming et limitation de débit. Les illustrations sont des SVG animés, les cartes sont dessinées à partir de données Natural Earth, et la lecture à voix haute et la commande vocale s’appuient sur la Web Speech API du navigateur.",
+      "challengesSolutions": "L’enjeu était de garder un assistant génératif vérifiable. Les réponses s’appuient sur des passages retrouvés, avec des renvois numérotés qui ouvrent une carte de source ; le modèle réellement utilisé est affiché, et ni les questions ni les réponses ne sont conservées. Les traductions en douze langues sont générées et intégrées au projet, si bien que les visiteurs ne déclenchent aucune requête de traduction."
     }
   },
   "navigation": {
