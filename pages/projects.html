@@ -227,6 +227,25 @@
           <p>Portfolio de sites vitrines, interfaces responsives, applications connectées à des API et projets full-stack avec base de données, authentification et déploiement.</p>
         </header>
 
+        <aside id="shared-banner" class="projects-shared-banner" role="status" hidden>
+          <div class="projects-shared-text">
+            <p class="projects-shared-title">
+              <span id="shared-for-you" data-i18n="projects.sharedForYou">Sélection de projets préparée pour vous</span>
+              <span id="shared-for" data-i18n="projects.sharedFor" hidden>Sélection de projets préparée pour</span>
+              <strong id="shared-recipient"></strong>
+            </p>
+            <p class="projects-shared-hint" data-i18n="projects.sharedHint">Découvrez ces réalisations choisies pour vous. Le reste du portfolio est à un clic.</p>
+          </div>
+          <div class="projects-shared-actions">
+            <button type="button" id="shared-all-btn" class="projects-shared-all" data-i18n="projects.sharedAll">Voir tous les projets</button>
+            <button type="button" id="shared-close-btn" class="projects-filter-close" aria-label="Fermer le message" data-i18n-aria-label="projects.sharedClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
         <div class="projects-filter-bar">
           <div class="projects-filter-top">
             <button type="button" id="open-filters-btn" class="projects-filter-open" aria-haspopup="dialog" aria-controls="projects-filter-dialog">
@@ -244,13 +263,12 @@
               </svg>
               <span data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
-            <button type="button" id="copy-link-btn" class="projects-filter-reset" aria-live="polite" hidden>
+            <button type="button" id="share-btn" class="projects-filter-reset" aria-haspopup="dialog" aria-controls="projects-share-dialog">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
                 <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
               </svg>
-              <span id="copy-link-label" data-i18n="projects.copyLink">Copier le lien</span>
-              <span id="copy-link-done" data-i18n="projects.linkCopied" hidden>Lien copié</span>
+              <span data-i18n="projects.shareButton">Partager</span>
             </button>
           </div>
           <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
@@ -274,6 +292,37 @@
               <span data-i18n="projects.filterShow">Voir les résultats</span>
               <span>(<span id="filter-result-count">0</span>)</span>
             </button>
+          </div>
+        </dialog>
+
+        <dialog id="projects-share-dialog" class="projects-filter-dialog projects-share-dialog" aria-labelledby="projects-share-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-share-title" data-i18n="projects.shareTitle">Partager cette sélection</h2>
+            <button type="button" id="share-close-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="projects-share-body">
+            <label class="projects-share-label" for="share-recipient-input" data-i18n="projects.shareRecipientLabel">Pour qui ? (entreprise ou personne, facultatif)</label>
+            <input type="text" id="share-recipient-input" class="projects-filter-search projects-share-input" maxlength="60" placeholder="Ex. : Acme" data-i18n-placeholder="projects.shareRecipientPlaceholder" autocomplete="off" />
+            <p class="projects-share-hint" data-i18n="projects.shareRecipientHint">Son nom s'affichera dans le message d'accueil du lien et servira à repérer la visite dans les statistiques (uniquement si le visiteur accepte la mesure d'audience).</p>
+            <label class="projects-share-label" for="share-url-input" data-i18n="projects.shareLinkLabel">Lien à envoyer</label>
+            <div class="projects-share-row">
+              <input type="text" id="share-url-input" class="projects-filter-search projects-share-input" readonly />
+              <button type="button" id="share-copy-btn" class="projects-filter-apply" aria-live="polite">
+                <span id="share-copy-label" data-i18n="projects.shareCopy">Copier</span>
+                <span id="share-copy-done" data-i18n="projects.shareCopied" hidden>Copié !</span>
+              </button>
+            </div>
+            <div class="projects-share-qr">
+              <div id="share-qr" class="projects-share-qr-box" role="img" aria-label="QR code" data-i18n-aria-label="projects.shareQrTitle"></div>
+              <div class="projects-share-qr-side">
+                <button type="button" id="share-qr-download" class="projects-filter-reset" data-i18n="projects.shareQrDownload">Télécharger le QR code (SVG)</button>
+                <p id="share-qr-error" class="projects-share-hint" data-i18n="projects.shareQrTooLong" hidden>Ce lien est trop long pour un QR code : raccourcissez ou retirez le nom du destinataire.</p>
+              </div>
+            </div>
           </div>
         </dialog>
 
@@ -955,9 +1004,8 @@
         const searchInput = document.getElementById("project-filter-search");
         const noMatch = document.getElementById("project-filter-no-match");
         const emptyState = document.getElementById("projects-empty-state");
-        const copyBtn = document.getElementById("copy-link-btn");
-        const copyLabel = document.getElementById("copy-link-label");
-        const copyDone = document.getElementById("copy-link-done");
+        const banner = document.getElementById("shared-banner");
+        const shareDialog = document.getElementById("projects-share-dialog");
 
         // "Formation" n'est pas une étiquette de carte : c'est le badge de formation de la carte.
         const TRAINING = "Formation";
@@ -1007,6 +1055,24 @@
           group[2].filter((tag) => countByTag(tag) > 0).forEach((tag) => slugToValue.set(toSlug(tag), tag))
         );
 
+        // Liens courts (/ia, /fullstack…) : pages de redirection vers la sélection correspondante.
+        const shortLinks = {
+          "Intelligence Artificielle": "ia",
+          "Full-stack": "fullstack",
+          React: "react",
+          "Cloudflare Workers": "cloud",
+          Cartographie: "cartes",
+          Formation: "formation",
+        };
+
+        // Nom du destinataire (?pour=Acme) : texte brut, nettoyé et limité en longueur.
+        const cleanName = (raw) =>
+          (raw || "")
+            .replace(/[^\p{L}\p{N} '’&.\-]/gu, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 60);
+
         const params = new URLSearchParams(window.location.search);
         (params.get("filtre") || params.get("filter") || "")
           .split(",")
@@ -1014,11 +1080,22 @@
             const value = slugToValue.get(slug.trim().toLowerCase());
             if (value) active.add(value);
           });
+        const recipient = cleanName(params.get("pour") || params.get("for"));
+        const arrivedWithSelection = active.size > 0 || recipient !== "";
 
         const syncAddress = () => {
+          const keep = new URLSearchParams(window.location.search);
+          keep.delete("filtre");
+          keep.delete("filter");
           const slugs = Array.from(active).map(toSlug);
-          const query = slugs.length ? "?filtre=" + slugs.join(",") : "";
-          window.history.replaceState(null, "", window.location.pathname + query + window.location.hash);
+          const query = [slugs.length ? "filtre=" + slugs.join(",") : "", keep.toString()]
+            .filter(Boolean)
+            .join("&");
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + (query ? "?" + query : "") + window.location.hash
+          );
         };
 
         // AOS (apparition au défilement) mémorise la position des cartes au chargement :
@@ -1102,7 +1179,7 @@
           resultCount.textContent = visible.length;
           resetBtns[0].hidden = active.size === 0;
           resetBtns[1].disabled = active.size === 0;
-          copyBtn.hidden = active.size === 0;
+          document.getElementById("shared-all-btn").hidden = active.size === 0;
           renderPills();
           syncAddress();
         }
@@ -1149,6 +1226,23 @@
         };
         resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
 
+        // Bandeau d'accueil affiché quand on arrive par un lien partagé.
+        if (arrivedWithSelection && banner) {
+          banner.hidden = false;
+          if (recipient) {
+            document.getElementById("shared-for-you").hidden = true;
+            document.getElementById("shared-for").hidden = false;
+            document.getElementById("shared-recipient").textContent = recipient;
+          }
+          document.getElementById("shared-close-btn").addEventListener("click", () => {
+            banner.hidden = true;
+          });
+          document.getElementById("shared-all-btn").addEventListener("click", () => {
+            active.clear();
+            update();
+          });
+        }
+
         // Copie dans le presse-papiers, avec une méthode de secours si l'API est refusée.
         const copyText = (text) => {
           const fallback = () => {
@@ -1171,20 +1265,74 @@
           return navigator.clipboard.writeText(text).catch(fallback);
         };
 
+        // Fenêtre de partage : lien (court si la sélection s'y prête), destinataire et QR code.
+        const shareBtn = document.getElementById("share-btn");
+        const shareInput = document.getElementById("share-recipient-input");
+        const shareUrl = document.getElementById("share-url-input");
+        const shareCopyBtn = document.getElementById("share-copy-btn");
+        const shareCopyLabel = document.getElementById("share-copy-label");
+        const shareCopyDone = document.getElementById("share-copy-done");
+        const shareQr = document.getElementById("share-qr");
+        const shareQrError = document.getElementById("share-qr-error");
+        const shareQrDownload = document.getElementById("share-qr-download");
+        let qrSvg = null;
+
+        const buildShareUrl = () => {
+          const values = Array.from(active);
+          const name = cleanName(shareInput.value);
+          const query = [];
+          let path = "/pages/projects.html";
+          if (values.length === 1 && shortLinks[values[0]]) {
+            path = "/" + shortLinks[values[0]];
+          } else if (values.length) {
+            query.push("filtre=" + values.map(toSlug).join(","));
+          }
+          if (name) {
+            query.push("pour=" + encodeURIComponent(name));
+            query.push("utm_source=candidature");
+            query.push("utm_campaign=" + encodeURIComponent(toSlug(name) || "destinataire"));
+          }
+          return window.location.origin + path + (query.length ? "?" + query.join("&") : "");
+        };
+
+        const refreshShare = () => {
+          const url = buildShareUrl();
+          shareUrl.value = url;
+          qrSvg = window.DbsQr ? window.DbsQr.toSvg(url) : null;
+          shareQr.innerHTML = qrSvg || "";
+          if (shareQr.firstElementChild) shareQr.firstElementChild.classList.add("projects-share-qr-svg");
+          shareQr.hidden = !qrSvg;
+          shareQrDownload.hidden = !qrSvg;
+          shareQrError.hidden = !!qrSvg;
+        };
+
         let copyTimer;
-        copyBtn.addEventListener("click", () => {
-          copyText(window.location.href)
+        shareCopyBtn.addEventListener("click", () => {
+          copyText(shareUrl.value)
             .then(() => {
-              copyLabel.hidden = true;
-              copyDone.hidden = false;
+              shareCopyLabel.hidden = true;
+              shareCopyDone.hidden = false;
               clearTimeout(copyTimer);
               copyTimer = setTimeout(() => {
-                copyLabel.hidden = false;
-                copyDone.hidden = true;
+                shareCopyLabel.hidden = false;
+                shareCopyDone.hidden = true;
               }, 2000);
             })
             .catch(() => {});
         });
+
+        shareQrDownload.addEventListener("click", () => {
+          if (!qrSvg) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([qrSvg], { type: "image/svg+xml" }));
+          link.download = "qr-" + (toSlug(cleanName(shareInput.value)) || "projets") + ".svg";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        });
+
+        shareInput.addEventListener("input", refreshShare);
 
         const root = document.documentElement;
         openBtn.addEventListener("click", () => {
@@ -1208,9 +1356,26 @@
         });
         dialog.addEventListener("close", cleanup);
 
+        shareBtn.addEventListener("click", () => {
+          shareInput.value = recipient;
+          refreshShare();
+          root.classList.add("has-filter-dialog");
+          shareDialog.showModal();
+        });
+        const closeShare = () => {
+          shareDialog.close();
+          root.classList.remove("has-filter-dialog");
+        };
+        document.getElementById("share-close-btn").addEventListener("click", closeShare);
+        shareDialog.addEventListener("click", (event) => {
+          if (event.target === shareDialog) closeShare();
+        });
+        shareDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
         update();
       });
     </script>
+    <script src="/scripts/qr-code.js"></script>
     <script src="/scripts/translator.js"></script>
     <script src="/scripts/theme-switcher.js"></script>
     <script src="/scripts/loader.js"></script>
