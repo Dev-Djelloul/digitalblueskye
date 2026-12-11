@@ -6569,6 +6569,20 @@ body.body-menu-open main {
   color: #1a1205;
 }
 
+.page-about .timeline-link.timeline-link-portfolio {
+  background: linear-gradient(135deg, #2dd4bf, #5eead4);
+  border-color: #5eead4;
+  box-shadow: 0 6px 18px rgb(45 212 191 / 35%);
+  color: #04201c;
+  font-weight: 700;
+}
+
+.page-about .timeline-link.timeline-link-portfolio:hover {
+  background: linear-gradient(135deg, #5eead4, #99f6e4);
+  box-shadow: 0 10px 24px rgb(45 212 191 / 50%);
+  color: #04201c;
+}
+
 .page-about .about-text-box a.about-cta-button {
   background: linear-gradient(135deg, #ff8c42, #ffb347);
   border: 1px solid #ffb347;
@@ -6577,7 +6591,8 @@ body.body-menu-open main {
   color: #1a1205;
   display: inline-block;
   font-weight: 700;
-  padding: 2px 14px;
+  line-height: 1.35;
+  padding: 0 14px;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
