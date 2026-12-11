@@ -6569,6 +6569,26 @@ body.body-menu-open main {
   color: #1a1205;
 }
 
+.page-about .about-text-box a.about-cta-button {
+  background: linear-gradient(135deg, #ff8c42, #ffb347);
+  border: 1px solid #ffb347;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(255 140 66 / 35%);
+  color: #1a1205;
+  display: inline-block;
+  font-weight: 700;
+  padding: 2px 14px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.page-about .about-text-box a.about-cta-button:hover {
+  background: linear-gradient(135deg, #ffa05c, #ffc46b);
+  box-shadow: 0 10px 24px rgb(255 140 66 / 50%);
+  color: #1a1205;
+  transform: translateY(-1px);
+}
+
 .page-about .skill-grid {
   display: grid;
   gap: 22px;
