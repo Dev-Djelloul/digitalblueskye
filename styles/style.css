@@ -15594,6 +15594,7 @@ header .social-media a {
   background: none;
   color: #ff8c42;
   margin: 0;
+  text-align: left;
   -webkit-text-fill-color: currentcolor;
 }
 
