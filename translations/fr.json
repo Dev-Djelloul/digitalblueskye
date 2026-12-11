@@ -141,6 +141,8 @@
     "filterShow": "Voir les résultats",
     "resetFilters": "Réinitialiser",
     "resetFiltersLabel": "Réinitialiser les filtres",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
     "emptyState": "Aucun projet ne correspond à ce filtre."
   },
   "assistant": {

@@ -143,6 +143,8 @@
     "filterShow": "Show results",
     "resetFilters": "Reset",
     "resetFiltersLabel": "Reset filters",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
     "emptyState": "No project matches this filter."
   },
   "assistant": {

@@ -244,6 +244,14 @@
               </svg>
               <span data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
+            <button type="button" id="copy-link-btn" class="projects-filter-reset" aria-live="polite" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
+                <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
+              </svg>
+              <span id="copy-link-label" data-i18n="projects.copyLink">Copier le lien</span>
+              <span id="copy-link-done" data-i18n="projects.linkCopied" hidden>Lien copié</span>
+            </button>
           </div>
           <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
         </div>
@@ -947,6 +955,9 @@
         const searchInput = document.getElementById("project-filter-search");
         const noMatch = document.getElementById("project-filter-no-match");
         const emptyState = document.getElementById("projects-empty-state");
+        const copyBtn = document.getElementById("copy-link-btn");
+        const copyLabel = document.getElementById("copy-link-label");
+        const copyDone = document.getElementById("copy-link-done");
 
         // "Formation" n'est pas une étiquette de carte : c'est le badge de formation de la carte.
         const TRAINING = "Formation";
@@ -979,6 +990,36 @@
         if (unknown.length) groups.push(["other", "Autres", unknown]);
 
         const active = new Set();
+
+        // Les filtres actifs sont gardés dans l'adresse (?filtre=ia,react) avec des
+        // identifiants indépendants de la langue, pour partager un lien direct.
+        const slugAliases = { "Intelligence Artificielle": "ia" };
+        const toSlug = (value) =>
+          slugAliases[value] ||
+          value
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+        const slugToValue = new Map();
+        groups.forEach((group) =>
+          group[2].filter((tag) => countByTag(tag) > 0).forEach((tag) => slugToValue.set(toSlug(tag), tag))
+        );
+
+        const params = new URLSearchParams(window.location.search);
+        (params.get("filtre") || params.get("filter") || "")
+          .split(",")
+          .forEach((slug) => {
+            const value = slugToValue.get(slug.trim().toLowerCase());
+            if (value) active.add(value);
+          });
+
+        const syncAddress = () => {
+          const slugs = Array.from(active).map(toSlug);
+          const query = slugs.length ? "?filtre=" + slugs.join(",") : "";
+          window.history.replaceState(null, "", window.location.pathname + query + window.location.hash);
+        };
 
         // AOS (apparition au défilement) mémorise la position des cartes au chargement :
         // après un filtre, les cartes restantes remontent mais AOS les croit toujours
@@ -1061,7 +1102,9 @@
           resultCount.textContent = visible.length;
           resetBtns[0].hidden = active.size === 0;
           resetBtns[1].disabled = active.size === 0;
+          copyBtn.hidden = active.size === 0;
           renderPills();
+          syncAddress();
         }
 
         shortcuts.forEach((value) => shortcutsEl.appendChild(createChip(value)));
@@ -1105,6 +1148,43 @@
           update();
         };
         resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
+
+        // Copie dans le presse-papiers, avec une méthode de secours si l'API est refusée.
+        const copyText = (text) => {
+          const fallback = () => {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+            document.body.appendChild(area);
+            area.select();
+            let ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (error) {
+              ok = false;
+            }
+            area.remove();
+            return ok ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+          };
+          if (!navigator.clipboard) return fallback();
+          return navigator.clipboard.writeText(text).catch(fallback);
+        };
+
+        let copyTimer;
+        copyBtn.addEventListener("click", () => {
+          copyText(window.location.href)
+            .then(() => {
+              copyLabel.hidden = true;
+              copyDone.hidden = false;
+              clearTimeout(copyTimer);
+              copyTimer = setTimeout(() => {
+                copyLabel.hidden = false;
+                copyDone.hidden = true;
+              }, 2000);
+            })
+            .catch(() => {});
+        });
 
         const root = document.documentElement;
         openBtn.addEventListener("click", () => {
