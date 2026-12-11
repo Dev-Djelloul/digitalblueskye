@@ -430,6 +430,20 @@
     "nidAilleurs": "NID’AILLEURS",
     "iaeVolution": "IAEVOLUTION"
   },
+  "projectTags": {
+    "all": "All",
+      "ai": "AI",
+      "accessibility": "Accessibility",
+      "authentication": "Authentication",
+      "cartography": "Cartography",
+      "digitalProjectManager": "Digital project manager",
+      "dynamic": "Dynamic",
+      "geovisualization": "Geovisualization",
+      "game": "Game",
+      "payment": "Payment",
+      "realTime": "Real time",
+      "scienceEducation": "Science education"
+  },
   "projectDates": {
       "trainingOcWeb": "OpenClassrooms · Web Integrator",
       "trainingOcPm": "OpenClassrooms · Project Manager",

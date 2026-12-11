@@ -427,6 +427,20 @@
     "nidAilleurs": "NID’AILLEURS",
     "iaeVolution": "IAEVOLUTION"
   },
+  "projectTags": {
+    "all": "Tous",
+      "ai": "IA",
+      "accessibility": "Accessibilité",
+      "authentication": "Authentification",
+      "cartography": "Cartographie",
+      "digitalProjectManager": "Chef de projet digital",
+      "dynamic": "Dynamique",
+      "geovisualization": "Géovisualisation",
+      "game": "Jeu",
+      "payment": "Paiement",
+      "realTime": "Temps réel",
+      "scienceEducation": "Éducation scientifique"
+  },
   "projectDates": {
       "trainingOcWeb": "OpenClassrooms · Intégrateur web",
       "trainingOcPm": "OpenClassrooms · Chef de projet",

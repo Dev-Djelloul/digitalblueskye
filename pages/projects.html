@@ -323,7 +323,7 @@
               <div class="project-card-tags">
                 <span>WordPress</span>
                 <span>CMS</span>
-                <span>Chef de projet digital</span>
+                <span data-i18n="projectTags.digitalProjectManager">Chef de projet digital</span>
               </div>
             </div>
           </a>
@@ -377,7 +377,7 @@
               <h3 data-i18n="projectNames.memoryGame">Memory Game</h3>
               <div class="project-card-tags">
                 <span>JavaScript</span>
-                <span>Game</span>
+                <span data-i18n="projectTags.game">Jeu</span>
                 <span>Front-end</span>
               </div>
             </div>
@@ -437,7 +437,7 @@
               <div class="project-card-tags">
                 <span>JavaScript</span>
                 <span>WebGL</span>
-                <span>Game</span>
+                <span data-i18n="projectTags.game">Jeu</span>
                 <span>Responsive</span>
               </div>
             </div>
@@ -526,7 +526,7 @@
                 <span>Full-stack</span>
                 <span>JavaScript</span>
                 <span>WebGL</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -592,7 +592,7 @@
                 <span>Full-stack</span>
                 <span>React</span>
                 <span>Cloudflare Workers</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -636,7 +636,7 @@
                 <span>Cloudflare Workers</span>
                 <span>Vectorize</span>
                 <span>OpenRouter</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -704,7 +704,7 @@
                 <span>HTML / CSS / JavaScript</span>
                 <span>React / Vite</span>
                 <span>Cloudflare Pages</span>
-                <span>Éducation scientifique</span>
+                <span data-i18n="projectTags.scienceEducation">Éducation scientifique</span>
               </div>
             </div>
           </a>
@@ -795,7 +795,7 @@
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
                 <span>Cloudflare Workers</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
                 <span>Vite</span>
               </div>
             </div>
@@ -949,6 +949,8 @@
           }
         };
 
+        const tagLabelKeys = {"Intelligence Artificielle": "ai", "Accessibilité": "accessibility", "Authentification": "authentication", "Cartographie": "cartography", "Chef de projet digital": "digitalProjectManager", "Dynamique": "dynamic", "Géovisualisation": "geovisualization", "Jeu": "game", "Paiement": "payment", "Temps réel": "realTime", "Éducation scientifique": "scienceEducation"};
+
         const createChip = (value, label) => {
           const button = document.createElement("button");
           button.type = "button";
@@ -958,6 +960,11 @@
 
           const labelSpan = document.createElement("span");
           labelSpan.textContent = label;
+          if (value === "all") {
+            labelSpan.setAttribute("data-i18n", "projectTags.all");
+          } else if (tagLabelKeys[value]) {
+            labelSpan.setAttribute("data-i18n", "projectTags." + tagLabelKeys[value]);
+          }
 
           if (value !== "all") {
             const badge = document.createElement("span");
