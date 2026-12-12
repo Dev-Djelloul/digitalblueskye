@@ -1072,7 +1072,8 @@
       "lyricsTitle": "Paroles",
       "lyricsToggle": "Afficher les paroles",
       "lyricsFrNote": "Traduction libre en français",
-      "lyricsOriginal": "Version originale (anglais)"
+      "lyricsOriginal": "Version originale (anglais)",
+      "share": "Copier le lien"
     },
     "tags": {
       "voyage": "Voyage",
@@ -1086,12 +1087,12 @@
     "entries": {
       "musique-minster-bells-version-1": {
         "title": "Minster Bells (version 1)",
-        "lead": "Indie folk britannique, ambiance de pub intime et nostalgique d’un après-midi d’automne. Morceau créé avec Google Flow Music.",
+        "lead": "Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.",
         "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
       },
       "musique-minster-bells-version-2": {
         "title": "Minster Bells (version 2)",
-        "lead": "Indie folk britannique, ambiance de pub intime et nostalgique d’un après-midi d’automne. Morceau créé avec Google Flow Music.",
+        "lead": "Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.",
         "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
       },
       "collage-des-cites-antiques-du-monde-entier": {

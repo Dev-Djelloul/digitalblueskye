@@ -22425,3 +22425,42 @@ html[lang="en"] .music-lyrics-original {
 html[lang="en"] .music-lyrics-original-title {
   display: none;
 }
+
+.flow-logo {
+  background: #000;
+  border-radius: 8px;
+  display: block;
+  height: auto;
+  padding: 4px 8px;
+  width: 96px;
+}
+
+.inspiration-card .flow-logo {
+  object-fit: contain;
+  bottom: 14px;
+  height: auto;
+  position: absolute;
+  right: 14px;
+  width: 84px;
+}
+
+.card-cover-music {
+  object-position: 50% 65%;
+}
+
+.music-source {
+  margin-bottom: 0.8rem;
+}
+
+.music-share {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.3rem 1rem;
+}
+
+[data-theme="dark"] .music-lead {
+  color: #c9d6ea;
+}

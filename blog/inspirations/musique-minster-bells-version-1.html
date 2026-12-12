@@ -177,9 +177,11 @@
             <span class="like-count" data-like-count>0</span>
             <span class="like-label" data-like-label>likes</span>
           </button>
-          <p class="detail-lead" data-i18n="inspirationPages.entries.musique-minster-bells-version-1.lead">Indie folk britannique, ambiance de pub intime et nostalgique d’un après-midi d’automne. Morceau créé avec Google Flow Music.</p>
+          <p class="detail-lead music-lead" data-i18n="inspirationPages.entries.musique-minster-bells-version-1.lead">Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.</p>
           <p class="detail-date"><time datetime="2026-12-11" data-i18n="inspirationPages.music.created">Créé le 11 décembre 2026</time></p>
           <div class="detail-links">
+            <button class="music-share" type="button" data-music-share data-i18n="inspirationPages.music.share">Copier le lien</button>
+            
             <a href="https://www.flowmusic.app/song/ad55f014-e0be-4f95-98a6-dc2bca5ac736" target="_blank" rel="noopener noreferrer" data-i18n="inspirationPages.music.openFlow">Écouter sur Flow Music</a>
             <a href="https://www.flowmusic.app/trafficsteamship6" target="_blank" rel="noopener noreferrer" data-i18n="inspirationPages.music.allCreations">Toutes mes créations</a>
           </div>
@@ -188,6 +190,7 @@
       <section class="detail-body">
         <div class="detail-section">
           <h2 data-i18n="inspirationPages.music.playerTitle">Écouter le morceau</h2>
+          <div class="music-source"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></div>
           <audio class="music-audio" controls preload="none" src="/assets/audio/minster-bells-1.m4a"></audio>
         </div>
         <div class="detail-section">
@@ -303,5 +306,6 @@
     <script src="/scripts/ai-assistant.js"></script>
     <script src="/scripts/navbar-dropdown.js?v=20260604-click-menu"></script>
         <script src="/scripts/scroll-to-top.js"></script>
+      <script src="/scripts/music-share.js"></script>
   </body>
 </html>
