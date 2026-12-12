@@ -1806,7 +1806,7 @@
           const keys = Array.from(monthsData.keys()).sort();
           if (!keys.length) return;
           const first = Number(keys[0].slice(0, 4));
-          const last = Number(keys[keys.length - 1].slice(0, 4));
+          const last = Math.max(Number(keys[keys.length - 1].slice(0, 4)), new Date().getFullYear() + 1);
           for (let year = first; year <= last; year += 1) {
             const row = document.createElement("div");
             row.className = "projects-calendar-year";
