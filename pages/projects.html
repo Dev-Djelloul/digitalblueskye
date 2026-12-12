@@ -1959,10 +1959,10 @@
         const hoverPreviewImg = hoverPreview.querySelector("img");
         const canHover = window.matchMedia("(hover: hover)");
         const hidePreview = () => hoverPreview.classList.remove("is-visible");
-        // Moitié de l'écran au plus, à la proportion exacte de la capture (pas de bandes vides).
+        // Environ les deux tiers de l'écran au plus, à la proportion exacte de la capture (pas de bandes vides).
         function fitPreview() {
           const ratio = hoverPreviewImg.naturalWidth / hoverPreviewImg.naturalHeight || 1.6;
-          const width = Math.min(window.innerWidth * 0.46, window.innerHeight * 0.46 * ratio);
+          const width = Math.min(window.innerWidth * 0.64, window.innerHeight * 0.72 * ratio);
           hoverPreviewImg.style.width = Math.round(width) + "px";
           hoverPreviewImg.style.height = Math.round(width / ratio) + "px";
         }
