@@ -309,6 +309,10 @@ Le projet est en amélioration continue. Les prochaines évolutions possibles in
 
 ⸻
 
+📐 Espace avant le pied de page
+
+L’espace entre le contenu de chaque page et le pied de page est piloté par la variable CSS `--footer-gap` (80 px sur ordinateur, 56 px sous 768 px), appliquée en bas de la balise `main`. Le dernier bloc d’une page ne doit pas ajouter sa propre marge basse.
+
 🙏 Remerciements
 
 Merci pour votre visite.

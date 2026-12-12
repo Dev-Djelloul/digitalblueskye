@@ -45,6 +45,8 @@
    VARIABLES & THÈMES
    ========================= */
 :root {
+  --footer-gap: 80px; /* Espace entre le contenu et le pied de page */
+
   /* Variables pour le thème sombre (par défaut) */
   --background-color: #1e1f2f; /* Couleur de fond principale */
   --canva-gradient-top: #1e1232; /* Stop haut du gradient Canva */
@@ -435,7 +437,7 @@ main {
   background-color: transparent !important;
   margin: 0;
   overflow: hidden;
-  padding: 0;
+  padding: 0 0 var(--footer-gap);
   transition: padding-left 0.4s ease; /* Transition pour le décalage fluide */
   width: 100%;
 }
@@ -478,7 +480,7 @@ section#skills {
 .view-more-container {
   display: flex;
   justify-content: center;
-  margin: 60px 0 80px;
+  margin: 60px 0 0;
 }
 
 .btn-view-more {
@@ -2140,7 +2142,7 @@ header .social-media {
   box-shadow: 0 10px 25px var(--shadow-color);
   color: transparent;
   font-size: 1.2rem;
-  margin: 50px auto !important;
+  margin: 50px auto 0 !important;
   max-width: 600px;
   padding: 20px;
   text-decoration: none;
@@ -4550,7 +4552,7 @@ h1.main-title-animated .title-icon {
    PAGES LEGALES
    ========================= */
 .legal-page-main {
-  padding: 40px 0 80px;
+  padding: 40px 0 var(--footer-gap);
 }
 
 .legal-container {
@@ -4618,7 +4620,7 @@ h1.main-title-animated .title-icon {
    GOUVERNANCE IA
    ========================= */
 .ia-page-main {
-  padding: 40px 0 80px;
+  padding: 40px 0 var(--footer-gap);
 }
 
 .ia-page {
@@ -4849,7 +4851,7 @@ h1.main-title-animated .title-icon {
 .agility-page-main {
   margin: 0 auto;
   max-width: 960px;
-  padding: 40px 24px 80px;
+  padding: 40px 24px var(--footer-gap);
 }
 
 .agility-hero {
@@ -7231,7 +7233,7 @@ body.body-menu-open main {
 /* --- Espacement général et sections inspirations --- */
 .inspirations-main {
   background: transparent;
-  padding: 0 0 4rem;
+  padding: 0 0 var(--footer-gap);
 }
 
 .inspirations-hero {
@@ -7886,7 +7888,7 @@ body.body-menu-open main {
 
 @media (width <= 900px) {
   .inspirations-main {
-    padding: 0 24px 3.5rem;
+    padding: 0 24px var(--footer-gap);
   }
 
   .inspirations-cover {
@@ -7926,7 +7928,7 @@ body.body-menu-open main {
 
 @media (width <= 600px) {
   .inspirations-main {
-    padding: 0 16px 3rem;
+    padding: 0 16px var(--footer-gap);
   }
 
   .inspirations-cover {
@@ -9366,7 +9368,7 @@ html.has-filter-dialog {
    COMPÉTENCES (Skills) -
    ========================= */
 .skills-section {
-  margin: 0 auto 200px;
+  margin: 0 auto;
   max-width: 1400px;
   padding: 0 20px;
   width: 85%;
@@ -19170,7 +19172,7 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   }
 
   .page-about main {
-    padding: 40px 0 80px;
+    padding: 40px 0 var(--footer-gap);
   }
 
   /* Empêcher le décalage du main en mobile */
@@ -22124,5 +22126,18 @@ body.body-menu-open #footer {
 @media (width > 640px) {
   .projects-filter-tools .projects-share-label {
     display: none;
+  }
+}
+
+/* Espace uniforme entre le contenu de chaque page et le pied de page :
+   le dernier bloc n'ajoute pas sa propre marge basse */
+main > :last-child,
+main > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+@media (width <= 768px) {
+  :root {
+    --footer-gap: 56px;
   }
 }
