@@ -57,12 +57,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!cards.some((card) => !card.dataset.date)) yearNone.hidden = true;
   const allYearPills = yearPills.querySelectorAll("[data-year]");
 
+  const seasons = {
+    fr: { winter: "Hiver", autumn: "Automne" },
+    en: { winter: "Winter", autumn: "Autumn" },
+  };
+
   function formatDates() {
-    const lang = document.documentElement.lang || "fr";
+    const lang = document.documentElement.lang === "en" ? "en" : "fr";
     const formatter = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" });
     grid.querySelectorAll(".card-date").forEach((time) => {
-      const date = new Date(`${time.getAttribute("datetime")}T12:00:00`);
-      if (!Number.isNaN(date.getTime())) time.textContent = formatter.format(date);
+      const value = time.getAttribute("datetime");
+      const season = time.closest(".inspiration-card").dataset.season;
+      if (season) {
+        time.textContent = `${seasons[lang][season]} ${value.slice(0, 4)}`;
+      } else if (value.length === 4) {
+        time.textContent = value;
+      } else {
+        const date = new Date(`${value.length === 7 ? `${value}-01` : value}T12:00:00`);
+        if (!Number.isNaN(date.getTime())) time.textContent = formatter.format(date);
+      }
     });
   }
 
