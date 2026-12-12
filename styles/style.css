@@ -6614,6 +6614,7 @@ body.body-menu-open main {
   box-shadow: 0 6px 18px rgb(99 102 241 / 40%);
   color: #0a0f1f;
   display: inline-block;
+  font-size: 0.9em;
   font-weight: 700;
   line-height: 1.35;
   padding: 0 14px;
@@ -22139,5 +22140,16 @@ main > :last-child > :last-child {
 @media (width <= 768px) {
   :root {
     --footer-gap: 56px;
+  }
+}
+
+/* Page À propos : paragraphe d'introduction et boutons plus compacts */
+.page-about .about-text-box > :is(p):nth-of-type(-n + 3) {
+  font-size: 1.1rem;
+}
+
+@media (width <= 576px) {
+  .page-about .about-text-box > :is(p):nth-of-type(-n + 3) {
+    font-size: 1rem;
   }
 }
