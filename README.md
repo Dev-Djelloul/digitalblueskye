@@ -321,6 +321,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Carnets d'inspirations : musique
 
+* le logo Flow Music figure aussi dans le pied de page des carnets et des pages de morceau ; l'intitulé anglais du menu est « My Inspiration Journal » (`nav.blogInspiration`) ;
 * le héros des carnets cite la musique (sous-titre et pastille « Musique & créations », textes `inspirations.heroSubtitle` et `heroBadge5`) ;
 * le filtre « Musique » des carnets (`blog/inspirations/carnets-inspirations.html`) affiche une carte par morceau créé avec Google Flow Music (`musique-minster-bells-version-1.html` et `-2.html`, pochettes dans `assets/images/music/`) ;
 * chaque page de morceau affiche la date de création, les paroles (repliables ; en FR, un sélecteur `scripts/music-lyrics.js` permet de choisir entre la traduction libre en français et la version originale en anglais ; en EN, seule l'originale s'affiche) et un lecteur audio local (`assets/audio/`, aucun contenu tiers chargé) avec un lien vers le morceau sur Flow Music, un bouton « Copier le lien » (`scripts/music-share.js`) et le logo Flow Music (`assets/images/ui/flow-music-logo.png`, affiché sur chaque carte musique et chaque page de morceau pour créditer l'outil) ;

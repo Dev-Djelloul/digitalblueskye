@@ -22486,3 +22486,13 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   vertical-align: middle;
   width: 72px;
 }
+
+.footer-flow {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+}
+
+#footer .footer-flow .flow-logo {
+  height: auto;
+  width: 96px;
+}
