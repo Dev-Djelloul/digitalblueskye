@@ -305,6 +305,7 @@
               <option value="alpha" data-i18n="projects.sortAlpha">A → Z</option>
               <option value="oc" data-i18n="projects.sortOc">OpenClassrooms</option>
               <option value="studi" data-i18n="projects.sortStudi">Studi</option>
+              <option value="pb" data-i18n="projects.sortPb">Product Builder</option>
             </select>
             <div class="projects-view-toggle" role="group" aria-label="Affichage des projets" data-i18n-aria-label="projects.viewLabel">
               <button type="button" class="projects-view-btn is-active" data-view="grid" aria-pressed="true" title="Vue en cartes" aria-label="Vue en cartes" data-i18n-title="projects.viewGrid" data-i18n-aria-label="projects.viewGrid">
@@ -1440,14 +1441,15 @@
           const badge = card.querySelector(".project-card-origin");
           const key = badge ? badge.getAttribute("data-i18n") || "" : "";
           if (key.indexOf("trainingStudi") !== -1) return "studi";
-          return key.indexOf("trainingOc") !== -1 ? "oc" : "other";
+          if (key.indexOf("trainingOc") !== -1) return "oc";
+          return key.indexOf("personalPb") !== -1 ? "pb" : "other";
         };
         function applySort(mode) {
           const collator = new Intl.Collator(document.documentElement.lang || "fr", { sensitivity: "base" });
           const sorted = cards.slice().sort((a, b) => {
             if (mode === "recent") return initialOrder.get(b) - initialOrder.get(a);
             if (mode === "alpha") return collator.compare(cardTitle(a), cardTitle(b));
-            if (mode === "oc" || mode === "studi") {
+            if (mode === "oc" || mode === "studi" || mode === "pb") {
               const rankA = originOf(a) === mode ? 0 : 1;
               const rankB = originOf(b) === mode ? 0 : 1;
               if (rankA !== rankB) return rankA - rankB;
@@ -1458,7 +1460,7 @@
           revealCards(cards.filter((card) => card.style.display !== "none"));
         }
         function setSort(mode, save) {
-          const next = ["recent", "alpha", "oc", "studi"].includes(mode) ? mode : "default";
+          const next = ["recent", "alpha", "oc", "studi", "pb"].includes(mode) ? mode : "default";
           sortSelect.value = next;
           if (save) {
             try {
