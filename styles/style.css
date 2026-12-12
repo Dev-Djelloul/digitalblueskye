@@ -22405,25 +22405,40 @@ main > :last-child > :last-child {
   opacity: 0.8;
 }
 
-.music-lyrics-original {
-  margin-top: 2rem;
+.music-lyrics-switch {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-bottom: 1rem;
 }
 
-.music-lyrics-original-title {
-  font-size: 1.05rem;
-  margin: 0 0 0.5rem;
+.music-lyrics-tab {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.3rem 1rem;
 }
 
-html[lang="en"] .music-lyrics-fr {
+.music-lyrics-tab.is-active {
+  background: #0288d1;
+  border-color: #0288d1;
+  color: #fff;
+}
+
+html[lang="en"] .music-lyrics-fr,
+html[lang="en"] .music-lyrics-switch {
   display: none;
 }
 
-html[lang="en"] .music-lyrics-original {
-  margin-top: 0;
+.music-lyrics-body[data-view="original"] .music-lyrics-fr,
+.music-lyrics-body[data-view="fr"] .music-lyrics-original {
+  display: none;
 }
 
-html[lang="en"] .music-lyrics-original-title {
-  display: none;
+html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
+  display: block;
 }
 
 .flow-logo {

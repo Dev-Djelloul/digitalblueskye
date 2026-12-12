@@ -201,7 +201,11 @@
           <h2 data-i18n="inspirationPages.music.lyricsTitle">Paroles</h2>
           <details class="music-lyrics">
             <summary data-i18n="inspirationPages.music.lyricsToggle">Afficher les paroles (en anglais)</summary>
-            <div class="music-lyrics-body">
+            <div class="music-lyrics-body" data-view="fr">
+            <div class="music-lyrics-switch" role="group" aria-label="Paroles">
+              <button class="music-lyrics-tab is-active" type="button" data-lyrics-view="fr" aria-pressed="true" data-i18n="inspirationPages.music.lyricsViewFr">Français</button>
+              <button class="music-lyrics-tab" type="button" data-lyrics-view="original" aria-pressed="false" data-i18n="inspirationPages.music.lyricsOriginal">Version originale (anglais)</button>
+            </div>
             <div class="music-lyrics-fr" lang="fr">
               <p class="music-lyrics-note" data-i18n="inspirationPages.music.lyricsFrNote">Traduction libre en français</p>
               <h3 class="music-lyrics-heading">Couplet 1</h3>
@@ -220,7 +224,6 @@
               <p class="music-lyrics-text">Une lumière ambrée et chaude sur une rue pluvieuse<br />Des bottes boueuses qui sèchent à la chaleur du foyer<br />(ooh, ooh)<br />De retour ici, là où j'étais jadis</p>
             </div>
             <div class="music-lyrics-original" lang="en">
-              <h3 class="music-lyrics-original-title" data-i18n="inspirationPages.music.lyricsOriginal">Version originale (anglais)</h3>
             <h3 class="music-lyrics-heading">Verse 1</h3>
             <p class="music-lyrics-text">Rain taps slow on the leaded glass<br />Down by the river where the barges pass<br />My coat still smells of the morning train<br />Drying by the grate from the Yorkshire rain<br />There's a ring on the oak where my grandad sat<br />And four o'clock fading on the worn doormat</p>
             <h3 class="music-lyrics-heading">Chorus</h3>
@@ -307,5 +310,6 @@
     <script src="/scripts/navbar-dropdown.js?v=20260604-click-menu"></script>
         <script src="/scripts/scroll-to-top.js"></script>
       <script src="/scripts/music-share.js"></script>
+    <script src="/scripts/music-lyrics.js"></script>
   </body>
 </html>
