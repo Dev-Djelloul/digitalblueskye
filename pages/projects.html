@@ -396,7 +396,7 @@
           </div>
         </dialog>
 
-        <p id="projects-empty-state" class="projects-empty-state" data-i18n="projects.emptyState" hidden>Aucun projet ne correspond à ce filtre.</p>
+        <p id="projects-empty-state" class="projects-empty-state" data-i18n="projects.emptyState" hidden>Aucun projet ne correspond à cette sélection.</p>
 
         <div class="projects-grid">
           <!-- Projet 1 -->
@@ -1209,6 +1209,11 @@
           }
           return (document.documentElement.lang || stored || "fr").slice(0, 2);
         };
+        // Origine (OpenClassrooms, Studi, Product Builder) : choisie dans le menu de tri, elle filtre
+        // les projets et se combine avec les étiquettes et le calendrier.
+        const ORIGINS = ["oc", "studi", "pb"];
+        const originMode = () => (ORIGINS.includes(sortSelect.value) ? sortSelect.value : "");
+        const selectedCount = () => active.size + activeMonths.size + (originMode() ? 1 : 0);
         const monthLabel = (key, month, withYear) => {
           const [year, mo] = key.split("-").map(Number);
           const options = withYear ? { month, year: "numeric" } : { month };
@@ -1262,10 +1267,11 @@
           .forEach((key) => {
             if (monthsData.has(key.trim())) activeMonths.add(key.trim());
           });
+        const originParam = (params.get("origine") || params.get("origin") || "").trim().toLowerCase();
         const cleanRole = (raw) => cleanName(raw).slice(0, 50);
         const recipient = cleanName(params.get("pour") || params.get("for"));
         const role = cleanRole(params.get("poste") || params.get("role"));
-        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || recipient !== "" || role !== "";
+        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || ORIGINS.includes(originParam) || recipient !== "" || role !== "";
 
         const syncAddress = () => {
           const keep = new URLSearchParams(window.location.search);
@@ -1273,11 +1279,14 @@
           keep.delete("filter");
           keep.delete("mois");
           keep.delete("months");
+          keep.delete("origine");
+          keep.delete("origin");
           const slugs = Array.from(active).map(toSlug);
           const months = Array.from(activeMonths).sort();
           const query = [
             slugs.length ? "filtre=" + slugs.join(",") : "",
             months.length ? "mois=" + months.join(",") : "",
+            originMode() ? "origine=" + originMode() : "",
             keep.toString(),
           ]
             .filter(Boolean)
@@ -1365,7 +1374,24 @@
               });
               pillsEl.appendChild(pill);
             });
-          pillsEl.hidden = active.size + activeMonths.size === 0;
+          if (originMode()) {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = document.createElement("span");
+            label.textContent = sortSelect.selectedOptions[0].textContent;
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              setSort("default", false);
+              update();
+            });
+            pillsEl.appendChild(pill);
+          }
+          pillsEl.hidden = selectedCount() === 0;
         };
 
         function update() {
@@ -1378,9 +1404,10 @@
           const visible = cards.filter(
             (card) =>
               (active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))) &&
-              (activeMonths.size === 0 || activeMonths.has(cardMonth(card)))
+              (activeMonths.size === 0 || activeMonths.has(cardMonth(card))) &&
+              (!originMode() || originOf(card) === originMode())
           );
-          const selected = active.size + activeMonths.size;
+          const selected = selectedCount();
           cards.forEach((card) => {
             card.style.display = visible.includes(card) ? "" : "none";
           });
@@ -1462,7 +1489,7 @@
         function setSort(mode, save) {
           const next = ["recent", "alpha", "oc", "studi", "pb"].includes(mode) ? mode : "default";
           sortSelect.value = next;
-          if (save) {
+          if (save && !ORIGINS.includes(next)) {
             try {
               localStorage.setItem(SORT_KEY, next);
             } catch (e) {
@@ -1471,16 +1498,9 @@
           }
           applySort(next);
         }
-        // Choisir une origine (OpenClassrooms, Studi, Product Builder) remet les autres filtres à zéro :
-        // sinon un mois du calendrier ou une étiquette masquerait les projets de cette origine.
         sortSelect.addEventListener("change", () => {
-          const mode = sortSelect.value;
-          if (["oc", "studi", "pb"].includes(mode) && active.size + activeMonths.size > 0) {
-            active.clear();
-            activeMonths.clear();
-            update();
-          }
-          setSort(mode, true);
+          setSort(sortSelect.value, true);
+          update();
         });
         document.addEventListener("translationCompleted", () => {
           if (sortSelect.value === "alpha") applySort("alpha");
@@ -1491,7 +1511,8 @@
         } catch (e) {
           storedSort = null;
         }
-        if (storedSort) setSort(storedSort, false);
+        if (storedSort && !ORIGINS.includes(storedSort)) setSort(storedSort, false);
+        if (ORIGINS.includes(originParam)) setSort(originParam, false);
 
         // Ligne d'explication du bandeau : une phrase par raccourci, seulement quand une
         // seule étiquette est active (sinon le compteur suffit). Textes dans les traductions.
@@ -1505,7 +1526,7 @@
         };
         const noteEl = document.getElementById("shared-note");
         function renderSharedNote() {
-          const only = active.size === 1 && activeMonths.size === 0 ? Array.from(active)[0] : "";
+          const only = active.size === 1 && activeMonths.size === 0 && !originMode() ? Array.from(active)[0] : "";
           const key = noteKeys[only];
           noteEl.hidden = !key;
           noteEl.querySelectorAll("[data-note]").forEach((span) => {
@@ -1565,6 +1586,7 @@
         const resetAll = () => {
           active.clear();
           activeMonths.clear();
+          if (originMode()) setSort("default", false);
           update();
         };
         resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
@@ -1588,6 +1610,7 @@
           document.getElementById("shared-all-btn").addEventListener("click", () => {
             active.clear();
             activeMonths.clear();
+            if (originMode()) setSort("default", false);
             update();
           });
         }
@@ -1632,12 +1655,13 @@
           const name = cleanName(shareInput.value);
           const query = [];
           let path = "/pages/projects.html";
-          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0) {
+          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0 && !originMode()) {
             path = "/" + shortLinks[values[0]];
           } else if (values.length) {
             query.push("filtre=" + values.map(toSlug).join(","));
           }
           if (activeMonths.size) query.push("mois=" + Array.from(activeMonths).sort().join(","));
+          if (originMode()) query.push("origine=" + originMode());
           const jobTitle = cleanRole(shareRole.value);
           if (jobTitle) query.push("poste=" + encodeURIComponent(jobTitle));
           if (name) {
@@ -1832,12 +1856,21 @@
         const hoverPreviewImg = hoverPreview.querySelector("img");
         const canHover = window.matchMedia("(hover: hover)");
         const hidePreview = () => hoverPreview.classList.remove("is-visible");
+        // Moitié de l'écran au plus, à la proportion exacte de la capture (pas de bandes vides).
+        function fitPreview() {
+          const ratio = hoverPreviewImg.naturalWidth / hoverPreviewImg.naturalHeight || 1.6;
+          const width = Math.min(window.innerWidth * 0.46, window.innerHeight * 0.46 * ratio);
+          hoverPreviewImg.style.width = Math.round(width) + "px";
+          hoverPreviewImg.style.height = Math.round(width / ratio) + "px";
+        }
         projectsGrid.addEventListener("mouseover", (event) => {
           if (!canHover.matches || !projectsGrid.classList.contains("is-list")) return;
           const thumb = event.target.closest(".parallax-container");
           const img = thumb && thumb.querySelector("img");
           if (!img) return;
+          hoverPreviewImg.onload = fitPreview;
           hoverPreviewImg.src = img.currentSrc || img.src;
+          if (hoverPreviewImg.complete && hoverPreviewImg.naturalWidth) fitPreview();
           hoverPreview.classList.add("is-visible");
         });
         projectsGrid.addEventListener("mouseout", (event) => {

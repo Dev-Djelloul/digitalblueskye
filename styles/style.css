@@ -21821,8 +21821,8 @@ body.body-menu-open #footer {
   border: 1px solid rgb(147 130 255 / 55%);
   border-radius: 18px;
   box-shadow: 0 30px 90px rgb(0 0 0 / 70%);
-  height: min(86vh, 1000px);
-  width: min(94vw, 1500px);
+  height: 40vh;
+  width: 46vw;
 }
 
 /* Calendrier des projets */

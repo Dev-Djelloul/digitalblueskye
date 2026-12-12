@@ -185,7 +185,7 @@
     "shareQrTitle": "QR code",
     "shareQrDownload": "Télécharger le QR code (SVG)",
     "shareQrTooLong": "Ce lien est trop long pour un QR code : raccourcissez ou retirez le nom du destinataire.",
-    "emptyState": "Aucun projet ne correspond à ce filtre."
+    "emptyState": "Aucun projet ne correspond à cette sélection."
   },
   "assistant": {
     "launcher": "Digital IA",
