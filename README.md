@@ -321,10 +321,11 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Carnets d'inspirations : musique
 
+* chaque filtre des carnets a sa propre teinte (pastille pastel au repos, dégradé plein une fois actif) via les classes `filter-chip-<filtre>` et les variables `--chip-*` en fin de `styles/style.css` ;
 * le logo Flow Music figure aussi dans le pied de page de toutes les pages qui en ont un (y compris `scripts/footer-injector.js`) ; l'intitulé anglais du menu est « My Inspiration Journal » (`nav.blogInspiration`) ;
 * le héros des carnets cite la musique (sous-titre et pastille « Musique & créations », textes `inspirations.heroSubtitle` et `heroBadge5`) ;
 * le filtre « Musique » des carnets (`blog/inspirations/carnets-inspirations.html`) affiche une carte par morceau créé avec Google Flow Music (`musique-minster-bells.html`, pochette dans `assets/images/music/`) ;
 * chaque page de morceau affiche la date de création, les paroles (repliables ; en FR, un sélecteur `scripts/music-lyrics.js` permet de choisir entre la traduction libre en français et la version originale en anglais ; en EN, seule l'originale s'affiche) et un lecteur audio local (`assets/audio/`, aucun contenu tiers chargé) avec un lien vers le morceau sur Flow Music, un bouton « Copier le lien » (`scripts/music-share.js`) et le logo Flow Music (`assets/images/ui/flow-music-logo.png`, affiché sur chaque carte musique et chaque page de morceau pour créditer l'outil) ;
-* quand le filtre « Musique » est actif, une playlist locale (`scripts/music-playlist.js`, fichiers dans `assets/audio/`) lit les morceaux (elle les enchaîne dès qu'il y en a plusieurs) ; une carte « Coup de cœur » renvoie vers « Last Dance » d'ashna10 sur Flow Music (créateur cité, pas une création du site) ;
+* quand le filtre « Musique » est actif, une playlist locale (`scripts/music-playlist.js`, fichiers dans `assets/audio/`) lit les morceaux (elle les enchaîne dès qu'il y en a plusieurs) ;
 * les pochettes sont en WebP pour l'affichage ; les JPEG restent pour les aperçus de partage (Open Graph) ;
 * pour ajouter un morceau : dupliquer une page `musique-*.html`, changer le fichier audio (`assets/audio/`), ajouter la pochette, la carte, les entrées `inspirationPages.entries.<slug>` dans `translations/fr.json` et `en.json`, et l'URL dans `sitemap.xml`.
