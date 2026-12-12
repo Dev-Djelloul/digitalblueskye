@@ -910,6 +910,9 @@
     "filterCollage": "Collage",
     "filterVideos": "Vidéos",
     "filterMusic": "Musique",
+    "cardPickTag": "Coup de cœur 🎵",
+    "playlistPrev": "Précédent",
+    "playlistNext": "Suivant",
     "card1Title": "Façades rose et géométrie",
     "card1Text": "Une palette chaude et des motifs répétitifs qui inspirent des interfaces rythmiques.",
     "card2Title": "Rituels au lever du jour",
@@ -1044,7 +1047,7 @@
       "controlEdge": "Edge : Paramètres > Vie privée > Cookies",
       "controlWarning": "Attention : Désactiver les cookies essentiels peut affecter le fonctionnement du site.",
       "thirdParty": "6. Cookies tiers",
-      "thirdPartyText": "Nous utilisons Google Analytics (Google LLC) pour analyser l'utilisation du site. Google peut placer ses propres cookies pour suivre votre navigation sur d'autres sites. Consultez la <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">politique de confidentialité de Google</a> pour plus d'informations.",
+      "thirdPartyText": "Nous utilisons Google Analytics (Google LLC) pour analyser l'utilisation du site. Google peut placer ses propres cookies pour suivre votre navigation sur d'autres sites. Consultez la <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">politique de confidentialité de Google</a> pour plus d'informations. Sur les pages Musique des carnets d'inspirations, le lecteur Flow Music (Google LLC) n'est chargé qu'après votre clic : Google peut alors déposer ses propres cookies.",
       "retention": "7. Durée de rétention",
       "retentionText": "Les cookies de préférences restent stockés pendant 1 an. Vous pouvez les supprimer à tout moment en vidant le cache de votre navigateur.",
       "impact": "8. Impact du refus",
@@ -1066,7 +1069,10 @@
       "playerTitle": "Écouter le morceau",
       "play": "▶ Écouter",
       "consent": "Le lecteur est fourni par Flow Music (Google) et ne se charge qu'au clic.",
-      "soundTitle": "Ambiance"
+      "soundTitle": "Ambiance",
+      "created": "Créé le 11 décembre 2026",
+      "lyricsTitle": "Paroles",
+      "lyricsToggle": "Afficher les paroles (en anglais)"
     },
     "tags": {
       "voyage": "Voyage",

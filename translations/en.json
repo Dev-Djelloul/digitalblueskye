@@ -912,6 +912,9 @@
     "filterCollage": "Collage",
     "filterVideos": "Videos",
     "filterMusic": "Music",
+    "cardPickTag": "Favorite 🎵",
+    "playlistPrev": "Previous",
+    "playlistNext": "Next",
     "card1Title": "Pink facades and geometry",
     "card1Text": "A warm palette and repeating patterns that inspire rhythmic interfaces.",
     "card2Title": "Rituals at sunrise",
@@ -1047,7 +1050,7 @@
       "controlEdge": "Edge: Settings > Privacy > Cookies",
       "controlWarning": "Warning: Disabling essential cookies may affect site functionality.",
       "thirdParty": "6. Third-party cookies",
-      "thirdPartyText": "We use Google Analytics (Google LLC) to analyze site usage. Google may place its own cookies to track your browsing across other sites. See <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Google's privacy policy</a> for more information.",
+      "thirdPartyText": "We use Google Analytics (Google LLC) to analyze site usage. Google may place its own cookies to track your browsing across other sites. See <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Google's privacy policy</a> for more information. On the Music pages of the inspiration notebooks, the Flow Music player (Google LLC) only loads after you click: Google may then set its own cookies.",
       "retention": "7. Retention period",
       "retentionText": "Preference cookies are stored for 1 year. You can delete them at any time by clearing your browser cache.",
       "impact": "8. Impact of refusal",
@@ -1069,7 +1072,10 @@
       "playerTitle": "Listen to the track",
       "play": "▶ Play",
       "consent": "The player is provided by Flow Music (Google) and only loads when you click.",
-      "soundTitle": "Mood"
+      "soundTitle": "Mood",
+      "created": "Created on December 11, 2026",
+      "lyricsTitle": "Lyrics",
+      "lyricsToggle": "Show the lyrics"
     },
     "tags": {
       "voyage": "Travel",

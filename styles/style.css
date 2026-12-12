@@ -22348,3 +22348,87 @@ main > :last-child > :last-child {
   max-width: 520px;
   width: 100%;
 }
+
+.detail-date {
+  font-size: 0.9rem;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.music-lyrics summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.music-lyrics-body {
+  margin-top: 1rem;
+}
+
+.music-lyrics-heading {
+  font-size: 1rem;
+  margin: 1.2rem 0 0.3rem;
+}
+
+.music-lyrics-text {
+  margin: 0;
+}
+
+.inspiration-card-music .card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.inspiration-card-pick {
+  justify-content: center;
+}
+
+.inspiration-card-pick .card-media {
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(145deg, rgb(31 29 43 / 95%), rgb(2 136 209 / 45%));
+  display: flex;
+  justify-content: center;
+}
+
+.card-pick-title {
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+  padding: 1rem;
+  text-align: center;
+}
+
+.music-playlist {
+  display: none;
+  margin: 0 auto 2rem;
+  max-width: 620px;
+  text-align: center;
+}
+
+.music-playlist.is-visible {
+  display: block;
+}
+
+.music-playlist-title {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.music-playlist-audio {
+  width: 100%;
+}
+
+.music-playlist-controls {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.6rem;
+}
+
+.music-playlist-button {
+  background: #0288d1;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  padding: 0.4rem 1.1rem;
+}
