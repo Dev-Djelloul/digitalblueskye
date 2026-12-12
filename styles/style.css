@@ -9091,7 +9091,7 @@ html.has-filter-dialog {
   background: linear-gradient(45deg, var(--accent-color), #c822ff);
   background-clip: text;
   color: transparent;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   line-height: 1.7;
   margin-bottom: 50px;
   margin-top: 50px;
@@ -9103,7 +9103,7 @@ html.has-filter-dialog {
   background-clip: text;
   border-bottom: 2px solid rgb(93 93 255 / 20%);
   color: transparent;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   margin-top: 20px;
   padding-bottom: 30px;
 } /* Sous-titres */
