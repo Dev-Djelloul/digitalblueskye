@@ -9128,11 +9128,11 @@ html.has-filter-dialog {
 
 .project-detail .project-links {
   align-items: center;
-  flex-direction: column;
-  gap: 10px;
+  flex-flow: row wrap;
+  gap: 12px;
   justify-content: center;
   margin: 25px 0;
-} /* Liens centrés */
+} /* Liens centrés, côte à côte */
 
 /* Navigation entre projets (Précédent/Suivant) */
 .project-navigation {
@@ -16246,7 +16246,7 @@ header .social-media a {
   color: white;
   font-size: 0.95rem;
   isolation: isolate;
-  max-width: 260px;
+  max-width: 200px;
   min-width: 150px;
   overflow: hidden;
   padding: 6px 20px;
@@ -22169,5 +22169,15 @@ main > :last-child > :last-child {
   .project-hero img {
     height: auto;
     width: 100%;
+  }
+}
+
+@media (width <= 576px) {
+  .project-detail .project-links {
+    flex-direction: column;
+  }
+
+  .project-detail .project-links a {
+    max-width: 260px;
   }
 }
