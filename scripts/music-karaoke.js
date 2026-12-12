@@ -129,19 +129,26 @@
     const panel = document.createElement("div");
     panel.className = "music-sync-panel";
     panel.innerHTML =
-      '<p class="music-sync-info"></p><button type="button" data-sync-tap>Marquer</button> <button type="button" data-sync-undo>Annuler</button> <textarea class="music-sync-output" readonly rows="3" hidden></textarea>';
+      '<p class="music-sync-time" aria-live="off">0:00</p><p class="music-sync-info"></p><div class="music-sync-actions"><button type="button" class="music-sync-tap" data-sync-tap>Marquer</button><button type="button" class="music-sync-undo" data-sync-undo>Annuler</button></div><textarea class="music-sync-output" readonly rows="3" hidden></textarea>';
     document.body.appendChild(panel);
     const info = panel.querySelector(".music-sync-info");
+    const clock = panel.querySelector(".music-sync-time");
+    const formatClock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    audio.addEventListener("timeupdate", () => (clock.textContent = formatClock(audio.currentTime)));
     const out = panel.querySelector("textarea");
     const times = [];
     const show = () => {
       info.textContent =
         times.length < lines.length
-          ? `Calage : lance la musique, puis Espace au début de « ${lines[times.length].en} » (${times.length + 1}/${lines.length})`
+          ? `${times.length + 1}/${lines.length} : touche « Marquer » (ou Espace) quand tu entends « ${lines[times.length].en} »`
           : "Calage terminé : copie le texte ci-dessous.";
     };
     function tap() {
-      if (times.length >= lines.length || audio.paused) return;
+      if (times.length >= lines.length) return;
+      if (audio.paused) {
+        info.textContent = "Lance d'abord la lecture du morceau, puis marque chaque ligne.";
+        return;
+      }
       times.push(Math.round(audio.currentTime * 10) / 10);
       show();
       if (times.length === lines.length) {
@@ -153,7 +160,10 @@
         ctx.update(audio.currentTime);
       }
     }
-    panel.querySelector("[data-sync-tap]").addEventListener("click", tap);
+    panel.querySelector("[data-sync-tap]").addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      tap();
+    });
     panel.querySelector("[data-sync-undo]").addEventListener("click", () => {
       times.pop();
       out.hidden = true;

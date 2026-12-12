@@ -22682,11 +22682,25 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   margin-right: 0;
 }
 
-.music-lyrics-live {
-  font-size: 0.85rem;
-  margin: 0 auto 0.8rem;
-  opacity: 0.85;
+.detail-section .music-lyrics-live {
+  background: rgb(0 188 212 / 12%);
+  border: 1px solid rgb(0 188 212 / 55%);
+  border-radius: 16px;
+  color: #00838f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 auto 1rem;
+  max-width: 34rem;
+  padding: 0.4rem 1rem;
   text-align: center;
+  width: fit-content;
+}
+
+[data-theme="dark"] .detail-section .music-lyrics-live {
+  background: rgb(38 198 218 / 14%);
+  border-color: rgb(38 198 218 / 60%);
+  color: #4dd0e1;
 }
 
 [data-theme="dark"] .music-lyrics-body {
@@ -22772,15 +22786,73 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   max-width: calc(100vw - 1.5rem);
   padding: 0.8rem 1rem;
   position: fixed;
+  text-align: center;
   transform: translateX(-50%);
   width: 34rem;
   z-index: 60;
+}
+
+.music-sync-time {
+  color: #4dd0e1;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin: 0;
+}
+
+.music-sync-info {
+  font-size: 0.9rem;
+  margin: 0.3rem 0 0.7rem;
+}
+
+.music-sync-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.music-sync-tap {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 3rem;
+  touch-action: manipulation;
+}
+
+.music-sync-undo {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 12px;
+  color: inherit;
+  cursor: pointer;
+  min-height: 3rem;
+  padding: 0 1rem;
+  touch-action: manipulation;
 }
 
 .music-sync-output {
   box-sizing: border-box;
   margin-top: 0.5rem;
   width: 100%;
+}
+
+@media (width <= 576px) {
+  .music-sync-panel {
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    left: 0.5rem;
+    max-width: none;
+    right: 0.5rem;
+    transform: none;
+    width: auto;
+  }
+
+  .music-sync-tap {
+    min-height: 4rem;
+  }
 }
 
 .inspiration-search {
