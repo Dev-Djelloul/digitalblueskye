@@ -22485,51 +22485,62 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   --chip-to: #5c6bc0;
 }
 
-.filter-chip-voyage {
+.filter-chip-voyage,
+.card-tag-voyage {
   --chip-bg: #fff3e0;
   --chip-edge: #fb8c00;
   --chip-from: #e65100;
   --chip-to: #ffa726;
 }
 
-.filter-chip-architecture {
+.filter-chip-architecture,
+.card-tag-architecture {
   --chip-bg: #ede7f6;
   --chip-edge: #7e57c2;
   --chip-from: #4527a0;
   --chip-to: #9575cd;
 }
 
-.filter-chip-nature {
+.filter-chip-nature,
+.card-tag-nature {
   --chip-bg: #e8f5e9;
   --chip-edge: #43a047;
   --chip-from: #1b5e20;
   --chip-to: #66bb6a;
 }
 
-.filter-chip-temple {
+.filter-chip-temple,
+.card-tag-temple {
   --chip-bg: #fff8e1;
   --chip-edge: #c9a227;
   --chip-from: #8d6e00;
   --chip-to: #ffca28;
 }
 
-.filter-chip-collage {
+.filter-chip-collage,
+.card-tag-collage {
   --chip-bg: #fce4ec;
   --chip-edge: #ec407a;
   --chip-from: #ad1457;
   --chip-to: #f48fb1;
 }
 
-.filter-chip-videos {
+.filter-chip-videos,
+.card-tag-videos {
   --chip-bg: #ffebee;
   --chip-edge: #e53935;
   --chip-from: #b71c1c;
   --chip-to: #ef5350;
 }
 
-.filter-chip-musique {
+.filter-chip-musique,
+.card-tag-musique {
   --chip-bg: #e0f7fa;
   --chip-edge: #00acc1;
   --chip-from: #006064;
   --chip-to: #26c6da;
+}
+
+.card-tag-tint {
+  background: linear-gradient(120deg, var(--chip-from), var(--chip-to));
 }

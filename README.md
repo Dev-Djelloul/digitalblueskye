@@ -321,7 +321,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Carnets d'inspirations : musique
 
-* chaque filtre des carnets a sa propre teinte (pastille pastel au repos, dégradé plein une fois actif) via les classes `filter-chip-<filtre>` et les variables `--chip-*` en fin de `styles/style.css` ;
+* chaque filtre des carnets a sa propre teinte (pastille pastel au repos, dégradé plein une fois actif ; les étiquettes des cartes reprennent la teinte de leur première catégorie, `card-tag-<filtre>`) via les classes `filter-chip-<filtre>` et les variables `--chip-*` en fin de `styles/style.css` ;
 * le logo Flow Music figure aussi dans le pied de page de toutes les pages qui en ont un (y compris `scripts/footer-injector.js`) ; l'intitulé anglais du menu est « My Inspiration Journal » (`nav.blogInspiration`) ;
 * le héros des carnets cite la musique (sous-titre et pastille « Musique & créations », textes `inspirations.heroSubtitle` et `heroBadge5`) ;
 * le filtre « Musique » des carnets (`blog/inspirations/carnets-inspirations.html`) affiche une carte par morceau créé avec Google Flow Music (`musique-minster-bells.html`, pochette dans `assets/images/music/`) ;
