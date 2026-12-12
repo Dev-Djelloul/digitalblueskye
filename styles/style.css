@@ -22145,6 +22145,7 @@ main > :last-child > :last-child {
 
 /* Page À propos : textes courants et boutons plus compacts */
 .page-about .about-text-box > :is(p),
+.page-about .page-intro-card .page-intro-lead,
 .page-about .process-body > :is(p):not(.process-meta),
 .page-about .timeline-content > :is(p) {
   font-size: 1.1rem;
@@ -22152,6 +22153,7 @@ main > :last-child > :last-child {
 
 @media (width <= 576px) {
   .page-about .about-text-box > :is(p),
+  .page-about .page-intro-card .page-intro-lead,
   .page-about .process-body > :is(p):not(.process-meta),
   .page-about .timeline-content > :is(p) {
     font-size: 1rem;
