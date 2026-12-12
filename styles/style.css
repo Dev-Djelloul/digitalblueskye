@@ -22311,41 +22311,7 @@ main > :last-child > :last-child {
   box-shadow: inset 0 0 0 1px rgb(200 34 255 / 55%);
 }
 
-.music-player {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.music-player-load {
-  background: #0288d1;
-  border: 0;
-  border-radius: 999px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 1.05rem;
-  font-weight: 700;
-  padding: 0.7rem 1.6rem;
-}
-
-.music-player-load:hover,
-.music-player-load:focus-visible {
-  background: #0277bd;
-}
-
-.music-player-note {
-  font-size: 0.85rem;
-  margin: 0;
-  opacity: 0.8;
-  text-align: center;
-}
-
-.music-player-frame {
-  border: 0;
-  border-radius: 12px;
-  height: 200px;
-  max-width: 520px;
+.music-audio {
   width: 100%;
 }
 
@@ -22373,17 +22339,8 @@ main > :last-child > :last-child {
   margin: 0;
 }
 
-.inspiration-card-music .card-media {
-  aspect-ratio: 16 / 9;
-}
-
-.inspiration-card-pick {
-  justify-content: center;
-}
-
 .inspiration-card-pick .card-media {
   align-items: center;
-  aspect-ratio: 16 / 9;
   background: linear-gradient(145deg, rgb(31 29 43 / 95%), rgb(2 136 209 / 45%));
   display: flex;
   justify-content: center;
