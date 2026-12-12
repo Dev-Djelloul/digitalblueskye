@@ -1471,7 +1471,17 @@
           }
           applySort(next);
         }
-        sortSelect.addEventListener("change", () => setSort(sortSelect.value, true));
+        // Choisir une origine (OpenClassrooms, Studi, Product Builder) remet les autres filtres à zéro :
+        // sinon un mois du calendrier ou une étiquette masquerait les projets de cette origine.
+        sortSelect.addEventListener("change", () => {
+          const mode = sortSelect.value;
+          if (["oc", "studi", "pb"].includes(mode) && active.size + activeMonths.size > 0) {
+            active.clear();
+            activeMonths.clear();
+            update();
+          }
+          setSort(mode, true);
+        });
         document.addEventListener("translationCompleted", () => {
           if (sortSelect.value === "alpha") applySort("alpha");
         });
