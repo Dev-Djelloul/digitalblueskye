@@ -272,119 +272,177 @@
           <button class="filter-chip filter-chip-tint filter-chip-musique" type="button" data-filter="musique" data-i18n="inspirations.filterMusic">Musique</button>
         </div>
 
+                <div class="inspiration-toolbar" id="inspirationToolbar">
+          <label class="inspiration-sort">
+            <span data-i18n="inspirations.sortLabel">Trier</span>
+            <select id="inspirationSort" class="inspiration-select">
+              <option value="default" data-i18n="inspirations.sortDefault">Ordre du carnet</option>
+              <option value="recent" data-i18n="inspirations.sortRecent">Plus récents</option>
+              <option value="oldest" data-i18n="inspirations.sortOldest">Chronologique</option>
+              <option value="alpha" data-i18n="inspirations.sortAlpha">Pays A → Z</option>
+            </select>
+          </label>
+          <div class="inspiration-pills" id="countryPills" role="group" aria-label="Pays">
+            <button class="filter-pill is-active" type="button" data-country="" data-i18n="inspirations.countryAll">Tous les pays</button>
+            <button class="filter-pill" type="button" data-country="es" data-i18n="inspirations.countryEs">Espagne</button>
+            <button class="filter-pill" type="button" data-country="se" data-i18n="inspirations.countrySe">Suède</button>
+            <button class="filter-pill" type="button" data-country="tr" data-i18n="inspirations.countryTr">Turquie</button>
+            <button class="filter-pill" type="button" data-country="in" data-i18n="inspirations.countryIn">Inde</button>
+            <button class="filter-pill" type="button" data-country="ie" data-i18n="inspirations.countryIe">Irlande</button>
+            <button class="filter-pill" type="button" data-country="world" data-i18n="inspirations.countryWorld">Monde</button>
+          </div>
+          <div class="inspiration-pills" id="yearPills" role="group" aria-label="Période">
+            <button class="filter-pill is-active" type="button" data-year="" data-i18n="inspirations.yearAll">Toutes les dates</button>
+            <button class="filter-pill" type="button" data-year="none" id="yearNone" data-i18n="inspirations.yearNone">Date à préciser</button>
+          </div>
+          <div class="inspiration-actions">
+            <button class="filter-pill" type="button" id="favOnly" aria-pressed="false"><span aria-hidden="true">★</span> <span data-i18n="inspirations.favOnly">Favoris</span></button>
+            <button class="filter-pill" type="button" id="inspirationReset" data-i18n="inspirations.reset">Réinitialiser</button>
+            <p class="inspiration-count" aria-live="polite"><span id="filterCount">0</span> <span data-i18n="inspirations.countLabel">inspirations</span></p>
+          </div>
+        </div>
+
         <div class="music-playlist" id="musicPlaylist" data-tracks='[{"title":"Minster Bells","src":"/assets/audio/minster-bells.m4a"}]'>
           <p class="music-playlist-title" id="musicPlaylistTitle"></p>
           <audio class="music-playlist-audio" id="musicPlaylistAudio" controls preload="none"></audio>
         </div>
 
         <div class="inspiration-grid" id="inspirationGrid">
-          <article class="inspiration-card" data-category="architecture collage">
-            <a class="card-media" href="/blog/inspirations/collage-des-cites-antiques-du-monde-entier.html" aria-label="Antic cities">
+          <article class="inspiration-card" data-slug="collage-des-cites-antiques-du-monde-entier" data-country="world" data-date="" data-category="architecture collage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="collage-des-cites-antiques-du-monde-entier" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/collage-des-cites-antiques-du-monde-entier.html" aria-label="Antic cities">
               <img src="/assets/images/travel inspirations/Antic cities/Collage-Turquie.jpg" alt="Antic cities Collage-Turquie" width="2160" height="3240" />
               <span class="card-tag card-tag-tint card-tag-architecture">Antic cities</span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="voyage">
-            <a class="card-media" href="/blog/inspirations/espana-vanupieds.html" aria-label="Espana 🇪🇸">
+          <article class="inspiration-card" data-slug="espana-vanupieds" data-country="es" data-date="2023-08-04" data-category="voyage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-vanupieds" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/espana-vanupieds.html" aria-label="Espana 🇪🇸">
               <img src="/assets/images/travel inspirations/Espana/Vanupieds.jpg" alt="Espana Vanupieds" width="3472" height="4624" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-voyage">Espana <span class="flag-emoji">🇪🇸</span></span>
+              <time class="card-date" datetime="2023-08-04"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="temple">
-            <a class="card-media" href="/blog/inspirations/espana-cathedrale-de-saint-jacques-de-la-compostelle.html" aria-label="Espana 🇪🇸">
+          <article class="inspiration-card" data-slug="espana-cathedrale-de-saint-jacques-de-la-compostelle" data-country="es" data-date="2023-08-04" data-category="temple">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-cathedrale-de-saint-jacques-de-la-compostelle" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/espana-cathedrale-de-saint-jacques-de-la-compostelle.html" aria-label="Espana 🇪🇸">
               <img src="/assets/images/travel inspirations/Espana/Cathedrale de Saint Jacques de la compostelle.jpg" alt="Espana Cathedrale de Saint Jacques de la compostelle" width="2448" height="3264" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-temple">Espana <span class="flag-emoji">🇪🇸</span></span>
+              <time class="card-date" datetime="2023-08-04"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/espana-promenons-nous-dans-les-bois.html" aria-label="Espana 🇪🇸">
+          <article class="inspiration-card" data-slug="espana-promenons-nous-dans-les-bois" data-country="es" data-date="2023-08-05" data-category="nature">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-promenons-nous-dans-les-bois" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/espana-promenons-nous-dans-les-bois.html" aria-label="Espana 🇪🇸">
               <img src="/assets/images/travel inspirations/Espana/Promenons nous dans les bois.jpg" alt="Espana Promenons nous dans les bois" width="4624" height="3472" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">Espana <span class="flag-emoji">🇪🇸</span></span>
+              <time class="card-date" datetime="2023-08-05"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature collage">
-            <a class="card-media" href="/blog/inspirations/sweden-abisko-collage.html" aria-label="Sweden 🇸🇪">
+          <article class="inspiration-card" data-slug="sweden-abisko-collage" data-country="se" data-date="" data-category="nature collage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-abisko-collage" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/sweden-abisko-collage.html" aria-label="Sweden 🇸🇪">
               <img src="/assets/images/travel inspirations/Sweden/Abisko-collage.jpg" alt="Sweden Abisko-collage" width="2160" height="3240" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur-2.html" aria-label="India 🇮🇳">
+          <article class="inspiration-card" data-slug="india-devisinghpura-rajasthan-jaipur-2" data-country="in" data-date="" data-category="nature">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-devisinghpura-rajasthan-jaipur-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur-2.html" aria-label="India 🇮🇳">
               <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur-2.jpg" alt="India Devisinghpura-rajasthan-jaipur-2" width="2322" height="2903" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">India <span class="flag-emoji">🇮🇳</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="temple">
-            <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur.html" aria-label="India 🇮🇳">
+          <article class="inspiration-card" data-slug="india-devisinghpura-rajasthan-jaipur" data-country="in" data-date="" data-category="temple">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-devisinghpura-rajasthan-jaipur" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur.html" aria-label="India 🇮🇳">
               <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur.jpg" alt="India Devisinghpura-rajasthan-jaipur" width="2322" height="2903" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-temple">India <span class="flag-emoji">🇮🇳</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="voyage">
-            <a class="card-media" href="/blog/inspirations/india-orange-height-phase-i-nala-sopara-india.html" aria-label="India 🇮🇳">
+          <article class="inspiration-card" data-slug="india-orange-height-phase-i-nala-sopara-india" data-country="in" data-date="" data-category="voyage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-orange-height-phase-i-nala-sopara-india" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/india-orange-height-phase-i-nala-sopara-india.html" aria-label="India 🇮🇳">
               <img src="/assets/images/travel inspirations/India/Orange Height Phase I-Nala Sopara-India.jpg" alt="India Orange Height Phase I-Nala Sopara-India" width="2489" height="1932" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-voyage">India <span class="flag-emoji">🇮🇳</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture">
-            <a class="card-media" href="/blog/inspirations/india-taj-mahal.html" aria-label="India 🇮🇳">
+          <article class="inspiration-card" data-slug="india-taj-mahal" data-country="in" data-date="" data-category="architecture">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-taj-mahal" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/india-taj-mahal.html" aria-label="India 🇮🇳">
               <img src="/assets/images/travel inspirations/India/Taj Mahal.jpg" alt="India Taj Mahal" width="1926" height="1926" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">India <span class="flag-emoji">🇮🇳</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture voyage">
-            <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork-2.html" aria-label="Ireland 🇮🇪">
+          <article class="inspiration-card" data-slug="ireland-elizabeth-fort-cork-2" data-country="ie" data-date="" data-category="architecture voyage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="ireland-elizabeth-fort-cork-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork-2.html" aria-label="Ireland 🇮🇪">
               <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork-2.jpg" alt="Ireland Elizabeth Fort-Cork-2" width="2080" height="2080" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">Ireland <span class="flag-emoji">🇮🇪</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture voyage">
-            <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork.html" aria-label="Ireland 🇮🇪">
+          <article class="inspiration-card" data-slug="ireland-elizabeth-fort-cork" data-country="ie" data-date="" data-category="architecture voyage">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="ireland-elizabeth-fort-cork" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork.html" aria-label="Ireland 🇮🇪">
               <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork.jpg" alt="Ireland Elizabeth Fort-Cork" width="2080" height="2080" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">Ireland <span class="flag-emoji">🇮🇪</span></span>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee-2.html" aria-label="Sweden 🇸🇪">
+          <article class="inspiration-card" data-slug="sweden-kungsleden-circuit-de-randonnee-2" data-country="se" data-date="2020-11-15" data-category="nature">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-kungsleden-circuit-de-randonnee-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee-2.html" aria-label="Sweden 🇸🇪">
               <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee-2.jpg" alt="Sweden Kungsleden-circuit de randonnée-2" width="1440" height="1080" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
+              <time class="card-date" datetime="2020-11-15"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee.html" aria-label="Sweden 🇸🇪">
+          <article class="inspiration-card" data-slug="sweden-kungsleden-circuit-de-randonnee" data-country="se" data-date="2020-11-15" data-category="nature">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-kungsleden-circuit-de-randonnee" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee.html" aria-label="Sweden 🇸🇪">
               <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee.jpg" alt="Sweden Kungsleden-circuit de randonnée" width="1440" height="1080" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
+              <time class="card-date" datetime="2020-11-15"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-lake-vuolep-njakajaure.html" aria-label="Sweden 🇸🇪">
+          <article class="inspiration-card" data-slug="sweden-lake-vuolep-njakajaure" data-country="se" data-date="2020-11-15" data-category="nature">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-lake-vuolep-njakajaure" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/sweden-lake-vuolep-njakajaure.html" aria-label="Sweden 🇸🇪">
               <img src="/assets/images/travel inspirations/Sweden/Lake Vuolep Njakajaure.jpg" alt="Sweden Lake Vuolep Njakajaure" width="4000" height="3000" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
+              <time class="card-date" datetime="2020-11-15"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-bibliotheque-de-celsus.html" aria-label="Turkey 🇹🇷">
+          <article class="inspiration-card" data-slug="turkey-bibliotheque-de-celsus" data-country="tr" data-date="2022-10-16" data-category="architecture temple">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-bibliotheque-de-celsus" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/turkey-bibliotheque-de-celsus.html" aria-label="Turkey 🇹🇷">
               <img src="/assets/images/travel inspirations/Turkey/Bibliotheque de Celsus.jpg" alt="Turkey Bibliothèque de Celsus" width="4624" height="3472" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
+              <time class="card-date" datetime="2022-10-16"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-musee-a-ciel-ouvert-de-goreme.html" aria-label="Turkey 🇹🇷">
+          <article class="inspiration-card" data-slug="turkey-musee-a-ciel-ouvert-de-goreme" data-country="tr" data-date="2022-10-30" data-category="architecture temple">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-musee-a-ciel-ouvert-de-goreme" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/turkey-musee-a-ciel-ouvert-de-goreme.html" aria-label="Turkey 🇹🇷">
               <img src="/assets/images/travel inspirations/Turkey/Musee a ciel ouvert de Goreme.jpg" alt="Turkey Musée à ciel ouvert de Göreme" width="4624" height="3472" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
+              <time class="card-date" datetime="2022-10-30"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-theatre-de-hierapolis.html" aria-label="Turkey 🇹🇷">
+          <article class="inspiration-card" data-slug="turkey-theatre-de-hierapolis" data-country="tr" data-date="2022-10-22" data-category="architecture temple">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-theatre-de-hierapolis" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/turkey-theatre-de-hierapolis.html" aria-label="Turkey 🇹🇷">
               <img src="/assets/images/travel inspirations/Turkey/Theatre de Hierapolis.jpg" alt="Turkey Théâtre de Hierapolis" width="4624" height="3472" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
+              <time class="card-date" datetime="2022-10-22"></time>
             </a>
           </article>
-          <article class="inspiration-card" data-category="musique">
-            <a class="card-media" href="/blog/inspirations/musique-minster-bells.html" aria-label="Minster Bells">
+          <article class="inspiration-card" data-slug="musique-minster-bells" data-country="" data-date="2026-12-11" data-category="musique">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-minster-bells" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/musique-minster-bells.html" aria-label="Minster Bells">
               <img class="card-cover-music" src="/assets/images/music/minster-bells.webp" alt="Pochette de Minster Bells" width="1200" height="655" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-musique">Musique <span class="flag-emoji">🎵</span></span>
               <img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" datetime="2026-12-11"></time>
             </a>
           </article>
 </div>
@@ -501,46 +559,7 @@
     </footer>
 
     
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const filterButtons = document.querySelectorAll(".filter-chip");
-    const cards = document.querySelectorAll(".inspiration-card");
-    const countEl = document.getElementById("filterCount");
-
-    function updateCount(count) {
-      if (countEl) {
-        countEl.textContent = count;
-      }
-    }
-
-    function applyFilter(filter) {
-      let visible = 0;
-      cards.forEach((card) => {
-        const categories = (card.dataset.category || "").split(" ");
-        const isVisible = filter === "all" || categories.includes(filter);
-        card.classList.toggle("is-hidden", !isVisible);
-        if (isVisible) visible += 1;
-      });
-      updateCount(visible);
-    }
-
-    if (filterButtons.length) {
-      filterButtons.forEach((button) => {
-        button.setAttribute("aria-pressed", button.classList.contains("is-active"));
-        button.addEventListener("click", () => {
-          filterButtons.forEach((btn) => {
-            btn.classList.remove("is-active");
-            btn.setAttribute("aria-pressed", "false");
-          });
-          button.classList.add("is-active");
-          button.setAttribute("aria-pressed", "true");
-          applyFilter(button.dataset.filter || "all");
-        });
-      });
-      applyFilter("all");
-    }
-  });
-</script>
+<script src="/scripts/inspirations-filters.js"></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/music-playlist.js"></script>
   </body>

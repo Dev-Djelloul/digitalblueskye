@@ -22544,3 +22544,101 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .card-tag-tint {
   background: linear-gradient(120deg, var(--chip-from), var(--chip-to));
 }
+
+.inspiration-toolbar {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.inspiration-sort {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  gap: 0.6rem;
+}
+
+.inspiration-select {
+  background: #fff;
+  border: 1px solid rgb(2 136 209 / 35%);
+  border-radius: 999px;
+  color: #2d3a4a;
+  font-family: inherit;
+  padding: 0.35rem 0.9rem;
+}
+
+.inspiration-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.filter-pill {
+  background: #fff;
+  border: 1px solid rgb(2 136 209 / 30%);
+  border-radius: 999px;
+  color: #2d3a4a;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.9rem;
+}
+
+.filter-pill.is-active {
+  background: #0288d1;
+  border-color: #0288d1;
+  color: #fff;
+}
+
+.inspiration-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.inspiration-count {
+  font-size: 0.9rem;
+  margin: 0;
+  opacity: 0.85;
+}
+
+.card-fav {
+  background: rgb(0 0 0 / 55%);
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  height: 2.2rem;
+  line-height: 1;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 2.2rem;
+  z-index: 2;
+}
+
+.card-fav[aria-pressed="true"] {
+  color: #ffca28;
+}
+
+.card-date {
+  background: rgb(0 0 0 / 60%);
+  border-radius: 999px;
+  bottom: 14px;
+  color: #fff;
+  font-size: 0.78rem;
+  left: 14px;
+  padding: 0.25rem 0.7rem;
+  position: absolute;
+  text-transform: capitalize;
+}
+
+.inspiration-card[data-slug] {
+  position: relative;
+}

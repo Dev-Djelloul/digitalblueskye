@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
     title.textContent = tracks[index].title;
   }
 
+  function sync(category) {
+    const show = category === "musique";
+    playlist.classList.toggle("is-visible", show);
+    if (!show) audio.pause();
+  }
+
   load(0);
   audio.addEventListener("ended", () => {
     if (tracks.length < 2) return;
@@ -19,11 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audio.play();
   });
 
-  document.querySelectorAll(".filter-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const show = chip.dataset.filter === "musique";
-      playlist.classList.toggle("is-visible", show);
-      if (!show) audio.pause();
-    });
-  });
+  const active = document.querySelector(".filter-chip.is-active");
+  sync(active ? active.dataset.filter : "all");
+  document.addEventListener("inspirations:filter", (event) => sync(event.detail.category));
 });

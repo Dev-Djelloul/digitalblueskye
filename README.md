@@ -319,6 +319,14 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
+### Carnets d'inspirations : filtres
+
+* chaque carte porte `data-slug`, `data-country` (`es`, `se`, `tr`, `in`, `ie`, `world`, vide pour la musique) et `data-date` (`AAAA-MM-JJ`, vide si la date est inconnue) ; la date (mois et année, dans la langue du visiteur) s'affiche sur la carte et sert au tri et au filtre par année ;
+* les dates viennent des métadonnées EXIF des photos (Suède : 15 novembre 2020 ; Turquie : octobre 2022 ; Espagne : 4 et 5 août 2023) et de la création du morceau (11 décembre 2026) ; les cartes sans date (Inde, Irlande, collages) restent en « Date à préciser » tant que `data-date` est vide ;
+* `scripts/inspirations-filters.js` combine catégories, pays et année (intersection), le tri (ordre du carnet, plus récents, chronologique, pays A → Z, mémorisé dans `localStorage.inspirationsSort`), les favoris (étoile sur chaque carte, `localStorage.inspirationsFavorites`), le compteur et le bouton « Réinitialiser » ;
+* la sélection est gardée dans l'adresse (`?filtre=nature&pays=tr&annee=2022&tri=recent&favoris=1`) ;
+* pour ajouter une inspiration : renseigner `data-slug`, `data-country` et `data-date` sur sa carte (les pastilles d'année se créent toutes seules).
+
 ### Carnets d'inspirations : musique
 
 * chaque filtre des carnets a sa propre teinte (pastille pastel au repos, dégradé plein une fois actif ; les étiquettes des cartes reprennent la teinte de leur première catégorie, `card-tag-<filtre>`) via les classes `filter-chip-<filtre>` et les variables `--chip-*` en fin de `styles/style.css` ;
