@@ -1193,6 +1193,9 @@
 
         // Calendrier : chaque mois est un filtre (?mois=2026-07), combinable avec les étiquettes.
         const activeMonths = new Set();
+        // Projets choisis un à un depuis l'infobulle du calendrier (?projets=slug,slug) : ils s'ajoutent
+        // aux mois choisis (union), puis le tout se combine avec les autres filtres.
+        const activePicks = new Set();
         const cardMonth = (card) => {
           const when = card.querySelector(".project-card-when");
           return when ? when.getAttribute("datetime") || "" : "";
@@ -1231,7 +1234,7 @@
         const isFavorite = (card) => favorites.has(cardSlug(card));
         const ORIGINS = ["oc", "studi", "pb"];
         const originMode = () => (ORIGINS.includes(sortSelect.value) ? sortSelect.value : "");
-        const selectedCount = () => active.size + activeMonths.size + (originMode() ? 1 : 0) + (favoritesOnly ? 1 : 0);
+        const selectedCount = () => active.size + activeMonths.size + activePicks.size + (originMode() ? 1 : 0) + (favoritesOnly ? 1 : 0);
         const monthLabel = (key, month, withYear) => {
           const [year, mo] = key.split("-").map(Number);
           const options = withYear ? { month, year: "numeric" } : { month };
@@ -1285,11 +1288,17 @@
           .forEach((key) => {
             if (monthsData.has(key.trim())) activeMonths.add(key.trim());
           });
+        (params.get("projets") || params.get("projects") || "")
+          .split(",")
+          .forEach((slug) => {
+            const clean = slug.trim().toLowerCase();
+            if (clean && cards.some((card) => cardSlug(card) === clean)) activePicks.add(clean);
+          });
         const originParam = (params.get("origine") || params.get("origin") || "").trim().toLowerCase();
         const cleanRole = (raw) => cleanName(raw).slice(0, 50);
         const recipient = cleanName(params.get("pour") || params.get("for"));
         const role = cleanRole(params.get("poste") || params.get("role"));
-        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || ORIGINS.includes(originParam) || recipient !== "" || role !== "";
+        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || activePicks.size > 0 || ORIGINS.includes(originParam) || recipient !== "" || role !== "";
 
         const syncAddress = () => {
           const keep = new URLSearchParams(window.location.search);
@@ -1297,13 +1306,17 @@
           keep.delete("filter");
           keep.delete("mois");
           keep.delete("months");
+          keep.delete("projets");
+          keep.delete("projects");
           keep.delete("origine");
           keep.delete("origin");
           const slugs = Array.from(active).map(toSlug);
           const months = Array.from(activeMonths).sort();
+          const picks = Array.from(activePicks).sort();
           const query = [
             slugs.length ? "filtre=" + slugs.join(",") : "",
             months.length ? "mois=" + months.join(",") : "",
+            picks.length ? "projets=" + picks.join(",") : "",
             originMode() ? "origine=" + originMode() : "",
             keep.toString(),
           ]
@@ -1392,6 +1405,27 @@
               });
               pillsEl.appendChild(pill);
             });
+          Array.from(activePicks)
+            .sort()
+            .forEach((slug) => {
+              const card = cards.find((item) => cardSlug(item) === slug);
+              if (!card) return;
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "project-filter-pill";
+              pill.setAttribute("aria-pressed", "true");
+              const label = document.createElement("span");
+              label.textContent = cardTitle(card);
+              const close = document.createElement("span");
+              close.setAttribute("aria-hidden", "true");
+              close.textContent = "×";
+              pill.append(label, close);
+              pill.addEventListener("click", () => {
+                activePicks.delete(slug);
+                update();
+              });
+              pillsEl.appendChild(pill);
+            });
           if (originMode()) {
             const pill = document.createElement("button");
             pill.type = "button";
@@ -1439,7 +1473,9 @@
           const visible = cards.filter(
             (card) =>
               (active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))) &&
-              (activeMonths.size === 0 || activeMonths.has(cardMonth(card))) &&
+              (activeMonths.size + activePicks.size === 0 ||
+                activeMonths.has(cardMonth(card)) ||
+                activePicks.has(cardSlug(card))) &&
               (!originMode() || originOf(card) === originMode()) &&
               (!favoritesOnly || isFavorite(card))
           );
@@ -1563,7 +1599,7 @@
         };
         const noteEl = document.getElementById("shared-note");
         function renderSharedNote() {
-          const only = active.size === 1 && activeMonths.size === 0 && !originMode() ? Array.from(active)[0] : "";
+          const only = active.size === 1 && activeMonths.size === 0 && activePicks.size === 0 && !originMode() ? Array.from(active)[0] : "";
           const key = noteKeys[only];
           noteEl.hidden = !key;
           noteEl.querySelectorAll("[data-note]").forEach((span) => {
@@ -1623,6 +1659,7 @@
         const resetAll = () => {
           active.clear();
           activeMonths.clear();
+          activePicks.clear();
           if (originMode()) setSort("default", false);
           favoritesOnly = false;
           update();
@@ -1648,6 +1685,7 @@
           document.getElementById("shared-all-btn").addEventListener("click", () => {
             active.clear();
             activeMonths.clear();
+            activePicks.clear();
             if (originMode()) setSort("default", false);
             favoritesOnly = false;
             update();
@@ -1694,12 +1732,13 @@
           const name = cleanName(shareInput.value);
           const query = [];
           let path = "/pages/projects.html";
-          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0 && !originMode()) {
+          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0 && activePicks.size === 0 && !originMode()) {
             path = "/" + shortLinks[values[0]];
           } else if (values.length) {
             query.push("filtre=" + values.map(toSlug).join(","));
           }
           if (activeMonths.size) query.push("mois=" + Array.from(activeMonths).sort().join(","));
+          if (activePicks.size) query.push("projets=" + Array.from(activePicks).sort().join(","));
           if (originMode()) query.push("origine=" + originMode());
           const jobTitle = cleanRole(shareRole.value);
           if (jobTitle) query.push("poste=" + encodeURIComponent(jobTitle));
@@ -1827,6 +1866,24 @@
         calendarTip.addEventListener("focusout", (event) => {
           if (!calendarTip.contains(event.relatedTarget)) scheduleHide();
         });
+        // Un clic sur une vignette ajoute (ou retire) ce seul projet au filtre. Si son mois est déjà
+        // choisi en entier, le mois est remplacé par ses autres projets : on en retire donc un seul.
+        function togglePick(card, key) {
+          const slug = cardSlug(card);
+          if (activeMonths.has(key)) {
+            activeMonths.delete(key);
+            (monthsData.get(key) || []).forEach((other) => {
+              if (other !== card) activePicks.add(cardSlug(other));
+            });
+            activePicks.delete(slug);
+          } else if (activePicks.has(slug)) {
+            activePicks.delete(slug);
+          } else {
+            activePicks.add(slug);
+          }
+          update();
+        }
+
         function showTip(btn, key, list) {
           if (!calendarDialog.open) return;
           cancelHide();
@@ -1854,14 +1911,19 @@
             const name = document.createElement("span");
             name.className = "projects-calendar-tip-name";
             name.textContent = cardTitle(card);
-            const link = document.createElement("a");
-            link.className = "projects-calendar-tip-link";
-            link.href = card.getAttribute("href") || "#";
-            link.append(img, name);
-            item.appendChild(link);
+            const slug = cardSlug(card);
+            const pick = document.createElement("button");
+            pick.type = "button";
+            pick.className = "projects-calendar-tip-link";
+            pick.dataset.slug = slug;
+            pick.dataset.month = key;
+            pick.addEventListener("click", () => togglePick(card, key));
+            pick.append(img, name);
+            item.appendChild(pick);
             items.appendChild(item);
           });
           calendarTip.replaceChildren(head, items);
+          syncCalendar();
           if (!calendarTip.matches(":popover-open")) calendarTip.showPopover();
           const rect = btn.getBoundingClientRect();
           const width = calendarTip.offsetWidth;
@@ -1949,9 +2011,19 @@
             btn.classList.toggle("is-active", on);
             btn.setAttribute("aria-pressed", String(on));
           });
-          calendarCount.textContent = activeMonths.size;
-          calendarCount.hidden = activeMonths.size === 0;
-          calendarReset.disabled = activeMonths.size === 0;
+          calendarYears.querySelectorAll(".projects-calendar-month:not(.is-active)").forEach((btn) => {
+            const list = monthsData.get(btn.dataset.month) || [];
+            btn.classList.toggle("is-partial", list.some((card) => activePicks.has(cardSlug(card))));
+          });
+          calendarTip.querySelectorAll("[data-slug]").forEach((btn) => {
+            const on = activePicks.has(btn.dataset.slug) || activeMonths.has(btn.dataset.month);
+            btn.classList.toggle("is-picked", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          const calendarChoices = activeMonths.size + activePicks.size;
+          calendarCount.textContent = calendarChoices;
+          calendarCount.hidden = calendarChoices === 0;
+          calendarReset.disabled = calendarChoices === 0;
           calendarResultCount.textContent = cards.filter((card) => card.style.display !== "none").length;
         }
 
@@ -1976,6 +2048,7 @@
         document.getElementById("calendar-apply-btn").addEventListener("click", closeCalendar);
         calendarReset.addEventListener("click", () => {
           activeMonths.clear();
+          activePicks.clear();
           update();
         });
         calendarDialog.addEventListener("click", (event) => {

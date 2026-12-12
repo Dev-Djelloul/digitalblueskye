@@ -22253,9 +22253,16 @@ main > :last-child > :last-child {
 }
 
 .projects-calendar-tip-link {
+  background: none;
+  border: 0;
   color: inherit;
+  cursor: pointer;
   display: grid;
+  font: inherit;
   gap: 4px;
+  padding: 0;
+  position: relative;
+  text-align: center;
   text-decoration: none;
 }
 
@@ -22275,4 +22282,31 @@ main > :last-child > :last-child {
   border-radius: 8px;
   outline: 2px solid #6db8ff;
   outline-offset: 3px;
+}
+
+.projects-calendar-tip-link.is-picked .projects-calendar-tip-thumb {
+  border-color: #c822ff;
+  box-shadow: 0 0 0 2px rgb(200 34 255 / 55%);
+}
+
+.projects-calendar-tip-link.is-picked::after {
+  align-items: center;
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border-radius: 50%;
+  color: #fff;
+  content: "✓";
+  display: flex;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 18px;
+  justify-content: center;
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 18px;
+}
+
+.projects-calendar-month.is-partial {
+  border-color: #c822ff;
+  box-shadow: inset 0 0 0 1px rgb(200 34 255 / 55%);
 }
