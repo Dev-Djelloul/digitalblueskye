@@ -22642,3 +22642,20 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .inspiration-card[data-slug] {
   position: relative;
 }
+
+.detail-links-music {
+  align-items: center;
+}
+
+.music-flow-link {
+  align-items: center;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 0.6rem;
+  padding: 0.2rem 1rem 0.2rem 0.2rem;
+}
+
+.music-flow-link .flow-logo-inline {
+  margin-right: 0;
+}
