@@ -288,12 +288,16 @@
               </svg>
               <span class="projects-filter-reset-label" data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
-            <button type="button" id="share-btn" class="projects-filter-reset" aria-haspopup="dialog" aria-controls="projects-share-dialog">
+            <button type="button" id="share-btn" class="projects-filter-reset" aria-haspopup="dialog" aria-controls="projects-share-dialog" title="Partager" aria-label="Partager" data-i18n-title="projects.shareButton" data-i18n-aria-label="projects.shareButton">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
                 <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
               </svg>
-              <span data-i18n="projects.shareButton">Partager</span>
+              <span class="projects-share-label" data-i18n="projects.shareButton">Partager</span>
+            </button>
+            <button type="button" id="favorites-btn" class="projects-calendar-btn projects-favorites-btn" aria-pressed="false" title="Favoris" aria-label="Favoris" data-i18n-title="projects.favoritesButton" data-i18n-aria-label="projects.favoritesButton">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"></path></svg>
+              <span id="favorites-count" class="projects-calendar-count" hidden>0</span>
             </button>
             <button type="button" id="calendar-btn" class="projects-calendar-btn" aria-haspopup="dialog" aria-controls="projects-calendar-dialog" title="Calendrier des projets" aria-label="Calendrier des projets" data-i18n-title="projects.calendarButton" data-i18n-aria-label="projects.calendarButton">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><path d="M8 2.5v4M16 2.5v4M3 10h18"></path></svg>
@@ -1211,9 +1215,23 @@
         };
         // Origine (OpenClassrooms, Studi, Product Builder) : choisie dans le menu de tri, elle filtre
         // les projets et se combine avec les étiquettes et le calendrier.
+        // Favoris : mémorisés dans ce navigateur uniquement, jamais dans les liens partagés.
+        const FAV_KEY = "projectsFavorites";
+        const cardSlug = (card) => {
+          const found = (card.getAttribute("href") || "").match(/\/projects\/([a-z0-9-]+)\.html/);
+          return found ? found[1] : "";
+        };
+        let favorites;
+        try {
+          favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+        } catch (e) {
+          favorites = new Set();
+        }
+        let favoritesOnly = false;
+        const isFavorite = (card) => favorites.has(cardSlug(card));
         const ORIGINS = ["oc", "studi", "pb"];
         const originMode = () => (ORIGINS.includes(sortSelect.value) ? sortSelect.value : "");
-        const selectedCount = () => active.size + activeMonths.size + (originMode() ? 1 : 0);
+        const selectedCount = () => active.size + activeMonths.size + (originMode() ? 1 : 0) + (favoritesOnly ? 1 : 0);
         const monthLabel = (key, month, withYear) => {
           const [year, mo] = key.split("-").map(Number);
           const options = withYear ? { month, year: "numeric" } : { month };
@@ -1391,6 +1409,23 @@
             });
             pillsEl.appendChild(pill);
           }
+          if (favoritesOnly) {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = document.createElement("span");
+            label.textContent = "★ " + (uiLang() === "en" ? "Favorites" : "Favoris");
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              favoritesOnly = false;
+              update();
+            });
+            pillsEl.appendChild(pill);
+          }
           pillsEl.hidden = selectedCount() === 0;
         };
 
@@ -1405,7 +1440,8 @@
             (card) =>
               (active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))) &&
               (activeMonths.size === 0 || activeMonths.has(cardMonth(card))) &&
-              (!originMode() || originOf(card) === originMode())
+              (!originMode() || originOf(card) === originMode()) &&
+              (!favoritesOnly || isFavorite(card))
           );
           const selected = selectedCount();
           cards.forEach((card) => {
@@ -1426,6 +1462,7 @@
           document.getElementById("shared-all-btn").hidden = selected === 0;
           renderPills();
           syncCalendar();
+          syncFavorites();
           syncAddress();
         }
 
@@ -1587,6 +1624,7 @@
           active.clear();
           activeMonths.clear();
           if (originMode()) setSort("default", false);
+          favoritesOnly = false;
           update();
         };
         resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
@@ -1611,6 +1649,7 @@
             active.clear();
             activeMonths.clear();
             if (originMode()) setSort("default", false);
+            favoritesOnly = false;
             update();
           });
         }
@@ -1850,6 +1889,70 @@
           if (event.target === calendarDialog) closeCalendar();
         });
         calendarDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
+        // Étoiles de favoris : un bouton ajouté par script sur chaque carte, plus un filtre « Favoris ».
+        const favoritesBtn = document.getElementById("favorites-btn");
+        const favoritesCount = document.getElementById("favorites-count");
+        const starSvg =
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"></path></svg>';
+        const starLabel = (on) =>
+          uiLang() === "en"
+            ? on ? "Remove from favorites" : "Add to favorites"
+            : on ? "Retirer des favoris" : "Ajouter aux favoris";
+        const saveFavorites = () => {
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites)));
+          } catch (e) {
+            /* stockage indisponible : les favoris valent pour la visite en cours */
+          }
+        };
+        cards.forEach((card) => {
+          const slug = cardSlug(card);
+          if (!slug) return;
+          const star = document.createElement("button");
+          star.type = "button";
+          star.className = "project-card-fav";
+          star.innerHTML = starSvg;
+          star.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (favorites.has(slug)) favorites.delete(slug);
+            else favorites.add(slug);
+            saveFavorites();
+            update();
+          });
+          card.appendChild(star);
+        });
+        function syncFavorites() {
+          cards.forEach((card) => {
+            const star = card.querySelector(".project-card-fav");
+            if (!star) return;
+            const on = isFavorite(card);
+            star.classList.toggle("is-on", on);
+            star.setAttribute("aria-pressed", String(on));
+            star.setAttribute("aria-label", starLabel(on));
+            star.title = starLabel(on);
+          });
+          const total = cards.filter(isFavorite).length;
+          favoritesCount.textContent = total;
+          favoritesCount.hidden = total === 0;
+          favoritesBtn.classList.toggle("is-on", favoritesOnly);
+          favoritesBtn.setAttribute("aria-pressed", String(favoritesOnly));
+        }
+        favoritesBtn.addEventListener("click", () => {
+          favoritesOnly = !favoritesOnly;
+          update();
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key !== FAV_KEY) return;
+          try {
+            favorites = new Set(JSON.parse(event.newValue || "[]"));
+          } catch (e) {
+            favorites = new Set();
+          }
+          update();
+        });
+        document.addEventListener("translationCompleted", syncFavorites);
 
         // Aperçu agrandi : en vue Liste, survoler une vignette affiche la capture quasi pleine largeur.
         const hoverPreview = document.getElementById("projects-hover-preview");

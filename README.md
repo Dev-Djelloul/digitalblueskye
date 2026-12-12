@@ -260,7 +260,9 @@ La page des projets (`pages/projects.html`) permet de partager une sélection fi
 * le sélecteur de vue (icônes à droite de la barre de filtres) bascule entre les cartes et une liste compacte, façon Finder ; le choix est mémorisé dans le navigateur (`localStorage.projectsView`) ;
 * au survol (appareils à souris), la carte dévoile toute la capture du projet ; en vue Liste, la vignette ouvre un aperçu agrandi (environ la moitié de l’écran) (`#projects-hover-preview`) ;
 * chaque carte indique son origine (Projet personnel · Product Builder, OpenClassrooms, Studi) et sa date (mois et année, d’après la création du dépôt GitHub ; la balise `<time datetime>` de la carte est la source du tri) ;
+* la vue Liste affiche un projet par ligne (vignette, titre et compétences, origine et date, étoile) ;
 * un menu de tri (chronologique, plus récents, A → Z) réordonne les cartes ; les options OpenClassrooms, Studi et Product Builder sont de vrais filtres : ils se combinent avec les étiquettes et le calendrier (intersection), s’affichent en pastille et se retrouvent dans les liens partagés (`?origine=studi`) ; le tri choisi est mémorisé (`localStorage.projectsSort`) ;
+* une étoile sur chaque carte ajoute le projet aux favoris (mémorisés dans ce navigateur, `localStorage.projectsFavorites`, jamais dans les liens partagés) ; le bouton étoile de la barre d’outils n’affiche que les favoris ;
 * un calendrier (bouton à côté du tri) filtre les projets par mois ou par année : la grille se construit seule d’après les dates des cartes, les mois sans projet sont grisés, et la sélection est gardée dans l’adresse (`?mois=2026-07,2026-09`) et dans les liens partagés ;
 * la fenêtre « Partager » génère un QR code (SVG téléchargeable) avec `scripts/qr-code.js`, un générateur sans dépendance (limite : 213 octets) testé par `node --test tests/qr-code.test.mjs`.
 
