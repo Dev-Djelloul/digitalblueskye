@@ -22464,3 +22464,10 @@ html[lang="en"] .music-lyrics-original-title {
 [data-theme="dark"] .music-lead {
   color: #c9d6ea;
 }
+
+.flow-logo-inline {
+  display: inline-block;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  width: 72px;
+}
