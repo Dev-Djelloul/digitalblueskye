@@ -911,8 +911,6 @@
     "filterVideos": "Vidéos",
     "filterMusic": "Musique",
     "cardPickTag": "Coup de cœur 🎵",
-    "playlistPrev": "Précédent",
-    "playlistNext": "Suivant",
     "card1Title": "Façades rose et géométrie",
     "card1Text": "Une palette chaude et des motifs répétitifs qui inspirent des interfaces rythmiques.",
     "card2Title": "Rituels au lever du jour",
@@ -1086,13 +1084,8 @@
       "musique": "Musique"
     },
     "entries": {
-      "musique-minster-bells-version-1": {
-        "title": "Minster Bells (version 1)",
-        "lead": "Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.",
-        "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
-      },
-      "musique-minster-bells-version-2": {
-        "title": "Minster Bells (version 2)",
+      "musique-minster-bells": {
+        "title": "Minster Bells",
         "lead": "Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.",
         "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
       },

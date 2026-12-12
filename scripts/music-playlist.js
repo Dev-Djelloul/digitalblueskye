@@ -14,11 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   load(0);
   audio.addEventListener("ended", () => {
+    if (tracks.length < 2) return;
     load(index + 1);
     audio.play();
   });
-  document.getElementById("musicPlaylistPrev").addEventListener("click", () => load(index - 1));
-  document.getElementById("musicPlaylistNext").addEventListener("click", () => load(index + 1));
 
   document.querySelectorAll(".filter-chip").forEach((chip) => {
     chip.addEventListener("click", () => {

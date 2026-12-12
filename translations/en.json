@@ -914,8 +914,6 @@
     "filterVideos": "Videos",
     "filterMusic": "Music",
     "cardPickTag": "Favorite 🎵",
-    "playlistPrev": "Previous",
-    "playlistNext": "Next",
     "card1Title": "Pink facades and geometry",
     "card1Text": "A warm palette and repeating patterns that inspire rhythmic interfaces.",
     "card2Title": "Rituals at sunrise",
@@ -1090,13 +1088,8 @@
       "musique": "Music"
     },
     "entries": {
-      "musique-minster-bells-version-1": {
-        "title": "Minster Bells (version 1)",
-        "lead": "A British indie folk song created with Google Flow Music. Its lyrics tell of an autumn afternoon in a pub, in the rain, with bells, wet cobbles and memories by the fire.",
-        "adventure": "British acoustic folk: fingerpicked guitar, warm upright bass, subtle fiddle, brushed snare and a raspy male voice, around 95 BPM."
-      },
-      "musique-minster-bells-version-2": {
-        "title": "Minster Bells (version 2)",
+      "musique-minster-bells": {
+        "title": "Minster Bells",
         "lead": "A British indie folk song created with Google Flow Music. Its lyrics tell of an autumn afternoon in a pub, in the rain, with bells, wet cobbles and memories by the fire.",
         "adventure": "British acoustic folk: fingerpicked guitar, warm upright bass, subtle fiddle, brushed snare and a raspy male voice, around 95 BPM."
       },

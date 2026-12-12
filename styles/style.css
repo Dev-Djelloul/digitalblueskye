@@ -22374,22 +22374,6 @@ main > :last-child > :last-child {
   width: 100%;
 }
 
-.music-playlist-controls {
-  display: flex;
-  gap: 0.6rem;
-  justify-content: center;
-  margin-top: 0.6rem;
-}
-
-.music-playlist-button {
-  background: #0288d1;
-  border: 0;
-  border-radius: 999px;
-  color: #fff;
-  cursor: pointer;
-  padding: 0.4rem 1.1rem;
-}
-
 .hero-bg-photo {
   background-position: center;
   background-size: cover;
