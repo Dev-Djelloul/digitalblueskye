@@ -1,0 +1,180 @@
+(() => {
+  const DATA_URL = "/assets/audio/minster-bells.lyrics.json";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const LINE_MAX = 6;
+
+  function lineProgress(lines, index, time) {
+    const start = lines[index].t;
+    const next = lines[index + 1] ? lines[index + 1].t : start + LINE_MAX;
+    const end = Math.min(next, start + LINE_MAX);
+    return Math.max(0, Math.min(1, (time - start) / (end - start)));
+  }
+
+  function activeIndex(lines, time) {
+    let found = -1;
+    for (let i = 0; i < lines.length && lines[i].t <= time; i += 1) found = i;
+    return found;
+  }
+
+  function follow(audio, update) {
+    let frame = 0;
+    const loop = () => {
+      update(audio.currentTime);
+      frame = audio.paused ? 0 : window.requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (!frame) frame = window.requestAnimationFrame(loop);
+    };
+    audio.addEventListener("play", start);
+    audio.addEventListener("playing", start);
+    ["seeked", "pause", "ended", "loadedmetadata"].forEach((name) =>
+      audio.addEventListener(name, () => update(audio.currentTime)),
+    );
+    update(audio.currentTime);
+    if (!audio.paused) start();
+  }
+
+  function bindLyrics(data) {
+    const audio = document.querySelector(".music-audio");
+    const details = document.querySelector(".music-lyrics");
+    if (!audio || !details) return null;
+    const lines = data.lines;
+    const views = [];
+
+    details.querySelectorAll(".music-lyrics-fr, .music-lyrics-original").forEach((view) => {
+      const spans = [];
+      view.querySelectorAll(".music-lyrics-text").forEach((paragraph) => {
+        const rows = paragraph.innerHTML.split(/<br\s*\/?>/i);
+        paragraph.textContent = "";
+        rows.forEach((row) => {
+          const span = document.createElement("span");
+          span.className = "lyric-line";
+          span.innerHTML = row;
+          paragraph.appendChild(span);
+          spans.push(span);
+        });
+      });
+      if (spans.length !== lines.length) return;
+      spans.forEach((span, i) => {
+        span.dataset.kind = lines[i].kind;
+        span.dataset.index = i;
+        span.tabIndex = 0;
+        span.setAttribute("role", "button");
+        const seek = () => {
+          audio.currentTime = lines[i].t;
+          audio.play();
+        };
+        span.addEventListener("click", seek);
+        span.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") seek();
+        });
+      });
+      views.push(spans);
+    });
+
+    let current = -2;
+    function update(time) {
+      const index = activeIndex(lines, time);
+      views.forEach((spans) => {
+        if (index !== current) {
+          spans.forEach((span, i) => {
+            span.classList.toggle("is-past", i < index);
+            span.classList.toggle("is-active", i === index);
+          });
+        }
+        if (index >= 0) {
+          const progress = reduceMotion ? 1 : lineProgress(lines, index, time);
+          spans[index].style.setProperty("--p", `${(progress * 100).toFixed(1)}%`);
+        }
+      });
+      if (index !== current) {
+        current = index;
+        const body = details.querySelector(".music-lyrics-body");
+        const visible = views.map((spans) => spans[index]).find((span) => span && span.offsetParent);
+        if (details.open && visible && body && !audio.paused) {
+          body.scrollTo({
+            top: visible.offsetTop - body.clientHeight / 2 + visible.clientHeight / 2,
+            behavior: reduceMotion ? "auto" : "smooth",
+          });
+        }
+      }
+    }
+    follow(audio, update);
+    return { audio, lines, update, reset: () => (current = -2) };
+  }
+
+  function bindPlaylistLine(data) {
+    const audio = document.getElementById("musicPlaylistAudio");
+    const line = document.getElementById("musicPlaylistLine");
+    if (!audio || !line) return;
+    const lines = data.lines;
+    function update(time) {
+      if (!audio.src.endsWith("minster-bells.m4a")) return;
+      const index = activeIndex(lines, time);
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      if (index < 0) {
+        line.textContent = "";
+        return;
+      }
+      line.textContent = lines[index][lang];
+      line.dataset.kind = lines[index].kind;
+      line.style.setProperty("--p", `${(reduceMotion ? 100 : lineProgress(lines, index, time) * 100).toFixed(1)}%`);
+    }
+    follow(audio, update);
+  }
+
+  function bindSync(ctx) {
+    if (!ctx || new URLSearchParams(window.location.search).get("sync") !== "1") return;
+    const { audio, lines } = ctx;
+    const panel = document.createElement("div");
+    panel.className = "music-sync-panel";
+    panel.innerHTML =
+      '<p class="music-sync-info"></p><button type="button" data-sync-tap>Marquer</button> <button type="button" data-sync-undo>Annuler</button> <textarea class="music-sync-output" readonly rows="3" hidden></textarea>';
+    document.body.appendChild(panel);
+    const info = panel.querySelector(".music-sync-info");
+    const out = panel.querySelector("textarea");
+    const times = [];
+    const show = () => {
+      info.textContent =
+        times.length < lines.length
+          ? `Calage : lance la musique, puis Espace au début de « ${lines[times.length].en} » (${times.length + 1}/${lines.length})`
+          : "Calage terminé : copie le texte ci-dessous.";
+    };
+    function tap() {
+      if (times.length >= lines.length || audio.paused) return;
+      times.push(Math.round(audio.currentTime * 10) / 10);
+      show();
+      if (times.length === lines.length) {
+        times.forEach((t, i) => (lines[i].t = t));
+        out.value = JSON.stringify(times);
+        out.hidden = false;
+        out.select();
+        ctx.reset();
+        ctx.update(audio.currentTime);
+      }
+    }
+    panel.querySelector("[data-sync-tap]").addEventListener("click", tap);
+    panel.querySelector("[data-sync-undo]").addEventListener("click", () => {
+      times.pop();
+      out.hidden = true;
+      show();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.code === "Space" && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        tap();
+      }
+    });
+    show();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    fetch(DATA_URL)
+      .then((response) => response.json())
+      .then((data) => {
+        bindSync(bindLyrics(data));
+        bindPlaylistLine(data);
+      })
+      .catch(() => {});
+  });
+})();

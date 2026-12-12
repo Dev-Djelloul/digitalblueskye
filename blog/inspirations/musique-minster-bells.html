@@ -188,7 +188,6 @@
       <section class="detail-body">
         <div class="detail-section">
           <h2 data-i18n="inspirationPages.music.playerTitle">Écouter le morceau</h2>
-          <div class="music-source"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></div>
           <audio class="music-audio" controls preload="none" src="/assets/audio/minster-bells.m4a"></audio>
         </div>
         <div class="detail-section">
@@ -200,6 +199,7 @@
           <details class="music-lyrics">
             <summary data-i18n="inspirationPages.music.lyricsToggle">Afficher les paroles (en anglais)</summary>
             <div class="music-lyrics-body" data-view="fr">
+            <p class="music-lyrics-live" data-i18n="inspirationPages.music.lyricsLive">Les paroles se colorent en rythme pendant la lecture. Clique sur une ligne pour y aller.</p>
             <div class="music-lyrics-switch" role="group" aria-label="Paroles">
               <button class="music-lyrics-tab is-active" type="button" data-lyrics-view="fr" aria-pressed="true" data-i18n="inspirationPages.music.lyricsViewFr">Français</button>
               <button class="music-lyrics-tab" type="button" data-lyrics-view="original" aria-pressed="false" data-i18n="inspirationPages.music.lyricsOriginal">Version originale (anglais)</button>
@@ -304,5 +304,6 @@
         <script src="/scripts/scroll-to-top.js"></script>
       <script src="/scripts/music-share.js"></script>
     <script src="/scripts/music-lyrics.js"></script>
+    <script src="/scripts/music-karaoke.js"></script>
   </body>
 </html>

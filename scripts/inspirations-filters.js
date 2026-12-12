@@ -40,6 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
     year: params.get("annee") || "",
     fav: params.get("favoris") === "1",
     sort: params.get("tri") || store.get("inspirationsSort", "default"),
+    query: params.get("q") || "",
+    list: store.get("inspirationsView", "grid") === "list",
   };
   if (!validSorts.includes(state.sort)) state.sort = "default";
 
@@ -57,27 +59,18 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!cards.some((card) => !card.dataset.date)) yearNone.hidden = true;
   const allYearPills = yearPills.querySelectorAll("[data-year]");
 
-  const seasons = {
-    fr: { winter: "Hiver", autumn: "Automne" },
-    en: { winter: "Winter", autumn: "Autumn" },
-  };
-
-  function formatDates() {
-    const lang = document.documentElement.lang === "en" ? "en" : "fr";
-    const formatter = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" });
-    grid.querySelectorAll(".card-date").forEach((time) => {
-      const value = time.getAttribute("datetime");
-      const season = time.closest(".inspiration-card").dataset.season;
-      if (season) {
-        time.textContent = `${seasons[lang][season]} ${value.slice(0, 4)}`;
-      } else if (value.length === 4) {
-        time.textContent = value;
-      } else {
-        const date = new Date(`${value.length === 7 ? `${value}-01` : value}T12:00:00`);
-        if (!Number.isNaN(date.getTime())) time.textContent = formatter.format(date);
-      }
-    });
-  }
+  const searchInput = document.getElementById("inspirationSearch");
+  const viewButton = document.getElementById("inspirationView");
+  const emptyEl = document.getElementById("inspirationEmpty");
+  const normalize = (text) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const haystack = (card) =>
+    normalize(
+      [card.dataset.slug, card.dataset.country, card.dataset.date, card.textContent, ...Array.from(card.querySelectorAll("img")).map((img) => img.alt)].join(" "),
+    );
 
   function matches(card) {
     const categories = (card.dataset.category || "").split(" ");
@@ -86,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.year === "none" && card.dataset.date) return false;
     if (state.year && state.year !== "none" && yearOf(card) !== state.year) return false;
     if (state.fav && !favorites.has(card.dataset.slug)) return false;
+    if (state.query && !haystack(card).includes(normalize(state.query))) return false;
     return true;
   }
 
@@ -122,6 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.year) next.set("annee", state.year);
     if (state.fav) next.set("favoris", "1");
     if (state.sort !== "default") next.set("tri", state.sort);
+    if (state.query) next.set("q", state.query);
     const query = next.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
   }
@@ -135,6 +130,16 @@ document.addEventListener("DOMContentLoaded", () => {
       if (show) visible += 1;
     });
     countEl.textContent = visible;
+    emptyEl.hidden = visible > 0;
+    const countLabel = document.getElementById("filterCountLabel");
+    const singular = visible === 1;
+    countLabel.setAttribute("data-i18n", singular ? "inspirations.countOne" : "inspirations.countLabel");
+    countLabel.textContent = singular ? "inspiration" : "inspirations";
+    grid.classList.toggle("is-list", state.list);
+    viewButton.setAttribute("aria-pressed", String(state.list));
+    viewButton.classList.toggle("is-active", state.list);
+    viewButton.setAttribute("data-i18n", state.list ? "inspirations.viewGrid" : "inspirations.viewList");
+    viewButton.textContent = document.documentElement.lang === "en" ? (state.list ? "Grid view" : "List view") : state.list ? "Vue grille" : "Vue liste";
     mark(categoryChips, (b) => b.dataset.filter === state.category);
     mark(countryPills, (b) => b.dataset.country === state.country);
     mark(allYearPills, (b) => b.dataset.year === state.year);
@@ -168,6 +173,16 @@ document.addEventListener("DOMContentLoaded", () => {
     store.set("inspirationsSort", state.sort);
     render();
   });
+  searchInput.value = state.query;
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value.trim();
+    render();
+  });
+  viewButton.addEventListener("click", () => {
+    state.list = !state.list;
+    store.set("inspirationsView", state.list ? "list" : "grid");
+    render();
+  });
   favOnly.addEventListener("click", () => {
     state.fav = !state.fav;
     render();
@@ -178,6 +193,8 @@ document.addEventListener("DOMContentLoaded", () => {
     state.year = "";
     state.fav = false;
     state.sort = "default";
+    state.query = "";
+    searchInput.value = "";
     store.set("inspirationsSort", state.sort);
     render();
   });
@@ -194,10 +211,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  new MutationObserver(formatDates).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["lang"],
-  });
-  formatDates();
   render();
 });
