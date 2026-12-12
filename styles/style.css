@@ -21576,9 +21576,9 @@ body.body-menu-open #footer {
   border-radius: 14px;
   box-shadow: none;
   display: grid;
-  gap: 14px;
-  grid-template-columns: 80px minmax(0, 1fr);
-  padding: 8px 12px 8px 8px;
+  gap: 18px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  padding: 14px 18px 14px 14px;
 }
 
 .projects-grid.is-list .project-card:hover,
@@ -21595,8 +21595,8 @@ body.body-menu-open #footer {
 
 .projects-grid.is-list .parallax-container {
   background: rgb(255 255 255 / 6%);
-  border-radius: 7px;
-  height: 50px !important;
+  border-radius: 10px;
+  height: 84px !important;
 }
 
 .projects-grid.is-list .parallax-image {
@@ -21611,7 +21611,7 @@ body.body-menu-open #footer {
 .projects-grid.is-list .project-card-info {
   align-items: center;
   display: grid;
-  gap: 4px;
+  gap: 6px;
   grid-template-columns: minmax(0, 1fr);
   inset: auto;
   padding: 0;
@@ -21620,7 +21620,7 @@ body.body-menu-open #footer {
 
 .projects-grid.is-list .project-card-info :is(h3) {
   filter: none;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   grid-row: 1;
   justify-self: start;
   margin: 0;
@@ -21638,8 +21638,8 @@ body.body-menu-open #footer {
 
 .projects-grid.is-list .project-card-tags :is(span) {
   flex: 0 0 auto;
-  font-size: 0.62rem;
-  padding: 2px 8px;
+  font-size: 0.7rem;
+  padding: 3px 10px;
   white-space: nowrap;
 }
 
@@ -21653,13 +21653,13 @@ body.body-menu-open #footer {
 
 .projects-grid.is-list .project-card-origin {
   box-shadow: none;
-  font-size: 0.66rem;
-  padding: 2px 10px;
+  font-size: 0.74rem;
+  padding: 3px 12px;
 }
 
 .projects-grid.is-list .project-card-when {
-  font-size: 0.66rem;
-  padding: 2px 9px;
+  font-size: 0.74rem;
+  padding: 3px 11px;
 }
 
 @media (width > 1000px) {
@@ -21795,23 +21795,219 @@ body.body-menu-open #footer {
   .projects-grid:not(.is-list) .project-card:focus-visible::after {
     opacity: 0.3;
   }
+}
 
-  .projects-grid.is-list .project-card {
-    overflow: visible;
+/* Aperçu agrandi de la vue Liste : la capture s'affiche quasi pleine largeur au survol */
+.projects-hover-preview {
+  align-items: center;
+  background: rgb(8 6 18 / 62%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  transition: opacity 0.18s ease;
+  z-index: 9000;
+}
+
+.projects-hover-preview.is-visible {
+  opacity: 1;
+}
+
+.projects-hover-preview :is(img) {
+  object-fit: contain;
+  background: #0b0816;
+  border: 1px solid rgb(147 130 255 / 55%);
+  border-radius: 18px;
+  box-shadow: 0 30px 90px rgb(0 0 0 / 70%);
+  height: min(86vh, 1000px);
+  width: min(94vw, 1500px);
+}
+
+/* Calendrier des projets */
+.projects-calendar-btn {
+  align-items: center;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(147 130 255 / 30%);
+  border-radius: 999px;
+  color: rgb(255 255 255 / 85%);
+  cursor: pointer;
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  position: relative;
+  transition: border-color 0.2s ease, color 0.2s ease;
+  width: 38px;
+}
+
+.projects-calendar-btn:hover,
+.projects-calendar-btn:focus-visible {
+  border-color: rgb(147 130 255 / 65%);
+  color: #fff;
+}
+
+.projects-calendar-count {
+  align-items: center;
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.66rem;
+  font-weight: 700;
+  height: 17px;
+  justify-content: center;
+  min-width: 17px;
+  padding: 0 4px;
+  position: absolute;
+  right: -4px;
+  top: -4px;
+}
+
+.projects-calendar-count[hidden] {
+  display: none;
+}
+
+.projects-calendar-hint {
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0 24px 16px;
+}
+
+.projects-calendar-years {
+  display: grid;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 4px 24px 20px;
+}
+
+.projects-calendar-year {
+  align-items: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 58px repeat(12, minmax(0, 1fr));
+}
+
+.projects-calendar-year-label {
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #c9c4ff;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 6px 0;
+  text-align: left;
+}
+
+.projects-calendar-year-label:hover,
+.projects-calendar-year-label:focus-visible {
+  color: #fff;
+}
+
+.projects-calendar-month {
+  align-items: center;
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(147 130 255 / 22%);
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  gap: 5px;
+  height: 58px;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+[data-theme="light"] .projects-calendar-month {
+  background: rgb(93 93 255 / 6%);
+  color: #1e1e3c;
+}
+
+.projects-calendar-month:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.projects-calendar-month:not(:disabled):hover,
+.projects-calendar-month:not(:disabled):focus-visible {
+  border-color: rgb(147 130 255 / 70%);
+  transform: translateY(-2px);
+}
+
+.projects-calendar-month.is-active {
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgb(93 93 255 / 40%);
+}
+
+.projects-calendar-month-count {
+  align-items: center;
+  background: rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.66rem;
+  height: 18px;
+  justify-content: center;
+  min-width: 18px;
+}
+
+.projects-calendar-month.is-active .projects-calendar-month-count {
+  background: rgb(255 255 255 / 28%);
+}
+
+@media (width <= 640px) {
+  .projects-calendar-year {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .projects-grid.is-list .project-card:hover {
-    z-index: 20;
+  .projects-calendar-year-label {
+    grid-column: 1 / -1;
+  }
+}
+
+[data-theme="light"] .projects-calendar-btn {
+  background: rgb(93 93 255 / 6%);
+  color: #1e1e3c;
+}
+
+[data-theme="light"] .projects-calendar-hint {
+  color: #4a4a6a;
+}
+
+[data-theme="light"] .projects-calendar-year-label {
+  color: #3a3acf;
+}
+
+[data-theme="light"] .projects-calendar-month.is-active {
+  color: #fff;
+}
+
+/* Liste sur mobile : on garde les tailles compactes pour que le badge et la date tiennent sur une ligne */
+@media (width <= 640px) {
+  .projects-grid.is-list .project-card-info :is(h3) {
+    font-size: 1.05rem;
   }
 
-  .projects-grid.is-list .parallax-container {
-    transform-origin: left center;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  .projects-grid.is-list .project-card-tags :is(span) {
+    font-size: 0.62rem;
+    padding: 2px 8px;
   }
 
-  .projects-grid.is-list .parallax-container:hover {
-    box-shadow: 0 18px 40px rgb(0 0 0 / 60%);
-    transform: scale(3.2);
-    z-index: 30;
+  .projects-grid.is-list .project-card-origin {
+    font-size: 0.66rem;
+    padding: 2px 10px;
+  }
+
+  .projects-grid.is-list .project-card-when {
+    font-size: 0.66rem;
+    padding: 2px 9px;
   }
 }

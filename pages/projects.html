@@ -295,10 +295,16 @@
               </svg>
               <span data-i18n="projects.shareButton">Partager</span>
             </button>
+            <button type="button" id="calendar-btn" class="projects-calendar-btn" aria-haspopup="dialog" aria-controls="projects-calendar-dialog" title="Calendrier des projets" aria-label="Calendrier des projets" data-i18n-title="projects.calendarButton" data-i18n-aria-label="projects.calendarButton">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><path d="M8 2.5v4M16 2.5v4M3 10h18"></path></svg>
+              <span id="calendar-count" class="projects-calendar-count" hidden>0</span>
+            </button>
             <select id="projects-sort" class="projects-sort" aria-label="Trier les projets" data-i18n-aria-label="projects.sortLabel">
               <option value="default" data-i18n="projects.sortDefault">Chronologique</option>
               <option value="recent" data-i18n="projects.sortRecent">Plus récents</option>
               <option value="alpha" data-i18n="projects.sortAlpha">A → Z</option>
+              <option value="oc" data-i18n="projects.sortOc">OpenClassrooms</option>
+              <option value="studi" data-i18n="projects.sortStudi">Studi</option>
             </select>
             <div class="projects-view-toggle" role="group" aria-label="Affichage des projets" data-i18n-aria-label="projects.viewLabel">
               <button type="button" class="projects-view-btn is-active" data-view="grid" aria-pressed="true" title="Vue en cartes" aria-label="Vue en cartes" data-i18n-title="projects.viewGrid" data-i18n-aria-label="projects.viewGrid">
@@ -330,6 +336,28 @@
             <button type="button" id="dialog-apply-btn" class="projects-filter-apply">
               <span data-i18n="projects.filterShow">Voir les résultats</span>
               <span>(<span id="filter-result-count">0</span>)</span>
+            </button>
+          </div>
+        </dialog>
+
+        <div id="projects-hover-preview" class="projects-hover-preview" aria-hidden="true"><img alt="" /></div>
+
+        <dialog id="projects-calendar-dialog" class="projects-filter-dialog projects-calendar-dialog" aria-labelledby="projects-calendar-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-calendar-title" data-i18n="projects.calendarTitle">Calendrier des projets</h2>
+            <button type="button" id="calendar-close-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <p class="projects-calendar-hint" data-i18n="projects.calendarHint">Choisissez un ou plusieurs mois pour voir les projets réalisés à ces dates. Cliquez sur une année pour la sélectionner en entier.</p>
+          <div id="projects-calendar-years" class="projects-calendar-years"></div>
+          <div class="projects-filter-dialog-footer">
+            <button type="button" id="calendar-reset-btn" class="projects-filter-reset" data-i18n="projects.calendarClear" disabled>Effacer</button>
+            <button type="button" id="calendar-apply-btn" class="projects-filter-apply">
+              <span data-i18n="projects.filterShow">Voir les résultats</span>
+              <span>(<span id="calendar-result-count">0</span>)</span>
             </button>
           </div>
         </dialog>
@@ -1158,6 +1186,35 @@
 
         const active = new Set();
 
+        // Calendrier : chaque mois est un filtre (?mois=2026-07), combinable avec les étiquettes.
+        const activeMonths = new Set();
+        const cardMonth = (card) => {
+          const when = card.querySelector(".project-card-when");
+          return when ? when.getAttribute("datetime") || "" : "";
+        };
+        const monthsData = new Map();
+        cards.forEach((card) => {
+          const key = cardMonth(card);
+          if (!key) return;
+          if (!monthsData.has(key)) monthsData.set(key, []);
+          monthsData.get(key).push(card);
+        });
+        const uiLang = () => {
+          let stored = "";
+          try {
+            stored = localStorage.getItem("language") || "";
+          } catch (e) {
+            stored = "";
+          }
+          return (document.documentElement.lang || stored || "fr").slice(0, 2);
+        };
+        const monthLabel = (key, month, withYear) => {
+          const [year, mo] = key.split("-").map(Number);
+          const options = withYear ? { month, year: "numeric" } : { month };
+          const text = new Intl.DateTimeFormat(uiLang(), options).format(new Date(year, mo - 1, 1));
+          return text.charAt(0).toUpperCase() + text.slice(1);
+        };
+
         // Les filtres actifs sont gardés dans l'adresse (?filtre=ia,react) avec des
         // identifiants indépendants de la langue, pour partager un lien direct.
         const slugAliases = { "Intelligence Artificielle": "ia" };
@@ -1199,17 +1256,29 @@
             const value = slugToValue.get(slug.trim().toLowerCase());
             if (value) active.add(value);
           });
+        (params.get("mois") || params.get("months") || "")
+          .split(",")
+          .forEach((key) => {
+            if (monthsData.has(key.trim())) activeMonths.add(key.trim());
+          });
         const cleanRole = (raw) => cleanName(raw).slice(0, 50);
         const recipient = cleanName(params.get("pour") || params.get("for"));
         const role = cleanRole(params.get("poste") || params.get("role"));
-        const arrivedWithSelection = active.size > 0 || recipient !== "" || role !== "";
+        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || recipient !== "" || role !== "";
 
         const syncAddress = () => {
           const keep = new URLSearchParams(window.location.search);
           keep.delete("filtre");
           keep.delete("filter");
+          keep.delete("mois");
+          keep.delete("months");
           const slugs = Array.from(active).map(toSlug);
-          const query = [slugs.length ? "filtre=" + slugs.join(",") : "", keep.toString()]
+          const months = Array.from(activeMonths).sort();
+          const query = [
+            slugs.length ? "filtre=" + slugs.join(",") : "",
+            months.length ? "mois=" + months.join(",") : "",
+            keep.toString(),
+          ]
             .filter(Boolean)
             .join("&");
           window.history.replaceState(
@@ -1276,7 +1345,26 @@
             });
             pillsEl.appendChild(pill);
           });
-          pillsEl.hidden = active.size === 0;
+          Array.from(activeMonths)
+            .sort()
+            .forEach((key) => {
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "project-filter-pill";
+              pill.setAttribute("aria-pressed", "true");
+              const label = document.createElement("span");
+              label.textContent = monthLabel(key, "short", true);
+              const close = document.createElement("span");
+              close.setAttribute("aria-hidden", "true");
+              close.textContent = "×";
+              pill.append(label, close);
+              pill.addEventListener("click", () => {
+                activeMonths.delete(key);
+                update();
+              });
+              pillsEl.appendChild(pill);
+            });
+          pillsEl.hidden = active.size + activeMonths.size === 0;
         };
 
         function update() {
@@ -1287,8 +1375,11 @@
           });
 
           const visible = cards.filter(
-            (card) => active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))
+            (card) =>
+              (active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))) &&
+              (activeMonths.size === 0 || activeMonths.has(cardMonth(card)))
           );
+          const selected = active.size + activeMonths.size;
           cards.forEach((card) => {
             card.style.display = visible.includes(card) ? "" : "none";
           });
@@ -1300,12 +1391,13 @@
           resultCount.textContent = visible.length;
           document.getElementById("shared-count-n").textContent = visible.length;
           document.getElementById("shared-count-total").textContent = cards.length;
-          document.querySelector(".projects-shared-count").hidden = active.size === 0;
+          document.querySelector(".projects-shared-count").hidden = selected === 0;
           renderSharedNote();
-          resetBtns[0].hidden = active.size === 0;
-          resetBtns[1].disabled = active.size === 0;
-          document.getElementById("shared-all-btn").hidden = active.size === 0;
+          resetBtns[0].hidden = selected === 0;
+          resetBtns[1].disabled = selected === 0;
+          document.getElementById("shared-all-btn").hidden = selected === 0;
           renderPills();
+          syncCalendar();
           syncAddress();
         }
 
@@ -1344,18 +1436,29 @@
         const SORT_KEY = "projectsSort";
         const initialOrder = new Map(cards.map((card, index) => [card, index]));
         const cardTitle = (card) => ((card.querySelector("h3") || {}).textContent || "").trim();
+        const originOf = (card) => {
+          const badge = card.querySelector(".project-card-origin");
+          const key = badge ? badge.getAttribute("data-i18n") || "" : "";
+          if (key.indexOf("trainingStudi") !== -1) return "studi";
+          return key.indexOf("trainingOc") !== -1 ? "oc" : "other";
+        };
         function applySort(mode) {
           const collator = new Intl.Collator(document.documentElement.lang || "fr", { sensitivity: "base" });
           const sorted = cards.slice().sort((a, b) => {
             if (mode === "recent") return initialOrder.get(b) - initialOrder.get(a);
             if (mode === "alpha") return collator.compare(cardTitle(a), cardTitle(b));
+            if (mode === "oc" || mode === "studi") {
+              const rankA = originOf(a) === mode ? 0 : 1;
+              const rankB = originOf(b) === mode ? 0 : 1;
+              if (rankA !== rankB) return rankA - rankB;
+            }
             return initialOrder.get(a) - initialOrder.get(b);
           });
           sorted.forEach((card) => projectsGrid.appendChild(card));
           revealCards(cards.filter((card) => card.style.display !== "none"));
         }
         function setSort(mode, save) {
-          const next = ["recent", "alpha"].includes(mode) ? mode : "default";
+          const next = ["recent", "alpha", "oc", "studi"].includes(mode) ? mode : "default";
           sortSelect.value = next;
           if (save) {
             try {
@@ -1390,7 +1493,7 @@
         };
         const noteEl = document.getElementById("shared-note");
         function renderSharedNote() {
-          const only = active.size === 1 ? Array.from(active)[0] : "";
+          const only = active.size === 1 && activeMonths.size === 0 ? Array.from(active)[0] : "";
           const key = noteKeys[only];
           noteEl.hidden = !key;
           noteEl.querySelectorAll("[data-note]").forEach((span) => {
@@ -1449,6 +1552,7 @@
 
         const resetAll = () => {
           active.clear();
+          activeMonths.clear();
           update();
         };
         resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
@@ -1471,6 +1575,7 @@
           });
           document.getElementById("shared-all-btn").addEventListener("click", () => {
             active.clear();
+            activeMonths.clear();
             update();
           });
         }
@@ -1515,11 +1620,12 @@
           const name = cleanName(shareInput.value);
           const query = [];
           let path = "/pages/projects.html";
-          if (values.length === 1 && shortLinks[values[0]]) {
+          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0) {
             path = "/" + shortLinks[values[0]];
           } else if (values.length) {
             query.push("filtre=" + values.map(toSlug).join(","));
           }
+          if (activeMonths.size) query.push("mois=" + Array.from(activeMonths).sort().join(","));
           const jobTitle = cleanRole(shareRole.value);
           if (jobTitle) query.push("poste=" + encodeURIComponent(jobTitle));
           if (name) {
@@ -1608,6 +1714,126 @@
           if (event.target === shareDialog) closeShare();
         });
         shareDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
+        // Calendrier des projets : une ligne par année, un bouton par mois. Les mois sans projet
+        // sont grisés ; la grille se construit toute seule à partir des dates des cartes.
+        const calendarDialog = document.getElementById("projects-calendar-dialog");
+        const calendarBtn = document.getElementById("calendar-btn");
+        const calendarYears = document.getElementById("projects-calendar-years");
+        const calendarCount = document.getElementById("calendar-count");
+        const calendarReset = document.getElementById("calendar-reset-btn");
+        const calendarResultCount = document.getElementById("calendar-result-count");
+        const yearTitle = (year) =>
+          (uiLang() === "en" ? "Select all of " : "Sélectionner toute l’année ") + year;
+
+        function renderCalendar() {
+          calendarYears.replaceChildren();
+          const keys = Array.from(monthsData.keys()).sort();
+          if (!keys.length) return;
+          const first = Number(keys[0].slice(0, 4));
+          const last = Number(keys[keys.length - 1].slice(0, 4));
+          for (let year = first; year <= last; year += 1) {
+            const row = document.createElement("div");
+            row.className = "projects-calendar-year";
+            const yearBtn = document.createElement("button");
+            yearBtn.type = "button";
+            yearBtn.className = "projects-calendar-year-label";
+            yearBtn.textContent = String(year);
+            yearBtn.title = yearTitle(year);
+            const yearKeys = keys.filter((key) => key.slice(0, 4) === String(year));
+            yearBtn.disabled = yearKeys.length === 0;
+            yearBtn.addEventListener("click", () => {
+              const all = yearKeys.every((key) => activeMonths.has(key));
+              yearKeys.forEach((key) => (all ? activeMonths.delete(key) : activeMonths.add(key)));
+              update();
+            });
+            row.appendChild(yearBtn);
+            for (let month = 1; month <= 12; month += 1) {
+              const key = year + "-" + String(month).padStart(2, "0");
+              const list = monthsData.get(key) || [];
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "projects-calendar-month";
+              btn.dataset.month = key;
+              btn.disabled = list.length === 0;
+              const name = document.createElement("span");
+              name.className = "projects-calendar-month-name";
+              name.textContent = monthLabel(key, "short");
+              btn.appendChild(name);
+              if (list.length) {
+                const count = document.createElement("span");
+                count.className = "projects-calendar-month-count";
+                count.textContent = String(list.length);
+                btn.appendChild(count);
+                btn.title = monthLabel(key, "long", true) + " : " + list.map(cardTitle).join(", ");
+                btn.addEventListener("click", () => {
+                  if (activeMonths.has(key)) activeMonths.delete(key);
+                  else activeMonths.add(key);
+                  update();
+                });
+              }
+              row.appendChild(btn);
+            }
+            calendarYears.appendChild(row);
+          }
+        }
+
+        function syncCalendar() {
+          calendarYears.querySelectorAll(".projects-calendar-month").forEach((btn) => {
+            const on = activeMonths.has(btn.dataset.month);
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          calendarCount.textContent = activeMonths.size;
+          calendarCount.hidden = activeMonths.size === 0;
+          calendarReset.disabled = activeMonths.size === 0;
+          calendarResultCount.textContent = cards.filter((card) => card.style.display !== "none").length;
+        }
+
+        renderCalendar();
+        document.addEventListener("translationCompleted", () => {
+          renderCalendar();
+          renderPills();
+          syncCalendar();
+        });
+        calendarBtn.addEventListener("click", () => {
+          root.classList.add("has-filter-dialog");
+          calendarDialog.showModal();
+        });
+        const closeCalendar = () => {
+          calendarDialog.close();
+          root.classList.remove("has-filter-dialog");
+        };
+        document.getElementById("calendar-close-btn").addEventListener("click", closeCalendar);
+        document.getElementById("calendar-apply-btn").addEventListener("click", closeCalendar);
+        calendarReset.addEventListener("click", () => {
+          activeMonths.clear();
+          update();
+        });
+        calendarDialog.addEventListener("click", (event) => {
+          if (event.target === calendarDialog) closeCalendar();
+        });
+        calendarDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
+        // Aperçu agrandi : en vue Liste, survoler une vignette affiche la capture quasi pleine largeur.
+        const hoverPreview = document.getElementById("projects-hover-preview");
+        const hoverPreviewImg = hoverPreview.querySelector("img");
+        const canHover = window.matchMedia("(hover: hover)");
+        const hidePreview = () => hoverPreview.classList.remove("is-visible");
+        projectsGrid.addEventListener("mouseover", (event) => {
+          if (!canHover.matches || !projectsGrid.classList.contains("is-list")) return;
+          const thumb = event.target.closest(".parallax-container");
+          const img = thumb && thumb.querySelector("img");
+          if (!img) return;
+          hoverPreviewImg.src = img.currentSrc || img.src;
+          hoverPreview.classList.add("is-visible");
+        });
+        projectsGrid.addEventListener("mouseout", (event) => {
+          const thumb = event.target.closest(".parallax-container");
+          if (thumb && !thumb.contains(event.relatedTarget)) hidePreview();
+        });
+        window.addEventListener("scroll", hidePreview, { passive: true });
+        viewButtons.forEach((btn) => btn.addEventListener("click", hidePreview));
 
         update();
       });
