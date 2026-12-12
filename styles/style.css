@@ -22143,13 +22143,17 @@ main > :last-child > :last-child {
   }
 }
 
-/* Page À propos : paragraphe d'introduction et boutons plus compacts */
-.page-about .about-text-box > :is(p):nth-of-type(-n + 3) {
+/* Page À propos : textes courants et boutons plus compacts */
+.page-about .about-text-box > :is(p),
+.page-about .process-body > :is(p):not(.process-meta),
+.page-about .timeline-content > :is(p) {
   font-size: 1.1rem;
 }
 
 @media (width <= 576px) {
-  .page-about .about-text-box > :is(p):nth-of-type(-n + 3) {
+  .page-about .about-text-box > :is(p),
+  .page-about .process-body > :is(p):not(.process-meta),
+  .page-about .timeline-content > :is(p) {
     font-size: 1rem;
   }
 }
