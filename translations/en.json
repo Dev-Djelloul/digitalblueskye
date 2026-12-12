@@ -1075,7 +1075,9 @@
       "soundTitle": "Mood",
       "created": "Created on December 11, 2026",
       "lyricsTitle": "Lyrics",
-      "lyricsToggle": "Show the lyrics"
+      "lyricsToggle": "Show the lyrics",
+      "lyricsFrNote": "",
+      "lyricsOriginal": "Original lyrics"
     },
     "tags": {
       "voyage": "Travel",

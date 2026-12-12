@@ -1072,7 +1072,9 @@
       "soundTitle": "Ambiance",
       "created": "Créé le 11 décembre 2026",
       "lyricsTitle": "Paroles",
-      "lyricsToggle": "Afficher les paroles (en anglais)"
+      "lyricsToggle": "Afficher les paroles",
+      "lyricsFrNote": "Traduction libre en français",
+      "lyricsOriginal": "Version originale (anglais)"
     },
     "tags": {
       "voyage": "Voyage",

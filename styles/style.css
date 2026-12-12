@@ -22437,3 +22437,34 @@ main > :last-child > :last-child {
   background-position: center;
   background-size: cover;
 }
+
+[data-theme="dark"] .music-playlist-title {
+  color: #8fd3ff;
+}
+
+.music-lyrics-note {
+  font-style: italic;
+  margin: 0 0 0.5rem;
+  opacity: 0.8;
+}
+
+.music-lyrics-original {
+  margin-top: 2rem;
+}
+
+.music-lyrics-original-title {
+  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+}
+
+html[lang="en"] .music-lyrics-fr {
+  display: none;
+}
+
+html[lang="en"] .music-lyrics-original {
+  margin-top: 0;
+}
+
+html[lang="en"] .music-lyrics-original-title {
+  display: none;
+}
