@@ -279,7 +279,7 @@
       </svg>
     </button>
     <script>
-      AOS.init({ duration: 1000, once: true });
+      window.AOS && AOS.init({ duration: 1000, once: true });
       document.addEventListener("DOMContentLoaded", function () {
         var scrollToTopBtn = document.getElementById("scroll-to-top");
         window.onscroll = function () {
