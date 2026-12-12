@@ -22722,7 +22722,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   font-size: 1.05rem;
   margin: 0.4rem 0 0;
   min-height: 1.6em;
+  position: relative;
   text-align: center;
+  z-index: 1;
 }
 
 .lyric-line[data-kind="verse"],
@@ -22924,7 +22926,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   width: 52px;
 }
 
-.music-lyrics-stage {
+.music-lyrics-stage,
+.music-playlist-stage {
   position: relative;
 }
 
@@ -22951,19 +22954,23 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   z-index: 1;
 }
 
-.music-lyrics-stage[data-kind="verse"] {
+.music-lyrics-stage[data-kind="verse"],
+.music-playlist-stage[data-kind="verse"] {
   --lyric-a: #5d5dff;
 }
 
-.music-lyrics-stage[data-kind="chorus"] {
+.music-lyrics-stage[data-kind="chorus"],
+.music-playlist-stage[data-kind="chorus"] {
   --lyric-a: #c822ff;
 }
 
-.music-lyrics-stage[data-kind="bridge"] {
+.music-lyrics-stage[data-kind="bridge"],
+.music-playlist-stage[data-kind="bridge"] {
   --lyric-a: #00acc1;
 }
 
-.music-lyrics-stage[data-kind="outro"] {
+.music-lyrics-stage[data-kind="outro"],
+.music-playlist-stage[data-kind="outro"] {
   --lyric-a: #fb8c00;
 }
 
@@ -22971,4 +22978,15 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   .music-lyrics-clock {
     transition: none;
   }
+}
+
+.music-playlist-stage {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 5.5rem;
+}
+
+.music-playlist-stage .music-lyrics-clock {
+  font-size: clamp(3.5rem, 18vw, 6rem);
 }

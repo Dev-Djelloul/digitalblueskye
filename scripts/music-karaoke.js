@@ -122,12 +122,21 @@
   function bindPlaylistLine(data) {
     const audio = document.getElementById("musicPlaylistAudio");
     const line = document.getElementById("musicPlaylistLine");
+    const stage = document.getElementById("musicPlaylistStage");
+    const clock = document.getElementById("musicPlaylistClock");
     if (!audio || !line) return;
     const lines = data.lines;
+    let shownSecond = -1;
     function update(time) {
       if (!audio.src.endsWith("minster-bells.m4a")) return;
+      const second = Math.floor(time);
+      if (second !== shownSecond) {
+        shownSecond = second;
+        clock.textContent = `${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`;
+      }
       const index = activeIndex(lines, time);
       const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      stage.dataset.kind = index >= 0 ? lines[index].kind : "";
       if (index < 0) {
         line.textContent = "";
         return;
