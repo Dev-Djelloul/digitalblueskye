@@ -72,9 +72,26 @@
       views.push(spans);
     });
 
+    const body = details.querySelector(".music-lyrics-body");
+    const stage = document.createElement("div");
+    stage.className = "music-lyrics-stage";
+    const clock = document.createElement("div");
+    clock.className = "music-lyrics-clock";
+    clock.setAttribute("aria-hidden", "true");
+    clock.textContent = "0:00";
+    body.parentNode.insertBefore(stage, body);
+    stage.append(clock, body);
+    let shownSecond = -1;
+
     let current = -2;
     function update(time) {
       const index = activeIndex(lines, time);
+      const second = Math.floor(time);
+      if (second !== shownSecond) {
+        shownSecond = second;
+        clock.textContent = `${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`;
+      }
+      stage.dataset.kind = index >= 0 ? lines[index].kind : "";
       views.forEach((spans) => {
         if (index !== current) {
           spans.forEach((span, i) => {
@@ -89,7 +106,6 @@
       });
       if (index !== current) {
         current = index;
-        const body = details.querySelector(".music-lyrics-body");
         const visible = views.map((spans) => spans[index]).find((span) => span && span.offsetParent);
         if (details.open && visible && body && !audio.paused) {
           body.scrollTo({

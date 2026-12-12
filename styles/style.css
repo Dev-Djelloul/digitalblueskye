@@ -22923,3 +22923,52 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   right: 8px;
   width: 52px;
 }
+
+.music-lyrics-stage {
+  position: relative;
+}
+
+.music-lyrics-clock {
+  align-items: center;
+  color: var(--lyric-a, #5d5dff);
+  display: flex;
+  font-size: clamp(4.5rem, 22vw, 11rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  inset: 0;
+  justify-content: center;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0.16;
+  pointer-events: none;
+  position: absolute;
+  transition: color 0.6s ease;
+  user-select: none;
+  z-index: 0;
+}
+
+.music-lyrics-stage .music-lyrics-body {
+  z-index: 1;
+}
+
+.music-lyrics-stage[data-kind="verse"] {
+  --lyric-a: #5d5dff;
+}
+
+.music-lyrics-stage[data-kind="chorus"] {
+  --lyric-a: #c822ff;
+}
+
+.music-lyrics-stage[data-kind="bridge"] {
+  --lyric-a: #00acc1;
+}
+
+.music-lyrics-stage[data-kind="outro"] {
+  --lyric-a: #fb8c00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-lyrics-clock {
+    transition: none;
+  }
+}
