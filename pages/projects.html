@@ -1801,20 +1801,40 @@
         const yearTitle = (year) =>
           (uiLang() === "en" ? "Select all of " : "Sélectionner toute l’année ") + year;
 
-        // Infobulle du calendrier : au survol (ou au focus clavier) d'un mois, les vignettes des projets
-        // de ce mois. Un popover reste visible malgré le overflow de la fenêtre.
+        // Infobulle du calendrier : au survol (ou au focus clavier) d'un mois, les vignettes cliquables
+        // des projets de ce mois. Un popover reste visible malgré le overflow de la fenêtre. Elle est
+        // insérée juste après le mois dans le DOM pour que Tab passe du mois à ses projets, et se
+        // ferme avec un court délai pour laisser la souris la rejoindre.
         const calendarTip = document.createElement("div");
         calendarTip.id = "projects-calendar-tip";
         calendarTip.className = "projects-calendar-tip";
         calendarTip.setAttribute("popover", "manual");
-        calendarTip.setAttribute("role", "tooltip");
+        calendarTip.setAttribute("role", "group");
         calendarDialog.appendChild(calendarTip);
         const canTip = typeof calendarTip.showPopover === "function";
+        let tipTimer = 0;
+        const cancelHide = () => clearTimeout(tipTimer);
         const hideTip = () => {
+          clearTimeout(tipTimer);
           if (canTip && calendarTip.matches(":popover-open")) calendarTip.hidePopover();
         };
+        const scheduleHide = () => {
+          clearTimeout(tipTimer);
+          tipTimer = setTimeout(hideTip, 160);
+        };
+        calendarTip.addEventListener("mouseenter", cancelHide);
+        calendarTip.addEventListener("mouseleave", scheduleHide);
+        calendarTip.addEventListener("focusout", (event) => {
+          if (!calendarTip.contains(event.relatedTarget)) scheduleHide();
+        });
         function showTip(btn, key, list) {
           if (!calendarDialog.open) return;
+          cancelHide();
+          if (calendarTip.previousElementSibling !== btn) {
+            if (calendarTip.matches(":popover-open")) calendarTip.hidePopover();
+            btn.after(calendarTip);
+          }
+          calendarTip.setAttribute("aria-label", monthLabel(key, "long", true));
           const head = document.createElement("p");
           head.className = "projects-calendar-tip-title";
           head.textContent = monthLabel(key, "long", true);
@@ -1834,7 +1854,11 @@
             const name = document.createElement("span");
             name.className = "projects-calendar-tip-name";
             name.textContent = cardTitle(card);
-            item.append(img, name);
+            const link = document.createElement("a");
+            link.className = "projects-calendar-tip-link";
+            link.href = card.getAttribute("href") || "#";
+            link.append(img, name);
+            item.appendChild(link);
             items.appendChild(item);
           });
           calendarTip.replaceChildren(head, items);
@@ -1851,6 +1875,10 @@
         }
 
         function renderCalendar() {
+          if (calendarYears.contains(calendarTip)) {
+            hideTip();
+            calendarDialog.appendChild(calendarTip);
+          }
           calendarYears.replaceChildren();
           const keys = Array.from(monthsData.keys()).sort();
           if (!keys.length) return;
@@ -1893,11 +1921,13 @@
                 if (canTip) {
                   btn.setAttribute("aria-label", label);
                   btn.addEventListener("mouseenter", () => showTip(btn, key, list));
-                  btn.addEventListener("mouseleave", hideTip);
+                  btn.addEventListener("mouseleave", scheduleHide);
                   btn.addEventListener("focus", () => {
                     if (btn.matches(":focus-visible")) showTip(btn, key, list);
                   });
-                  btn.addEventListener("blur", hideTip);
+                  btn.addEventListener("blur", (event) => {
+                    if (!calendarTip.contains(event.relatedTarget)) scheduleHide();
+                  });
                 } else {
                   btn.title = label;
                 }

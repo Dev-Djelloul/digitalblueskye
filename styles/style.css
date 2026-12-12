@@ -22195,7 +22195,6 @@ main > :last-child > :last-child {
   max-width: min(92vw, 400px);
   overflow: visible;
   padding: 12px;
-  pointer-events: none;
   width: max-content;
 }
 
@@ -22251,4 +22250,29 @@ main > :last-child > :last-child {
 
 [data-theme="light"] .projects-calendar-tip-thumb {
   background: rgb(93 93 255 / 8%);
+}
+
+.projects-calendar-tip-link {
+  color: inherit;
+  display: grid;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.projects-calendar-tip-link:hover .projects-calendar-tip-thumb,
+.projects-calendar-tip-link:focus-visible .projects-calendar-tip-thumb {
+  border-color: #c822ff;
+  box-shadow: 0 6px 16px rgb(200 34 255 / 35%);
+  transform: translateY(-2px);
+}
+
+.projects-calendar-tip-link:hover .projects-calendar-tip-name,
+.projects-calendar-tip-link:focus-visible .projects-calendar-tip-name {
+  text-decoration: underline;
+}
+
+.projects-calendar-tip-link:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid #6db8ff;
+  outline-offset: 3px;
 }
