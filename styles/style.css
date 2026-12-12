@@ -9127,7 +9127,9 @@ html.has-filter-dialog {
 } /* Technologies centrées */
 
 .project-detail .project-links {
+  align-items: center;
   flex-direction: column;
+  gap: 10px;
   justify-content: center;
   margin: 25px 0;
 } /* Liens centrés */
@@ -16242,13 +16244,15 @@ header .social-media a {
   border-radius: 999px;
   box-shadow: 0 4px 10px rgb(0 0 0 / 20%);
   color: white;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   isolation: isolate;
+  max-width: 260px;
   min-width: 150px;
   overflow: hidden;
-  padding: 8px 25px;
+  padding: 6px 20px;
   position: relative;
   -webkit-text-fill-color: initial;
+  width: 100%;
   z-index: 0;
 }
 
@@ -19638,7 +19642,7 @@ header .social-media a:hover {
   display: inline-block;
   font-family: inherit; /* Transition, reset bordure, curseur, alignement */
   font-weight: bold;
-  padding: 8px 16px;
+  padding: 6px 20px;
   text-align: center;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -20114,8 +20118,7 @@ body.body-menu-open #footer {
   .contact-form button,
   .contact-email,
   .contact-email a,
-  .project-links a,
-  .project-detail .project-links a {
+  .project-links a {
     font-size: 1rem;
   }
 
