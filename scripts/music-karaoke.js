@@ -2,6 +2,21 @@
   const DATA_URL = "/assets/audio/minster-bells.lyrics.json";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const LINE_MAX = 6;
+  const MODE_KEY = "musicClockMode";
+  const readMode = () => {
+    try {
+      return window.localStorage.getItem(MODE_KEY) === "remaining" ? "remaining" : "elapsed";
+    } catch {
+      return "elapsed";
+    }
+  };
+
+  function clockText(audio, data, time, mode) {
+    const mm = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    if (mode !== "remaining") return mm(time);
+    const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : data.duration;
+    return `-${mm(Math.max(0, Math.ceil(total - time)))}`;
+  }
 
   function lineProgress(lines, index, time) {
     const start = lines[index].t;
@@ -82,6 +97,53 @@
     body.parentNode.insertBefore(stage, body);
     stage.append(clock, body);
     let shownSecond = -1;
+    let mode = readMode();
+
+    const overlay = details.querySelector(".music-lyrics-overlay");
+    if (overlay) stage.appendChild(overlay);
+    const tools = details.querySelector(".music-lyrics-tools");
+    const fullscreenButton = details.querySelector("[data-lyrics-fullscreen]");
+    const modeButton = details.querySelector("[data-lyrics-clock-mode]");
+    const lang = () => (document.documentElement.lang === "en" ? "en" : "fr");
+    const modeLabels = {
+      fr: { elapsed: "Temps restant", remaining: "Temps écoulé" },
+      en: { elapsed: "Remaining time", remaining: "Elapsed time" },
+    };
+    const paintMode = () => {
+      if (!modeButton) return;
+      modeButton.textContent = modeLabels[lang()][mode];
+      modeButton.setAttribute("aria-pressed", String(mode === "remaining"));
+      modeButton.classList.toggle("is-active", mode === "remaining");
+      modeButton.removeAttribute("data-i18n");
+    };
+    if (modeButton) {
+      paintMode();
+      new MutationObserver(paintMode).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+      modeButton.addEventListener("click", () => {
+        mode = mode === "remaining" ? "elapsed" : "remaining";
+        try {
+          window.localStorage.setItem(MODE_KEY, mode);
+        } catch {
+          /* stockage indisponible */
+        }
+        paintMode();
+        shownSecond = -1;
+        update(audio.currentTime);
+      });
+    }
+    const canFullscreen = Boolean(stage.requestFullscreen);
+    if (fullscreenButton && !canFullscreen) fullscreenButton.hidden = true;
+    if (tools && tools.querySelectorAll("button:not([hidden])").length === 0) tools.hidden = true;
+    if (fullscreenButton && canFullscreen) {
+      fullscreenButton.addEventListener("click", () => stage.requestFullscreen().catch(() => {}));
+    }
+    if (overlay) {
+      overlay.querySelector("[data-lyrics-exit]")?.addEventListener("click", () => document.exitFullscreen());
+      overlay.querySelector("[data-lyrics-playpause]")?.addEventListener("click", () => {
+        if (audio.paused) audio.play();
+        else audio.pause();
+      });
+    }
 
     let current = -2;
     function update(time) {
@@ -89,7 +151,7 @@
       const second = Math.floor(time);
       if (second !== shownSecond) {
         shownSecond = second;
-        clock.textContent = `${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`;
+        clock.textContent = clockText(audio, data, time, mode);
       }
       stage.dataset.kind = index >= 0 ? lines[index].kind : "";
       views.forEach((spans) => {
@@ -132,7 +194,7 @@
       const second = Math.floor(time);
       if (second !== shownSecond) {
         shownSecond = second;
-        clock.textContent = `${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`;
+        clock.textContent = clockText(audio, data, time, readMode());
       }
       const index = activeIndex(lines, time);
       const lang = document.documentElement.lang === "en" ? "en" : "fr";

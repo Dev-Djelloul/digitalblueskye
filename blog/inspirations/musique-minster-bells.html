@@ -196,9 +196,17 @@
         </div>
         <div class="detail-section">
           <h2 data-i18n="inspirationPages.music.lyricsTitle">Paroles</h2>
-          <p class="music-lyrics-live" data-i18n="inspirationPages.music.lyricsLive">🎤 Karaoké en direct : les paroles se colorent pendant la lecture. Touche une ligne pour aller à ce passage.</p>
+          <p class="music-lyrics-live" data-i18n="inspirationPages.music.lyricsLive">Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.</p>
           <details class="music-lyrics">
             <summary data-i18n="inspirationPages.music.lyricsToggle">Afficher les paroles (en anglais)</summary>
+            <div class="music-lyrics-tools">
+              <button class="music-lyrics-tab" type="button" data-lyrics-fullscreen data-i18n="inspirationPages.music.lyricsFullscreen">Plein écran</button>
+              <button class="music-lyrics-tab" type="button" data-lyrics-clock-mode aria-pressed="false">Temps restant</button>
+            </div>
+            <div class="music-lyrics-overlay">
+              <button class="music-lyrics-tab" type="button" data-lyrics-playpause data-i18n="inspirationPages.music.lyricsPlayPause">Lecture / pause</button>
+              <button class="music-lyrics-tab" type="button" data-lyrics-exit data-i18n="inspirationPages.music.lyricsExit">Quitter</button>
+            </div>
             <div class="music-lyrics-body" data-view="fr">
             <div class="music-lyrics-switch" role="group" aria-label="Paroles">
               <button class="music-lyrics-tab is-active" type="button" data-lyrics-view="fr" aria-pressed="true" data-i18n="inspirationPages.music.lyricsViewFr">Français</button>
