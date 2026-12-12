@@ -16231,8 +16231,9 @@ header .social-media a {
 
 .project-detail .project-tech span {
   align-items: center;
-  background: transparent;
-  color: #5d5dff;
+  background: linear-gradient(135deg, rgb(93 93 255 / 28%), rgb(200 34 255 / 24%));
+  border-color: rgb(120 120 255 / 55%);
+  color: #b9b9ff;
   display: inline-flex;
   -webkit-text-fill-color: initial;
 }
@@ -16261,10 +16262,10 @@ header .social-media a {
 }
 
 [data-theme="light"] .project-tech span {
-  background: rgb(93 93 255 / 20%);
-  border-color: rgb(93 93 255 / 30%);
+  background: linear-gradient(135deg, rgb(93 93 255 / 18%), rgb(200 34 255 / 16%));
+  border-color: rgb(93 93 255 / 45%);
   box-shadow: 0 2px 5px rgb(93 93 255 / 10%);
-  color: var(--accent-color);
+  color: #3f3fd1;
 }
 
 [data-theme="light"] .project-content p {
