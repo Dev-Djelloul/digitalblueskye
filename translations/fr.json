@@ -909,6 +909,7 @@
     "filterTemple": "Temple",
     "filterCollage": "Collage",
     "filterVideos": "Vidéos",
+    "filterMusic": "Musique",
     "card1Title": "Façades rose et géométrie",
     "card1Text": "Une palette chaude et des motifs répétitifs qui inspirent des interfaces rythmiques.",
     "card2Title": "Rituels au lever du jour",
@@ -1059,15 +1060,34 @@
       "prev": "Précédent",
       "next": "Suivant"
     },
+    "music": {
+      "openFlow": "Écouter sur Flow Music",
+      "allCreations": "Toutes mes créations",
+      "playerTitle": "Écouter le morceau",
+      "play": "▶ Écouter",
+      "consent": "Le lecteur est fourni par Flow Music (Google) et ne se charge qu'au clic.",
+      "soundTitle": "Ambiance"
+    },
     "tags": {
       "voyage": "Voyage",
       "architecture": "Architecture",
       "nature": "Nature",
       "temple": "Temple",
       "collage": "Collage",
-      "videos": "Vidéos"
+      "videos": "Vidéos",
+      "musique": "Musique"
     },
     "entries": {
+      "musique-minster-bells-version-1": {
+        "title": "Minster Bells (version 1)",
+        "lead": "Indie folk britannique, ambiance de pub intime et nostalgique d’un après-midi d’automne. Morceau créé avec Google Flow Music.",
+        "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
+      },
+      "musique-minster-bells-version-2": {
+        "title": "Minster Bells (version 2)",
+        "lead": "Indie folk britannique, ambiance de pub intime et nostalgique d’un après-midi d’automne. Morceau créé avec Google Flow Music.",
+        "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
+      },
       "collage-des-cites-antiques-du-monde-entier": {
         "title": "Collage des cités antiques du monde entier",
         "lead": "Un collage de ruines et de pierre claire, où la matière prend le dessus sur la narration. La composition appelle au calme et à l’observation des textures.",

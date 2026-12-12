@@ -911,6 +911,7 @@
     "filterTemple": "Temple",
     "filterCollage": "Collage",
     "filterVideos": "Videos",
+    "filterMusic": "Music",
     "card1Title": "Pink facades and geometry",
     "card1Text": "A warm palette and repeating patterns that inspire rhythmic interfaces.",
     "card2Title": "Rituals at sunrise",
@@ -1062,15 +1063,34 @@
       "prev": "Previous",
       "next": "Next"
     },
+    "music": {
+      "openFlow": "Listen on Flow Music",
+      "allCreations": "All my creations",
+      "playerTitle": "Listen to the track",
+      "play": "▶ Play",
+      "consent": "The player is provided by Flow Music (Google) and only loads when you click.",
+      "soundTitle": "Mood"
+    },
     "tags": {
       "voyage": "Travel",
       "architecture": "Architecture",
       "nature": "Nature",
       "temple": "Temple",
       "collage": "Collage",
-      "videos": "Videos"
+      "videos": "Videos",
+      "musique": "Music"
     },
     "entries": {
+      "musique-minster-bells-version-1": {
+        "title": "Minster Bells (version 1)",
+        "lead": "British indie folk with an intimate, nostalgic pub atmosphere on an autumn afternoon. Created with Google Flow Music.",
+        "adventure": "British acoustic folk: fingerpicked guitar, warm upright bass, subtle fiddle, brushed snare and a raspy male voice, around 95 BPM."
+      },
+      "musique-minster-bells-version-2": {
+        "title": "Minster Bells (version 2)",
+        "lead": "British indie folk with an intimate, nostalgic pub atmosphere on an autumn afternoon. Created with Google Flow Music.",
+        "adventure": "British acoustic folk: fingerpicked guitar, warm upright bass, subtle fiddle, brushed snare and a raspy male voice, around 95 BPM."
+      },
       "collage-des-cites-antiques-du-monde-entier": {
         "title": "Collage of Ancient Cities Around the World",
         "lead": "A collage of ruins and pale stone where material takes precedence over narrative. The composition invites calm observation of texture.",

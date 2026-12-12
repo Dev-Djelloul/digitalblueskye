@@ -318,3 +318,9 @@ L’espace entre le contenu de chaque page et le pied de page est piloté par la
 Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
+
+### Carnets d'inspirations : musique
+
+* le filtre « Musique » des carnets (`blog/inspirations/carnets-inspirations.html`) affiche une carte par morceau créé avec Google Flow Music (`musique-minster-bells-version-1.html` et `-2.html`, pochettes dans `assets/images/music/`) ;
+* chaque page de morceau intègre le lecteur officiel de Flow Music, chargé uniquement au clic (`scripts/music-player.js`) pour ne pas déposer de contenu tiers avant l'accord du visiteur ;
+* pour ajouter un morceau : dupliquer une page `musique-*.html`, changer l'identifiant du lecteur (`data-music-embed`), ajouter la pochette, la carte, les entrées `inspirationPages.entries.<slug>` dans `translations/fr.json` et `en.json`, et l'URL dans `sitemap.xml`.

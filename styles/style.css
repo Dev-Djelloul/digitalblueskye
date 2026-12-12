@@ -22310,3 +22310,41 @@ main > :last-child > :last-child {
   border-color: #c822ff;
   box-shadow: inset 0 0 0 1px rgb(200 34 255 / 55%);
 }
+
+.music-player {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.music-player-load {
+  background: #0288d1;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 0.7rem 1.6rem;
+}
+
+.music-player-load:hover,
+.music-player-load:focus-visible {
+  background: #0277bd;
+}
+
+.music-player-note {
+  font-size: 0.85rem;
+  margin: 0;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.music-player-frame {
+  border: 0;
+  border-radius: 12px;
+  height: 200px;
+  max-width: 520px;
+  width: 100%;
+}
