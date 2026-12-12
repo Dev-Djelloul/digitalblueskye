@@ -1801,6 +1801,55 @@
         const yearTitle = (year) =>
           (uiLang() === "en" ? "Select all of " : "Sélectionner toute l’année ") + year;
 
+        // Infobulle du calendrier : au survol (ou au focus clavier) d'un mois, les vignettes des projets
+        // de ce mois. Un popover reste visible malgré le overflow de la fenêtre.
+        const calendarTip = document.createElement("div");
+        calendarTip.id = "projects-calendar-tip";
+        calendarTip.className = "projects-calendar-tip";
+        calendarTip.setAttribute("popover", "manual");
+        calendarTip.setAttribute("role", "tooltip");
+        calendarDialog.appendChild(calendarTip);
+        const canTip = typeof calendarTip.showPopover === "function";
+        const hideTip = () => {
+          if (canTip && calendarTip.matches(":popover-open")) calendarTip.hidePopover();
+        };
+        function showTip(btn, key, list) {
+          if (!calendarDialog.open) return;
+          const head = document.createElement("p");
+          head.className = "projects-calendar-tip-title";
+          head.textContent = monthLabel(key, "long", true);
+          const items = document.createElement("ul");
+          items.className = "projects-calendar-tip-list";
+          list.forEach((card) => {
+            const source = card.querySelector("img");
+            const item = document.createElement("li");
+            item.className = "projects-calendar-tip-item";
+            const img = document.createElement("img");
+            img.className = "projects-calendar-tip-thumb";
+            img.alt = "";
+            img.decoding = "async";
+            img.height = 64;
+            img.width = 104;
+            img.src = source ? source.currentSrc || source.getAttribute("src") || "" : "";
+            const name = document.createElement("span");
+            name.className = "projects-calendar-tip-name";
+            name.textContent = cardTitle(card);
+            item.append(img, name);
+            items.appendChild(item);
+          });
+          calendarTip.replaceChildren(head, items);
+          if (!calendarTip.matches(":popover-open")) calendarTip.showPopover();
+          const rect = btn.getBoundingClientRect();
+          const width = calendarTip.offsetWidth;
+          const height = calendarTip.offsetHeight;
+          const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 8);
+          let top = rect.top - height - 10;
+          if (top < 8) top = rect.bottom + 10;
+          top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+          calendarTip.style.left = left + "px";
+          calendarTip.style.top = top + "px";
+        }
+
         function renderCalendar() {
           calendarYears.replaceChildren();
           const keys = Array.from(monthsData.keys()).sort();
@@ -1840,7 +1889,18 @@
                 count.className = "projects-calendar-month-count";
                 count.textContent = String(list.length);
                 btn.appendChild(count);
-                btn.title = monthLabel(key, "long", true) + " : " + list.map(cardTitle).join(", ");
+                const label = monthLabel(key, "long", true) + " : " + list.map(cardTitle).join(", ");
+                if (canTip) {
+                  btn.setAttribute("aria-label", label);
+                  btn.addEventListener("mouseenter", () => showTip(btn, key, list));
+                  btn.addEventListener("mouseleave", hideTip);
+                  btn.addEventListener("focus", () => {
+                    if (btn.matches(":focus-visible")) showTip(btn, key, list);
+                  });
+                  btn.addEventListener("blur", hideTip);
+                } else {
+                  btn.title = label;
+                }
                 btn.addEventListener("click", () => {
                   if (activeMonths.has(key)) activeMonths.delete(key);
                   else activeMonths.add(key);
@@ -1871,11 +1931,14 @@
           renderPills();
           syncCalendar();
         });
+        calendarDialog.addEventListener("close", hideTip);
+        calendarDialog.addEventListener("cancel", hideTip);
         calendarBtn.addEventListener("click", () => {
           root.classList.add("has-filter-dialog");
           calendarDialog.showModal();
         });
         const closeCalendar = () => {
+          hideTip();
           calendarDialog.close();
           root.classList.remove("has-filter-dialog");
         };

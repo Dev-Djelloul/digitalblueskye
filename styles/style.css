@@ -22182,3 +22182,73 @@ main > :last-child > :last-child {
     max-width: 260px;
   }
 }
+
+/* Calendrier : infobulle avec les vignettes des projets du mois */
+.projects-calendar-tip {
+  background: linear-gradient(160deg, #1c1a45, #120f2b);
+  border: 1px solid rgb(147 130 255 / 55%);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 55%);
+  color: #fff;
+  inset: auto;
+  margin: 0;
+  max-width: min(92vw, 400px);
+  overflow: visible;
+  padding: 12px;
+  pointer-events: none;
+  width: max-content;
+}
+
+.projects-calendar-tip-title {
+  background: linear-gradient(45deg, #6db8ff, #c822ff);
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  margin: 0 0 8px;
+  -webkit-text-fill-color: transparent;
+}
+
+.projects-calendar-tip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.projects-calendar-tip-item {
+  display: grid;
+  gap: 4px;
+  width: 104px;
+}
+
+.projects-calendar-tip-thumb {
+  object-fit: contain;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(147 130 255 / 30%);
+  border-radius: 8px;
+  display: block;
+  height: 64px;
+  width: 104px;
+}
+
+.projects-calendar-tip-name {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+[data-theme="light"] .projects-calendar-tip {
+  background: #fff;
+  border-color: rgb(93 93 255 / 45%);
+  box-shadow: 0 18px 40px rgb(30 30 60 / 25%);
+  color: #1e1e3c;
+}
+
+[data-theme="light"] .projects-calendar-tip-thumb {
+  background: rgb(93 93 255 / 8%);
+}
