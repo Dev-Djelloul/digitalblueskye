@@ -199,7 +199,9 @@
       const lang = document.documentElement.lang === "en" ? "en" : "fr";
       stage.dataset.kind = index >= 0 ? lines[index].kind : "";
       if (index < 0) {
-        line.textContent = "";
+        line.textContent = lines.length ? "" : "Instrumental";
+        delete line.dataset.kind;
+        line.style.removeProperty("--p");
         return;
       }
       line.textContent = lines[index][lang];
@@ -226,6 +228,16 @@
     audio.addEventListener("musictrackchange", change);
     change();
     follow(audio, update);
+  }
+
+  function bindInstrumental() {
+    const stage = document.querySelector(".music-instrumental");
+    const audio = document.querySelector(".music-audio");
+    if (!stage || !audio) return;
+    const clock = stage.querySelector(".music-lyrics-clock");
+    follow(audio, (time) => {
+      clock.textContent = clockText(audio, { duration: 0 }, time, "elapsed");
+    });
   }
 
   function bindSync(ctx) {
@@ -286,6 +298,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const load = (url) => fetch(url).then((response) => response.json());
     bindPlaylistLine(load);
+    bindInstrumental();
     const url = document.querySelector(".music-audio")?.dataset.lyrics;
     if (!url) return;
     load(url)

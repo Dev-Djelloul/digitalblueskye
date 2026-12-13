@@ -1089,6 +1089,7 @@
       "next": "Next"
     },
     "music": {
+      "instrumental": "Instrumental",
       "videoTitle": "The music video",
       "playlistPrev": "Previous",
       "playlistNext": "Next",
@@ -1117,6 +1118,12 @@
       "musique": "Music"
     },
     "entries": {
+      "musique-misty-morning-york-minster": {
+        "title": "Misty Morning at York Minster (Remix)",
+        "lead": "An instrumental piece made with Google Flow Music: a misty morning at York Minster, historical, contemplative and majestic.",
+        "adventure": "Atmospheric neoclassical and Nordic-Celtic: solo cello, soft felt piano, distant choir and a subtle frame drum, around 75 BPM.",
+        "created": "Created on December 13, 2026"
+      },
       "musique-saturday-choir": {
         "title": "Saturday Choir",
         "lead": "An indie rock anthem with a Britpop edge, made with Google Flow Music. Its lyrics tell of a Saturday night in a Yorkshire town: the market square, the canal, the pubs and a copper sky.",

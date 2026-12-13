@@ -23064,3 +23064,10 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   max-width: 100%;
   width: 40rem;
 }
+
+.detail-section .music-instrumental-label {
+  font-style: italic;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
