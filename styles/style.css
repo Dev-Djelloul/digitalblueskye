@@ -23045,6 +23045,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   color: color-mix(in srgb, var(--lyric-a) 45%, #fff);
 }
 
+.music-instrumental:fullscreen .music-lyrics-tab,
 .music-lyrics-stage:fullscreen .music-lyrics-tab:not(.is-active) {
   border-color: #8fd3ff;
   color: #eef2ff;
@@ -23071,4 +23072,29 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   margin: 0;
   position: relative;
   z-index: 1;
+}
+
+.music-instrumental:fullscreen {
+  background: radial-gradient(circle at 50% 30%, #1d1b4f, #07081a 70%);
+  margin: 0;
+}
+
+.music-instrumental:fullscreen .music-lyrics-clock {
+  color: #8fd3ff;
+  font-size: clamp(7rem, 34vw, 22rem);
+  opacity: 0.2;
+}
+
+.music-instrumental:fullscreen .music-lyrics-overlay {
+  display: flex;
+  gap: 0.5rem;
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  z-index: 3;
+}
+
+.detail-section .music-instrumental:fullscreen .music-instrumental-label {
+  color: #eef2ff;
+  font-size: clamp(1.6rem, 4vw, 3rem);
 }

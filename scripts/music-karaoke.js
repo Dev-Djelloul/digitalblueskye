@@ -238,6 +238,18 @@
     follow(audio, (time) => {
       clock.textContent = clockText(audio, { duration: 0 }, time, "elapsed");
     });
+    const button = document.querySelector("[data-instrumental-fullscreen]");
+    if (!button) return;
+    if (!stage.requestFullscreen) {
+      button.parentElement.hidden = true;
+      return;
+    }
+    button.addEventListener("click", () => stage.requestFullscreen().catch(() => {}));
+    stage.querySelector("[data-lyrics-exit]").addEventListener("click", () => document.exitFullscreen());
+    stage.querySelector("[data-lyrics-playpause]").addEventListener("click", () => {
+      if (audio.paused) audio.play();
+      else audio.pause();
+    });
   }
 
   function bindSync(ctx) {
