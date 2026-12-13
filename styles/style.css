@@ -22363,7 +22363,7 @@ main > :last-child > :last-child {
 
 .music-playlist {
   display: none;
-  margin: 0 auto 2rem;
+  margin: 1.5rem auto 2.5rem;
   max-width: 620px;
   text-align: center;
 }
@@ -22374,7 +22374,7 @@ main > :last-child > :last-child {
 
 .music-playlist-title {
   font-weight: 700;
-  margin: 0 0 0.5rem;
+  margin: 0 0 1rem;
 }
 
 .music-playlist-audio {
@@ -22982,7 +22982,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   align-items: center;
   display: flex;
   justify-content: center;
-  min-height: 5.5rem;
+  margin-bottom: 1.5rem;
+  min-height: 8.5rem;
 }
 
 .music-playlist-stage .music-lyrics-clock {
@@ -23051,9 +23052,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 .music-playlist-nav {
   display: flex;
-  gap: 0.5rem;
+  gap: 1rem;
   justify-content: center;
-  margin-bottom: 0.6rem;
+  margin-bottom: 1.5rem;
 }
 
 .music-video {
