@@ -23048,3 +23048,19 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-color: #8fd3ff;
   color: #eef2ff;
 }
+
+.music-playlist-nav {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+}
+
+.music-video {
+  border-radius: 1rem;
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-width: 100%;
+  width: 40rem;
+}

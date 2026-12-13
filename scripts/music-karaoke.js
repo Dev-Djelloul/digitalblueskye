@@ -1,5 +1,4 @@
 (() => {
-  const DATA_URL = "/assets/audio/minster-bells.lyrics.json";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const LINE_MAX = 6;
   const MODE_KEY = "musicClockMode";
@@ -179,16 +178,18 @@
     return { audio, lines, update, reset: () => (current = -2) };
   }
 
-  function bindPlaylistLine(data) {
+  function bindPlaylistLine(load) {
     const audio = document.getElementById("musicPlaylistAudio");
     const line = document.getElementById("musicPlaylistLine");
     const stage = document.getElementById("musicPlaylistStage");
     const clock = document.getElementById("musicPlaylistClock");
     if (!audio || !line) return;
-    const lines = data.lines;
+    let data = null;
+    let url = "";
     let shownSecond = -1;
     function update(time) {
-      if (!audio.src.endsWith("minster-bells.m4a")) return;
+      if (!data) return;
+      const lines = data.lines;
       const second = Math.floor(time);
       if (second !== shownSecond) {
         shownSecond = second;
@@ -205,6 +206,25 @@
       line.dataset.kind = lines[index].kind;
       line.style.setProperty("--p", `${(reduceMotion ? 100 : lineProgress(lines, index, time) * 100).toFixed(1)}%`);
     }
+    function change() {
+      const next = audio.dataset.lyrics;
+      if (!next || next === url) return;
+      url = next;
+      data = null;
+      shownSecond = -1;
+      line.textContent = "";
+      stage.dataset.kind = "";
+      clock.textContent = "0:00";
+      load(next)
+        .then((result) => {
+          if (next !== url) return;
+          data = result;
+          update(audio.currentTime);
+        })
+        .catch(() => {});
+    }
+    audio.addEventListener("musictrackchange", change);
+    change();
     follow(audio, update);
   }
 
@@ -264,12 +284,12 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    fetch(DATA_URL)
-      .then((response) => response.json())
-      .then((data) => {
-        bindSync(bindLyrics(data));
-        bindPlaylistLine(data);
-      })
+    const load = (url) => fetch(url).then((response) => response.json());
+    bindPlaylistLine(load);
+    const url = document.querySelector(".music-audio")?.dataset.lyrics;
+    if (!url) return;
+    load(url)
+      .then((data) => bindSync(bindLyrics(data)))
       .catch(() => {});
   });
 })();

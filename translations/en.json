@@ -1089,6 +1089,9 @@
       "next": "Next"
     },
     "music": {
+      "videoTitle": "The music video",
+      "playlistPrev": "Previous",
+      "playlistNext": "Next",
       "openFlow": "Listen on Flow Music",
       "playerTitle": "Listen to the track",
       "soundTitle": "Mood",
@@ -1114,6 +1117,12 @@
       "musique": "Music"
     },
     "entries": {
+      "musique-saturday-choir": {
+        "title": "Saturday Choir",
+        "lead": "An indie rock anthem with a Britpop edge, made with Google Flow Music. Its lyrics tell of a Saturday night in a Yorkshire town: the market square, the canal, the pubs and a copper sky.",
+        "adventure": "90s indie rock and Britpop: jangly Rickenbacker guitar, melodic bass, acoustic drums, tambourine, gang backing vocals and a Northern English male voice, around 122 BPM.",
+        "created": "Created on December 13, 2026"
+      },
       "musique-minster-bells": {
         "title": "Minster Bells",
         "lead": "A British indie folk song created with Google Flow Music. Its lyrics tell of an autumn afternoon in a pub, in the rain, with bells, wet cobbles and memories by the fire.",

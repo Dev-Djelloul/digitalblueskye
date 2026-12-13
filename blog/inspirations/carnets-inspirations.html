@@ -308,11 +308,15 @@
           </div>
         </div>
 
-        <div class="music-playlist" id="musicPlaylist" data-tracks='[{"title":"Minster Bells","src":"/assets/audio/minster-bells.m4a"}]'>
+        <div class="music-playlist" id="musicPlaylist" data-tracks='[{"title":"Minster Bells","src":"/assets/audio/minster-bells.m4a","lyrics":"/assets/audio/minster-bells.lyrics.json"},{"title":"Saturday Choir","src":"/assets/audio/saturday-choir.m4a","lyrics":"/assets/audio/saturday-choir.lyrics.json"}]'>
           <p class="music-playlist-title" id="musicPlaylistTitle"></p>
           <div class="music-playlist-stage" id="musicPlaylistStage">
             <div class="music-lyrics-clock" id="musicPlaylistClock" aria-hidden="true">0:00</div>
             <p class="music-playlist-line" id="musicPlaylistLine" aria-hidden="true"></p>
+          </div>
+          <div class="music-playlist-nav">
+            <button class="music-lyrics-tab" type="button" data-playlist-prev data-i18n="inspirationPages.music.playlistPrev">Précédent</button>
+            <button class="music-lyrics-tab" type="button" data-playlist-next data-i18n="inspirationPages.music.playlistNext">Suivant</button>
           </div>
           <audio class="music-playlist-audio" id="musicPlaylistAudio" controls preload="none"></audio>
         </div>
@@ -480,6 +484,16 @@
               <time class="card-date" data-date-format datetime="2026-12-11"></time>
             </a>
             <a class="card-list-title" href="/blog/inspirations/musique-minster-bells.html" data-i18n="inspirationPages.entries.musique-minster-bells.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="musique-saturday-choir" data-country="" data-date="2026-12-13" data-category="musique videos">
+            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-saturday-choir" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
+          <a class="card-media" href="/blog/inspirations/musique-saturday-choir.html" aria-label="Saturday Choir">
+              <img class="card-cover-music" src="/assets/images/music/saturday-choir.webp" alt="Pochette de Saturday Choir" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Musique <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-13"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-saturday-choir.html" data-i18n="inspirationPages.entries.musique-saturday-choir.title"></a>
           </article>
 </div>
       </section>

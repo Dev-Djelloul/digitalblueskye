@@ -1,0 +1,222 @@
+{
+ "duration": 181.3,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 15.7,
+   "kind": "verse",
+   "en": "Wet slate shining on the high street stone",
+   "fr": "L'ardoise mouillée brille sur la pierre de la grand-rue"
+  },
+  {
+   "t": 19.7,
+   "kind": "verse",
+   "en": "Past the chippy queue with my headphones on",
+   "fr": "Je longe la file de la friterie, mes écouteurs sur les oreilles"
+  },
+  {
+   "t": 23.6,
+   "kind": "verse",
+   "en": "Viaduct trembles as the five-ten clears",
+   "fr": "Le viaduc tremble au passage du train de cinq heures dix"
+  },
+  {
+   "t": 27.5,
+   "kind": "verse",
+   "en": "Same red brick for a hundred years",
+   "fr": "La même brique rouge depuis cent ans"
+  },
+  {
+   "t": 31.5,
+   "kind": "verse",
+   "en": "Every doorway hums with an old guitar",
+   "fr": "Chaque pas de porte résonne d'une vieille guitare"
+  },
+  {
+   "t": 35.4,
+   "kind": "verse",
+   "en": "Feel the pavement bounce from the corner bar",
+   "fr": "Sens le trottoir vibrer depuis le bar du coin"
+  },
+  {
+   "t": 39.3,
+   "kind": "chorus",
+   "en": "We're the Saturday choir on the market square",
+   "fr": "Nous sommes la chorale du samedi sur la place du marché"
+  },
+  {
+   "t": 43.3,
+   "kind": "chorus",
+   "en": "Got the Pennine wind blowing through our hair",
+   "fr": "Le vent des Pennines souffle dans nos cheveux"
+  },
+  {
+   "t": 47.2,
+   "kind": "chorus",
+   "en": "Yeah the sky's turned copper and the pubs are loud",
+   "fr": "Ouais, le ciel a viré au cuivre et les pubs font du bruit"
+  },
+  {
+   "t": 51.1,
+   "kind": "chorus",
+   "en": "Lost and found in the hometown crowd",
+   "fr": "Perdus puis retrouvés dans la foule de chez nous"
+  },
+  {
+   "t": 55.1,
+   "kind": "chorus",
+   "en": "Sing it out, yeah we're still alright",
+   "fr": "Chante-le fort, ouais, on va toujours bien"
+  },
+  {
+   "t": 59.0,
+   "kind": "chorus",
+   "en": "We own this street tonight (la-la-la-la)",
+   "fr": "Cette rue est à nous ce soir (la-la-la-la)"
+  },
+  {
+   "t": 70.8,
+   "kind": "verse",
+   "en": "Buses splashing puddles past the Town Hall flag",
+   "fr": "Les bus éclaboussent les flaques devant le drapeau de l'hôtel de ville"
+  },
+  {
+   "t": 74.8,
+   "kind": "verse",
+   "en": "Girl in a parka with a canvas bag",
+   "fr": "Une fille en parka avec un sac en toile"
+  },
+  {
+   "t": 78.7,
+   "kind": "verse",
+   "en": "Back on the lock by the brown canal",
+   "fr": "De retour à l'écluse, près du canal brun"
+  },
+  {
+   "t": 82.6,
+   "kind": "verse",
+   "en": "Talking half-sense to an old-school pal",
+   "fr": "À raconter des demi-bêtises à un vieux copain d'école"
+  },
+  {
+   "t": 86.6,
+   "kind": "verse",
+   "en": "Every doorway hums with an old guitar",
+   "fr": "Chaque pas de porte résonne d'une vieille guitare"
+  },
+  {
+   "t": 90.5,
+   "kind": "verse",
+   "en": "Feel the pavement bounce from the corner bar",
+   "fr": "Sens le trottoir vibrer depuis le bar du coin"
+  },
+  {
+   "t": 94.4,
+   "kind": "chorus",
+   "en": "We're the Saturday choir on the market square",
+   "fr": "Nous sommes la chorale du samedi sur la place du marché"
+  },
+  {
+   "t": 98.4,
+   "kind": "chorus",
+   "en": "Got the Pennine wind blowing through our hair",
+   "fr": "Le vent des Pennines souffle dans nos cheveux"
+  },
+  {
+   "t": 102.3,
+   "kind": "chorus",
+   "en": "Yeah the sky's turned copper and the pubs are loud",
+   "fr": "Ouais, le ciel a viré au cuivre et les pubs font du bruit"
+  },
+  {
+   "t": 106.2,
+   "kind": "chorus",
+   "en": "Lost and found in the hometown crowd",
+   "fr": "Perdus puis retrouvés dans la foule de chez nous"
+  },
+  {
+   "t": 110.2,
+   "kind": "chorus",
+   "en": "Sing it out, yeah we're still alright",
+   "fr": "Chante-le fort, ouais, on va toujours bien"
+  },
+  {
+   "t": 114.1,
+   "kind": "chorus",
+   "en": "We own this street tonight (la-la-la-la)",
+   "fr": "Cette rue est à nous ce soir (la-la-la-la)"
+  },
+  {
+   "t": 118.0,
+   "kind": "bridge",
+   "en": "Time moves quick when you're standing still",
+   "fr": "Le temps file vite quand on reste immobile"
+  },
+  {
+   "t": 121.4,
+   "kind": "bridge",
+   "en": "Watching clouds roll over the Yorkshire hill",
+   "fr": "À regarder les nuages rouler sur la colline du Yorkshire"
+  },
+  {
+   "t": 124.8,
+   "kind": "bridge",
+   "en": "If the rain comes down, let it wash us clean",
+   "fr": "Si la pluie tombe, qu'elle nous lave"
+  },
+  {
+   "t": 128.2,
+   "kind": "bridge",
+   "en": "Best damn view that I've ever seen (oh yeah)",
+   "fr": "La plus belle vue que j'aie jamais vue (oh yeah)"
+  },
+  {
+   "t": 131.8,
+   "kind": "chorus",
+   "en": "We're the Saturday choir on the market square",
+   "fr": "Nous sommes la chorale du samedi sur la place du marché"
+  },
+  {
+   "t": 135.7,
+   "kind": "chorus",
+   "en": "Got the Pennine wind blowing through our hair",
+   "fr": "Le vent des Pennines souffle dans nos cheveux"
+  },
+  {
+   "t": 139.7,
+   "kind": "chorus",
+   "en": "Yeah the sky's turned copper and the pubs are loud",
+   "fr": "Ouais, le ciel a viré au cuivre et les pubs font du bruit"
+  },
+  {
+   "t": 143.6,
+   "kind": "chorus",
+   "en": "Lost and found in the hometown crowd",
+   "fr": "Perdus puis retrouvés dans la foule de chez nous"
+  },
+  {
+   "t": 147.5,
+   "kind": "chorus",
+   "en": "Sing it out, yeah we're still alright",
+   "fr": "Chante-le fort, ouais, on va toujours bien"
+  },
+  {
+   "t": 151.5,
+   "kind": "chorus",
+   "en": "We own this street tonight (la-la-la-la)",
+   "fr": "Cette rue est à nous ce soir (la-la-la-la)"
+  },
+  {
+   "t": 155.4,
+   "kind": "outro",
+   "en": "Yeah we're still alright (still alright)",
+   "fr": "Ouais, on va toujours bien (toujours bien)"
+  },
+  {
+   "t": 163.3,
+   "kind": "outro",
+   "en": "Saturday choir on the street tonight (la-la-la-la)",
+   "fr": "La chorale du samedi dans la rue ce soir (la-la-la-la)"
+  }
+ ]
+}
