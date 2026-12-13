@@ -106,14 +106,12 @@
     const modeButton = details.querySelector("[data-lyrics-clock-mode]");
     const lang = () => (document.documentElement.lang === "en" ? "en" : "fr");
     const modeLabels = {
-      fr: { elapsed: "Temps restant", remaining: "Temps écoulé" },
-      en: { elapsed: "Remaining time", remaining: "Elapsed time" },
+      fr: { elapsed: "Afficher le temps restant", remaining: "Afficher le temps écoulé" },
+      en: { elapsed: "Show remaining time", remaining: "Show elapsed time" },
     };
     const paintMode = () => {
       if (!modeButton) return;
       modeButton.textContent = modeLabels[lang()][mode];
-      modeButton.setAttribute("aria-pressed", String(mode === "remaining"));
-      modeButton.classList.toggle("is-active", mode === "remaining");
       modeButton.removeAttribute("data-i18n");
     };
     if (modeButton) {
