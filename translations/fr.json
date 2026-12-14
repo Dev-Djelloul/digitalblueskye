@@ -1096,6 +1096,8 @@
       "lyricsTitle": "Paroles",
       "lyricsToggleBilingual": "Afficher les paroles (en hindi et en anglais)",
       "lyricsOriginalBilingual": "Version originale (hindi et anglais)",
+      "lyricsToggleUkrainian": "Afficher les paroles (en ukrainien)",
+      "lyricsOriginalUkrainian": "Version originale (ukrainien)",
       "lyricsToggle": "Afficher les paroles",
       "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
       "lyricsFullscreen": "Plein écran",
@@ -1138,6 +1140,12 @@
         "title": "Golden Kinara",
         "lead": "Un funk psychédélique aux couleurs des années 70, chanté en hindi et en anglais avec Google Flow Music : une virée ensoleillée sur la route côtière.",
         "adventure": "Funk vintage indo-asiatique : guitare wah-wah, basse syncopée, tabla et congas, orgue rétro et cuivres serrés, voix mêlées en hindi et en anglais, autour de 115 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-ne-zihnus": {
+        "title": "Не Зігнусь",
+        "lead": "« Je ne plierai pas » : une folktronica en ukrainien créée avec Google Flow Music, entre chants polyphoniques et brume matinale des Carpates.",
+        "adventure": "Folk électronique d’Europe de l’Est : voix féminines polyphoniques, tambours, bandoura, basses synthétiques profondes et nappes aériennes, une tension qui monte vers des pulsations hypnotiques, autour de 112 BPM.",
         "created": "Créé le 14 décembre 2026"
       },
       "musique-misty-morning-york-minster": {

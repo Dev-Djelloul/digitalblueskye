@@ -1100,6 +1100,8 @@
       "lyricsTitle": "Lyrics",
       "lyricsToggleBilingual": "Show the lyrics (in Hindi and English)",
       "lyricsOriginalBilingual": "Original version (Hindi and English)",
+      "lyricsToggleUkrainian": "Show the lyrics (in Ukrainian)",
+      "lyricsOriginalUkrainian": "Original version (Ukrainian)",
       "lyricsToggle": "Show the lyrics",
       "lyricsLive": "The lyrics light up with the music. Tap a line to jump to it.",
       "lyricsFullscreen": "Fullscreen",
@@ -1142,6 +1144,12 @@
         "title": "Golden Kinara",
         "lead": "A 1970s-flavoured psychedelic funk song sung in Hindi and English, created with Google Flow Music: a sunny drive along the coast road.",
         "adventure": "Vintage Indo-Asian funk: wah-wah guitar, syncopated bass, tabla and congas, retro organ and tight brass, with male and female voices in Hindi and English, around 115 BPM.",
+        "created": "Created on 14 December 2026"
+      },
+      "musique-ne-zihnus": {
+        "title": "Не Зігнусь",
+        "lead": "“I will not bend”: a Ukrainian folktronica song created with Google Flow Music, between polyphonic voices and the morning mist of the Carpathians.",
+        "adventure": "Eastern European electronic folk: polyphonic female vocals, hand drums, bandura, deep synth bass and shimmering pads, building tension into hypnotic drops, around 112 BPM.",
         "created": "Created on 14 December 2026"
       },
       "musique-misty-morning-york-minster": {
