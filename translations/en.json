@@ -930,6 +930,7 @@
     "countryTh": "Thailand",
     "countryUa": "Ukraine",
     "countryRu": "Russia",
+    "countryOm": "Oman",
     "countryWorld": "World",
     "yearAll": "All dates",
     "yearNone": "Date to be specified",
@@ -1112,6 +1113,8 @@
       "lyricsOriginalRussian": "Original version (Russian)",
       "lyricsToggleJapanese": "Show the lyrics (in Japanese)",
       "lyricsOriginalJapanese": "Original version (Japanese)",
+      "lyricsToggleArabic": "Show the lyrics (in Arabic and English)",
+      "lyricsOriginalArabic": "Original version (Arabic and English)",
       "lyricsToggle": "Show the lyrics",
       "lyricsLive": "The lyrics light up with the music. Tap a line to jump to it.",
       "lyricsFullscreen": "Fullscreen",
@@ -1196,6 +1199,12 @@
         "title": "水都の余白",
         "lead": "“The margins of the water city”: a Japanese ambient ballad created with Google Flow Music, dusk along the rivers of Osaka.",
         "adventure": "Japanese ambient pop: warm analog pads, felt upright piano, bowed cello, river textures and breathy female vocals, around 68 BPM.",
+        "created": "Created on 14 December 2026"
+      },
+      "musique-salt-and-frankincense": {
+        "title": "Salt and Frankincense",
+        "lead": "A song in Arabic and English created with Google Flow Music: a journey through Oman, from the coast to the hills.",
+        "adventure": "Omani acoustic folk: oud, tabla and frame drums, soulful male vocals and soft harmonies, with a swaying coastal rhythm around 92 BPM.",
         "created": "Created on 14 December 2026"
       },
       "musique-misty-morning-york-minster": {

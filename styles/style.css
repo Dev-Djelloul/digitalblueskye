@@ -22779,6 +22779,10 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   transform: scale(1.04);
 }
 
+.lyric-line.is-active:has(> bdi[dir="rtl"]) {
+  background-image: linear-gradient(270deg, var(--lyric-a), var(--lyric-b) var(--p, 0%), var(--lyric-base, #8fa0b8) var(--p, 0%));
+}
+
 .lyric-line:focus-visible {
   outline: none;
   text-decoration: underline 2px var(--lyric-a, #5d5dff);

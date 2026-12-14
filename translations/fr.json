@@ -927,6 +927,7 @@
     "countryTh": "Thaïlande",
     "countryUa": "Ukraine",
     "countryRu": "Russie",
+    "countryOm": "Oman",
     "countryWorld": "Monde",
     "yearAll": "Toutes les dates",
     "yearNone": "Date à préciser",
@@ -1108,6 +1109,8 @@
       "lyricsOriginalRussian": "Version originale (russe)",
       "lyricsToggleJapanese": "Afficher les paroles (en japonais)",
       "lyricsOriginalJapanese": "Version originale (japonais)",
+      "lyricsToggleArabic": "Afficher les paroles (en arabe et en anglais)",
+      "lyricsOriginalArabic": "Version originale (arabe et anglais)",
       "lyricsToggle": "Afficher les paroles",
       "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
       "lyricsFullscreen": "Plein écran",
@@ -1192,6 +1195,12 @@
         "title": "水都の余白",
         "lead": "« Les blancs de la cité de l’eau » : une ballade ambient japonaise créée avec Google Flow Music, un crépuscule au bord des rivières d’Osaka.",
         "adventure": "Ambient pop japonaise : nappes analogiques, piano droit feutré, violoncelle, rumeur de la rivière et voix féminine soufflée, autour de 68 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-salt-and-frankincense": {
+        "title": "Salt and Frankincense",
+        "lead": "« Sel et encens » : une chanson en arabe et en anglais créée avec Google Flow Music, un voyage en Oman, de la côte aux collines.",
+        "adventure": "Folk acoustique omanaise : oud, tabla et tambours sur cadre, voix d’homme ornée et chœurs doux, au rythme balancé de la côte, autour de 92 BPM.",
         "created": "Créé le 14 décembre 2026"
       },
       "musique-misty-morning-york-minster": {
