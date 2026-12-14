@@ -331,7 +331,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 * la palette d'emojis des réactions reste centrée et dans le cadre sur toutes les largeurs (testé de 320 à 1440 px).
 * sous les commentaires et au bas des articles, la palette s'ouvre au-dessus du bouton, en ligne (deux rangées au besoin), sans sortir de son cadre ;
 * les pages des carnets (voyages puis musiques) s'enchaînent en boucle avec les boutons « Précédent » / « Suivant » ; en ajoutant une page, mettre à jour les liens de ses deux voisines.
-* six photos de Pologne (`poland-*.html`, images dans `assets/images/travel inspirations/Poland/`) ; la page du mémorial d’Auschwitz n’a volontairement pas de réactions et s’intitule « Ce que j’en retiens ».
+* huit photos de Pologne (`poland-*.html`, images dans `assets/images/travel inspirations/Poland/`) ; la page du mémorial d’Auschwitz n’a volontairement pas de réactions et s’intitule « Ce que j’en retiens ».
 
 ### Carnets d'inspirations : musique
 
