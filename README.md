@@ -329,6 +329,8 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 * recherche par mot (pays, lieu, titre, date ; sans tenir compte des accents, gardée dans `?q=`), bascule « Vue liste » / « Vue grille » (mémorisée dans `localStorage.inspirationsView`), compteur au singulier/pluriel et message quand aucune carte ne correspond ;
 * chaque page de détail d'une inspiration affiche sa date sous le titre (`scripts/date-format.js`, même format que les cartes : mois et année, saison ou année seule) ;
 * la palette d'emojis des réactions reste centrée et dans le cadre sur toutes les largeurs (testé de 320 à 1440 px).
+* sous les commentaires et au bas des articles, la palette s'ouvre au-dessus du bouton, en ligne (deux rangées au besoin), sans sortir de son cadre ;
+* les pages des carnets (voyages puis musiques) s'enchaînent en boucle avec les boutons « Précédent » / « Suivant » ; en ajoutant une page, mettre à jour les liens de ses deux voisines.
 
 ### Carnets d'inspirations : musique
 
