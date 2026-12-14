@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     om: "Oman Asie Asia Arabie Arabia Moyen-Orient Middle East",
     world: "Monde World",
   };
-  const categories = { voyage: "Travel", musique: "Music", videos: "Vidéos", cuisine: "Food" };
+  const categories = { voyage: "Travel", musique: "Music", videos: "Vidéos", cuisine: "Food", chanson: "Song", instrumental: "Instrumental" };
   const entries = [];
   const haystack = (card) => {
     const { slug, country = "", date, category = "" } = card.dataset;

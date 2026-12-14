@@ -14,12 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
     audio.dispatchEvent(new Event("musictrackchange"));
   }
 
-  function sync(category) {
-    const show = category === "musique";
-    playlist.classList.toggle("is-visible", show);
-    if (!show) audio.pause();
-  }
-
   function step(offset) {
     const playing = !audio.paused;
     load(index + offset);
@@ -35,7 +29,5 @@ document.addEventListener("DOMContentLoaded", () => {
     audio.play();
   });
 
-  const active = document.querySelector(".filter-chip.is-active");
-  sync(active ? active.dataset.filter : "all");
-  document.addEventListener("inspirations:filter", (event) => sync(event.detail.category));
+  playlist.classList.add("is-visible");
 });

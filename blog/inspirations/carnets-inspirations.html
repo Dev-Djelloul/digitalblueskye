@@ -55,6 +55,17 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#1f1d2b">
+    <script>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        if (!["filtre", "pays", "annee", "favoris", "tri", "q"].some((key) => params.has(key))) return;
+        const filter = params.get("filtre");
+        const music = ["musique", "videos"].includes(filter) || ["gb", "kh", "th", "ua", "ru", "jp", "om"].includes(params.get("pays"));
+        if (filter === "musique") params.delete("filtre");
+        const query = params.toString();
+        location.replace(`/blog/inspirations/carnet-${music ? "sonore" : "voyage"}.html${query ? `?${query}` : ""}`);
+      })();
+    </script>
 </head>
   <body class="inspirations-page">
     <!-- Header fixe avec logo et hamburger -->
@@ -188,12 +199,16 @@
               ><h2>L'actu du Coin Digital</h2></a
             >
           </li>
-          <li>
-            <a
-              href="/blog/inspirations/carnets-inspirations.html"
-              data-i18n="nav.blogInspiration"
-              ><h2>Mes carnets d’inspirations</h2></a
-            >
+          <li class="dropdown-submenu">
+            <a class="nav-link nav-link-with-submenu">
+              <span data-i18n="nav.blogInspiration">Mes carnets d’inspirations</span>
+              <span class="submenu-chevron" aria-hidden="true">▾</span>
+            </a>
+            <ul class="submenu-list">
+              <li><a class="nav-link submenu-link" href="/blog/inspirations/carnets-inspirations.html" data-i18n="nav.inspirationHome">Accueil des carnets</a></li>
+              <li><a class="nav-link submenu-link" href="/blog/inspirations/carnet-voyage.html" data-i18n="nav.inspirationPhotos">Photos</a></li>
+              <li><a class="nav-link submenu-link" href="/blog/inspirations/carnet-sonore.html" data-i18n="nav.inspirationMusic">Musique</a></li>
+            </ul>
           </li>
           <li>
             <a href="/pages/contact.html" data-i18n="nav.contact"
@@ -258,325 +273,27 @@
 
 
       <section class="inspirations-feed section-padding" id="inspiration-feed" data-aos="fade-up">
-        <div class="section-header">
+        <div class="carnet-doors">
+          <a class="carnet-door" href="/blog/inspirations/carnet-voyage.html">
+            <img class="carnet-door-image" src="/assets/images/travel inspirations/Poland/chateau-du-wawel.jpg" alt="" loading="lazy" />
+            <span class="carnet-door-body">
+              <span class="carnet-door-title" data-i18n="inspirations.photosTitle">Carnet de voyage</span>
+              <span class="carnet-door-text" data-i18n="inspirations.photosDoor">Lieux, architecture, nature et cuisine, en photos.</span>
+              <span class="carnet-door-count">28 <span data-i18n="inspirations.unitPages">fiches</span> →</span>
+            </span>
+          </a>
+          <a class="carnet-door" href="/blog/inspirations/carnet-sonore.html">
+            <img class="carnet-door-image" src="/assets/images/music/golden-kinara.jpg" alt="" loading="lazy" />
+            <span class="carnet-door-body">
+              <span class="carnet-door-title" data-i18n="inspirations.musicTitle">Carnet sonore</span>
+              <span class="carnet-door-text" data-i18n="inspirations.musicDoor">Chansons et instrumentaux, avec paroles synchronisées.</span>
+              <span class="carnet-door-count">15 <span data-i18n="inspirations.unitTracks">morceaux</span> →</span>
+            </span>
+          </a>
         </div>
-
-        <p class="inspiration-filters-label" data-i18n="inspirations.filtersLabel">Filtres</p>
-        <div class="inspiration-filters" role="tablist" aria-label="Filtres du carnet">
-          <button class="filter-chip filter-chip-tint filter-chip-all is-active" type="button" data-filter="all" data-i18n="inspirations.filterAll">Tout</button>
-          <button class="filter-chip filter-chip-tint filter-chip-voyage" type="button" data-filter="voyage" data-i18n="inspirations.filterTravel">Voyage</button>
-          <button class="filter-chip filter-chip-tint filter-chip-architecture" type="button" data-filter="architecture" data-i18n="inspirations.filterArchitecture">Architecture</button>
-          <button class="filter-chip filter-chip-tint filter-chip-nature" type="button" data-filter="nature" data-i18n="inspirations.filterNature">Nature</button>
-          <button class="filter-chip filter-chip-tint filter-chip-temple" type="button" data-filter="temple" data-i18n="inspirations.filterTemple">Temple</button>
-          <button class="filter-chip filter-chip-tint filter-chip-cuisine" type="button" data-filter="cuisine" data-i18n="inspirations.filterFood">Cuisine</button>
-          <button class="filter-chip filter-chip-tint filter-chip-collage" type="button" data-filter="collage" data-i18n="inspirations.filterCollage">Collage</button>
-          <button class="filter-chip filter-chip-tint filter-chip-videos" type="button" data-filter="videos" data-i18n="inspirations.filterVideos">Vidéos</button>
-          <button class="filter-chip filter-chip-tint filter-chip-musique" type="button" data-filter="musique" data-i18n="inspirations.filterMusic">Musique</button>
-        </div>
-
-                <div class="inspiration-toolbar" id="inspirationToolbar">
-          <label class="inspiration-search">
-            <span class="visually-hidden" data-i18n="inspirations.searchLabel">Rechercher</span>
-            <input type="search" id="inspirationSearch" class="inspiration-select" data-i18n-placeholder="inspirations.searchPlaceholder" placeholder="Rechercher (pays, lieu, mot…)" autocomplete="off" />
-          </label>
-          <label class="inspiration-sort">
-            <span data-i18n="inspirations.sortLabel">Trier</span>
-            <select id="inspirationSort" class="inspiration-select">
-              <option value="default" data-i18n="inspirations.sortDefault">Ordre du carnet</option>
-              <option value="recent" data-i18n="inspirations.sortRecent">Plus récents</option>
-              <option value="oldest" data-i18n="inspirations.sortOldest">Chronologique</option>
-              <option value="alpha" data-i18n="inspirations.sortAlpha">Pays A → Z</option>
-            </select>
-          </label>
-          <div class="inspiration-pills" id="countryPills" role="group" aria-label="Pays">
-            <button class="filter-pill is-active" type="button" data-country="" data-i18n="inspirations.countryAll">Tous les pays</button>
-            <button class="filter-pill" type="button" data-country="es" data-i18n="inspirations.countryEs">Espagne</button>
-            <button class="filter-pill" type="button" data-country="se" data-i18n="inspirations.countrySe">Suède</button>
-            <button class="filter-pill" type="button" data-country="tr" data-i18n="inspirations.countryTr">Turquie</button>
-            <button class="filter-pill" type="button" data-country="in" data-i18n="inspirations.countryIn">Inde</button>
-            <button class="filter-pill" type="button" data-country="ie" data-i18n="inspirations.countryIe">Irlande</button>
-            <button class="filter-pill" type="button" data-country="gb" data-i18n="inspirations.countryGb">Royaume-Uni</button>
-            <button class="filter-pill" type="button" data-country="jp" data-i18n="inspirations.countryJp">Japon</button>
-            <button class="filter-pill" type="button" data-country="kh" data-i18n="inspirations.countryKh">Cambodge</button>
-            <button class="filter-pill" type="button" data-country="th" data-i18n="inspirations.countryTh">Thaïlande</button>
-            <button class="filter-pill" type="button" data-country="ua" data-i18n="inspirations.countryUa">Ukraine</button>
-            <button class="filter-pill" type="button" data-country="ru" data-i18n="inspirations.countryRu">Russie</button>
-            <button class="filter-pill" type="button" data-country="om" data-i18n="inspirations.countryOm">Oman</button>
-            <button class="filter-pill" type="button" data-country="pl" data-i18n="inspirations.countryPl">Pologne</button>
-            <button class="filter-pill" type="button" data-country="world" data-i18n="inspirations.countryWorld">Monde</button>
-          </div>
-          <div class="inspiration-pills" id="yearPills" role="group" aria-label="Période">
-            <button class="filter-pill is-active" type="button" data-year="" data-i18n="inspirations.yearAll">Toutes les dates</button>
-            <button class="filter-pill" type="button" data-year="none" id="yearNone" data-i18n="inspirations.yearNone">Date à préciser</button>
-          </div>
-          <div class="inspiration-actions">
-            <button class="filter-pill" type="button" id="favOnly" aria-pressed="false"><span aria-hidden="true">★</span> <span data-i18n="inspirations.favOnly">Favoris</span></button>
-            <button class="filter-pill" type="button" id="inspirationView" aria-pressed="false" data-i18n="inspirations.viewList">Vue liste</button>
-            <button class="filter-pill" type="button" id="inspirationReset" data-i18n="inspirations.reset">Réinitialiser</button>
-            <p class="inspiration-empty" id="inspirationEmpty" hidden data-i18n="inspirations.empty">Aucune inspiration ne correspond à ces filtres.</p>
-            <p class="inspiration-count" aria-live="polite"><span id="filterCount">0</span> <span id="filterCountLabel" data-i18n="inspirations.countLabel">inspirations</span></p>
-          </div>
-        </div>
-
-        <div class="music-playlist" id="musicPlaylist" data-tracks='[{"title":"Minster Bells","src":"/assets/audio/minster-bells.m4a","lyrics":"/assets/audio/minster-bells.lyrics.json"},{"title":"Saturday Choir","src":"/assets/audio/saturday-choir.m4a","lyrics":"/assets/audio/saturday-choir.lyrics.json"},{"title":"Misty Morning at York Minster (Remix)","src":"/assets/audio/misty-morning-york-minster.m4a","lyrics":"/assets/audio/misty-morning-york-minster.lyrics.json"},{"title":"Sunrise Over Angkor &amp; Varanasi","src":"/assets/audio/sunrise-angkor-varanasi.m4a","lyrics":"/assets/audio/sunrise-angkor-varanasi.lyrics.json"},{"title":"Neon Monsoon Market","src":"/assets/audio/neon-monsoon-market.m4a","lyrics":"/assets/audio/neon-monsoon-market.lyrics.json"},{"title":"Bansuri Monsoon Lo-Fi","src":"/assets/audio/bansuri-monsoon-lofi.m4a","lyrics":"/assets/audio/bansuri-monsoon-lofi.lyrics.json"},{"title":"Golden Kinara","src":"/assets/audio/golden-kinara.m4a","lyrics":"/assets/audio/golden-kinara.lyrics.json"},{"title":"Не Зігнусь","src":"/assets/audio/ne-zihnus.m4a","lyrics":"/assets/audio/ne-zihnus.lyrics.json"},{"title":"Ночной квартал (Icier Synth Layer)","src":"/assets/audio/nochnoy-kvartal.m4a","lyrics":"/assets/audio/nochnoy-kvartal.lyrics.json"},{"title":"Soir d&#39;Hiver au Théâtre","src":"/assets/audio/soir-hiver-theatre.m4a","lyrics":"/assets/audio/soir-hiver-theatre.lyrics.json"},{"title":"За справжніх (Fiery Vocals)","src":"/assets/audio/za-spravzhnikh.m4a","lyrics":"/assets/audio/za-spravzhnikh.lyrics.json"},{"title":"鴨川の月","src":"/assets/audio/kamogawa-no-tsuki.m4a","lyrics":"/assets/audio/kamogawa-no-tsuki.lyrics.json"},{"title":"Minuit à Shibuya","src":"/assets/audio/minuit-shibuya.m4a","lyrics":"/assets/audio/minuit-shibuya.lyrics.json"},{"title":"水都の余白","src":"/assets/audio/suito-no-yohaku.m4a","lyrics":"/assets/audio/suito-no-yohaku.lyrics.json"},{"title":"Salt and Frankincense","src":"/assets/audio/salt-and-frankincense.m4a","lyrics":"/assets/audio/salt-and-frankincense.lyrics.json"}]'>
-          <p class="music-playlist-title" id="musicPlaylistTitle"></p>
-          <div class="music-playlist-stage" id="musicPlaylistStage">
-            <div class="music-lyrics-clock" id="musicPlaylistClock" aria-hidden="true">0:00</div>
-            <p class="music-playlist-line" id="musicPlaylistLine" aria-hidden="true"></p>
-          </div>
-          <div class="music-playlist-nav">
-            <button class="music-lyrics-tab" type="button" data-playlist-prev data-i18n="inspirationPages.music.playlistPrev">Précédent</button>
-            <button class="music-lyrics-tab" type="button" data-playlist-next data-i18n="inspirationPages.music.playlistNext">Suivant</button>
-          </div>
-          <audio class="music-playlist-audio" id="musicPlaylistAudio" controls preload="none"></audio>
-        </div>
-
-        <div class="inspiration-grid" id="inspirationGrid">
-          <article class="inspiration-card" data-slug="collage-des-cites-antiques-du-monde-entier" data-country="world" data-date="2022" data-category="architecture collage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="collage-des-cites-antiques-du-monde-entier" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/collage-des-cites-antiques-du-monde-entier.html" aria-label="Antic cities">
-              <img src="/assets/images/travel inspirations/Antic cities/Collage-Turquie.jpg" alt="Antic cities Collage-Turquie" width="2160" height="3240" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Antic cities</span>
-              <time class="card-date" data-date-format datetime="2022"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/collage-des-cites-antiques-du-monde-entier.html" data-i18n="inspirationPages.entries.collage-des-cites-antiques-du-monde-entier.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="espana-castelo-de-san-felipe-galicia" data-country="es" data-date="2023-08-05" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-castelo-de-san-felipe-galicia" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/espana-castelo-de-san-felipe-galicia.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Castelo de San Felipe-Galicia.jpg" alt="Espana Castelo de San Felipe-Galicia" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Espana <span class="flag-emoji">🇪🇸</span></span>
-              <time class="card-date" data-date-format datetime="2023-08-05"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/espana-castelo-de-san-felipe-galicia.html" data-i18n="inspirationPages.entries.espana-castelo-de-san-felipe-galicia.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="espana-vanupieds" data-country="es" data-date="2023-08-04" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-vanupieds" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/espana-vanupieds.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Vanupieds.jpg" alt="Espana Vanupieds" width="3472" height="4624" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Espana <span class="flag-emoji">🇪🇸</span></span>
-              <time class="card-date" data-date-format datetime="2023-08-04"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/espana-vanupieds.html" data-i18n="inspirationPages.entries.espana-vanupieds.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="espana-cathedrale-de-saint-jacques-de-la-compostelle" data-country="es" data-date="2023-08-04" data-category="temple">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-cathedrale-de-saint-jacques-de-la-compostelle" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/espana-cathedrale-de-saint-jacques-de-la-compostelle.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Cathedrale de Saint Jacques de la compostelle.jpg" alt="Espana Cathedrale de Saint Jacques de la compostelle" width="2448" height="3264" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-temple">Espana <span class="flag-emoji">🇪🇸</span></span>
-              <time class="card-date" data-date-format datetime="2023-08-04"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/espana-cathedrale-de-saint-jacques-de-la-compostelle.html" data-i18n="inspirationPages.entries.espana-cathedrale-de-saint-jacques-de-la-compostelle.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="espana-promenons-nous-dans-les-bois" data-country="es" data-date="2023-08-05" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="espana-promenons-nous-dans-les-bois" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/espana-promenons-nous-dans-les-bois.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Promenons nous dans les bois.jpg" alt="Espana Promenons nous dans les bois" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Espana <span class="flag-emoji">🇪🇸</span></span>
-              <time class="card-date" data-date-format datetime="2023-08-05"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/espana-promenons-nous-dans-les-bois.html" data-i18n="inspirationPages.entries.espana-promenons-nous-dans-les-bois.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="sweden-abisko-collage" data-country="se" data-date="2020-10" data-season="autumn" data-category="nature collage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-abisko-collage" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/sweden-abisko-collage.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Abisko-collage.jpg" alt="Sweden Abisko-collage" width="2160" height="3240" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
-              <time class="card-date" data-date-format data-season="autumn" datetime="2020-10"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/sweden-abisko-collage.html" data-i18n="inspirationPages.entries.sweden-abisko-collage.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="india-devisinghpura-rajasthan-jaipur-2" data-country="in" data-date="2019-01" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-devisinghpura-rajasthan-jaipur-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur-2.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur-2.jpg" alt="India Devisinghpura-rajasthan-jaipur-2" width="2322" height="2903" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">India <span class="flag-emoji">🇮🇳</span></span>
-              <time class="card-date" data-date-format datetime="2019-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur-2.html" data-i18n="inspirationPages.entries.india-devisinghpura-rajasthan-jaipur-2.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="india-devisinghpura-rajasthan-jaipur" data-country="in" data-date="2019-01" data-category="temple">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-devisinghpura-rajasthan-jaipur" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur.jpg" alt="India Devisinghpura-rajasthan-jaipur" width="2322" height="2903" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-temple">India <span class="flag-emoji">🇮🇳</span></span>
-              <time class="card-date" data-date-format datetime="2019-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur.html" data-i18n="inspirationPages.entries.india-devisinghpura-rajasthan-jaipur.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="india-orange-height-phase-i-nala-sopara-india" data-country="in" data-date="2019-01" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-orange-height-phase-i-nala-sopara-india" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/india-orange-height-phase-i-nala-sopara-india.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Orange Height Phase I-Nala Sopara-India.jpg" alt="India Orange Height Phase I-Nala Sopara-India" width="2489" height="1932" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">India <span class="flag-emoji">🇮🇳</span></span>
-              <time class="card-date" data-date-format datetime="2019-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/india-orange-height-phase-i-nala-sopara-india.html" data-i18n="inspirationPages.entries.india-orange-height-phase-i-nala-sopara-india.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="india-taj-mahal" data-country="in" data-date="2019-01" data-category="architecture">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="india-taj-mahal" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/india-taj-mahal.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Taj Mahal.jpg" alt="India Taj Mahal" width="1926" height="1926" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">India <span class="flag-emoji">🇮🇳</span></span>
-              <time class="card-date" data-date-format datetime="2019-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/india-taj-mahal.html" data-i18n="inspirationPages.entries.india-taj-mahal.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="ireland-elizabeth-fort-cork-2" data-country="ie" data-date="2023-01" data-season="winter" data-category="architecture voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="ireland-elizabeth-fort-cork-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork-2.html" aria-label="Ireland 🇮🇪">
-              <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork-2.jpg" alt="Ireland Elizabeth Fort-Cork-2" width="2080" height="2080" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Ireland <span class="flag-emoji">🇮🇪</span></span>
-              <time class="card-date" data-date-format data-season="winter" datetime="2023-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/ireland-elizabeth-fort-cork-2.html" data-i18n="inspirationPages.entries.ireland-elizabeth-fort-cork-2.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="ireland-elizabeth-fort-cork" data-country="ie" data-date="2023-01" data-season="winter" data-category="architecture voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="ireland-elizabeth-fort-cork" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork.html" aria-label="Ireland 🇮🇪">
-              <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork.jpg" alt="Ireland Elizabeth Fort-Cork" width="2080" height="2080" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Ireland <span class="flag-emoji">🇮🇪</span></span>
-              <time class="card-date" data-date-format data-season="winter" datetime="2023-01"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/ireland-elizabeth-fort-cork.html" data-i18n="inspirationPages.entries.ireland-elizabeth-fort-cork.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="sweden-kungsleden-circuit-de-randonnee-2" data-country="se" data-date="2020-11-15" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-kungsleden-circuit-de-randonnee-2" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee-2.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee-2.jpg" alt="Sweden Kungsleden-circuit de randonnée-2" width="1440" height="1080" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
-              <time class="card-date" data-date-format datetime="2020-11-15"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee-2.html" data-i18n="inspirationPages.entries.sweden-kungsleden-circuit-de-randonnee-2.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="sweden-kungsleden-circuit-de-randonnee" data-country="se" data-date="2020-11-15" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-kungsleden-circuit-de-randonnee" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee.jpg" alt="Sweden Kungsleden-circuit de randonnée" width="1440" height="1080" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
-              <time class="card-date" data-date-format datetime="2020-11-15"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee.html" data-i18n="inspirationPages.entries.sweden-kungsleden-circuit-de-randonnee.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="sweden-lake-vuolep-njakajaure" data-country="se" data-date="2020-11-15" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="sweden-lake-vuolep-njakajaure" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/sweden-lake-vuolep-njakajaure.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Lake Vuolep Njakajaure.jpg" alt="Sweden Lake Vuolep Njakajaure" width="4000" height="3000" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Sweden <span class="flag-emoji">🇸🇪</span></span>
-              <time class="card-date" data-date-format datetime="2020-11-15"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/sweden-lake-vuolep-njakajaure.html" data-i18n="inspirationPages.entries.sweden-lake-vuolep-njakajaure.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="turkey-bibliotheque-de-celsus" data-country="tr" data-date="2022-10-16" data-category="architecture temple">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-bibliotheque-de-celsus" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/turkey-bibliotheque-de-celsus.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Bibliotheque de Celsus.jpg" alt="Turkey Bibliothèque de Celsus" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
-              <time class="card-date" data-date-format datetime="2022-10-16"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/turkey-bibliotheque-de-celsus.html" data-i18n="inspirationPages.entries.turkey-bibliotheque-de-celsus.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="turkey-musee-a-ciel-ouvert-de-goreme" data-country="tr" data-date="2022-10-30" data-category="architecture temple">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-musee-a-ciel-ouvert-de-goreme" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/turkey-musee-a-ciel-ouvert-de-goreme.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Musee a ciel ouvert de Goreme.jpg" alt="Turkey Musée à ciel ouvert de Göreme" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
-              <time class="card-date" data-date-format datetime="2022-10-30"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/turkey-musee-a-ciel-ouvert-de-goreme.html" data-i18n="inspirationPages.entries.turkey-musee-a-ciel-ouvert-de-goreme.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="turkey-theatre-de-hierapolis" data-country="tr" data-date="2022-10-22" data-category="architecture temple">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="turkey-theatre-de-hierapolis" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/turkey-theatre-de-hierapolis.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Theatre de Hierapolis.jpg" alt="Turkey Théâtre de Hierapolis" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Turkey <span class="flag-emoji">🇹🇷</span></span>
-              <time class="card-date" data-date-format datetime="2022-10-22"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/turkey-theatre-de-hierapolis.html" data-i18n="inspirationPages.entries.turkey-theatre-de-hierapolis.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-memorial-auschwitz" data-country="pl" data-date="2019-08-22" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-memorial-auschwitz" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-memorial-auschwitz.html" aria-label="Mémorial d’Auschwitz">
-              <img src="/assets/images/travel inspirations/Poland/memorial-auschwitz.jpg" alt="Poland Mémorial d’Auschwitz" width="2000" height="1500" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-22"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-memorial-auschwitz.html" data-i18n="inspirationPages.entries.poland-memorial-auschwitz.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-chateau-du-wawel" data-country="pl" data-date="2019-08-23" data-category="architecture">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-chateau-du-wawel" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-chateau-du-wawel.html" aria-label="Château du Wawel">
-              <img src="/assets/images/travel inspirations/Poland/chateau-du-wawel.jpg" alt="Poland Château du Wawel" width="2000" height="1500" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-23"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-chateau-du-wawel.html" data-i18n="inspirationPages.entries.poland-chateau-du-wawel.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-cafe-vis-a-vis" data-country="pl" data-date="2019-08-23" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-cafe-vis-a-vis" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-cafe-vis-a-vis.html" aria-label="Café Vis-à-Vis">
-              <img src="/assets/images/travel inspirations/Poland/cafe-vis-a-vis.jpg" alt="Poland Café Vis-à-Vis" width="1500" height="2000" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-23"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-cafe-vis-a-vis.html" data-i18n="inspirationPages.entries.poland-cafe-vis-a-vis.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-pause-dans-un-arbre" data-country="pl" data-date="2019-08" data-category="nature">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-pause-dans-un-arbre" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-pause-dans-un-arbre.html" aria-label="Pause dans un arbre">
-              <img src="/assets/images/travel inspirations/Poland/pause-dans-un-arbre.jpg" alt="Poland Pause dans un arbre" width="2000" height="2000" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-nature">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-pause-dans-un-arbre.html" data-i18n="inspirationPages.entries.poland-pause-dans-un-arbre.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-mine-de-sel-wieliczka" data-country="pl" data-date="2019-08-24" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-mine-de-sel-wieliczka" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-mine-de-sel-wieliczka.html" aria-label="Mine de sel de Wieliczka">
-              <img src="/assets/images/travel inspirations/Poland/mine-de-sel-wieliczka.jpg" alt="Poland Mine de sel de Wieliczka" width="2000" height="1500" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-24"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-mine-de-sel-wieliczka.html" data-i18n="inspirationPages.entries.poland-mine-de-sel-wieliczka.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-golonka-setka" data-country="pl" data-date="2019-08-27" data-category="cuisine">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-golonka-setka" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-golonka-setka.html" aria-label="Golonka au SETKA">
-              <img src="/assets/images/travel inspirations/Poland/golonka-setka.jpg" alt="Poland Golonka au SETKA" width="1440" height="1080" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-cuisine">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-27"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-golonka-setka.html" data-i18n="inspirationPages.entries.poland-golonka-setka.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-bibliotheque-mariacka" data-country="pl" data-date="2019-08-28" data-category="architecture">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-bibliotheque-mariacka" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-bibliotheque-mariacka.html" aria-label="Bibliothèque de la rue Mariacka">
-              <img src="/assets/images/travel inspirations/Poland/bibliotheque-mariacka.jpg" alt="Poland Bibliothèque de la rue Mariacka" width="2000" height="1500" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-architecture">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-28"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-bibliotheque-mariacka.html" data-i18n="inspirationPages.entries.poland-bibliotheque-mariacka.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-cafe-oficyna" data-country="pl" data-date="2019-08-28" data-category="voyage cuisine">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-cafe-oficyna" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-cafe-oficyna.html" aria-label="Café Oficyna">
-              <img src="/assets/images/travel inspirations/Poland/cafe-oficyna.jpg" alt="Poland Café Oficyna" width="1500" height="2000" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-28"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-cafe-oficyna.html" data-i18n="inspirationPages.entries.poland-cafe-oficyna.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="poland-portrait-a-la-carte" data-country="pl" data-date="2019-08-29" data-category="voyage">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-portrait-a-la-carte" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/poland-portrait-a-la-carte.html" aria-label="Face à la carte">
-              <img src="/assets/images/travel inspirations/Poland/portrait-a-la-carte.jpg" alt="Poland Face à la carte" width="1125" height="1900" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
-              <time class="card-date" data-date-format datetime="2019-08-29"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/poland-portrait-a-la-carte.html" data-i18n="inspirationPages.entries.poland-portrait-a-la-carte.title"></a>
-          </article>
+        <h2 class="inspiration-filters-label carnet-latest" data-i18n="inspirations.latestTitle">Derniers ajouts</h2>
+        <div class="inspiration-grid">
           <article class="inspiration-card" data-slug="poland-zurek-republika" data-country="pl" data-date="2019-08-29" data-category="cuisine">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="poland-zurek-republika" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
           <a class="card-media" href="/blog/inspirations/poland-zurek-republika.html" aria-label="Żurek au Republika">
               <img src="/assets/images/travel inspirations/Poland/zurek-republika.jpg" alt="Poland Żurek au Republika" width="2000" height="1500" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-cuisine">Poland <span class="flag-emoji">🇵🇱</span></span>
@@ -584,148 +301,23 @@
             </a>
             <a class="card-list-title" href="/blog/inspirations/poland-zurek-republika.html" data-i18n="inspirationPages.entries.poland-zurek-republika.title"></a>
           </article>
-          <article class="inspiration-card" data-slug="musique-minster-bells" data-country="gb" data-date="2026-12-11" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-minster-bells" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-minster-bells.html" aria-label="Minster Bells">
-              <img class="card-cover-music" src="/assets/images/music/minster-bells.webp" alt="Pochette de Minster Bells" width="1200" height="655" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">England <span class="flag-emoji">🇬🇧</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-11"></time>
+          <article class="inspiration-card" data-slug="poland-golonka-setka" data-country="pl" data-date="2019-08-27" data-category="cuisine">
+          <a class="card-media" href="/blog/inspirations/poland-golonka-setka.html" aria-label="Golonka au SETKA">
+              <img src="/assets/images/travel inspirations/Poland/golonka-setka.jpg" alt="Poland Golonka au SETKA" width="1440" height="1080" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-cuisine">Poland <span class="flag-emoji">🇵🇱</span></span>
+              <time class="card-date" data-date-format datetime="2019-08-27"></time>
             </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-minster-bells.html" data-i18n="inspirationPages.entries.musique-minster-bells.title"></a>
+            <a class="card-list-title" href="/blog/inspirations/poland-golonka-setka.html" data-i18n="inspirationPages.entries.poland-golonka-setka.title"></a>
           </article>
-          <article class="inspiration-card" data-slug="musique-saturday-choir" data-country="gb" data-date="2026-12-13" data-category="musique videos">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-saturday-choir" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-saturday-choir.html" aria-label="Saturday Choir">
-              <img class="card-cover-music" src="/assets/images/music/saturday-choir.webp" alt="Pochette de Saturday Choir" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">England <span class="flag-emoji">🇬🇧</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-13"></time>
+          <article class="inspiration-card" data-slug="poland-cafe-oficyna" data-country="pl" data-date="2019-08-28" data-category="voyage cuisine">
+          <a class="card-media" href="/blog/inspirations/poland-cafe-oficyna.html" aria-label="Café Oficyna">
+              <img src="/assets/images/travel inspirations/Poland/cafe-oficyna.jpg" alt="Poland Café Oficyna" width="1500" height="2000" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
+              <time class="card-date" data-date-format datetime="2019-08-28"></time>
             </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-saturday-choir.html" data-i18n="inspirationPages.entries.musique-saturday-choir.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-misty-morning-york-minster" data-country="gb" data-date="2026-12-13" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-misty-morning-york-minster" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-misty-morning-york-minster.html" aria-label="Misty Morning at York Minster (Remix)">
-              <img class="card-cover-music" src="/assets/images/music/misty-morning-york-minster.webp" alt="Pochette de Misty Morning at York Minster (Remix)" width="1200" height="1200" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">England <span class="flag-emoji">🇬🇧</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-13"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-misty-morning-york-minster.html" data-i18n="inspirationPages.entries.musique-misty-morning-york-minster.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-sunrise-angkor-varanasi" data-country="kh in" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-sunrise-angkor-varanasi" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-sunrise-angkor-varanasi.html" aria-label="Sunrise Over Angkor &amp; Varanasi">
-              <img class="card-cover-music" src="/assets/images/music/sunrise-angkor-varanasi.webp" alt="Pochette de Sunrise Over Angkor &amp; Varanasi" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Cambodia <span class="flag-emoji">🇰🇭</span> · India <span class="flag-emoji">🇮🇳</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-sunrise-angkor-varanasi.html" data-i18n="inspirationPages.entries.musique-sunrise-angkor-varanasi.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-neon-monsoon-market" data-country="th in" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-neon-monsoon-market" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-neon-monsoon-market.html" aria-label="Neon Monsoon Market">
-              <img class="card-cover-music" src="/assets/images/music/neon-monsoon-market.webp" alt="Pochette de Neon Monsoon Market" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Thailand <span class="flag-emoji">🇹🇭</span> · India <span class="flag-emoji">🇮🇳</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-neon-monsoon-market.html" data-i18n="inspirationPages.entries.musique-neon-monsoon-market.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-bansuri-monsoon-lofi" data-country="world" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-bansuri-monsoon-lofi" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-bansuri-monsoon-lofi.html" aria-label="Bansuri Monsoon Lo-Fi">
-              <img class="card-cover-music" src="/assets/images/music/bansuri-monsoon-lofi.webp" alt="Pochette de Bansuri Monsoon Lo-Fi" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Southeast Asia <span class="flag-emoji">🌏</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-bansuri-monsoon-lofi.html" data-i18n="inspirationPages.entries.musique-bansuri-monsoon-lofi.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-golden-kinara" data-country="in" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-golden-kinara" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-golden-kinara.html" aria-label="Golden Kinara">
-              <img class="card-cover-music" src="/assets/images/music/golden-kinara.webp" alt="Pochette de Golden Kinara" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">India <span class="flag-emoji">🇮🇳</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-golden-kinara.html" data-i18n="inspirationPages.entries.musique-golden-kinara.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-ne-zihnus" data-country="ua" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-ne-zihnus" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-ne-zihnus.html" aria-label="Не Зігнусь">
-              <img class="card-cover-music" src="/assets/images/music/ne-zihnus.webp" alt="Pochette de Не Зігнусь" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Ukraine <span class="flag-emoji">🇺🇦</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-ne-zihnus.html" data-i18n="inspirationPages.entries.musique-ne-zihnus.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-nochnoy-kvartal" data-country="ru" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-nochnoy-kvartal" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-nochnoy-kvartal.html" aria-label="Ночной квартал (Icier Synth Layer)">
-              <img class="card-cover-music" src="/assets/images/music/nochnoy-kvartal.webp" alt="Pochette de Ночной квартал (Icier Synth Layer)" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Russia <span class="flag-emoji">🇷🇺</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-nochnoy-kvartal.html" data-i18n="inspirationPages.entries.musique-nochnoy-kvartal.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-soir-hiver-theatre" data-country="ru" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-soir-hiver-theatre" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-soir-hiver-theatre.html" aria-label="Soir d'Hiver au Théâtre">
-              <img class="card-cover-music" src="/assets/images/music/soir-hiver-theatre.webp" alt="Pochette de Soir d'Hiver au Théâtre" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Russia <span class="flag-emoji">🇷🇺</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-soir-hiver-theatre.html" data-i18n="inspirationPages.entries.musique-soir-hiver-theatre.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-za-spravzhnikh" data-country="ua" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-za-spravzhnikh" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-za-spravzhnikh.html" aria-label="За справжніх (Fiery Vocals)">
-              <img class="card-cover-music" src="/assets/images/music/za-spravzhnikh.webp" alt="Pochette de За справжніх (Fiery Vocals)" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Ukraine <span class="flag-emoji">🇺🇦</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-za-spravzhnikh.html" data-i18n="inspirationPages.entries.musique-za-spravzhnikh.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-kamogawa-no-tsuki" data-country="jp" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-kamogawa-no-tsuki" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-kamogawa-no-tsuki.html" aria-label="鴨川の月">
-              <img class="card-cover-music" src="/assets/images/music/kamogawa-no-tsuki.webp" alt="Pochette de 鴨川の月" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-kamogawa-no-tsuki.html" data-i18n="inspirationPages.entries.musique-kamogawa-no-tsuki.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-minuit-shibuya" data-country="jp" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-minuit-shibuya" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-minuit-shibuya.html" aria-label="Minuit à Shibuya">
-              <img class="card-cover-music" src="/assets/images/music/minuit-shibuya.webp" alt="Pochette de Minuit à Shibuya" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-minuit-shibuya.html" data-i18n="inspirationPages.entries.musique-minuit-shibuya.title"></a>
-          </article>
-          <article class="inspiration-card" data-slug="musique-suito-no-yohaku" data-country="jp" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-suito-no-yohaku" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
-          <a class="card-media" href="/blog/inspirations/musique-suito-no-yohaku.html" aria-label="水都の余白">
-              <img class="card-cover-music" src="/assets/images/music/suito-no-yohaku.webp" alt="Pochette de 水都の余白" width="1200" height="654" loading="lazy" />
-              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
-              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
-              <time class="card-date" data-date-format datetime="2026-12-14"></time>
-            </a>
-            <a class="card-list-title" href="/blog/inspirations/musique-suito-no-yohaku.html" data-i18n="inspirationPages.entries.musique-suito-no-yohaku.title"></a>
+            <a class="card-list-title" href="/blog/inspirations/poland-cafe-oficyna.html" data-i18n="inspirationPages.entries.poland-cafe-oficyna.title"></a>
           </article>
           <article class="inspiration-card" data-slug="musique-salt-and-frankincense" data-country="om" data-date="2026-12-14" data-category="musique">
-            <button class="card-fav" type="button" aria-pressed="false" data-fav="musique-salt-and-frankincense" data-i18n-title="inspirations.favToggle" title="Ajouter aux favoris">★</button>
           <a class="card-media" href="/blog/inspirations/musique-salt-and-frankincense.html" aria-label="Salt and Frankincense">
               <img class="card-cover-music" src="/assets/images/music/salt-and-frankincense.webp" alt="Pochette de Salt and Frankincense" width="1200" height="654" loading="lazy" />
               <span class="card-tag card-tag-tint card-tag-musique">Oman <span class="flag-emoji">🇴🇲</span> <span class="flag-emoji">🎵</span></span>
@@ -734,10 +326,27 @@
             </a>
             <a class="card-list-title" href="/blog/inspirations/musique-salt-and-frankincense.html" data-i18n="inspirationPages.entries.musique-salt-and-frankincense.title"></a>
           </article>
-</div>
+          <article class="inspiration-card" data-slug="musique-suito-no-yohaku" data-country="jp" data-date="2026-12-14" data-category="musique">
+          <a class="card-media" href="/blog/inspirations/musique-suito-no-yohaku.html" aria-label="水都の余白">
+              <img class="card-cover-music" src="/assets/images/music/suito-no-yohaku.webp" alt="Pochette de 水都の余白" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-14"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-suito-no-yohaku.html" data-i18n="inspirationPages.entries.musique-suito-no-yohaku.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="musique-minuit-shibuya" data-country="jp" data-date="2026-12-14" data-category="musique">
+          <a class="card-media" href="/blog/inspirations/musique-minuit-shibuya.html" aria-label="Minuit à Shibuya">
+              <img class="card-cover-music" src="/assets/images/music/minuit-shibuya.webp" alt="Pochette de Minuit à Shibuya" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-14"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-minuit-shibuya.html" data-i18n="inspirationPages.entries.musique-minuit-shibuya.title"></a>
+          </article>
+        </div>
       </section>
 
-      <!-- Section cover stylisée -->
     </main>
 
     <button
@@ -849,9 +458,6 @@
 
     
 <script src="/scripts/date-format.js"></script>
-<script src="/scripts/inspirations-filters.js?v=20261214-cuisine"></script>
     <script src="/scripts/scroll-to-top.js"></script>
-    <script src="/scripts/music-playlist.js"></script>
-    <script src="/scripts/music-karaoke.js"></script>
   </body>
 </html>

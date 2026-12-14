@@ -23124,3 +23124,88 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   color: #eef2ff;
   font-size: clamp(1.6rem, 4vw, 3rem);
 }
+
+.filter-chip-chanson {
+  --chip-bg: #e0f7fa;
+  --chip-edge: #00acc1;
+  --chip-from: #006064;
+  --chip-to: #26c6da;
+}
+
+.filter-chip-instrumental {
+  --chip-bg: #ede7f6;
+  --chip-edge: #7e57c2;
+  --chip-from: #4527a0;
+  --chip-to: #9575cd;
+}
+
+.carnet-doors {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-top: 2.4rem;
+}
+
+.carnet-door {
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 22%);
+  color: #fff;
+  display: block;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.25s ease;
+}
+
+.carnet-door:hover,
+.carnet-door:focus-visible {
+  transform: translateY(-4px);
+}
+
+.carnet-door-image {
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+
+.carnet-door-body {
+  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  left: 0;
+  padding: 3rem 1.4rem 1.2rem;
+  position: absolute;
+  right: 0;
+}
+
+.carnet-door-title {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+}
+
+.carnet-door-count {
+  font-weight: 700;
+}
+
+.carnet-latest {
+  margin-top: 3rem;
+}
+
+.carnet-latest + .inspiration-grid {
+  margin-top: 0;
+}
+
+.inspirations-main > .inspirations-hero:first-child {
+  margin-top: var(--site-header-height, 124px);
+}
+
+.inspirations-main .inspirations-hero .hero-actions .detail-back {
+  border-color: rgb(255 255 255 / 75%);
+  color: #fff;
+}
+
+.inspirations-feed .carnet-latest {
+  color: var(--accent-color);
+}
