@@ -321,7 +321,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Carnets d'inspirations : filtres
 
-Trois pages dans `blog/inspirations/` (dans le menu : « Mes carnets d’inspirations » → Accueil des carnets, Photos, Musique) :
+Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations » mène à l’accueil) :
 
 * `carnets-inspirations.html` : accueil, deux portes (avec le nombre de fiches et de morceaux, à tenir à jour) et les « Derniers ajouts » (six cartes recopiées à la main) ; les anciens liens filtrés (`?filtre=`, `?pays=`…) sont redirigés vers la bonne page ;
 * `carnet-voyage.html` : les photos (`data-category` parmi `voyage`, `architecture`, `nature`, `temple`, `cuisine`, `collage`) ;
