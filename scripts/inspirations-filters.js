@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function matches(card) {
     const categories = (card.dataset.category || "").split(" ");
     if (state.category !== "all" && !categories.includes(state.category)) return false;
-    if (state.country && card.dataset.country !== state.country) return false;
+    if (state.country && !(card.dataset.country || "").split(" ").includes(state.country)) return false;
     if (state.year === "none" && card.dataset.date) return false;
     if (state.year && state.year !== "none" && yearOf(card) !== state.year) return false;
     if (state.fav && !favorites.has(card.dataset.slug)) return false;
