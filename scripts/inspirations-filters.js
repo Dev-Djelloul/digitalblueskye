@@ -67,9 +67,21 @@ document.addEventListener("DOMContentLoaded", () => {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
+  const words = (text) => normalize(text).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  const countryNames = (card) => {
+    const codes = (card.dataset.country || "").split(" ");
+    return Array.from(countryPills, (pill) => (codes.includes(pill.dataset.country) ? pill.textContent : ""));
+  };
   const haystack = (card) =>
     normalize(
-      [card.dataset.slug, card.dataset.country, card.dataset.date, card.textContent, ...Array.from(card.querySelectorAll("img")).map((img) => img.alt)].join(" "),
+      [
+        card.dataset.slug,
+        card.dataset.country,
+        card.dataset.date,
+        card.textContent,
+        ...countryNames(card),
+        ...Array.from(card.querySelectorAll("img")).map((img) => img.alt),
+      ].join(" "),
     );
 
   function matches(card) {
@@ -79,7 +91,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.year === "none" && card.dataset.date) return false;
     if (state.year && state.year !== "none" && yearOf(card) !== state.year) return false;
     if (state.fav && !favorites.has(card.dataset.slug)) return false;
-    if (state.query && !haystack(card).includes(normalize(state.query))) return false;
+    if (state.query) {
+      const text = haystack(card);
+      if (!words(state.query).every((word) => text.includes(word))) return false;
+    }
     return true;
   }
 
