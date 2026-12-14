@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tr: "Turquie Turkey Türkiye Europe Asie Asia",
     ie: "Irlande Ireland Europe",
     gb: "Royaume-Uni United Kingdom UK Angleterre England Europe",
+    pl: "Pologne Poland Polska Europe",
     ua: "Ukraine Europe",
     ru: "Russie Russia Europe",
     in: "Inde India Asie Asia",

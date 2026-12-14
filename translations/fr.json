@@ -928,6 +928,7 @@
     "countryUa": "Ukraine",
     "countryRu": "Russie",
     "countryOm": "Oman",
+    "countryPl": "Pologne",
     "countryWorld": "Monde",
     "yearAll": "Toutes les dates",
     "yearNone": "Date à préciser",
@@ -1086,6 +1087,7 @@
   },
   "inspirationPages": {
     "common": {
+      "memoryTitle": "Ce que j’en retiens",
       "adventureTitle": "Ce que j'aimé . . .",
       "back": "Retour",
       "prev": "Précédent",
@@ -1202,6 +1204,36 @@
         "lead": "« Sel et encens » : une chanson en arabe et en anglais créée avec Google Flow Music, un voyage en Oman, de la côte aux collines.",
         "adventure": "Folk acoustique omanaise : oud, tabla et tambours sur cadre, voix d’homme ornée et chœurs doux, au rythme balancé de la côte, autour de 92 BPM.",
         "created": "Créé le 14 décembre 2026"
+      },
+      "poland-memorial-auschwitz": {
+        "title": "Mémorial d’Auschwitz",
+        "lead": "Le portail d’Auschwitz I, à Oświęcim, et son inscription « Arbeit macht frei ». Le camp nazi allemand d’Auschwitz-Birkenau est aujourd’hui un mémorial : environ 1,1 million de personnes y ont été assassinées, pour la grande majorité juives.",
+        "adventure": "Nous avons franchi le portail en groupe, écouteurs sur les oreilles, entre les bâtiments de brique. Un lieu qui impose le silence et le devoir de se souvenir."
+      },
+      "poland-chateau-du-wawel": {
+        "title": "Château du Wawel",
+        "lead": "Sur la colline du Wawel, à Cracovie, la cathédrale et le château royal réunissent coupoles dorées, clochers et toits orange sous un grand ciel bleu.",
+        "adventure": "La lumière de fin d’après-midi, les bancs autour de la maquette, la pelouse : on prend le temps de détailler chaque tour de cet ancien cœur du royaume de Pologne."
+      },
+      "poland-cafe-vis-a-vis": {
+        "title": "Café Vis-à-Vis",
+        "lead": "Sur la grand-place de Cracovie, la statue de Piotr Skrzynecki, fondateur du cabaret Piwnica pod Baranami, garde sa place à la table du café Vis-à-Vis.",
+        "adventure": "À la tombée du soir, une bougie, une tasse, un bouquet glissé dans la main de bronze et la lumière chaude de la salle : la scène semble attendre qu’on s’assoie avec lui."
+      },
+      "poland-pause-dans-un-arbre": {
+        "title": "Pause dans un arbre",
+        "lead": "Une branche basse en guise de siège, un muret de brique et le ciel clair : une halte en hauteur pendant le voyage en Pologne.",
+        "adventure": "Grimper, poser, souffler un instant pendant que les autres regardent le panorama par-dessus le mur."
+      },
+      "poland-mine-de-sel-wieliczka": {
+        "title": "Mine de sel de Wieliczka",
+        "lead": "Sous terre, le roi Casimir III le Grand, sculpté dans le sel, veille sur la chambre qui porte son nom. La plaque commémore les 600 ans du statut des salines de Cracovie (1368-1968).",
+        "adventure": "Les parois luisantes, les ombres et la précision des sculptures donnent l’impression de visiter un palais creusé dans la roche."
+      },
+      "poland-portrait-a-la-carte": {
+        "title": "Face à la carte",
+        "lead": "Un autoportrait devant une carte ancienne, en pleine lumière, quelques jours après Cracovie.",
+        "adventure": "Lunettes rondes, coiffe brodée et cordon d’auberge de jeunesse : un instantané de la vie de voyageur."
       },
       "musique-misty-morning-york-minster": {
         "title": "Misty Morning at York Minster (Remix)",

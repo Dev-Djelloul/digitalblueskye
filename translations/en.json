@@ -931,6 +931,7 @@
     "countryUa": "Ukraine",
     "countryRu": "Russia",
     "countryOm": "Oman",
+    "countryPl": "Poland",
     "countryWorld": "World",
     "yearAll": "All dates",
     "yearNone": "Date to be specified",
@@ -1090,6 +1091,7 @@
   },
   "inspirationPages": {
     "common": {
+      "memoryTitle": "What stays with me",
       "adventureTitle": "What I liked . . .",
       "back": "Back",
       "prev": "Previous",
@@ -1206,6 +1208,36 @@
         "lead": "A song in Arabic and English created with Google Flow Music: a journey through Oman, from the coast to the hills.",
         "adventure": "Omani acoustic folk: oud, tabla and frame drums, soulful male vocals and soft harmonies, with a swaying coastal rhythm around 92 BPM.",
         "created": "Created on 14 December 2026"
+      },
+      "poland-memorial-auschwitz": {
+        "title": "Auschwitz Memorial",
+        "lead": "The gate of Auschwitz I, in Oświęcim, with its inscription “Arbeit macht frei”. The Nazi German camp of Auschwitz-Birkenau is now a memorial: around 1.1 million people were murdered there, the vast majority of them Jews.",
+        "adventure": "We walked through the gate as a group, headsets on, between the brick buildings. A place that calls for silence and the duty to remember."
+      },
+      "poland-chateau-du-wawel": {
+        "title": "Wawel Castle",
+        "lead": "On Wawel Hill in Kraków, the cathedral and the royal castle bring together gilded domes, bell towers and orange roofs under a wide blue sky.",
+        "adventure": "The late-afternoon light, the benches around the scale model, the lawn: time to take in every tower of this former heart of the Kingdom of Poland."
+      },
+      "poland-cafe-vis-a-vis": {
+        "title": "Vis-à-Vis Café",
+        "lead": "On Kraków’s main square, the statue of Piotr Skrzynecki, founder of the Piwnica pod Baranami cabaret, keeps its seat at a table of the Vis-à-Vis café.",
+        "adventure": "At dusk, a candle, a cup, flowers slipped into the bronze hand and the warm light of the room: the scene seems to wait for someone to sit down with him."
+      },
+      "poland-pause-dans-un-arbre": {
+        "title": "A break in a tree",
+        "lead": "A low branch for a seat, a brick wall and a pale sky: a pause off the ground during the trip to Poland.",
+        "adventure": "Climbing up, posing, taking a breath while others look at the view over the wall."
+      },
+      "poland-mine-de-sel-wieliczka": {
+        "title": "Wieliczka Salt Mine",
+        "lead": "Underground, King Casimir III the Great, carved in salt, watches over the chamber named after him. The plaque marks 600 years of the statute of the Kraków salt works (1368-1968).",
+        "adventure": "Glistening walls, shadows and finely carved figures make it feel like visiting a palace dug into the rock."
+      },
+      "poland-portrait-a-la-carte": {
+        "title": "Facing the map",
+        "lead": "A self-portrait in front of an old map, in bright light, a few days after Kraków.",
+        "adventure": "Round glasses, an embroidered cap and a hostel lanyard: a snapshot of life on the road."
       },
       "musique-misty-morning-york-minster": {
         "title": "Misty Morning at York Minster (Remix)",
