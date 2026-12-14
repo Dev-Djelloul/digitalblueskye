@@ -21,25 +21,25 @@
    "fr": "Le matin gris étend sa fumée sur les pentes"
   },
   {
-   "t": 20.0,
+   "t": 19.8,
    "kind": "verse",
    "en": "Падають роси в холодну глицю",
    "fr": "La rosée tombe sur les aiguilles froides"
   },
   {
-   "t": 22.9,
+   "t": 22.5,
    "kind": "verse",
    "en": "Кажуть мені, що розтане сила",
    "fr": "On me dit que ma force va fondre"
   },
   {
-   "t": 25.7,
+   "t": 25.3,
    "kind": "verse",
    "en": "І вітер зламає в душі крицю",
    "fr": "Et que le vent brisera l’acier de mon âme"
   },
   {
-   "t": 28.6,
+   "t": 28.2,
    "kind": "verse",
    "en": "Та під камінням дихає коріння",
    "fr": "Mais sous la pierre respirent les racines"
@@ -51,13 +51,13 @@
    "fr": "Et le premier tonnerre perce le silence"
   },
   {
-   "t": 34.4,
+   "t": 36.4,
    "kind": "verse",
    "en": "Хто чекав, що впаду на коліна",
    "fr": "Qui attendait que je tombe à genoux"
   },
   {
-   "t": 38.6,
+   "t": 39.7,
    "kind": "verse",
    "en": "Той не чув, як дихає вершина",
    "fr": "N’a pas entendu respirer le sommet"
@@ -99,37 +99,37 @@
    "fr": "(Hé, ma voix s’envole par-delà l’horizon)"
   },
   {
-   "t": 60.2,
+   "t": 60.5,
    "kind": "verse",
    "en": "Холод ріже, наче гострий камінь",
    "fr": "Le froid coupe comme une pierre tranchante"
   },
   {
-   "t": 63.1,
+   "t": 64.3,
    "kind": "verse",
    "en": "Тримають смереки важкі хмари",
    "fr": "Les sapins retiennent de lourds nuages"
   },
   {
-   "t": 65.9,
+   "t": 67.5,
    "kind": "verse",
    "en": "Чужий шепіт — то лиш марний пломінь",
    "fr": "Le murmure étranger n’est qu’une flamme vaine"
   },
   {
-   "t": 68.8,
+   "t": 70.0,
    "kind": "verse",
    "en": "Що розтане у ранковім жарі",
    "fr": "Qui fondra dans la chaleur du matin"
   },
   {
-   "t": 71.6,
+   "t": 72.4,
    "kind": "verse",
    "en": "Кожен крок карбую в сірій скелі",
    "fr": "Je grave chaque pas dans le roc gris"
   },
   {
-   "t": 74.5,
+   "t": 75.0,
    "kind": "verse",
    "en": "Не віддам ні стежки, ні межі",
    "fr": "Je ne céderai ni un sentier ni une frontière"
@@ -183,37 +183,37 @@
    "fr": "(Hé, ma voix s’envole par-delà l’horizon)"
   },
   {
-   "t": 104.0,
+   "t": 105.2,
    "kind": "bridge",
    "en": "Б'ється серце в грудях у землі",
    "fr": "Le cœur bat dans la poitrine de la terre"
   },
   {
-   "t": 106.9,
+   "t": 108.3,
    "kind": "bridge",
    "en": "Розганяє темряву в імлі",
    "fr": "Il chasse l’obscurité dans la brume"
   },
   {
-   "t": 109.7,
+   "t": 111.3,
    "kind": "bridge",
    "en": "(Ой, лелі-лелі, гей)",
    "fr": "(Oh, léli-léli, hé)"
   },
   {
-   "t": 113.2,
+   "t": 113.8,
    "kind": "bridge",
    "en": "Ми стоїмо, як вічні смереки",
    "fr": "Nous tenons debout, tels d’éternels sapins"
   },
   {
-   "t": 116.0,
+   "t": 116.5,
    "kind": "bridge",
    "en": "Гроза мине, а гори навіки",
    "fr": "L’orage passera, les montagnes sont à jamais"
   },
   {
-   "t": 118.9,
+   "t": 119.2,
    "kind": "bridge",
    "en": "(Ой, лелі-лелі, гей)",
    "fr": "(Oh, léli-léli, hé)"
@@ -267,7 +267,7 @@
    "fr": "(La voix s’envole à travers le silence du matin)"
   },
   {
-   "t": 149.2,
+   "t": 148.9,
    "kind": "outro",
    "en": "Я стою на вершині",
    "fr": "Je me tiens au sommet"
