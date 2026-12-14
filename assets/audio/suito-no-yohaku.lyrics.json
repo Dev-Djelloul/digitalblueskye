@@ -1,0 +1,144 @@
+{
+ "duration": 179.5,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 16.0,
+   "kind": "verse",
+   "en": "レンガの壁に 夕暮れが落ちる",
+   "fr": "Le crépuscule tombe sur les murs de brique"
+  },
+  {
+   "t": 22.8,
+   "kind": "verse",
+   "en": "中之島の 静かな川面",
+   "fr": "La surface paisible de la rivière, à Nakanoshima"
+  },
+  {
+   "t": 30.0,
+   "kind": "verse",
+   "en": "高架の下を くぐる風の音",
+   "fr": "Le bruit du vent qui passe sous les voies surélevées"
+  },
+  {
+   "t": 37.2,
+   "kind": "verse",
+   "en": "鉄の橋から 遠くの電車",
+   "fr": "Au loin, un train sur le pont de fer"
+  },
+  {
+   "t": 44.2,
+   "kind": "chorus",
+   "en": "水の都に 夜がほどけて",
+   "fr": "Sur la cité de l’eau, la nuit se dénoue"
+  },
+  {
+   "t": 51.2,
+   "kind": "chorus",
+   "en": "シャッターの降りた 路地の片隅",
+   "fr": "Au coin d’une ruelle aux rideaux de fer baissés"
+  },
+  {
+   "t": 58.4,
+   "kind": "chorus",
+   "en": "言葉にならない 街の呼吸が",
+   "fr": "La respiration de la ville, qu’aucun mot ne dit"
+  },
+  {
+   "t": 65.6,
+   "kind": "chorus",
+   "en": "冷たい石に そっと滲む",
+   "fr": "S’infiltre doucement dans la pierre froide"
+  },
+  {
+   "t": 72.6,
+   "kind": "verse",
+   "en": "コンクリートの 曲線に沿って",
+   "fr": "Le long des courbes de béton"
+  },
+  {
+   "t": 79.6,
+   "kind": "verse",
+   "en": "古い木造の 軒が寄り添う",
+   "fr": "Les auvents des vieilles maisons de bois se serrent"
+  },
+  {
+   "t": 86.6,
+   "kind": "verse",
+   "en": "川沿いの灯り 水面に揺れて",
+   "fr": "Les lumières des berges tremblent sur l’eau"
+  },
+  {
+   "t": 94.6,
+   "kind": "verse",
+   "en": "誰もいない 階段を照らす",
+   "fr": "Et éclairent un escalier désert"
+  },
+  {
+   "t": 107.0,
+   "kind": "bridge",
+   "en": "(ああ 遠くで)",
+   "fr": "(Ah, au loin)"
+  },
+  {
+   "t": 114.0,
+   "kind": "bridge",
+   "en": "潮の匂いが 少し混じる風",
+   "fr": "Un vent où se mêle un peu l’odeur de la marée"
+  },
+  {
+   "t": 120.4,
+   "kind": "bridge",
+   "en": "昼のざわめきを 洗い流して",
+   "fr": "Emporte la rumeur du jour"
+  },
+  {
+   "t": 124.6,
+   "kind": "bridge",
+   "en": "ただ 影だけが 長く伸びてゆく",
+   "fr": "Seules les ombres s’allongent"
+  },
+  {
+   "t": 128.8,
+   "kind": "chorus",
+   "en": "水の都に 夜がほどけて",
+   "fr": "Sur la cité de l’eau, la nuit se dénoue"
+  },
+  {
+   "t": 135.8,
+   "kind": "chorus",
+   "en": "シャッターの降りた 路地の片隅",
+   "fr": "Au coin d’une ruelle aux rideaux de fer baissés"
+  },
+  {
+   "t": 143.0,
+   "kind": "chorus",
+   "en": "言葉にならない 街の呼吸が",
+   "fr": "La respiration de la ville, qu’aucun mot ne dit"
+  },
+  {
+   "t": 150.0,
+   "kind": "chorus",
+   "en": "冷たい石に そっと滲む",
+   "fr": "S’infiltre doucement dans la pierre froide"
+  },
+  {
+   "t": 156.6,
+   "kind": "outro",
+   "en": "川の向こうで 朝を待つ影",
+   "fr": "De l’autre côté du fleuve, une ombre attend le matin"
+  },
+  {
+   "t": 163.2,
+   "kind": "outro",
+   "en": "静かな大阪 眠りにつく",
+   "fr": "La paisible Osaka s’endort"
+  },
+  {
+   "t": 170.2,
+   "kind": "outro",
+   "en": "(眠りにつく)",
+   "fr": "(S’endort)"
+  }
+ ]
+}
