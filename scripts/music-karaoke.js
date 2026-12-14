@@ -41,15 +41,33 @@
     return false;
   }
 
+  const swaps = new WeakMap();
+
   // Sans requêtes partielles côté serveur, seul un fichier chargé en entier permet de sauter à un passage.
+  function ensureSeekable(audio) {
+    const url = audio.src;
+    if (swaps.get(audio)?.url === url) return swaps.get(audio).done;
+    if (url.startsWith("blob:") || canSeek(audio, audio.duration - 1)) return Promise.resolve();
+    const done = fetch(url)
+      .then((response) => response.blob())
+      .then(async (blob) => {
+        if (audio.src !== url) return;
+        const time = audio.currentTime;
+        const playing = !audio.paused;
+        audio.src = URL.createObjectURL(blob);
+        await metadata(audio);
+        audio.currentTime = time;
+        if (playing) await audio.play();
+      });
+    swaps.set(audio, { url, done });
+    done.catch(() => swaps.delete(audio));
+    return done;
+  }
+
   async function playFrom(audio, time) {
     audio.play().catch(() => {});
     if (!audio.readyState) await metadata(audio);
-    if (!canSeek(audio, time)) {
-      const blob = await (await fetch(audio.src)).blob();
-      audio.src = URL.createObjectURL(blob);
-      await metadata(audio);
-    }
+    await ensureSeekable(audio);
     audio.currentTime = time;
     await audio.play();
   }
@@ -330,6 +348,9 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const load = (url) => fetch(url).then((response) => response.json());
+    document.querySelectorAll(".music-audio, #musicPlaylistAudio").forEach((audio) =>
+      audio.addEventListener("loadedmetadata", () => ensureSeekable(audio).catch(() => {})),
+    );
     bindPlaylistLine(load);
     bindInstrumental();
     const url = document.querySelector(".music-audio")?.dataset.lyrics;
