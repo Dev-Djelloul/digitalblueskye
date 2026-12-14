@@ -22553,6 +22553,14 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   --chip-to: #ffca28;
 }
 
+.filter-chip-cuisine,
+.card-tag-cuisine {
+  --chip-bg: #efebe9;
+  --chip-edge: #8d6e63;
+  --chip-from: #5d4037;
+  --chip-to: #a1887f;
+}
+
 .filter-chip-collage,
 .card-tag-collage {
   --chip-bg: #fce4ec;

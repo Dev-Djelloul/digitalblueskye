@@ -888,12 +888,15 @@
     "metaTitle": "Carnets d'inspirations",
     "heroEyebrow": "Fragments d'inspiration",
     "heroTitle": "Mes carnets d'inspirations",
-    "heroSubtitle": "Voyages, textures, couleurs, architectures et musique qui nourrissent mon esprit.",
+    "heroSubtitle": "Voyages, textures, couleurs, architectures, saveurs et musique qui nourrissent mon esprit.",
     "heroCtaPrimary": "Explorer le carnet",
     "heroCtaSecondary": "Voir la couverture",
     "heroBadge1": "Voyages & récits",
     "heroBadge2": "Couleurs & matières",
     "heroBadge3": "Architecture & détails",
+    "heroBadge4": "Nature & instants",
+    "heroBadge5": "Musique & créations",
+    "heroBadge6": "Cuisine & saveurs",
     "navFeed": "Carnet",
     "navCover": "Couverture",
     "feedEyebrow": "Carnet",
@@ -907,6 +910,7 @@
     "filterNature": "Nature",
     "filterRitual": "Rituels",
     "filterTemple": "Temple",
+    "filterFood": "Cuisine",
     "filterCollage": "Collage",
     "filterVideos": "Vidéos",
     "filterMusic": "Musique",
@@ -1128,6 +1132,7 @@
       "architecture": "Architecture",
       "nature": "Nature",
       "temple": "Temple",
+      "cuisine": "Cuisine",
       "collage": "Collage",
       "videos": "Vidéos",
       "musique": "Musique"
@@ -1229,6 +1234,11 @@
         "title": "Mine de sel de Wieliczka",
         "lead": "Sous terre, le roi Casimir III le Grand, sculpté dans le sel, veille sur la chambre qui porte son nom. La plaque commémore les 600 ans du statut des salines de Cracovie (1368-1968).",
         "adventure": "Les parois luisantes, les ombres et la précision des sculptures donnent l’impression de visiter un palais creusé dans la roche."
+      },
+      "poland-golonka-setka": {
+        "title": "Golonka au SETKA",
+        "lead": "Au SETKA – Restauracja Polska, à Varsovie, un jarret de porc rôti, la golonka, arrive sur sa planche avec pommes de terre, cornichons et sauces.",
+        "adventure": "Un verre de vin rouge, le plan de la ville à côté de l’assiette et la grande fresque au fond de la salle : un moment délicieux. Goûter la cuisine d’un pays, c’est aussi le visiter."
       },
       "poland-bibliotheque-mariacka": {
         "title": "Bibliothèque de la rue Mariacka",

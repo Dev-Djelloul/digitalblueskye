@@ -889,7 +889,7 @@
     "metaTitle": "Inspiration journal",
     "heroEyebrow": "Inspiration fragments",
     "heroTitle": "My inspiration journal",
-    "heroSubtitle": "Travels, textures, colors, architecture and music that feed my spirit.",
+    "heroSubtitle": "Travels, textures, colors, architecture, flavors and music that feed my spirit.",
     "heroCtaPrimary": "Explore the journal",
     "heroCtaSecondary": "View the cover",
     "heroBadge1": "Travels & stories",
@@ -897,6 +897,7 @@
     "heroBadge3": "Architecture & details",
     "heroBadge4": "Nature & moments",
     "heroBadge5": "Music & creations",
+    "heroBadge6": "Food & flavors",
     "navFeed": "Journal",
     "navCover": "Cover",
     "feedEyebrow": "Journal",
@@ -910,6 +911,7 @@
     "filterNature": "Nature",
     "filterRitual": "Rituals",
     "filterTemple": "Temple",
+    "filterFood": "Food",
     "filterCollage": "Collage",
     "filterVideos": "Videos",
     "filterMusic": "Music",
@@ -1132,6 +1134,7 @@
       "architecture": "Architecture",
       "nature": "Nature",
       "temple": "Temple",
+      "cuisine": "Food",
       "collage": "Collage",
       "videos": "Videos",
       "musique": "Music"
@@ -1233,6 +1236,11 @@
         "title": "Wieliczka Salt Mine",
         "lead": "Underground, King Casimir III the Great, carved in salt, watches over the chamber named after him. The plaque marks 600 years of the statute of the Kraków salt works (1368-1968).",
         "adventure": "Glistening walls, shadows and finely carved figures make it feel like visiting a palace dug into the rock."
+      },
+      "poland-golonka-setka": {
+        "title": "Golonka at SETKA",
+        "lead": "At SETKA – Restauracja Polska, in Warsaw, a roast pork knuckle, golonka, arrives on its board with potatoes, pickles and sauces.",
+        "adventure": "A glass of red wine, the city map beside the plate and the large mural at the back of the room: a delicious moment. Tasting a country’s food is also a way of visiting it."
       },
       "poland-bibliotheque-mariacka": {
         "title": "Library on Mariacka Street",
