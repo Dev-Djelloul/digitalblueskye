@@ -1104,6 +1104,8 @@
       "lyricsOriginalUkrainian": "Original version (Ukrainian)",
       "lyricsToggleRussian": "Show the lyrics (in Russian)",
       "lyricsOriginalRussian": "Original version (Russian)",
+      "lyricsToggleJapanese": "Show the lyrics (in Japanese)",
+      "lyricsOriginalJapanese": "Original version (Japanese)",
       "lyricsToggle": "Show the lyrics",
       "lyricsLive": "The lyrics light up with the music. Tap a line to jump to it.",
       "lyricsFullscreen": "Fullscreen",
@@ -1170,6 +1172,12 @@
         "title": "За справжніх (Fiery Vocals)",
         "lead": "“To the true ones”: a Ukrainian song created with Google Flow Music, an evening at the inn raising a glass to loyal friends.",
         "adventure": "Winter wind outside, warm bread and a long table inside: fiery vocals, a round dance that speeds up and a toast to those who stay to the end.",
+        "created": "Created on 14 December 2026"
+      },
+      "musique-kamogawa-no-tsuki": {
+        "title": "鴨川の月",
+        "lead": "“The moon over the Kamogawa”: a Japanese ballad created with Google Flow Music, an evening of rain and moonlight in Kyoto.",
+        "adventure": "Traditional hogaku: plucked koto arpeggios, shakuhachi flute, soft taiko and a clear alto voice, a serene and nostalgic mood around 68 BPM.",
         "created": "Created on 14 December 2026"
       },
       "musique-misty-morning-york-minster": {

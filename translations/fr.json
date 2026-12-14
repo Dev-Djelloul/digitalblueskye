@@ -1100,6 +1100,8 @@
       "lyricsOriginalUkrainian": "Version originale (ukrainien)",
       "lyricsToggleRussian": "Afficher les paroles (en russe)",
       "lyricsOriginalRussian": "Version originale (russe)",
+      "lyricsToggleJapanese": "Afficher les paroles (en japonais)",
+      "lyricsOriginalJapanese": "Version originale (japonais)",
       "lyricsToggle": "Afficher les paroles",
       "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
       "lyricsFullscreen": "Plein écran",
@@ -1166,6 +1168,12 @@
         "title": "За справжніх (Fiery Vocals)",
         "lead": "« Aux vrais » : une chanson en ukrainien créée avec Google Flow Music, une veillée à l’auberge où l’on trinque aux amis fidèles.",
         "adventure": "Le vent d’hiver dehors, le pain chaud et la longue table dedans : des voix ardentes, une ronde qui s’accélère et un toast à ceux qui restent jusqu’au bout.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-kamogawa-no-tsuki": {
+        "title": "鴨川の月",
+        "lead": "« La lune de la Kamogawa » : une ballade japonaise créée avec Google Flow Music, un soir de pluie et de clair de lune à Kyoto.",
+        "adventure": "Hogaku traditionnel : arpèges de koto, flûte shakuhachi, taiko discret et voix d’alto limpide, une ambiance sereine et nostalgique autour de 68 BPM.",
         "created": "Créé le 14 décembre 2026"
       },
       "musique-misty-morning-york-minster": {
