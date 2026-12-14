@@ -23213,3 +23213,22 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 [data-theme="dark"] .inspirations-feed .carnet-latest {
   color: #efe7ff;
 }
+
+.inspiration-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.inspiration-pages .filter-pill:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.detail-number {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.75;
+}

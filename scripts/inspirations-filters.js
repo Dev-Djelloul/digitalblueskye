@@ -32,6 +32,13 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
 
+  const PAGE_SIZE = 12;
+  const pager = document.createElement("nav");
+  pager.className = "inspiration-pages";
+  pager.setAttribute("aria-label", "Pages");
+  grid.after(pager);
+  let filterKey;
+
   const validSorts = ["default", "recent", "oldest", "alpha"];
   const favorites = new Set(store.get("inspirationsFavorites", []));
   const state = {
@@ -41,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fav: params.get("favoris") === "1",
     sort: params.get("tri") || store.get("inspirationsSort", "default"),
     query: params.get("q") || "",
+    page: Math.max(1, parseInt(params.get("page"), 10) || 1),
     list: store.get("inspirationsView", "grid") === "list",
   };
   if (!validSorts.includes(state.sort)) state.sort = "default";
@@ -150,18 +158,52 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.fav) next.set("favoris", "1");
     if (state.sort !== "default") next.set("tri", state.sort);
     if (state.query) next.set("q", state.query);
+    if (state.page > 1) next.set("page", state.page);
     const query = next.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
   }
 
+  function renderPager(total) {
+    const button = (label, page, name) => {
+      const pill = document.createElement("button");
+      pill.className = "filter-pill";
+      pill.type = "button";
+      pill.textContent = label;
+      pill.setAttribute("aria-label", name);
+      pill.disabled = page < 1 || page > total;
+      if (label === String(state.page)) {
+        pill.classList.add("is-active");
+        pill.setAttribute("aria-current", "page");
+      }
+      pill.addEventListener("click", () => {
+        state.page = page;
+        render();
+        grid.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return pill;
+    };
+    const numbers = Array.from({ length: total }, (_, i) => button(String(i + 1), i + 1, `Page ${i + 1}`));
+    const en = document.documentElement.lang === "en";
+    const previous = button("←", state.page - 1, en ? "Previous page" : "Page précédente");
+    const following = button("→", state.page + 1, en ? "Next page" : "Page suivante");
+    pager.replaceChildren(...(total > 1 ? [previous, ...numbers, following] : []));
+  }
+
   function render() {
-    let visible = 0;
-    cards.slice().sort(compare).forEach((card) => {
+    const key = JSON.stringify([state.category, state.country, state.year, state.fav, state.query, state.sort]);
+    if (filterKey !== undefined && key !== filterKey) state.page = 1;
+    filterKey = key;
+    const sorted = cards.slice().sort(compare);
+    const shown = sorted.filter(matches);
+    const total = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+    state.page = Math.min(state.page, total);
+    const current = new Set(shown.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE));
+    sorted.forEach((card) => {
       grid.appendChild(card);
-      const show = matches(card);
-      card.classList.toggle("is-hidden", !show);
-      if (show) visible += 1;
+      card.classList.toggle("is-hidden", !current.has(card));
     });
+    const visible = shown.length;
+    renderPager(total);
     countEl.textContent = visible;
     emptyEl.hidden = visible > 0;
     const countLabel = document.getElementById("filterCountLabel");
