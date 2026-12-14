@@ -1098,6 +1098,8 @@
       "lyricsOriginalBilingual": "Version originale (hindi et anglais)",
       "lyricsToggleUkrainian": "Afficher les paroles (en ukrainien)",
       "lyricsOriginalUkrainian": "Version originale (ukrainien)",
+      "lyricsToggleRussian": "Afficher les paroles (en russe)",
+      "lyricsOriginalRussian": "Version originale (russe)",
       "lyricsToggle": "Afficher les paroles",
       "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
       "lyricsFullscreen": "Plein écran",
@@ -1146,6 +1148,12 @@
         "title": "Не Зігнусь",
         "lead": "« Je ne plierai pas » : une folktronica en ukrainien créée avec Google Flow Music, entre chants polyphoniques et brume matinale des Carpates.",
         "adventure": "Folk électronique d’Europe de l’Est : voix féminines polyphoniques, tambours, bandoura, basses synthétiques profondes et nappes aériennes, une tension qui monte vers des pulsations hypnotiques, autour de 112 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-nochnoy-kvartal": {
+        "title": "Ночной квартал (Icier Synth Layer)",
+        "lead": "« Quartier de nuit » : une chanson en russe créée avec Google Flow Music, une ville endormie sous la neige de janvier.",
+        "adventure": "Cours désertes, réverbères pâles et tramway au loin : une ambiance hivernale et nocturne, portée par des nappes de synthé glacées.",
         "created": "Créé le 14 décembre 2026"
       },
       "musique-misty-morning-york-minster": {

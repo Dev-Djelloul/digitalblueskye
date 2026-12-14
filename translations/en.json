@@ -1102,6 +1102,8 @@
       "lyricsOriginalBilingual": "Original version (Hindi and English)",
       "lyricsToggleUkrainian": "Show the lyrics (in Ukrainian)",
       "lyricsOriginalUkrainian": "Original version (Ukrainian)",
+      "lyricsToggleRussian": "Show the lyrics (in Russian)",
+      "lyricsOriginalRussian": "Original version (Russian)",
       "lyricsToggle": "Show the lyrics",
       "lyricsLive": "The lyrics light up with the music. Tap a line to jump to it.",
       "lyricsFullscreen": "Fullscreen",
@@ -1150,6 +1152,12 @@
         "title": "Не Зігнусь",
         "lead": "“I will not bend”: a Ukrainian folktronica song created with Google Flow Music, between polyphonic voices and the morning mist of the Carpathians.",
         "adventure": "Eastern European electronic folk: polyphonic female vocals, hand drums, bandura, deep synth bass and shimmering pads, building tension into hypnotic drops, around 112 BPM.",
+        "created": "Created on 14 December 2026"
+      },
+      "musique-nochnoy-kvartal": {
+        "title": "Ночной квартал (Icier Synth Layer)",
+        "lead": "“Night district”: a Russian song created with Google Flow Music, a city asleep under the January snow.",
+        "adventure": "Deserted courtyards, pale street lamps and a distant tram: a wintry night-time mood carried by icy synth layers.",
         "created": "Created on 14 December 2026"
       },
       "musique-misty-morning-york-minster": {
