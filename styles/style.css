@@ -23209,3 +23209,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .inspirations-feed .carnet-latest {
   color: var(--accent-color);
 }
+
+[data-theme="dark"] .inspirations-feed .carnet-latest {
+  color: #efe7ff;
+}
