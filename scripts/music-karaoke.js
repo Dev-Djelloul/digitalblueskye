@@ -19,14 +19,14 @@
 
   function lineProgress(lines, index, time) {
     const start = lines[index].t;
-    const next = lines.slice(index + 1).find((item) => item.t !== undefined)?.t ?? start + LINE_MAX;
+    const next = lines[index + 1] ? lines[index + 1].t : start + LINE_MAX;
     const end = Math.min(next, start + LINE_MAX);
     return Math.max(0, Math.min(1, (time - start) / (end - start)));
   }
 
   function activeIndex(lines, time) {
     let found = -1;
-    for (let i = 0; i < lines.length; i += 1) if (lines[i].t <= time) found = i;
+    for (let i = 0; i < lines.length && lines[i].t <= time; i += 1) found = i;
     return found;
   }
 
@@ -72,7 +72,6 @@
       spans.forEach((span, i) => {
         span.dataset.kind = lines[i].kind;
         span.dataset.index = i;
-        if (lines[i].t === undefined) return;
         span.tabIndex = 0;
         span.setAttribute("role", "button");
         const seek = () => {
