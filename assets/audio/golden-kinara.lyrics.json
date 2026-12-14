@@ -1,0 +1,298 @@
+{
+ "duration": 162.0,
+ "estimated": true,
+ "lines": [
+  {
+   "kind": "verse",
+   "en": "(Ooh yeah, chale hum)",
+   "fr": "(Ooh yeah, allons-y)"
+  },
+  {
+   "kind": "verse",
+   "en": "(Aha, let the sun roll in)",
+   "fr": "(Aha, laisse entrer le soleil)"
+  },
+  {
+   "t": 17.9,
+   "kind": "verse",
+   "en": "Windows down, salt breeze in my hair",
+   "fr": "Vitres baissées, la brise salée dans les cheveux"
+  },
+  {
+   "t": 21.5,
+   "kind": "verse",
+   "en": "Chhod ke aaye woh shehar ka shor",
+   "fr": "On a laissé derrière nous le vacarme de la ville"
+  },
+  {
+   "t": 25.6,
+   "kind": "verse",
+   "en": "Dusty dashboard, warm mango air",
+   "fr": "Tableau de bord poussiéreux, air tiède au parfum de mangue"
+  },
+  {
+   "t": 29.8,
+   "kind": "verse",
+   "en": "Rasta bulaaye samandar ki ore",
+   "fr": "La route nous appelle vers la mer"
+  },
+  {
+   "t": 33.5,
+   "kind": "verse",
+   "en": "Sunglasses on, gold on the tide",
+   "fr": "Lunettes de soleil, de l’or sur la marée"
+  },
+  {
+   "t": 37.8,
+   "kind": "verse",
+   "en": "Koi jaldi nahi, just take the ride",
+   "fr": "Rien ne presse, profite juste de la balade"
+  },
+  {
+   "t": 42.6,
+   "kind": "verse",
+   "en": "Dhoop mein chamke yeh neela paani",
+   "fr": "L’eau bleue scintille sous le soleil"
+  },
+  {
+   "t": 46.9,
+   "kind": "verse",
+   "en": "Leave yesterday back in the rearview glass",
+   "fr": "Laisse hier derrière, dans le rétroviseur"
+  },
+  {
+   "t": 51.0,
+   "kind": "verse",
+   "en": "Hawa mein ghulti hai nayi kahaani",
+   "fr": "Une nouvelle histoire se mêle à l’air"
+  },
+  {
+   "t": 55.4,
+   "kind": "verse",
+   "en": "Catch this feeling while the palm trees pass",
+   "fr": "Saisis ce frisson pendant que défilent les palmiers"
+  },
+  {
+   "t": 59.0,
+   "kind": "chorus",
+   "en": "Chale kinare, kinare hum",
+   "fr": "Vers le rivage, nous, vers le rivage"
+  },
+  {
+   "t": 60.8,
+   "kind": "chorus",
+   "en": "Sunlight pouring down, feel the rhythm run",
+   "fr": "Le soleil ruisselle, sens le rythme filer"
+  },
+  {
+   "t": 63.9,
+   "kind": "chorus",
+   "en": "Saath mere tu, dil yeh befikar",
+   "fr": "Toi à mes côtés, le cœur sans souci"
+  },
+  {
+   "t": 67.9,
+   "kind": "chorus",
+   "en": "Coastal highway shining till the day is done",
+   "fr": "La route côtière brille jusqu’à la fin du jour"
+  },
+  {
+   "t": 71.0,
+   "kind": "chorus",
+   "en": "(Yeah, chale hum)",
+   "fr": "(Ouais, allons-y)"
+  },
+  {
+   "t": 72.4,
+   "kind": "chorus",
+   "en": "Oh, keep it rolling in the golden sun",
+   "fr": "Oh, que ça roule encore sous le soleil doré"
+  },
+  {
+   "t": 82.7,
+   "kind": "verse",
+   "en": "Roadside chai in a clay cup hot",
+   "fr": "Un chai au bord de la route, bien chaud dans sa tasse d’argile"
+  },
+  {
+   "t": 87.0,
+   "kind": "verse",
+   "en": "Thandi lehren chhooti hain pairon ko",
+   "fr": "Les vagues fraîches viennent toucher nos pieds"
+  },
+  {
+   "t": 91.5,
+   "kind": "verse",
+   "en": "Barefoot dancing on a sandy spot",
+   "fr": "On danse pieds nus sur un coin de sable"
+  },
+  {
+   "t": 95.6,
+   "kind": "verse",
+   "en": "Hawa udaaye sabhi ghamon ko",
+   "fr": "Que le vent emporte tous les chagrins"
+  },
+  {
+   "t": 99.7,
+   "kind": "verse",
+   "en": "Coconut shade and a laughing glance",
+   "fr": "L’ombre des cocotiers et un regard rieur"
+  },
+  {
+   "t": 104.0,
+   "kind": "verse",
+   "en": "Wave after wave in a lazy dance",
+   "fr": "Vague après vague dans une danse paresseuse"
+  },
+  {
+   "kind": "verse",
+   "en": "Dhoop mein chamke yeh neela paani",
+   "fr": "L’eau bleue scintille sous le soleil"
+  },
+  {
+   "kind": "verse",
+   "en": "Leave yesterday back in the rearview glass",
+   "fr": "Laisse hier derrière, dans le rétroviseur"
+  },
+  {
+   "kind": "verse",
+   "en": "Hawa mein ghulti hai nayi kahaani",
+   "fr": "Une nouvelle histoire se mêle à l’air"
+  },
+  {
+   "kind": "verse",
+   "en": "Catch this feeling while the palm trees pass",
+   "fr": "Saisis ce frisson pendant que défilent les palmiers"
+  },
+  {
+   "kind": "chorus",
+   "en": "Chale kinare, kinare hum",
+   "fr": "Vers le rivage, nous, vers le rivage"
+  },
+  {
+   "kind": "chorus",
+   "en": "Sunlight pouring down, feel the rhythm run",
+   "fr": "Le soleil ruisselle, sens le rythme filer"
+  },
+  {
+   "t": 107.8,
+   "kind": "chorus",
+   "en": "Saath mere tu, dil yeh befikar",
+   "fr": "Toi à mes côtés, le cœur sans souci"
+  },
+  {
+   "t": 111.6,
+   "kind": "chorus",
+   "en": "Coastal highway shining till the day is done",
+   "fr": "La route côtière brille jusqu’à la fin du jour"
+  },
+  {
+   "t": 115.8,
+   "kind": "chorus",
+   "en": "(Yeah, chale hum)",
+   "fr": "(Ouais, allons-y)"
+  },
+  {
+   "t": 117.1,
+   "kind": "chorus",
+   "en": "Oh, keep it rolling in the golden sun",
+   "fr": "Oh, que ça roule encore sous le soleil doré"
+  },
+  {
+   "kind": "bridge",
+   "en": "Dharti aur aasmaan milte jahaan",
+   "fr": "Là où la terre et le ciel se rejoignent"
+  },
+  {
+   "t": 121.3,
+   "kind": "bridge",
+   "en": "Nothing to prove and nowhere to hide",
+   "fr": "Rien à prouver et nulle part où se cacher"
+  },
+  {
+   "t": 125.2,
+   "kind": "bridge",
+   "en": "Shaam ki laali, meetha sa samaa",
+   "fr": "Le rouge du soir, une douceur dans l’air"
+  },
+  {
+   "t": 129.3,
+   "kind": "bridge",
+   "en": "Just you and me on this ocean side",
+   "fr": "Juste toi et moi de ce côté de l’océan"
+  },
+  {
+   "t": 132.2,
+   "kind": "bridge",
+   "en": "(Ooh, aah)",
+   "fr": "(Ooh, aah)"
+  },
+  {
+   "t": 133.4,
+   "kind": "bridge",
+   "en": "Let it ride, let it ride",
+   "fr": "Laisse filer, laisse filer"
+  },
+  {
+   "t": 135.2,
+   "kind": "chorus",
+   "en": "Chale kinare, kinare hum",
+   "fr": "Vers le rivage, nous, vers le rivage"
+  },
+  {
+   "t": 137.0,
+   "kind": "chorus",
+   "en": "Sunlight pouring down, feel the rhythm run",
+   "fr": "Le soleil ruisselle, sens le rythme filer"
+  },
+  {
+   "t": 139.8,
+   "kind": "chorus",
+   "en": "Saath mere tu, dil yeh befikar",
+   "fr": "Toi à mes côtés, le cœur sans souci"
+  },
+  {
+   "t": 143.8,
+   "kind": "chorus",
+   "en": "Coastal highway shining till the day is done",
+   "fr": "La route côtière brille jusqu’à la fin du jour"
+  },
+  {
+   "t": 147.0,
+   "kind": "chorus",
+   "en": "(Chale hum, yeah)",
+   "fr": "(Allons-y, ouais)"
+  },
+  {
+   "t": 148.4,
+   "kind": "chorus",
+   "en": "Oh, keep it rolling in the golden sun",
+   "fr": "Oh, que ça roule encore sous le soleil doré"
+  },
+  {
+   "kind": "outro",
+   "en": "(Chale kinare, kinare hum)",
+   "fr": "(Vers le rivage, nous, vers le rivage)"
+  },
+  {
+   "kind": "outro",
+   "en": "Salt on the breeze, yeah we're feeling free",
+   "fr": "Du sel dans la brise, ouais, on se sent libres"
+  },
+  {
+   "kind": "outro",
+   "en": "(Golden sun, golden sun)",
+   "fr": "(Soleil doré, soleil doré)"
+  },
+  {
+   "kind": "outro",
+   "en": "Bas yahi pal hai, bas tu aur main",
+   "fr": "Il n’y a que cet instant, que toi et moi"
+  },
+  {
+   "kind": "outro",
+   "en": "(Ooh yeah, keep rolling on)",
+   "fr": "(Ooh yeah, continue de rouler)"
+  }
+ ]
+}

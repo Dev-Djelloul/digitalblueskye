@@ -1098,6 +1098,8 @@
       "soundTitle": "Mood",
       "created": "Created on December 11, 2026",
       "lyricsTitle": "Lyrics",
+      "lyricsToggleBilingual": "Show the lyrics (in Hindi and English)",
+      "lyricsOriginalBilingual": "Original version (Hindi and English)",
       "lyricsToggle": "Show the lyrics",
       "lyricsLive": "The lyrics light up with the music. Tap a line to jump to it.",
       "lyricsFullscreen": "Fullscreen",
@@ -1134,6 +1136,12 @@
         "title": "Bansuri Monsoon Lo-Fi",
         "lead": "An instrumental lo-fi piece created with Google Flow Music: monsoon rain on palm leaves, in the quiet of the Southeast Asian countryside.",
         "adventure": "Nostalgic tropical lo-fi: bamboo bansuri flute, acoustic guitar, Rhodes electric piano, light hand percussion and the sound of rain, around 80 BPM.",
+        "created": "Created on 14 December 2026"
+      },
+      "musique-golden-kinara": {
+        "title": "Golden Kinara",
+        "lead": "A 1970s-flavoured psychedelic funk song sung in Hindi and English, created with Google Flow Music: a sunny drive along the coast road.",
+        "adventure": "Vintage Indo-Asian funk: wah-wah guitar, syncopated bass, tabla and congas, retro organ and tight brass, with male and female voices in Hindi and English, around 115 BPM.",
         "created": "Created on 14 December 2026"
       },
       "musique-misty-morning-york-minster": {

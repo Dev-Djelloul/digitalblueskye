@@ -22785,6 +22785,10 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   text-underline-offset: 6px;
 }
 
+.lyric-line:not([tabindex]) {
+  cursor: auto;
+}
+
 [data-theme="dark"] .music-playlist-line {
   --lyric-base: #c9d6ea;
 }

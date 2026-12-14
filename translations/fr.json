@@ -1094,6 +1094,8 @@
       "soundTitle": "Ambiance",
       "created": "Créé le 11 décembre 2026",
       "lyricsTitle": "Paroles",
+      "lyricsToggleBilingual": "Afficher les paroles (en hindi et en anglais)",
+      "lyricsOriginalBilingual": "Version originale (hindi et anglais)",
       "lyricsToggle": "Afficher les paroles",
       "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
       "lyricsFullscreen": "Plein écran",
@@ -1130,6 +1132,12 @@
         "title": "Bansuri Monsoon Lo-Fi",
         "lead": "Une pièce lo-fi instrumentale créée avec Google Flow Music : la pluie de mousson sur les palmiers, dans le calme d’une campagne d’Asie du Sud-Est.",
         "adventure": "Lo-fi tropical et nostalgique : flûte bansuri en bambou, guitare acoustique, piano électrique Rhodes, percussions légères et bruit de pluie, autour de 80 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-golden-kinara": {
+        "title": "Golden Kinara",
+        "lead": "Un funk psychédélique aux couleurs des années 70, chanté en hindi et en anglais avec Google Flow Music : une virée ensoleillée sur la route côtière.",
+        "adventure": "Funk vintage indo-asiatique : guitare wah-wah, basse syncopée, tabla et congas, orgue rétro et cuivres serrés, voix mêlées en hindi et en anglais, autour de 115 BPM.",
         "created": "Créé le 14 décembre 2026"
       },
       "musique-misty-morning-york-minster": {
