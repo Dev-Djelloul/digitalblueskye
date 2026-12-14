@@ -68,33 +68,50 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
   const words = (text) => normalize(text).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
-  const countryNames = (card) => {
-    const codes = (card.dataset.country || "").split(" ");
-    return Array.from(countryPills, (pill) => (codes.includes(pill.dataset.country) ? pill.textContent : ""));
+  const places = {
+    es: "Espagne Spain España Europe",
+    se: "Suède Sweden Scandinavie Scandinavia Europe",
+    tr: "Turquie Turkey Türkiye Europe Asie Asia",
+    ie: "Irlande Ireland Europe",
+    gb: "Royaume-Uni United Kingdom UK Angleterre England Europe",
+    ua: "Ukraine Europe",
+    ru: "Russie Russia Europe",
+    in: "Inde India Asie Asia",
+    jp: "Japon Japan Asie Asia",
+    kh: "Cambodge Cambodia Asie Asia",
+    th: "Thaïlande Thailand Asie Asia",
+    om: "Oman Asie Asia Arabie Arabia Moyen-Orient Middle East",
+    world: "Monde World",
   };
-  const haystack = (card) =>
-    normalize(
-      [
-        card.dataset.slug,
-        card.dataset.country,
-        card.dataset.date,
-        card.textContent,
-        ...countryNames(card),
-        ...Array.from(card.querySelectorAll("img")).map((img) => img.alt),
-      ].join(" "),
-    );
+  const categories = { voyage: "Travel", musique: "Music", videos: "Vidéos" };
+  const entries = [];
+  const haystack = (card) => {
+    const { slug, country = "", date, category = "" } = card.dataset;
+    return [
+      slug,
+      date,
+      category,
+      card.textContent,
+      ...category.split(" ").map((name) => categories[name]),
+      ...country.split(" ").flatMap((code) => [code, places[code]]),
+      ...entries.flatMap((list) => [list[slug]?.title, list[slug]?.lead, list[slug]?.adventure]),
+      ...Array.from(card.querySelectorAll("img"), (img) => img.alt),
+    ].join(" ");
+  };
+  const unspaced = /[\u3040-\u30ff\u3400-\u9fff]/;
+  const found = (text) => {
+    const list = words(text);
+    const joined = list.join(" ");
+    return (word) => (unspaced.test(word) ? joined.includes(word) : list.some((item) => item.startsWith(word)));
+  };
 
   function matches(card) {
-    const categories = (card.dataset.category || "").split(" ");
-    if (state.category !== "all" && !categories.includes(state.category)) return false;
+    if (state.category !== "all" && !(card.dataset.category || "").split(" ").includes(state.category)) return false;
     if (state.country && !(card.dataset.country || "").split(" ").includes(state.country)) return false;
     if (state.year === "none" && card.dataset.date) return false;
     if (state.year && state.year !== "none" && yearOf(card) !== state.year) return false;
     if (state.fav && !favorites.has(card.dataset.slug)) return false;
-    if (state.query) {
-      const text = haystack(card);
-      if (!words(state.query).every((word) => text.includes(word))) return false;
-    }
+    if (state.query && !words(state.query).every(found(haystack(card)))) return false;
     return true;
   }
 
@@ -227,4 +244,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   render();
+
+  Promise.all(["fr", "en"].map((lang) => fetch(`/translations/${lang}.json`).then((response) => response.json())))
+    .then((data) => {
+      entries.push(...data.map((translations) => translations.inspirationPages.entries));
+      if (state.query) render();
+    })
+    .catch(() => {});
 });
