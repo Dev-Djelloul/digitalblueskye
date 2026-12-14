@@ -3,11 +3,13 @@
  "estimated": true,
  "lines": [
   {
+   "t": 9.6,
    "kind": "verse",
    "en": "(Ooh yeah, chale hum)",
    "fr": "(Ooh yeah, allons-y)"
   },
   {
+   "t": 13.8,
    "kind": "verse",
    "en": "(Aha, let the sun roll in)",
    "fr": "(Aha, laisse entrer le soleil)"
@@ -165,17 +167,19 @@
    "fr": "Saisis ce frisson pendant que défilent les palmiers"
   },
   {
+   "t": 107.5,
    "kind": "chorus",
    "en": "Chale kinare, kinare hum",
    "fr": "Vers le rivage, nous, vers le rivage"
   },
   {
+   "t": 108.6,
    "kind": "chorus",
    "en": "Sunlight pouring down, feel the rhythm run",
    "fr": "Le soleil ruisselle, sens le rythme filer"
   },
   {
-   "t": 107.8,
+   "t": 109.7,
    "kind": "chorus",
    "en": "Saath mere tu, dil yeh befikar",
    "fr": "Toi à mes côtés, le cœur sans souci"
@@ -199,6 +203,7 @@
    "fr": "Oh, que ça roule encore sous le soleil doré"
   },
   {
+   "t": 119.9,
    "kind": "bridge",
    "en": "Dharti aur aasmaan milte jahaan",
    "fr": "Là où la terre et le ciel se rejoignent"
@@ -270,26 +275,31 @@
    "fr": "Oh, que ça roule encore sous le soleil doré"
   },
   {
+   "t": 151.0,
    "kind": "outro",
    "en": "(Chale kinare, kinare hum)",
    "fr": "(Vers le rivage, nous, vers le rivage)"
   },
   {
+   "t": 152.4,
    "kind": "outro",
    "en": "Salt on the breeze, yeah we're feeling free",
    "fr": "Du sel dans la brise, ouais, on se sent libres"
   },
   {
+   "t": 153.8,
    "kind": "outro",
    "en": "(Golden sun, golden sun)",
    "fr": "(Soleil doré, soleil doré)"
   },
   {
+   "t": 155.2,
    "kind": "outro",
    "en": "Bas yahi pal hai, bas tu aur main",
    "fr": "Il n’y a que cet instant, que toi et moi"
   },
   {
+   "t": 156.6,
    "kind": "outro",
    "en": "(Ooh yeah, keep rolling on)",
    "fr": "(Ooh yeah, continue de rouler)"
