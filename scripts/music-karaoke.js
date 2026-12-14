@@ -30,6 +30,30 @@
     return found;
   }
 
+  const metadata = (audio) =>
+    new Promise((resolve) => audio.addEventListener("loadedmetadata", resolve, { once: true }));
+
+  function canSeek(audio, time) {
+    const ranges = audio.seekable;
+    for (let i = 0; i < ranges.length; i += 1) {
+      if (time >= ranges.start(i) && time <= ranges.end(i)) return true;
+    }
+    return false;
+  }
+
+  // Sans requêtes partielles côté serveur, seul un fichier chargé en entier permet de sauter à un passage.
+  async function playFrom(audio, time) {
+    audio.play().catch(() => {});
+    if (!audio.readyState) await metadata(audio);
+    if (!canSeek(audio, time)) {
+      const blob = await (await fetch(audio.src)).blob();
+      audio.src = URL.createObjectURL(blob);
+      await metadata(audio);
+    }
+    audio.currentTime = time;
+    await audio.play();
+  }
+
   function follow(audio, update) {
     let frame = 0;
     const loop = () => {
@@ -74,10 +98,7 @@
         span.dataset.index = i;
         span.tabIndex = 0;
         span.setAttribute("role", "button");
-        const seek = () => {
-          audio.currentTime = lines[i].t;
-          audio.play();
-        };
+        const seek = () => playFrom(audio, lines[i].t).catch(() => {});
         span.addEventListener("click", seek);
         span.addEventListener("keydown", (event) => {
           if (event.key === "Enter") seek();
