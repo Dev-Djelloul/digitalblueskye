@@ -23303,6 +23303,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .reaction-gif {
+  object-fit: cover;
+  border-radius: 4px;
   display: inline-block;
   height: 1.4em;
   vertical-align: middle;
@@ -23450,6 +23452,48 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 .reaction-dialog-choice[aria-pressed="true"] {
   background: rgb(93 93 255 / 35%);
+}
+
+.reaction-dialog-search {
+  background: transparent;
+  border: 1px solid rgb(93 93 255 / 55%);
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  width: 100%;
+}
+
+.reaction-dialog-grid.is-gifs {
+  grid-template-columns: repeat(3, 1fr);
+  max-height: min(48vh, 330px);
+}
+
+.reaction-dialog-grid.is-gifs .reaction-dialog-choice {
+  padding: 0;
+}
+
+.reaction-dialog-grid.is-gifs .reaction-gif {
+  object-fit: cover;
+  border-radius: 8px;
+  height: 6rem;
+  width: 100%;
+}
+
+.reaction-dialog-status {
+  text-align: center;
+}
+
+.reaction-dialog-status:empty {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .reaction-dialog-search {
+    font-size: 16px;
+  }
 }
 
 .reaction-dialog-credit {

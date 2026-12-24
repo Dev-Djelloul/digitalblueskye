@@ -33,6 +33,12 @@ Les neuf reactions d'origine restent dans `article_comments` ; les autres emojis
 
 Sans cette table, l'API garde les neuf reactions : la migration et le deploiement peuvent se faire dans n'importe quel ordre.
 
+### GIF KLIPY
+1. Creer une cle d'application web sur https://partner.klipy.com (cle de test : 100 requetes par heure, puis demander l'acces production).
+2. `wrangler secret put KLIPY_APP_KEY -c cloudflare/wrangler.api.toml`, puis coller la cle a l'invite.
+
+`GET /gifs/config` transmet la cle a la page : les conditions de KLIPY interdisent de relayer les recherches par un serveur sans accord ecrit, la cle est donc visible dans le navigateur mais absente du depot. Sans le secret, l'onglet GIF reste cache.
+
 ## 4) Deployer
 - `wrangler deploy -c cloudflare/wrangler.api.toml`
 

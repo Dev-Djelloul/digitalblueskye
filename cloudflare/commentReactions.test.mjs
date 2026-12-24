@@ -42,6 +42,18 @@ test('free emoji reactions are stored, listed and removed', async () => {
   assert.equal(data.comments[0].reactions['gif:1f525'], 1);
 });
 
+test('KLIPY GIF addresses are accepted', async () => {
+  const value = 'https://static.klipy.com/ii/abc/1f/xs.webp';
+  assert.equal((await react(makeEnv({ migrated: true }), value)).reactions[value], 1);
+});
+
+test('the GIF key comes from the environment only', async () => {
+  const config = async (env) =>
+    (await apiWorker.fetch(new Request('https://api.test/gifs/config'), env)).json();
+  assert.equal((await config({ DB: {} })).key, '');
+  assert.equal((await config({ DB: {}, KLIPY_APP_KEY: 'test-key' })).key, 'test-key');
+});
+
 test('legacy emojis keep using their columns', async () => {
   const env = makeEnv({ migrated: true });
   const added = await react(env, '👍');
@@ -51,7 +63,7 @@ test('legacy emojis keep using their columns', async () => {
 
 test('free text is rejected', async () => {
   const env = makeEnv({ migrated: true });
-  for (const value of ['bonjour', 'a', '1', '🎉🎉', 'gif:../x', '<b>']) {
+  for (const value of ['bonjour', 'a', '1', '🎉🎉', 'gif:../x', '<b>', 'https://example.com/a.gif', 'https://static.klipy.com.evil.test/a.gif']) {
     assert.equal((await react(env, value)).status, 422, value);
   }
 });

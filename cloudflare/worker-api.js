@@ -82,6 +82,7 @@ const REACTION_SYMBOLS = new Set(
   "✦ ✧ ✶ ✺ ❋ ❀ ✿ ❁ ☘ ❦ ♡ ♥ ❥ ☾ ☽ ☼ ☀ ☁ ❄ ⚡ ★ ☆ ✩ ✨ ♫ ♪ ♬ ♩ ✈ ⚓ ⛵ ⛰ ♨ ☕ ⚜ ☯ ☮ ∞ ✓ ✔ ➳ ➶ ◈ ◆ ◇ ● ○ ◎ ▲ △ ⬡ ⌘ ⚙ ✎ ✉ ☎ ⌛ ♛ ♞ ♠ ♣".split(" ")
 );
 const MAX_EMOJIS_PER_COMMENT = 30;
+const KLIPY_MEDIA = /^https:\/\/static\d?\.klipy\.com?\/[^\s"'<>\\]+$/;
 
 const ALLOWED_EXPORT_TABLES = Object.freeze({
   contact_messages: [
@@ -217,9 +218,10 @@ function normalizeReaction(input) {
   return REACTION_ALIASES[key] || REACTION_EMOJIS[key] || "";
 }
 
-// Un seul emoji, un symbole du sélecteur ou un emoji animé « gif:<code> » : jamais de texte libre.
+// Un seul emoji, un symbole du sélecteur, un emoji animé « gif:<code> » ou un GIF hébergé par KLIPY : jamais de texte libre.
 function freeReaction(input) {
   const value = String(input || "").trim();
+  if (value.length <= 300 && KLIPY_MEDIA.test(value)) return value;
   if (/^gif:[0-9a-f]{4,6}(_[0-9a-f]{4,6}){0,3}$/.test(value) || REACTION_SYMBOLS.has(value)) return value;
   if (value.length > 32 || [...new Intl.Segmenter().segment(value)].length !== 1) return "";
   const emoji = /^(?:[\p{Extended_Pictographic}\p{Regional_Indicator}][\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f]*|[#*0-9]\ufe0f\u20e3)$/u;
@@ -6954,6 +6956,8 @@ export default {
       if (pathname.startsWith("/admin/")) return await handleAdmin(request, env, url);
       if (pathname === "/backend/consent.php") return await handleConsent(request, env);
       if (pathname === "/backend/comments.php") return await handleComments(request, env, url);
+      // KLIPY impose que le navigateur appelle son API : la clé est transmise à la page, sans figurer dans le code.
+      if (pathname === "/gifs/config") return jsonResponse(request, env, { ok: true, key: env.KLIPY_APP_KEY || "" });
       if (pathname === "/contact-submit.php") return await handleContactSubmit(request, env);
       if (pathname === "/export-csv.php") return await handleExportCsv(request, env, url);
       return jsonResponse(request, env, { ok: false, error: "Not found" }, 404);
