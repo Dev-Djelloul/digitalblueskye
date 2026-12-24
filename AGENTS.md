@@ -16,6 +16,10 @@
 - Cloudflare Pages : déploiement avec wrangler (`npm run deploy` ou `npx wrangler pages deploy dist --project-name <projet>`). Une branche = preview ; production = `master`, uniquement sur ma demande explicite.
 - Netlify (crédits payants, environ 15 crédits par déploiement de production) : jamais de déploiement de production sans mon accord explicite. Ne pousse jamais sur la branche de production : pousse sur une branche et ouvre une Pull Request pour utiliser Deploy Preview. Vérifie en local (build, tests) avant tout push.
 
+## Tests en local
+- Après toute modification du site, demande-moi d'abord de la tester en local (`python3 -m http.server 8099` à la racine, puis http://localhost:8099) avant de proposer une fusion.
+- Ne teste pas sur le site en ligne : les visites consomment des crédits Netlify.
+
 ## Sécurité
 - Jamais de secrets (clés API) dans le code, le dépôt ou les commits. Cloudflare : `wrangler pages secret`.
 - Demande avant toute action destructrice (suppression, force push).
