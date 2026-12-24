@@ -331,6 +331,8 @@ Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à 
 
 Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux, les pochettes et les pays y sont lus dans `carnet-sonore.html` (une nouvelle carte et son entrée `data-tracks` suffisent). La pochette apparaît aussi dans les commandes multimédia du système.
 
+Réactions : chaque image des carnets et du blog, chaque fiche et chaque article propose les réactions rapides et, via « ➕ » ou la pastille sur l’image, un sélecteur complet (`scripts/reaction-picker.js`) : tous les emojis (bibliothèque [emoji-picker-element](https://github.com/nolanlawson/emoji-picker-element), chargée depuis jsDelivr à la première ouverture ; seuls les emojis que l’appareil sait afficher apparaissent), des emojis animés ([Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0) et des symboles. Les réactions restent dans le navigateur du visiteur (`localStorage`). La fiche du mémorial d’Auschwitz n’en a pas.
+
 Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
 
 * chaque carte porte `data-slug`, `data-country` (`es`, `se`, `tr`, `in`, `ie`, `world`, vide pour la musique) et `data-date` (`AAAA-MM-JJ`, `AAAA-MM` ou `AAAA` si la date est approximative, vide si inconnue ; `data-season="winter|autumn"` affiche une saison à la place du mois) ; la date (mois et année, dans la langue du visiteur) s'affiche sur la carte et sert au tri et au filtre par année ;

@@ -3905,6 +3905,7 @@ h1.main-title-animated .title-icon {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgb(0 0 0 / 10%);
   overflow: hidden;
+  position: relative;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -23403,4 +23404,143 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
     max-height: calc(100vh - 2.4rem);
     overflow-y: auto;
   }
+}
+
+.reaction-gif {
+  display: inline-block;
+  height: 1.4em;
+  vertical-align: middle;
+  width: 1.4em;
+}
+
+.card-react {
+  align-items: center;
+  background: rgb(0 0 0 / 55%);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  font-size: 1.15rem;
+  height: 2.4rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  right: 15px;
+  top: 62px;
+  width: 2.4rem;
+  z-index: 2;
+}
+
+.card-react.is-active {
+  background: rgb(0 0 0 / 70%);
+  border-color: #c822ff;
+  font-size: 1.6rem;
+  height: 3rem;
+  right: 10px;
+  width: 3rem;
+}
+
+.reaction-dialog {
+  background: #fff;
+  border: 1px solid rgb(93 93 255 / 45%);
+  border-radius: 18px;
+  color: #1c1c3a;
+  margin: auto;
+  max-height: min(90vh, 620px);
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.8rem;
+  width: 380px;
+}
+
+[data-theme="dark"] .reaction-dialog {
+  background: #12142b;
+  color: #fff;
+}
+
+.reaction-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.reaction-dialog-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.reaction-dialog-tab,
+.reaction-dialog-close,
+.reaction-dialog-more {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.2rem 0.8rem;
+}
+
+.reaction-dialog-tab[aria-pressed="true"] {
+  background: #4527a0;
+  border-color: #4527a0;
+  color: #fff;
+}
+
+.reaction-dialog-close {
+  margin-left: auto;
+}
+
+.reaction-dialog emoji-picker {
+  height: min(60vh, 420px);
+  width: 100%;
+}
+
+.reaction-dialog-grid {
+  display: grid;
+  gap: 0.3rem;
+  grid-template-columns: repeat(7, 1fr);
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+
+.reaction-dialog-grid.is-animated {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.reaction-dialog-choice {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.5rem;
+  min-height: 2.6rem;
+}
+
+.reaction-dialog-choice:hover,
+.reaction-dialog-choice:focus-visible {
+  background: rgb(93 93 255 / 22%);
+}
+
+.reaction-dialog-grid.is-animated .reaction-gif {
+  height: 3.2rem;
+  width: 3.2rem;
+}
+
+.reaction-dialog-more {
+  display: block;
+  margin: 0.5rem auto;
+}
+
+.reaction-dialog-more[hidden] {
+  display: none;
+}
+
+.reaction-dialog-credit {
+  color: inherit;
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+  text-align: center;
 }

@@ -1,4 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Pastille de réaction sur chaque image des carnets et du blog, partagée avec la fiche ou l'article.
+  const NO_REACTION = ["poland-memorial-auschwitz"];
+  const addCardButton = (card, key) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "card-react";
+    button.setAttribute("data-like", "");
+    button.setAttribute("data-like-key", key);
+    card.appendChild(button);
+  };
+  document.querySelectorAll(".inspiration-card[data-slug]").forEach((card) => {
+    if (!NO_REACTION.includes(card.dataset.slug)) addCardButton(card, `inspiration:${card.dataset.slug}`);
+  });
+  document.querySelectorAll(".blog-card").forEach((card) => {
+    const href = card.querySelector(".blog-card-image-link")?.getAttribute("href");
+    if (href) addCardButton(card, `article:${href.split("/").pop().replace(".html", "")}`);
+  });
+
   const likeButtons = document.querySelectorAll("[data-like]");
   if (likeButtons.length === 0) return;
 
@@ -49,13 +67,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const readReactions = (key) => {
     try {
       const parsed = JSON.parse(storage.getItem(reactionsStorageKey(key)) || "{}");
-      const result = {};
-      REACTIONS.forEach((reaction) => {
-        result[reaction.key] = Number(parsed?.[reaction.key] || 0);
-      });
-      return result;
+      return Object.fromEntries(Object.entries(parsed || {}).map(([name, count]) => [name, Number(count) || 0]));
     } catch {
-      return Object.fromEntries(REACTIONS.map((reaction) => [reaction.key, 0]));
+      return {};
     }
   };
 
@@ -69,18 +83,17 @@ document.addEventListener("DOMContentLoaded", () => {
     else storage.setItem(reactionMineKey(key), reactionKey);
   };
 
-  const totalCount = (reactions) =>
-    REACTIONS.reduce((acc, reaction) => acc + Number(reactions?.[reaction.key] || 0), 0);
+  const totalCount = (reactions) => Object.values(reactions).reduce((acc, count) => acc + count, 0);
 
+  // Les réactions d'origine sont enregistrées par leur nom, les autres par leur emoji ou leur code.
   const emojiByKey = (reactionKey) =>
-    REACTIONS.find((reaction) => reaction.key === reactionKey)?.emoji ||
-    REACTIONS.find((reaction) => reaction.key === DEFAULT_KEY)?.emoji ||
-    "💜";
+    REACTIONS.find((reaction) => reaction.key === reactionKey)?.emoji || reactionKey;
 
   likeButtons.forEach((button) => {
     const key = baseKey(button);
     let reactions = readReactions(key);
     let mine = readMine(key);
+    const onCard = button.classList.contains("card-react");
 
     button.classList.add("like-reaction-trigger");
 
@@ -96,27 +109,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const countEl = button.querySelector("[data-like-count]");
     const labelEl = button.querySelector("[data-like-label]");
+    let palette = null;
+
+    const refresh = () => {
+      reactions = readReactions(key);
+      mine = readMine(key);
+      window.ReactionPicker.render(triggerEmoji, emojiByKey(mine || DEFAULT_KEY));
+      const total = totalCount(reactions);
+      if (countEl) countEl.textContent = String(total);
+      if (labelEl) labelEl.textContent = reactionLabel(total);
+      button.classList.toggle("is-active", !!mine);
+      button.setAttribute("aria-pressed", mine ? "true" : "false");
+      if (onCard) button.setAttribute("aria-label", isEnglish() ? "React" : "Réagir");
+      palette?.querySelectorAll("[data-reaction-key]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.reactionKey === mine);
+      });
+    };
+
+    const choose = (reactionKey) => {
+      reactions = readReactions(key);
+      mine = readMine(key);
+      if (mine) reactions[mine] = Math.max(0, (reactions[mine] || 0) - 1);
+      if (mine === reactionKey) {
+        mine = "";
+      } else {
+        reactions[reactionKey] = (reactions[reactionKey] || 0) + 1;
+        mine = reactionKey;
+      }
+      writeReactions(key, reactions);
+      writeMine(key, mine);
+      refresh();
+    };
+
+    document.addEventListener("translationCompleted", refresh);
+
+    if (onCard) {
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.ReactionPicker.open(choose);
+      });
+      refresh();
+      return;
+    }
 
     const picker = document.createElement("div");
     picker.className = "like-reaction-picker";
     button.parentNode?.insertBefore(picker, button);
     picker.appendChild(button);
 
-    const palette = document.createElement("div");
+    palette = document.createElement("div");
     palette.className = "like-reaction-palette";
     picker.appendChild(palette);
-
-    const refresh = () => {
-      triggerEmoji.textContent = emojiByKey(mine || DEFAULT_KEY);
-      const total = totalCount(reactions);
-      if (countEl) countEl.textContent = String(total);
-      if (labelEl) labelEl.textContent = reactionLabel(total);
-      button.classList.toggle("is-active", !!mine);
-      button.setAttribute("aria-pressed", mine ? "true" : "false");
-      palette.querySelectorAll("button").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.reactionKey === mine);
-      });
-    };
 
     let hoverTimer = 0;
     const clearHoverTimer = () => {
@@ -149,36 +193,26 @@ document.addEventListener("DOMContentLoaded", () => {
       picker.classList.toggle("is-open");
     });
 
-    REACTIONS.forEach((reaction) => {
+    const addChoice = (label, onClick) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "like-reaction-choice";
-      btn.dataset.reactionKey = reaction.key;
-      btn.textContent = reaction.emoji;
-
+      btn.textContent = label;
       btn.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-
-        if (mine === reaction.key) {
-          reactions[reaction.key] = Math.max(0, Number(reactions[reaction.key] || 0) - 1);
-          mine = "";
-        } else {
-          if (mine) {
-            reactions[mine] = Math.max(0, Number(reactions[mine] || 0) - 1);
-          }
-          reactions[reaction.key] = Number(reactions[reaction.key] || 0) + 1;
-          mine = reaction.key;
-        }
-
-        writeReactions(key, reactions);
-        writeMine(key, mine);
-        refresh();
         closePalette();
+        onClick();
       });
-
       palette.appendChild(btn);
+      return btn;
+    };
+
+    REACTIONS.forEach((reaction) => {
+      addChoice(reaction.emoji, () => choose(reaction.key)).dataset.reactionKey = reaction.key;
     });
+    const more = addChoice("➕", () => window.ReactionPicker.open(choose));
+    more.setAttribute("aria-label", isEnglish() ? "All emojis" : "Tous les emojis");
 
     refresh();
   });
