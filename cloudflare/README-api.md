@@ -27,6 +27,12 @@ Ce Worker remplace les endpoints PHP suivants et expose un back-office admin pro
 Reset total des donnees (optionnel):
 - `wrangler d1 execute digitalblueskye --file=cloudflare/d1/reset.sql -c cloudflare/wrangler.api.toml`
 
+### Reactions libres sous les commentaires
+Les neuf reactions d'origine restent dans `article_comments` ; les autres emojis, symboles et emojis animes vont dans `comment_emoji_reactions` (30 differents au plus par commentaire, aucun texte libre). A appliquer une fois sur la base de production :
+- `wrangler d1 execute digitalblueskye --remote --file=cloudflare/d1/comment-emoji-reactions.sql -c cloudflare/wrangler.api.toml`
+
+Sans cette table, l'API garde les neuf reactions : la migration et le deploiement peuvent se faire dans n'importe quel ordre.
+
 ## 4) Deployer
 - `wrangler deploy -c cloudflare/wrangler.api.toml`
 

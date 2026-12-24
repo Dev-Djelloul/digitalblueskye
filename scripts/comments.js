@@ -83,15 +83,20 @@ document.addEventListener("DOMContentLoaded", () => {
     else localStorage.setItem(reactionStorageKey(commentId), reactionKey);
   };
 
-  const sumReactions = (reactions) =>
-    REACTIONS.reduce((acc, reaction) => acc + Number(reactions?.[reaction.key] || 0), 0);
+  // Devient vrai quand l'API accepte tous les emojis, et plus seulement les neuf d'origine.
+  let freeReactions = false;
+  const reactionKeyOf = (value) => REACTIONS.find((r) => r.emoji === value)?.key || value;
+
+  const reactionList = (reactions) =>
+    Object.entries(reactions || {}).map(([key, count]) => ({
+      emoji: REACTIONS.find((r) => r.key === key)?.emoji || key,
+      count: Number(count || 0),
+    }));
+
+  const sumReactions = (reactions) => reactionList(reactions).reduce((acc, reaction) => acc + reaction.count, 0);
 
   const topActiveReactions = (reactions, limit = 3) =>
-    [...REACTIONS]
-      .map((reaction) => ({
-        ...reaction,
-        count: Number(reactions?.[reaction.key] || 0),
-      }))
+    reactionList(reactions)
       .filter((reaction) => reaction.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, limit);
@@ -260,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activeReactions.forEach((reaction) => {
         const emoji = document.createElement("span");
         emoji.className = "comment-reaction-summary-item";
-        emoji.textContent = reaction.emoji;
+        window.ReactionPicker.render(emoji, reaction.emoji);
         triggerSummary.appendChild(emoji);
       });
     };
@@ -276,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
           reactionsState = removed.reactions || reactionsState;
+          setMyReaction(commentId, "");
         }
         let nextActive = "";
         if (current !== reactionKey) {
@@ -299,7 +305,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     trigger.addEventListener("click", (event) => {
       event.stopPropagation();
-      window.ReactionPicker.open(react, getMyReaction(commentId), REACTIONS);
+      window.ReactionPicker.open(
+        (value) => react(reactionKeyOf(value)),
+        getMyReaction(commentId),
+        freeReactions ? null : REACTIONS,
+      );
     });
 
     refreshTriggerSummary(reactionsState);
@@ -375,6 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      freeReactions = data.free_reactions === true;
       const comments = Array.isArray(data.comments) ? data.comments : [];
       listEl.innerHTML = "";
       setCount(comments.length);
