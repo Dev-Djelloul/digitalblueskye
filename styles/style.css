@@ -6625,6 +6625,20 @@ body.body-menu-open main {
   color: #0e151d;
 }
 
+.page-about .timeline-link.timeline-link-almageste {
+  background: linear-gradient(135deg, #c99b4a 0%, #e0bb74 50%, #f3dca6 100%);
+  border-color: #e0bb74;
+  box-shadow: 0 6px 18px rgb(224 187 116 / 35%);
+  color: #141033;
+  font-weight: 700;
+}
+
+.page-about .timeline-link.timeline-link-almageste:hover {
+  background: linear-gradient(135deg, #d9ae60 0%, #ecca88 50%, #fbe9bd 100%);
+  box-shadow: 0 10px 24px rgb(224 187 116 / 50%);
+  color: #141033;
+}
+
 .page-about .timeline-link.timeline-link-portfolio {
   background: linear-gradient(135deg, #0540ad 0%, #0740df 50%, #2c88f7 100%);
   border-color: #2c88f7;
@@ -6672,6 +6686,19 @@ body.body-menu-open main {
   background: linear-gradient(135deg, #99e6d2 0%, #c0e4d9 50%, #d9ff8a 100%);
   box-shadow: 0 10px 24px rgb(168 214 200 / 50%);
   color: #0e151d;
+}
+
+.page-about .about-text-box a.about-cta-button.about-cta-almageste {
+  background: linear-gradient(135deg, #c99b4a 0%, #e0bb74 50%, #f3dca6 100%);
+  border-color: #e0bb74;
+  box-shadow: 0 6px 18px rgb(224 187 116 / 35%);
+  color: #141033;
+}
+
+.page-about .about-text-box a.about-cta-button.about-cta-almageste:hover {
+  background: linear-gradient(135deg, #d9ae60 0%, #ecca88 50%, #fbe9bd 100%);
+  box-shadow: 0 10px 24px rgb(224 187 116 / 50%);
+  color: #141033;
 }
 
 .page-about .about-text-box a.about-cta-button.about-cta-assistant {
