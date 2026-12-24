@@ -23315,6 +23315,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-radius: 18px;
   box-shadow: 0 24px 60px rgb(43 16 82 / 45%);
   color: #1c1c3a;
+  font-size: 0.8rem;
   margin: auto;
   max-height: min(90vh, 620px);
   max-width: calc(100vw - 1.5rem);
@@ -23366,10 +23367,14 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   --button-active-background: rgb(93 93 255 / 30%);
   --button-hover-background: rgb(93 93 255 / 15%);
   --category-font-color: #2b1052;
+  --category-font-size: 0.8rem;
   --indicator-color: #c822ff;
   --input-border-color: rgb(93 93 255 / 55%);
   --input-border-radius: 999px;
   --input-font-color: #1c1c3a;
+  --input-font-size: 0.8rem;
+  --input-line-height: 1.2rem;
+  --input-padding: 0.25rem 0.75rem;
   --input-placeholder-color: #6a6790;
   --outline-color: #5d5dff;
 
@@ -23386,6 +23391,13 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   --input-font-color: #fff;
   --input-placeholder-color: #b9b4d6;
   --outline-color: #8f8fff;
+}
+
+/* Sous 16px, iOS zoome sur le champ de recherche. */
+@media (pointer: coarse) {
+  .reaction-dialog emoji-picker {
+    --input-font-size: 16px;
+  }
 }
 
 .reaction-dialog-grid {
@@ -23443,7 +23455,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .reaction-dialog-credit {
   color: inherit;
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   opacity: 0.75;
   text-align: center;
 }
