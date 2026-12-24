@@ -16804,7 +16804,7 @@ header .social-media a {
 
 .ai-assistant-message-user::before {
   background-color: rgb(255 255 255 / 12%);
-  background-image: url("/assets/images/portrait/my-notion-face-transparent.png");
+  background-image: url("/assets/images/portrait/my-notion-face-transparent.webp");
   box-shadow: 0 0 18px rgb(200 34 255 / 20%);
   right: -40px;
 }

@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function() {
     avatarLink.title = 'Portfolio - Chef de projet digital';
     avatarLink.innerHTML = `
       <img
-        src="/assets/images/portrait/my-notion-face-transparent.png"
+        src="/assets/images/portrait/my-notion-face-transparent.webp"
         alt=""
         width="60"
         height="60"
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <span data-i18n="nav.gammaPortfolio">Portfolio métier</span>
         <img
           class="dropdown-gamma-avatar"
-          src="/assets/images/portrait/my-notion-face-transparent.png"
+          src="/assets/images/portrait/my-notion-face-transparent.webp"
           alt=""
           width="34"
           height="34"
