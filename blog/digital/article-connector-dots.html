@@ -125,7 +125,7 @@
           <li>
             <a href="/pages/gouvernance-ia.html" data-i18n="nav.aiGovernance"><h2>Gouvernance IA</h2></a>
           </li>
-          <li><a href="/blog/digital/blogarticles" data-i18n="nav.blogDigital"><h2>L'actu du Coin Digital</h2></a></li>
+          <li><a href="/blog/digital/blogArticles.html" data-i18n="nav.blogDigital"><h2>L'actu du Coin Digital</h2></a></li>
           <li><a href="/blog/inspirations/carnets-inspirations.html" data-i18n="nav.blogInspiration"><h2>Mes carnets d’inspirations</h2></a></li>
           <li><a href="/pages/contact.html" data-i18n="nav.contact"><h2>Contactez-moi</h2></a></li>
         </ul>
@@ -173,7 +173,7 @@
           <div class="article-body" data-i18n="news.article11.fullContent"></div>
           <div class="article-navigation">
             <a href="/blog/digital/article-pue-datacenters.html" class="btn-nav-style" data-i18n="news.previousArticle">Article Précédent</a>
-            <a href="/blog/digital/blogarticles" class="btn-nav-style" data-i18n="news.backToList">Retour</a>
+            <a href="/blog/digital/blogArticles.html" class="btn-nav-style" data-i18n="news.backToList">Retour</a>
             <a href="/blog/digital/article-signaux-faibles.html" class="btn-nav-style" data-i18n="news.nextArticle">Article Suivant</a>
           </div>
 
@@ -233,7 +233,7 @@
           <ul>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
             <li><a href="/pages/projects.html" data-i18n="footer.projects">Nos projets</a></li>
-            <li><a href="/blog/digital/blogarticles" data-i18n="footer.blog">Blog & Articles</a></li>
+            <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
         </div>
@@ -267,6 +267,7 @@
 
       <!-- Copyright -->
       <div class="footer-bottom">
+        <a class="footer-flow" href="https://www.flowmusic.app" target="_blank" rel="noopener noreferrer" title="Google Flow Music"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></a>
         <p data-i18n="footer.copyright">
           &copy; 2026 Digitalblueskye. Tous droits réservés.
         </p>
@@ -279,7 +280,7 @@
       </svg>
     </button>
     <script>
-      AOS.init({ duration: 1000, once: true });
+      window.AOS && AOS.init({ duration: 1000, once: true });
       document.addEventListener("DOMContentLoaded", function () {
         var scrollToTopBtn = document.getElementById("scroll-to-top");
         window.onscroll = function () {
@@ -305,7 +306,6 @@
     <script src="/scripts/comments.js?v=20260224r2"></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/translator.js"></script>
-    <script src="/scripts/carousel.js"></script>
     <script src="/scripts/parallax.js"></script>
     <script src="/scripts/theme-switcher.js"></script>
     <script src="/scripts/ai-assistant.js"></script>

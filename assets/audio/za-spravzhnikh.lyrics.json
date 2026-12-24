@@ -1,0 +1,246 @@
+{
+ "duration": 159.7,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 1.0,
+   "kind": "verse",
+   "en": "(Гей! Ой-да! Раз, два, три!)",
+   "fr": "(Hé ! Oï-da ! Un, deux, trois !)"
+  },
+  {
+   "t": 18.8,
+   "kind": "verse",
+   "en": "За вікном лютує вітер попід стріхи",
+   "fr": "Derrière la fenêtre, le vent fait rage sous les toits"
+  },
+  {
+   "t": 21.6,
+   "kind": "verse",
+   "en": "А в корчмі гарячий хліб і щирі втіхи",
+   "fr": "Mais à l’auberge, il y a du pain chaud et des joies sincères"
+  },
+  {
+   "t": 25.4,
+   "kind": "verse",
+   "en": "Стіл гуде і тане віск на старім блюді",
+   "fr": "La table bourdonne, la cire fond sur le vieux plat"
+  },
+  {
+   "t": 29.2,
+   "kind": "verse",
+   "en": "Скинь кожух і підсідай туди, де люди",
+   "fr": "Ôte ta pelisse et viens t’asseoir parmi les gens"
+  },
+  {
+   "t": 32.8,
+   "kind": "verse",
+   "en": "Там назовні пишні маски і вистави",
+   "fr": "Dehors, ce ne sont que masques pompeux et spectacles"
+  },
+  {
+   "t": 36.5,
+   "kind": "verse",
+   "en": "Та не зігріють душі пусті забави",
+   "fr": "Mais les vains plaisirs ne réchauffent pas les âmes"
+  },
+  {
+   "t": 41.2,
+   "kind": "chorus",
+   "en": "Гей, наливай, поки грає ніч (гей-гей!)",
+   "fr": "Hé, verse-nous à boire tant que joue la nuit (hé, hé !)"
+  },
+  {
+   "t": 44.6,
+   "kind": "chorus",
+   "en": "Скинемо втому й тривоги з пліч",
+   "fr": "Jetons de nos épaules la fatigue et les soucis"
+  },
+  {
+   "t": 48.0,
+   "kind": "chorus",
+   "en": "Хай під ногами гуде підлога",
+   "fr": "Que le plancher gronde sous nos pieds"
+  },
+  {
+   "t": 51.4,
+   "kind": "chorus",
+   "en": "Пиймо за вірних біля порога",
+   "fr": "Buvons aux fidèles, là, sur le seuil"
+  },
+  {
+   "t": 54.8,
+   "kind": "chorus",
+   "en": "Коли навколо лиш грим і мана",
+   "fr": "Quand tout autour n’est que fard et mirage"
+  },
+  {
+   "t": 58.2,
+   "kind": "chorus",
+   "en": "Пиймо за тих, хто із нами до дна (ой-да, гей!)",
+   "fr": "Buvons à ceux qui restent avec nous jusqu’au bout (oï-da, hé !)"
+  },
+  {
+   "t": 63.0,
+   "kind": "verse",
+   "en": "Хтось купує срібний перстень на показ",
+   "fr": "L’un s’achète une bague d’argent pour parader"
+  },
+  {
+   "t": 67.2,
+   "kind": "verse",
+   "en": "Та в біді ті пишні гості зникнуть враз",
+   "fr": "Mais dans le malheur, ces invités fastueux s’évanouissent"
+  },
+  {
+   "t": 71.4,
+   "kind": "verse",
+   "en": "А у нас на руках мозолі від плуга",
+   "fr": "Nous, nous avons aux mains les cals de la charrue"
+  },
+  {
+   "t": 77.6,
+   "kind": "verse",
+   "en": "Не сховаєш під оксамит вірність друга",
+   "fr": "La fidélité d’un ami ne se cache pas sous le velours"
+  },
+  {
+   "t": 80.2,
+   "kind": "verse",
+   "en": "Тут не міряють душу на дрібні гроші",
+   "fr": "Ici, on ne pèse pas l’âme en menue monnaie"
+  },
+  {
+   "t": 83.8,
+   "kind": "verse",
+   "en": "Тут по правді живуть прості та хороші",
+   "fr": "Ici vivent, en vérité, des gens simples et bons"
+  },
+  {
+   "t": 87.6,
+   "kind": "chorus",
+   "en": "Гей, наливай, поки грає ніч (гей-гей!)",
+   "fr": "Hé, verse-nous à boire tant que joue la nuit (hé, hé !)"
+  },
+  {
+   "t": 91.0,
+   "kind": "chorus",
+   "en": "Скинемо втому й тривоги з пліч",
+   "fr": "Jetons de nos épaules la fatigue et les soucis"
+  },
+  {
+   "t": 94.4,
+   "kind": "chorus",
+   "en": "Хай під ногами гуде підлога",
+   "fr": "Que le plancher gronde sous nos pieds"
+  },
+  {
+   "t": 97.8,
+   "kind": "chorus",
+   "en": "Пиймо за вірних біля порога",
+   "fr": "Buvons aux fidèles, là, sur le seuil"
+  },
+  {
+   "t": 101.2,
+   "kind": "chorus",
+   "en": "Коли навколо лиш грим і мана",
+   "fr": "Quand tout autour n’est que fard et mirage"
+  },
+  {
+   "t": 104.6,
+   "kind": "chorus",
+   "en": "Пиймо за тих, хто із нами до дна (ой-да, гей!)",
+   "fr": "Buvons à ceux qui restent avec nous jusqu’au bout (oï-da, hé !)"
+  },
+  {
+   "t": 110.0,
+   "kind": "bridge",
+   "en": "Швидше, ще швидше, крутися, коло (гей!)",
+   "fr": "Plus vite, encore plus vite, tourne, la ronde (hé !)"
+  },
+  {
+   "t": 113.2,
+   "kind": "bridge",
+   "en": "Жар у печі розганяє холод",
+   "fr": "La braise du poêle chasse le froid"
+  },
+  {
+   "t": 116.4,
+   "kind": "bridge",
+   "en": "Підбори б'ють, аж дзвенять шибки",
+   "fr": "Les talons frappent à faire tinter les vitres"
+  },
+  {
+   "t": 119.2,
+   "kind": "bridge",
+   "en": "Не зупиняйся, лети крізь віки",
+   "fr": "Ne t’arrête pas, vole à travers les siècles"
+  },
+  {
+   "t": 122.4,
+   "kind": "bridge",
+   "en": "Тільки свої за цим довгим столом",
+   "fr": "Seuls les nôtres, autour de cette longue table"
+  },
+  {
+   "t": 125.6,
+   "kind": "bridge",
+   "en": "Ділять останнє, тримають теплом (швидше, гей!)",
+   "fr": "Partagent le dernier morceau, se tiennent chaud (plus vite, hé !)"
+  },
+  {
+   "t": 129.0,
+   "kind": "chorus",
+   "en": "Гей, наливай, поки грає ніч (гей-гей!)",
+   "fr": "Hé, verse-nous à boire tant que joue la nuit (hé, hé !)"
+  },
+  {
+   "t": 132.0,
+   "kind": "chorus",
+   "en": "Скинемо втому й тривоги з пліч",
+   "fr": "Jetons de nos épaules la fatigue et les soucis"
+  },
+  {
+   "t": 135.0,
+   "kind": "chorus",
+   "en": "Хай під ногами гуде підлога",
+   "fr": "Que le plancher gronde sous nos pieds"
+  },
+  {
+   "t": 138.0,
+   "kind": "chorus",
+   "en": "Пиймо за вірних біля порога",
+   "fr": "Buvons aux fidèles, là, sur le seuil"
+  },
+  {
+   "t": 141.0,
+   "kind": "chorus",
+   "en": "Коли навколо лиш грим і мана",
+   "fr": "Quand tout autour n’est que fard et mirage"
+  },
+  {
+   "t": 144.0,
+   "kind": "chorus",
+   "en": "Пиймо за тих, хто із нами до дна (ой-да, гей!)",
+   "fr": "Buvons à ceux qui restent avec nous jusqu’au bout (oï-da, hé !)"
+  },
+  {
+   "t": 147.2,
+   "kind": "outro",
+   "en": "За тих, хто поруч, за чесний хліб",
+   "fr": "À ceux qui sont là, au pain honnête"
+  },
+  {
+   "t": 150.6,
+   "kind": "outro",
+   "en": "Поки земля не зітре наш слід (гей!)",
+   "fr": "Tant que la terre n’effacera pas notre trace (hé !)"
+  },
+  {
+   "t": 154.0,
+   "kind": "outro",
+   "en": "До дна (ой-да, гей!)",
+   "fr": "Jusqu’au bout (oï-da, hé !)"
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "duration": 181.9,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 15.8,
+   "kind": "verse",
+   "en": "石畳を濡らす通り雨",
+   "fr": "Une averse passagère mouille le pavé de pierre"
+  },
+  {
+   "t": 19.2,
+   "kind": "verse",
+   "en": "古い軒端に灯がともる",
+   "fr": "Une lumière s’allume sous les vieux avant-toits"
+  },
+  {
+   "t": 23.0,
+   "kind": "verse",
+   "en": "苔むす庭に落ちる雫が",
+   "fr": "Les gouttes qui tombent dans le jardin moussu"
+  },
+  {
+   "t": 26.6,
+   "kind": "verse",
+   "en": "遠い昔を呼び戻す",
+   "fr": "Rappellent un passé lointain"
+  },
+  {
+   "t": 31.2,
+   "kind": "verse",
+   "en": "暮れなずむ空　鐘の音が",
+   "fr": "Dans le ciel du couchant, le son de la cloche"
+  },
+  {
+   "t": 37.2,
+   "kind": "verse",
+   "en": "山の端を静かに渡る",
+   "fr": "Franchit doucement la crête des montagnes"
+  },
+  {
+   "t": 43.4,
+   "kind": "chorus",
+   "en": "ああ　京の夜に揺れる影",
+   "fr": "Ah, des ombres tremblent dans la nuit de Kyoto"
+  },
+  {
+   "t": 46.9,
+   "kind": "chorus",
+   "en": "鴨川の水面に映る月",
+   "fr": "La lune se reflète sur les eaux de la Kamogawa"
+  },
+  {
+   "t": 50.3,
+   "kind": "chorus",
+   "en": "散りゆく花も　巡る季節も",
+   "fr": "Les fleurs qui tombent, les saisons qui tournent"
+  },
+  {
+   "t": 53.7,
+   "kind": "chorus",
+   "en": "この都に息づいている",
+   "fr": "Tout respire dans cette ville"
+  },
+  {
+   "t": 61.7,
+   "kind": "verse",
+   "en": "竹の葉を鳴らす宵の風",
+   "fr": "Le vent du soir fait bruire les feuilles de bambou"
+  },
+  {
+   "t": 65.1,
+   "kind": "verse",
+   "en": "格子の奥から香る白檀",
+   "fr": "Du fond des claires-voies s’élève le santal"
+  },
+  {
+   "t": 69.2,
+   "kind": "verse",
+   "en": "踏みしめるたび軋む廊下に",
+   "fr": "Sur le couloir qui grince à chaque pas"
+  },
+  {
+   "t": 73.2,
+   "kind": "verse",
+   "en": "誰かの面影　重なり合う",
+   "fr": "Le souvenir de quelqu’un se superpose"
+  },
+  {
+   "t": 87.6,
+   "kind": "verse",
+   "en": "薄紅の雲　消えたあと",
+   "fr": "Quand les nuages rose pâle se sont effacés"
+  },
+  {
+   "t": 93.6,
+   "kind": "verse",
+   "en": "夜霧がそっと街を包む",
+   "fr": "La brume de la nuit enveloppe doucement la ville"
+  },
+  {
+   "t": 99.8,
+   "kind": "chorus",
+   "en": "ああ　京の夜に揺れる影",
+   "fr": "Ah, des ombres tremblent dans la nuit de Kyoto"
+  },
+  {
+   "t": 103.3,
+   "kind": "chorus",
+   "en": "鴨川の水面に映る月",
+   "fr": "La lune se reflète sur les eaux de la Kamogawa"
+  },
+  {
+   "t": 106.7,
+   "kind": "chorus",
+   "en": "過ぎゆく時を　ただ抱きしめて",
+   "fr": "J’étreins simplement le temps qui passe"
+  },
+  {
+   "t": 110.1,
+   "kind": "chorus",
+   "en": "この都に眠りにつく",
+   "fr": "Et je m’endors dans cette ville"
+  },
+  {
+   "t": 128.8,
+   "kind": "bridge",
+   "en": "千年の夢を紡ぐ糸",
+   "fr": "Le fil qui tisse un rêve de mille ans"
+  },
+  {
+   "t": 131.9,
+   "kind": "bridge",
+   "en": "途切れることなく明日へ続く",
+   "fr": "Se prolonge sans rompre vers demain"
+  },
+  {
+   "t": 136.5,
+   "kind": "bridge",
+   "en": "儚ささえも美しく",
+   "fr": "Jusque dans sa fragilité, avec beauté"
+  },
+  {
+   "t": 142.2,
+   "kind": "chorus",
+   "en": "ああ　京の夜に揺れる影",
+   "fr": "Ah, des ombres tremblent dans la nuit de Kyoto"
+  },
+  {
+   "t": 145.7,
+   "kind": "chorus",
+   "en": "鴨川の水面に映る月",
+   "fr": "La lune se reflète sur les eaux de la Kamogawa"
+  },
+  {
+   "t": 149.1,
+   "kind": "chorus",
+   "en": "変わらぬ祈り　静かな願い",
+   "fr": "Une prière inchangée, un vœu silencieux"
+  },
+  {
+   "t": 152.5,
+   "kind": "chorus",
+   "en": "この都に息づいている",
+   "fr": "Tout respire dans cette ville"
+  },
+  {
+   "t": 159.5,
+   "kind": "outro",
+   "en": "風よ運べ　この思い",
+   "fr": "Vent, emporte cette pensée"
+  },
+  {
+   "t": 165.1,
+   "kind": "outro",
+   "en": "静寂の空へ　溶けてゆく",
+   "fr": "Qu’elle se fonde dans le ciel silencieux"
+  }
+ ]
+}

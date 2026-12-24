@@ -184,7 +184,7 @@
             <a href="/pages/gouvernance-ia.html" data-i18n="nav.aiGovernance"><h2>Gouvernance IA</h2></a>
           </li>
            <li>
-            <a href="/blog/digital/blogarticles" data-i18n="nav.blogDigital"><h2>L'actu du Coin Digital</h2></a>
+            <a href="/blog/digital/blogArticles.html" data-i18n="nav.blogDigital"><h2>L'actu du Coin Digital</h2></a>
           </li>
           <li>
             <a href="/blog/inspirations/carnets-inspirations.html" data-i18n="nav.blogInspiration"><h2>Mes carnets d’inspirations</h2></a>
@@ -227,37 +227,197 @@
           <p>Portfolio de sites vitrines, interfaces responsives, applications connectées à des API et projets full-stack avec base de données, authentification et déploiement.</p>
         </header>
 
-        <div class="projects-filter-bar" role="toolbar" aria-label="Filtrer les projets par étiquette">
-          <div class="projects-filter-header">
-            <div class="projects-filter-title">
-              <span class="projects-filter-label" data-i18n="projects.filterBy">Filtrer par</span>
-              <span class="projects-filter-meta">• <span id="active-filters-count">0</span> actif(s)</span>
-            </div>
-            <button id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <aside id="shared-banner" class="projects-shared-banner" role="status" hidden>
+          <div class="projects-shared-text">
+            <p class="projects-shared-title">
+              <span id="shared-for-you" data-i18n="projects.sharedForYou">Sélection préparée pour vous</span>
+              <span id="shared-for" data-i18n="projects.sharedFor" hidden>Sélection préparée pour</span>
+              <strong id="shared-recipient"></strong>
+              <span id="shared-role" class="projects-shared-role" hidden></span>
+            </p>
+            <p id="shared-note" class="projects-shared-note" hidden><span data-note="noteAi" data-i18n="projects.noteAi" hidden>Des produits IA livrés de bout en bout, de l’idée à la mise en ligne.</span><span data-note="noteFullstack" data-i18n="projects.noteFullstack" hidden>Des applications full-stack complètes : interface, API et mise en production.</span><span data-note="noteReact" data-i18n="projects.noteReact" hidden>Des interfaces React, de la conception au déploiement.</span><span data-note="noteCloud" data-i18n="projects.noteCloud" hidden>Des projets déployés sur Cloudflare Workers, au plus près des utilisateurs.</span><span data-note="noteMaps" data-i18n="projects.noteMaps" hidden>Des projets de cartographie et de visualisation de données géographiques.</span><span data-note="noteTraining" data-i18n="projects.noteTraining" hidden>Les projets réalisés pendant mes formations OpenClassrooms et Studi.</span></p>
+            <p class="projects-shared-meta">
+              <span class="projects-shared-count"><span id="shared-count-n"></span> <span data-i18n="projects.sharedCountOf">sur</span> <span id="shared-count-total"></span> <span data-i18n="projects.sharedCountUnit">projets</span></span>
+              <span class="projects-shared-availability" data-i18n="projects.sharedAvailability">Disponible dès janvier 2027</span>
+            </p>
+            <nav class="projects-shared-links" aria-label="Retrouvez-moi en ligne" data-i18n-aria-label="projects.sharedLinksLabel">
+              <a class="projects-shared-link" href="https://www.linkedin.com/in/yellowblueskye/" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/images/ui/icons8-linkedin-64.png" alt="" width="18" height="18" />
+                <span>LinkedIn</span>
+              </a>
+              <a class="projects-shared-link" href="https://github.com/Dev-Djelloul" target="_blank" rel="noopener noreferrer">
+                <img src="/assets/images/ui/icons8-github-64.png" alt="" width="18" height="18" />
+                <span>GitHub</span>
+              </a>
+              <a class="projects-shared-link" id="shared-portfolio-link" href="https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <path d="M3 9h18M8 14h8"></path>
+                </svg>
+                <span data-i18n="projects.sharedPortfolio">Portfolio</span>
+              </a>
+            </nav>
+          </div>
+          <div class="projects-shared-actions">
+            <a class="projects-shared-cta" href="/pages/contact.html" data-i18n="projects.sharedContact">Me contacter</a>
+            <a class="projects-shared-cv" id="shared-cv-link" href="/assets/docs/Fr_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf" target="_blank" rel="noopener" data-i18n="projects.sharedCv">Télécharger mon CV</a>
+            <button type="button" id="shared-all-btn" class="projects-shared-all" data-i18n="projects.sharedAll">Voir tous les projets</button>
+            <button type="button" id="shared-close-btn" class="projects-filter-close" aria-label="Fermer le message" data-i18n-aria-label="projects.sharedClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <div class="projects-filter-bar">
+          <div class="projects-filter-top">
+            <button type="button" id="open-filters-btn" class="projects-filter-open" aria-haspopup="dialog" aria-controls="projects-filter-dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 5h18l-7 8v6l-4 2v-8z"></path>
+              </svg>
+              <span data-i18n="projects.filterButton">Filtrer</span>
+              <span id="active-filters-count" class="projects-filter-open-count" hidden>0</span>
+            </button>
+            <div id="project-filter-shortcuts" class="projects-filter-shortcuts" role="group" aria-label="Filtres rapides" data-i18n-aria-label="projects.quickFilters"></div>
+            <div class="projects-filter-tools">
+            <button type="button" id="reset-filters-btn" class="projects-filter-reset" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="projects.resetFiltersLabel" data-i18n-aria-label="projects.resetFiltersLabel" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
               </svg>
-              Réinitialiser
+              <span class="projects-filter-reset-label" data-i18n="projects.resetFilters">Réinitialiser</span>
             </button>
+            <button type="button" id="share-btn" class="projects-filter-reset" aria-haspopup="dialog" aria-controls="projects-share-dialog" title="Partager" aria-label="Partager" data-i18n-title="projects.shareButton" data-i18n-aria-label="projects.shareButton">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path>
+                <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>
+              </svg>
+              <span class="projects-share-label" data-i18n="projects.shareButton">Partager</span>
+            </button>
+            <button type="button" id="favorites-btn" class="projects-calendar-btn projects-favorites-btn" aria-pressed="false" title="Favoris" aria-label="Favoris" data-i18n-title="projects.favoritesButton" data-i18n-aria-label="projects.favoritesButton">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"></path></svg>
+              <span id="favorites-count" class="projects-calendar-count" hidden>0</span>
+            </button>
+            <button type="button" id="calendar-btn" class="projects-calendar-btn" aria-haspopup="dialog" aria-controls="projects-calendar-dialog" title="Calendrier des projets" aria-label="Calendrier des projets" data-i18n-title="projects.calendarButton" data-i18n-aria-label="projects.calendarButton">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><path d="M8 2.5v4M16 2.5v4M3 10h18"></path></svg>
+              <span id="calendar-count" class="projects-calendar-count" hidden>0</span>
+            </button>
+            <select id="projects-sort" class="projects-sort" aria-label="Trier les projets" data-i18n-aria-label="projects.sortLabel">
+              <option value="default" data-i18n="projects.sortDefault">Chronologique</option>
+              <option value="recent" data-i18n="projects.sortRecent">Plus récents</option>
+              <option value="alpha" data-i18n="projects.sortAlpha">A → Z</option>
+              <option value="oc" data-i18n="projects.sortOc">OpenClassrooms</option>
+              <option value="studi" data-i18n="projects.sortStudi">Studi</option>
+              <option value="pb" data-i18n="projects.sortPb">Product Builder</option>
+            </select>
+            <div class="projects-view-toggle" role="group" aria-label="Affichage des projets" data-i18n-aria-label="projects.viewLabel">
+              <button type="button" class="projects-view-btn is-active" data-view="grid" aria-pressed="true" title="Vue en cartes" aria-label="Vue en cartes" data-i18n-title="projects.viewGrid" data-i18n-aria-label="projects.viewGrid">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              </button>
+              <button type="button" class="projects-view-btn" data-view="list" aria-pressed="false" title="Vue en liste" aria-label="Vue en liste" data-i18n-title="projects.viewList" data-i18n-aria-label="projects.viewList">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+              </button>
+            </div>
+            </div>
           </div>
-          <div id="project-filter-chips" class="projects-filter-chips"></div>
+          <div id="active-filter-pills" class="projects-filter-pills" hidden></div>
         </div>
 
-        <p id="projects-empty-state" class="projects-empty-state" hidden>Aucun projet ne correspond à ce filtre.</p>
+        <dialog id="projects-filter-dialog" class="projects-filter-dialog" aria-labelledby="projects-filter-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-filter-title" data-i18n="projects.filterTitle">Filtrer les projets</h2>
+            <button type="button" id="close-filters-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <input type="search" id="project-filter-search" class="projects-filter-search" placeholder="Rechercher une étiquette…" aria-label="Rechercher une étiquette" data-i18n-placeholder="projects.filterSearch" data-i18n-aria-label="projects.filterSearch" autocomplete="off" />
+          <div id="project-filter-groups" class="projects-filter-groups"></div>
+          <p id="project-filter-no-match" class="projects-filter-no-match" data-i18n="projects.filterNoTag" hidden>Aucune étiquette trouvée.</p>
+          <div class="projects-filter-dialog-footer">
+            <button type="button" id="dialog-reset-btn" class="projects-filter-reset" data-i18n="projects.resetFilters" disabled>Réinitialiser</button>
+            <button type="button" id="dialog-apply-btn" class="projects-filter-apply">
+              <span data-i18n="projects.filterShow">Voir les résultats</span>
+              <span>(<span id="filter-result-count">0</span>)</span>
+            </button>
+          </div>
+        </dialog>
+
+        <div id="projects-hover-preview" class="projects-hover-preview" aria-hidden="true"><img alt="" /></div>
+
+        <dialog id="projects-calendar-dialog" class="projects-filter-dialog projects-calendar-dialog" aria-labelledby="projects-calendar-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-calendar-title" data-i18n="projects.calendarTitle">Calendrier des projets</h2>
+            <button type="button" id="calendar-close-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <p class="projects-calendar-hint" data-i18n="projects.calendarHint">Choisissez un ou plusieurs mois pour voir les projets réalisés à ces dates. Cliquez sur une année pour la sélectionner en entier.</p>
+          <div id="projects-calendar-years" class="projects-calendar-years"></div>
+          <div class="projects-filter-dialog-footer">
+            <button type="button" id="calendar-reset-btn" class="projects-filter-reset" data-i18n="projects.calendarClear" disabled>Effacer</button>
+            <button type="button" id="calendar-apply-btn" class="projects-filter-apply">
+              <span data-i18n="projects.filterShow">Voir les résultats</span>
+              <span>(<span id="calendar-result-count">0</span>)</span>
+            </button>
+          </div>
+        </dialog>
+
+        <dialog id="projects-share-dialog" class="projects-filter-dialog projects-share-dialog" aria-labelledby="projects-share-title">
+          <div class="projects-filter-dialog-header">
+            <h2 id="projects-share-title" data-i18n="projects.shareTitle">Partager cette sélection</h2>
+            <button type="button" id="share-close-btn" class="projects-filter-close" aria-label="Fermer" data-i18n-aria-label="projects.filterClose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="projects-share-body">
+            <label class="projects-share-label" for="share-recipient-input" data-i18n="projects.shareRecipientLabel">Pour qui ? (entreprise ou personne, facultatif)</label>
+            <input type="text" id="share-recipient-input" class="projects-filter-search projects-share-input" maxlength="60" placeholder="Ex. : Acme" data-i18n-placeholder="projects.shareRecipientPlaceholder" autocomplete="off" />
+            <p class="projects-share-hint" data-i18n="projects.shareRecipientHint">Son nom s'affichera dans le message d'accueil du lien et servira à repérer la visite dans les statistiques (uniquement si le visiteur accepte la mesure d'audience).</p>
+            <label class="projects-share-label" for="share-role-input" data-i18n="projects.shareRoleLabel">Poste visé (facultatif)</label>
+            <input type="text" id="share-role-input" class="projects-filter-search projects-share-input" maxlength="50" placeholder="Ex. : Développeur full-stack" data-i18n-placeholder="projects.shareRolePlaceholder" autocomplete="off" />
+            <label class="projects-share-label" for="share-url-input" data-i18n="projects.shareLinkLabel">Lien à envoyer</label>
+            <div class="projects-share-row">
+              <input type="text" id="share-url-input" class="projects-filter-search projects-share-input" readonly />
+              <button type="button" id="share-copy-btn" class="projects-filter-apply" aria-live="polite">
+                <span id="share-copy-label" data-i18n="projects.shareCopy">Copier</span>
+                <span id="share-copy-done" data-i18n="projects.shareCopied" hidden>Copié !</span>
+              </button>
+            </div>
+            <div class="projects-share-qr">
+              <div id="share-qr" class="projects-share-qr-box" role="img" aria-label="QR code" data-i18n-aria-label="projects.shareQrTitle"></div>
+              <div class="projects-share-qr-side">
+                <button type="button" id="share-qr-download" class="projects-filter-reset" data-i18n="projects.shareQrDownload">Télécharger le QR code (SVG)</button>
+                <p id="share-qr-error" class="projects-share-hint" data-i18n="projects.shareQrTooLong" hidden>Ce lien est trop long pour un QR code : raccourcissez ou retirez le nom du destinataire.</p>
+              </div>
+            </div>
+          </div>
+        </dialog>
+
+        <p id="projects-empty-state" class="projects-empty-state" data-i18n="projects.emptyState" hidden>Aucun projet ne correspond à cette sélection.</p>
 
         <div class="projects-grid">
           <!-- Projet 1 -->
           <a
             href="/projects/riding-cities.html"
-            class="project-card" data-aos="fade-up" id="project-1" data-tags="HTML5,CSS3,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-1" data-tags="HTML,CSS,Responsive,Front-end"
             data-i18n-aria-label="projects.viewRidingCities" aria-label="Explorer le projet HTML/CSS Riding Cities"
           >
             <img src="/assets/images/projects/imagesRidingCities/header-optimized.webp" alt="Projet-Riding-Cities" width="1440" height="880" loading="lazy" />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
+                <time class="project-card-when" datetime="2023-01" data-i18n="projectDates.m2023_01">Janv. 2023</time>
+              </div>
               <h3 data-i18n="projectNames.ridingCities">Riding Cities</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Front-end</span>
                 <span>Responsive</span>
               </div>
@@ -267,7 +427,7 @@
           <!-- Projet 2 - Booki -->
           <a
             href="/projects/booki.html"
-            class="project-card" data-aos="fade-up" id="project-2" data-tags="HTML5,CSS3,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-2" data-tags="HTML,CSS,Responsive,Front-end"
             data-i18n-aria-label="projects.viewBooki" aria-label="Voir les compétences front-end appliquées au projet Booki"
           >
             <img
@@ -275,9 +435,13 @@
               alt="Projet-Booki" width="4032" height="3024" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
+                <time class="project-card-when" datetime="2023-02" data-i18n="projectDates.m2023_02">Févr. 2023</time>
+              </div>
               <h3 data-i18n="projectNames.booki">Booki</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Responsive</span>
                 <span>Front-end</span>
               </div>
@@ -287,7 +451,7 @@
           <!-- Projet 3 - Ohmyfood -->
           <a
             href="/projects/ohmyfood.html"
-            class="project-card" data-aos="fade-up" id="project-3" data-tags="HTML5,CSS3,Sass,Animations,Responsive,Frontend"
+            class="project-card" data-aos="fade-up" id="project-3" data-tags="HTML,CSS,Sass,Animations,Responsive,Front-end"
             data-i18n-aria-label="projects.viewOhmyfood" aria-label="Analyser les animations CSS du projet Ohmyfood"
           >
             <img
@@ -295,31 +459,15 @@
               alt="Projet-ohmyfood" width="4402" height="2935" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
+                <time class="project-card-when" datetime="2023-03" data-i18n="projectDates.m2023_03">Mars 2023</time>
+              </div>
               <h3 data-i18n="projectNames.ohmyfood">Ohmyfood</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>Animations</span>
                 <span>Front-end</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Projet 3bis - Ohmyfood WordPress -->
-          <a
-            href="/projects/ohmyfood-wordpress.html"
-            class="project-card" data-aos="fade-up" id="project-3bis" data-tags="WordPress,PHP,MySQL,CMS,Chef de projet digital"
-            data-i18n-aria-label="projects.viewOhmyfoodWordpress" aria-label="Découvrir la refonte WordPress du projet Ohmyfood"
-          >
-            <img
-              src="/assets/images/projects/imagesOhMyFoodWordPress/hero-a-propos.jpg"
-              alt="Projet-Ohmyfood-WordPress" width="2016" height="1000" loading="lazy"
-            />
-            <div class="project-card-info">
-              <h3 data-i18n="projectNames.ohmyfoodWordpress">Oh My Food - WordPress</h3>
-              <div class="project-card-tags">
-                <span>WordPress</span>
-                <span>CMS</span>
-                <span>Chef de projet digital</span>
               </div>
             </div>
           </a>
@@ -327,14 +475,18 @@
           <!-- Projet 4 - Print it -->
           <a
             href="/projects/print-it.html"
-            class="project-card" data-aos="fade-up" id="project-4" data-tags="HTML5,CSS3,JavaScript,Carousel,Frontend"
+            class="project-card" data-aos="fade-up" id="project-4" data-tags="HTML,CSS,JavaScript,Carousel,Front-end"
             data-i18n-aria-label="projects.viewPrintIt" aria-label="Découvrir le projet JavaScript Print it"
           >
             <img src="/assets/images/projects/imagesPrint-it/yellow-book.jpeg" alt="Project-Print-it" width="587" height="379" loading="lazy" />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
+                <time class="project-card-when" datetime="2023-07" data-i18n="projectDates.m2023_07">Juil. 2023</time>
+              </div>
               <h3 data-i18n="projectNames.printIt">Print it</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>JavaScript</span>
                 <span>Front-end</span>
               </div>
@@ -344,14 +496,18 @@
           <!-- Projet 5 - Sophie Bluel -->
           <a
             href="/projects/sophie-bluel.html"
-            class="project-card" data-aos="fade-up" id="project-5" data-tags="HTML5,CSS3,JavaScript,API,JWT,Authentification,Frontend"
+            class="project-card" data-aos="fade-up" id="project-5" data-tags="HTML,CSS,JavaScript,API,JWT,Authentification,Front-end"
             data-i18n-aria-label="projects.viewSophieBluel" aria-label="Étudier l'intégration API du projet Sophie Bluel"
           >
             <img src="/assets/images/projects/imagesSophieBluel/sophie-bluel-optimized.webp" alt="Projet-Sophie-Bluel" width="948" height="710" loading="lazy" />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcWeb">OpenClassrooms · Intégrateur web</span>
+                <time class="project-card-when" datetime="2023-08" data-i18n="projectDates.m2023_08">Août 2023</time>
+              </div>
               <h3 data-i18n="projectNames.sophieBluel">Sophie Bluel</h3>
               <div class="project-card-tags">
-                <span>HTML/CSS</span>
+                <span>HTML / CSS</span>
                 <span>JavaScript</span>
                 <span>API</span>
                 <span>Front-end</span>
@@ -362,15 +518,41 @@
           <!-- Projet 6 - Memory Game -->
           <a
             href="/projects/memory-game.html"
-            class="project-card" data-aos="fade-up" id="project-6" data-tags="HTML5,CSS3,JavaScript,Jeu,Animations,Frontend"
+            class="project-card" data-aos="fade-up" id="project-6" data-tags="HTML,CSS,JavaScript,Jeu,Animations,Front-end"
             data-i18n-aria-label="projects.viewMemoryGame" aria-label="Voir la logique JavaScript du Memory Game"
           >
             <img src="/assets/images/projects/imagesMemoryGame/jeu_de_memory.jpg" alt="Projet-Memory-Game" width="800" height="800" loading="lazy" />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingStudi">Studi · Développeur web</span>
+                <time class="project-card-when" datetime="2024-01" data-i18n="projectDates.m2024_01">Janv. 2024</time>
+              </div>
               <h3 data-i18n="projectNames.memoryGame">Memory Game</h3>
               <div class="project-card-tags">
                 <span>JavaScript</span>
-                <span>Game</span>
+                <span data-i18n="projectTags.game">Jeu</span>
+                <span>Front-end</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Projet 8 - Budget Buddy -->
+          <a
+            href="/projects/budget-buddy.html"
+            class="project-card" data-aos="fade-up" id="project-8" data-tags="React,JavaScript,Chart.js,Front-end,SPA,Hooks,ContextAPI"
+            data-i18n-aria-label="projects.viewBudgetBuddy" aria-label="Découvrir le projet React Budget Buddy"
+          >
+            <img src="/assets/images/projects/imagesBudgetBuddy/blue-1761175.jpg" alt="Projet-Budget-Buddy" width="2645" height="2210" loading="lazy" />
+            <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingStudi">Studi · Développeur web</span>
+                <time class="project-card-when" datetime="2024-03" data-i18n="projectDates.m2024_03">Mars 2024</time>
+              </div>
+              <h3 data-i18n="projectNames.budgetBuddy">Budget Buddy</h3>
+              <div class="project-card-tags">
+                <span>React</span>
+                <span>JavaScript</span>
+                <span>App</span>
                 <span>Front-end</span>
               </div>
             </div>
@@ -384,30 +566,16 @@
           >
             <img src="/assets/images/projects/imagesArcadiaZoo/background-zoo.jpeg" alt="Projet-Arcadia-Zoo" width="4406" height="3405" loading="lazy" />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingStudi">Studi · Développeur web</span>
+                <time class="project-card-when" datetime="2024-06" data-i18n="projectDates.m2024_06">Juin 2024</time>
+              </div>
               <h3 data-i18n="projectNames.arcadiaZoo">Arcadia Zoo</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
-                <span>PHP/MySQL</span>
+                <span>PHP / MySQL</span>
                 <span>Bootstrap</span>
                 <span>JavaScript</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Projet 8 - Budget Buddy -->
-          <a
-            href="/projects/budget-buddy.html"
-            class="project-card" data-aos="fade-up" id="project-8" data-tags="React,JavaScript,ChartJS,Frontend,SPA,Hooks,ContextAPI"
-            data-i18n-aria-label="projects.viewBudgetBuddy" aria-label="Découvrir le projet React Budget Buddy"
-          >
-            <img src="/assets/images/projects/imagesBudgetBuddy/blue-1761175.jpg" alt="Projet-Budget-Buddy" width="2645" height="2210" loading="lazy" />
-            <div class="project-card-info">
-              <h3 data-i18n="projectNames.budgetBuddy">Budget Buddy</h3>
-              <div class="project-card-tags">
-                <span>React</span>
-                <span>JavaScript</span>
-                <span>App</span>
-                <span>Front-end</span>
               </div>
             </div>
           </a>
@@ -415,7 +583,7 @@
           <!-- Projet 9 - Tetris Windsurf -->
           <a
             href="/projects/tetris-windsurf.html"
-            class="project-card" data-aos="fade-up" id="project-9" data-tags="JavaScript,Canvas,WebGL,Jeu,Responsive,Animations,Frontend"
+            class="project-card" data-aos="fade-up" id="project-9" data-tags="JavaScript,Canvas,WebGL,Jeu,Responsive,Animations,Front-end"
             data-i18n-aria-label="projects.viewTetrisWindsurf" aria-label="Tester le projet WebGL Tetris Windsurf"
           >
             <img
@@ -423,33 +591,16 @@
               alt="Projet-Tetris-Windsurf" width="1600" height="1067" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingStudi">Studi · Développeur web</span>
+                <time class="project-card-when" datetime="2024-09" data-i18n="projectDates.m2024_09">Sept. 2024</time>
+              </div>
               <h3 data-i18n="projectNames.tetrisWindsurf">Tetris Windsurf</h3>
               <div class="project-card-tags">
                 <span>JavaScript</span>
                 <span>WebGL</span>
-                <span>Game</span>
+                <span data-i18n="projectTags.game">Jeu</span>
                 <span>Responsive</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Projet 10 - Ferme des Amandiers -->
-          <a
-            href="/projects/ferme-des-amandiers.html"
-            class="project-card" data-aos="fade-up" id="project-10" data-tags="Full-stack,PHP,MySQL,JavaScript,Responsive,Dynamique"
-            data-i18n-aria-label="projects.viewFermeDesAmandiers" aria-label="Découvrir le projet OpenClassrooms Ferme des Amandiers"
-          >
-            <img
-              src="/assets/images/projects/imagesFermeDesAmandiers/hero-header.jpg"
-              alt="Projet-Ferme-des-Amandiers" width="1600" height="1000" loading="lazy"
-            />
-            <div class="project-card-info">
-              <h3 data-i18n="projectNames.fermeDesAmandiers">Ferme des Amandiers</h3>
-              <div class="project-card-tags">
-                <span>Full-stack</span>
-                <span>PHP/MySQL</span>
-                <span>Responsive</span>
-                <span>Front-end</span>
               </div>
             </div>
           </a>
@@ -465,6 +616,10 @@
               alt="Projet-Networkee" width="2516" height="1204" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2024-11" data-i18n="projectDates.m2024_11">Nov. 2024</time>
+              </div>
               <h3 data-i18n="projectNames.networkee">Networkee</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
@@ -475,23 +630,51 @@
             </div>
           </a>
 
-          <!-- Projet 12 - World Wild Life -->
+          <!-- Projet 3bis - Ohmyfood WordPress -->
           <a
-            href="/projects/world-wild-life.html"
-            class="project-card" data-aos="fade-up" id="project-12" data-tags="Full-stack,JavaScript,Leaflet.js,Chart.js,Cloudflare Workers,Cloudflare D1,API REST,Cartographie,Responsive"
-            data-i18n-aria-label="projects.viewWorldWildLife" aria-label="Découvrir le projet World Wild Life"
+            href="/projects/ohmyfood-wordpress.html"
+            class="project-card" data-aos="fade-up" id="project-3bis" data-tags="WordPress,PHP,MySQL,CMS,Chef de projet digital"
+            data-i18n-aria-label="projects.viewOhmyfoodWordpress" aria-label="Découvrir la refonte WordPress du projet Ohmyfood"
           >
             <img
-              src="/assets/images/projects/imagesWorldWildLife/world-wild-life-splash.png"
-              alt="Projet-World-Wild-Life" width="1200" height="750" loading="lazy"
+              src="/assets/images/projects/imagesOhMyFoodWordPress/hero-a-propos.jpg"
+              alt="Projet-Ohmyfood-WordPress" width="2016" height="1000" loading="lazy"
             />
             <div class="project-card-info">
-              <h3 data-i18n="projectNames.worldWildLife">World Wild Life</h3>
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcPm">OpenClassrooms · Chef de projet</span>
+                <time class="project-card-when" datetime="2025-06" data-i18n="projectDates.m2025_06">Juin 2025</time>
+              </div>
+              <h3 data-i18n="projectNames.ohmyfoodWordpress">Oh My Food - WordPress</h3>
+              <div class="project-card-tags">
+                <span>WordPress</span>
+                <span>CMS</span>
+                <span data-i18n="projectTags.digitalProjectManager">Chef de projet digital</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Projet 10 - Ferme des Amandiers -->
+          <a
+            href="/projects/ferme-des-amandiers.html"
+            class="project-card" data-aos="fade-up" id="project-10" data-tags="Full-stack,PHP,MySQL,JavaScript,Responsive,Dynamique"
+            data-i18n-aria-label="projects.viewFermeDesAmandiers" aria-label="Découvrir le projet OpenClassrooms Ferme des Amandiers"
+          >
+            <img
+              src="/assets/images/projects/imagesFermeDesAmandiers/hero-header.jpg"
+              alt="Projet-Ferme-des-Amandiers" width="1600" height="1000" loading="lazy"
+            />
+            <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.trainingOcPm">OpenClassrooms · Chef de projet</span>
+                <time class="project-card-when" datetime="2025-11" data-i18n="projectDates.m2025_11">Nov. 2025</time>
+              </div>
+              <h3 data-i18n="projectNames.fermeDesAmandiers">Ferme des Amandiers</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
-                <span>JavaScript</span>
-                <span>Cloudflare Workers</span>
-                <span>API REST</span>
+                <span>PHP / MySQL</span>
+                <span>Responsive</span>
+                <span>Front-end</span>
               </div>
             </div>
           </a>
@@ -507,12 +690,41 @@
               alt="Projet-Skye-Orbital" width="1600" height="1000" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-07" data-i18n="projectDates.m2026_07">Juil. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.skyeOrbital">Skye Orbital</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
                 <span>JavaScript</span>
                 <span>WebGL</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Projet 12 - World Wild Life -->
+          <a
+            href="/projects/world-wild-life.html"
+            class="project-card" data-aos="fade-up" id="project-12" data-tags="Full-stack,JavaScript,Leaflet,Chart.js,Cloudflare Workers,Cloudflare D1,API REST,Cartographie,Responsive"
+            data-i18n-aria-label="projects.viewWorldWildLife" aria-label="Découvrir le projet World Wild Life"
+          >
+            <img
+              src="/assets/images/projects/imagesWorldWildLife/world-wild-life-splash.png"
+              alt="Projet-World-Wild-Life" width="1200" height="750" loading="lazy"
+            />
+            <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-07" data-i18n="projectDates.m2026_07">Juil. 2026</time>
+              </div>
+              <h3 data-i18n="projectNames.worldWildLife">World Wild Life</h3>
+              <div class="project-card-tags">
+                <span>Full-stack</span>
+                <span>JavaScript</span>
+                <span>Cloudflare Workers</span>
+                <span>API REST</span>
               </div>
             </div>
           </a>
@@ -528,6 +740,10 @@
               alt="Projet-Codex-Linguistica" width="1200" height="750" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-07" data-i18n="projectDates.m2026_07">Juil. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.codexLinguistica">Codex Linguistica</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
@@ -549,6 +765,10 @@
               alt="Projet-DCA-Time-Machine" width="480" height="80" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-07" data-i18n="projectDates.m2026_07">Juil. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.dcaTimeMachine">DCA Time Machine</h3>
               <div class="project-card-tags">
                 <span>React</span>
@@ -570,12 +790,16 @@
               alt="Projet-VelocityLaunch" width="1924" height="1278" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-07" data-i18n="projectDates.m2026_07">Juil. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.velocityLaunch">VelocityLaunch</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
                 <span>React</span>
                 <span>Cloudflare Workers</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -591,6 +815,10 @@
               alt="Projet-JobFlow" width="2560" height="1656" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-09" data-i18n="projectDates.m2026_09">Sept. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.jobFlow">JobFlow</h3>
               <div class="project-card-tags">
                 <span>Full-stack</span>
@@ -612,12 +840,16 @@
               alt="Projet-SkillForge" width="2560" height="1656" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-09" data-i18n="projectDates.m2026_09">Sept. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.skillForge">SkillForge</h3>
               <div class="project-card-tags">
                 <span>Cloudflare Workers</span>
                 <span>Vectorize</span>
                 <span>OpenRouter</span>
-                <span>Intelligence Artificielle</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -633,6 +865,10 @@
               alt="Projet Metrics Dash" width="2560" height="1656" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-09" data-i18n="projectDates.m2026_09">Sept. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.metricsDash">Metrics Dash</h3>
               <div class="project-card-tags">
                 <span>Python</span>
@@ -655,6 +891,10 @@
               width="2560" height="1656" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-09" data-i18n="projectDates.m2026_09">Sept. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.strategos">Strategos</h3>
               <div class="project-card-tags">
                 <span>TypeScript</span>
@@ -677,12 +917,16 @@
               width="2560" height="1354" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-10" data-i18n="projectDates.m2026_10">Oct. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.humanBody">Human Body</h3>
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
                 <span>React / Vite</span>
                 <span>Cloudflare Pages</span>
-                <span>Éducation scientifique</span>
+                <span data-i18n="projectTags.scienceEducation">Éducation scientifique</span>
               </div>
             </div>
           </a>
@@ -690,7 +934,7 @@
           <!-- Projet 22 - Widget Parcels -->
           <a
             href="/projects/widget-parcels.html"
-            class="project-card" data-aos="fade-up" id="project-22" data-tags="HTML,CSS,JavaScript,Cloudflare Pages,MapLibre,Open-Meteo,Windy,Parcel App,PWA"
+            class="project-card" data-aos="fade-up" id="project-22" data-tags="HTML,CSS,JavaScript,Cloudflare Pages,MapLibre GL,Open-Meteo,Windy,Parcel App,PWA"
             data-i18n-aria-label="projects.viewWidgetParcels" aria-label="Découvrir le projet Widget Parcels"
           >
             <img
@@ -699,10 +943,14 @@
               width="2560" height="1656" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-10" data-i18n="projectDates.m2026_10">Oct. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.widgetParcels">Widget Parcels</h3>
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
-                <span>MapLibre GL JS</span>
+                <span>MapLibre GL</span>
                 <span>Cloudflare Pages</span>
                 <span>PWA</span>
               </div>
@@ -721,12 +969,42 @@
               width="2000" height="1200" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-10" data-i18n="projectDates.m2026_10">Oct. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.theRiots">The Riots</h3>
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
                 <span>Cloudflare Pages Functions</span>
                 <span>Leaflet</span>
                 <span>Workers AI</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Projet 25 - IAeVolution -->
+          <a
+            href="/projects/iaevolution.html"
+            class="project-card" data-aos="fade-up" id="project-25" data-tags="HTML,CSS,JavaScript,Vite,Cloudflare Workers,OpenRouter,Intelligence Artificielle,SVG,Accessibilité"
+            data-i18n-aria-label="projects.viewIAeVolution" aria-label="Découvrir le projet IAeVolution"
+          >
+            <img
+              src="/assets/images/projects/imagesIAeVolution/iaevolution-hero.webp"
+              alt="Page d’accueil d’IAeVolution, observatoire de l’IA"
+              width="1440" height="900" loading="lazy"
+            />
+            <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-10" data-i18n="projectDates.m2026_10">Oct. 2026</time>
+              </div>
+              <h3 data-i18n="projectNames.iaeVolution">IAeVolution</h3>
+              <div class="project-card-tags">
+                <span>HTML / CSS / JavaScript</span>
+                <span>Cloudflare Workers</span>
+                <span data-i18n="projectTags.ai">IA</span>
+                <span>Vite</span>
               </div>
             </div>
           </a>
@@ -743,12 +1021,41 @@
               width="2000" height="1200" loading="lazy"
             />
             <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-11" data-i18n="projectDates.m2026_11">Nov. 2026</time>
+              </div>
               <h3 data-i18n="projectNames.nidAilleurs">Nid’Ailleurs</h3>
               <div class="project-card-tags">
                 <span>HTML / CSS / JavaScript</span>
                 <span>Cloudflare Workers</span>
                 <span>Cloudflare D1</span>
                 <span>Leaflet</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Projet 26 - Almageste -->
+          <a
+            href="/projects/almageste.html"
+            class="project-card" data-aos="fade-up" id="project-26" data-tags="Full-stack,JavaScript,Three.js,WebGL,Cloudflare Pages Functions,Cloudflare D1,Cloudflare KV,OpenRouter,Intelligence Artificielle,Authentification,Paiement,SaaS,PWA,Éducation scientifique"
+            data-i18n-aria-label="projects.viewAlmageste" aria-label="Découvrir le projet Almageste"
+          >
+            <img
+              src="/assets/images/projects/imagesAlmageste/almageste-univers.webp"
+              alt="Projet-Almageste" width="1440" height="810" loading="lazy"
+            />
+            <div class="project-card-info">
+              <div class="project-card-meta">
+                <span class="project-card-origin" data-i18n="projectDates.personalPb">Projet personnel · Product Builder</span>
+                <time class="project-card-when" datetime="2026-12" data-i18n="projectDates.m2026_12">Déc. 2026</time>
+              </div>
+              <h3 data-i18n="projectNames.almageste">Almageste</h3>
+              <div class="project-card-tags">
+                <span>Full-stack</span>
+                <span>Three.js</span>
+                <span>Cloudflare Pages</span>
+                <span data-i18n="projectTags.ai">IA</span>
               </div>
             </div>
           </a>
@@ -764,7 +1071,7 @@
           <ul>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
             <li><a href="/pages/projects.html" data-i18n="footer.projects">Mes projets web</a></li>
-            <li><a href="/blog/digital/blogarticles" data-i18n="footer.blog">Blog & Articles</a></li>
+            <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
         </div>
@@ -798,6 +1105,7 @@
 
       <!-- Copyright -->
       <div class="footer-bottom">
+        <a class="footer-flow" href="https://www.flowmusic.app" target="_blank" rel="noopener noreferrer" title="Google Flow Music"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></a>
         <p data-i18n="footer.copyright">
           &copy; 2026 Digitalblueskye. Tous droits réservés.
         </p>
@@ -858,144 +1166,1019 @@
     </script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        const filterBar = document.getElementById("project-filter-chips");
-        const emptyState = document.getElementById("projects-empty-state");
-        const resetBtn = document.getElementById("reset-filters-btn");
-        const activeCountDisplay = document.getElementById("active-filters-count");
         const cards = Array.from(document.querySelectorAll(".projects-grid .project-card"));
+        const dialog = document.getElementById("projects-filter-dialog");
+        const groupsEl = document.getElementById("project-filter-groups");
+        if (!dialog || !groupsEl || !cards.length) return;
 
-        if (!filterBar || !cards.length) return;
+        const shortcutsEl = document.getElementById("project-filter-shortcuts");
+        const pillsEl = document.getElementById("active-filter-pills");
+        const openBtn = document.getElementById("open-filters-btn");
+        const closeBtn = document.getElementById("close-filters-btn");
+        const applyBtn = document.getElementById("dialog-apply-btn");
+        const resetBtns = [document.getElementById("reset-filters-btn"), document.getElementById("dialog-reset-btn")];
+        const countBadge = document.getElementById("active-filters-count");
+        const resultCount = document.getElementById("filter-result-count");
+        const searchInput = document.getElementById("project-filter-search");
+        const noMatch = document.getElementById("project-filter-no-match");
+        const emptyState = document.getElementById("projects-empty-state");
+        const banner = document.getElementById("shared-banner");
+        const shareDialog = document.getElementById("projects-share-dialog");
 
-        const allTags = Array.from(
-          new Set(
-            cards.flatMap((card) => {
-              const raw = card.getAttribute("data-tags") || "";
-              return raw
-                .split(",")
-                .map((tag) => tag.trim())
-                .filter(Boolean);
-            })
-          )
+        // "Formation" n'est pas une étiquette de carte : c'est le badge de formation de la carte.
+        const TRAINING = "Formation";
+        const parseTags = (card) =>
+          (card.getAttribute("data-tags") || "").split(",").map((t) => t.trim()).filter(Boolean);
+        const isTraining = (card) => {
+          const badge = card.querySelector(".project-card-origin");
+          return !!badge && (badge.getAttribute("data-i18n") || "").indexOf("projectDates.training") === 0;
+        };
+        const hasTag = (card, tag) => (tag === TRAINING ? isTraining(card) : parseTags(card).includes(tag));
+        const countByTag = (tag) => cards.filter((card) => hasTag(card, tag)).length;
+
+        const groups = [
+          ["languages", "Langages", ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "PHP", "Sass"]],
+          ["frameworks", "Frameworks et outils", ["React", "TanStack Start", "Vite", "Three.js", "Hono", "FastAPI", "Node.js", "Bootstrap", "Tailwind CSS", "jQuery", "ContextAPI", "Hooks", "Chart.js", "Recharts", "WordPress", "CMS", "Docker"]],
+          ["cloud", "Cloud et bases de données", ["Cloudflare Workers", "Cloudflare D1", "Cloudflare KV", "Cloudflare Pages", "Cloudflare Pages Functions", "Cloudflare Queues", "Vectorize", "MySQL", "PostgreSQL", "MongoDB"]],
+          ["ai", "IA, API et données", ["Intelligence Artificielle", "Workers AI", "OpenRouter", "API", "API REST", "CoinGecko API", "Open-Meteo", "Open Data", "OpenStreetMap", "RSS"]],
+          ["maps", "Cartes et visualisation", ["Cartographie", "Géovisualisation", "CesiumJS", "Leaflet", "MapLibre GL", "globe.gl", "WebGL", "Canvas", "SVG", "Windy"]],
+          ["features", "Fonctionnalités", ["Accessibilité", "Animations", "Authentification", "JWT", "Carousel", "CRUD", "Dynamique", "Responsive", "Temps réel", "Paiement", "Crypto"]],
+          ["type", "Type de projet", [TRAINING, "Chef de projet digital", "Full-stack", "Front-end", "SaaS", "SPA", "PWA", "Jeu", "Éducation scientifique", "Parcel App"]],
+        ];
+        const shortcuts = ["Intelligence Artificielle", "Full-stack", "React", "Cloudflare Workers", "Cartographie", TRAINING];
+
+        const tagLabelKeys = {"Intelligence Artificielle": "ai", "Accessibilité": "accessibility", "Authentification": "authentication", "Cartographie": "cartography", "Chef de projet digital": "digitalProjectManager", "Dynamique": "dynamic", "Géovisualisation": "geovisualization", "Jeu": "game", "Paiement": "payment", "Temps réel": "realTime", "Éducation scientifique": "scienceEducation", "Formation": "training"};
+
+        const known = new Set(groups.flatMap((group) => group[2]));
+        const unknown = Array.from(
+          new Set(cards.flatMap(parseTags).filter((tag) => !known.has(tag)))
         ).sort((a, b) => a.localeCompare(b));
+        if (unknown.length) groups.push(["other", "Autres", unknown]);
 
-        const countProjectsByTag = (tag) => {
-          return cards.filter((card) => {
-            const cardTags = (card.getAttribute("data-tags") || "")
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean);
-            return cardTags.includes(tag);
-          }).length;
+        const active = new Set();
+
+        // Calendrier : chaque mois est un filtre (?mois=2026-07), combinable avec les étiquettes.
+        const activeMonths = new Set();
+        // Projets choisis un à un depuis l'infobulle du calendrier (?projets=slug,slug) : ils s'ajoutent
+        // aux mois choisis (union), puis le tout se combine avec les autres filtres.
+        const activePicks = new Set();
+        const cardMonth = (card) => {
+          const when = card.querySelector(".project-card-when");
+          return when ? when.getAttribute("datetime") || "" : "";
+        };
+        const monthsData = new Map();
+        cards.forEach((card) => {
+          const key = cardMonth(card);
+          if (!key) return;
+          if (!monthsData.has(key)) monthsData.set(key, []);
+          monthsData.get(key).push(card);
+        });
+        const uiLang = () => {
+          let stored = "";
+          try {
+            stored = localStorage.getItem("language") || "";
+          } catch (e) {
+            stored = "";
+          }
+          return (document.documentElement.lang || stored || "fr").slice(0, 2);
+        };
+        // Origine (OpenClassrooms, Studi, Product Builder) : choisie dans le menu de tri, elle filtre
+        // les projets et se combine avec les étiquettes et le calendrier.
+        // Favoris : mémorisés dans ce navigateur uniquement, jamais dans les liens partagés.
+        const FAV_KEY = "projectsFavorites";
+        const cardSlug = (card) => {
+          const found = (card.getAttribute("href") || "").match(/\/projects\/([a-z0-9-]+)\.html/);
+          return found ? found[1] : "";
+        };
+        let favorites;
+        try {
+          favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+        } catch (e) {
+          favorites = new Set();
+        }
+        let favoritesOnly = false;
+        const isFavorite = (card) => favorites.has(cardSlug(card));
+        const ORIGINS = ["oc", "studi", "pb"];
+        const originMode = () => (ORIGINS.includes(sortSelect.value) ? sortSelect.value : "");
+        const selectedCount = () => active.size + activeMonths.size + activePicks.size + (originMode() ? 1 : 0) + (favoritesOnly ? 1 : 0);
+        const monthLabel = (key, month, withYear) => {
+          const [year, mo] = key.split("-").map(Number);
+          const options = withYear ? { month, year: "numeric" } : { month };
+          const text = new Intl.DateTimeFormat(uiLang(), options).format(new Date(year, mo - 1, 1));
+          return text.charAt(0).toUpperCase() + text.slice(1);
         };
 
-        const updateFilterState = () => {
-          const activeChips = Array.from(document.querySelectorAll(".project-filter-chip.is-active"));
-          const activeCount = activeChips.filter((c) => c.dataset.filter !== "all").length;
+        // Les filtres actifs sont gardés dans l'adresse (?filtre=ia,react) avec des
+        // identifiants indépendants de la langue, pour partager un lien direct.
+        const slugAliases = { "Intelligence Artificielle": "ia" };
+        const toSlug = (value) =>
+          slugAliases[value] ||
+          value
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+        const slugToValue = new Map();
+        groups.forEach((group) =>
+          group[2].filter((tag) => countByTag(tag) > 0).forEach((tag) => slugToValue.set(toSlug(tag), tag))
+        );
 
-          if (activeCountDisplay) {
-            activeCountDisplay.textContent = activeCount;
-          }
+        // Liens courts (/ia, /fullstack…) : pages de redirection vers la sélection correspondante.
+        const shortLinks = {
+          "Intelligence Artificielle": "ia",
+          "Full-stack": "fullstack",
+          React: "react",
+          "Cloudflare Workers": "cloud",
+          Cartographie: "cartes",
+          Formation: "formation",
+        };
 
-          if (resetBtn) {
-            resetBtn.disabled = activeCount === 0;
+        // Nom du destinataire (?pour=Acme) : texte brut, nettoyé et limité en longueur.
+        const cleanName = (raw) =>
+          (raw || "")
+            .replace(/[^\p{L}\p{N} '’&.\-]/gu, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 60);
+
+        const params = new URLSearchParams(window.location.search);
+        (params.get("filtre") || params.get("filter") || "")
+          .split(",")
+          .forEach((slug) => {
+            const value = slugToValue.get(slug.trim().toLowerCase());
+            if (value) active.add(value);
+          });
+        (params.get("mois") || params.get("months") || "")
+          .split(",")
+          .forEach((key) => {
+            if (monthsData.has(key.trim())) activeMonths.add(key.trim());
+          });
+        (params.get("projets") || params.get("projects") || "")
+          .split(",")
+          .forEach((slug) => {
+            const clean = slug.trim().toLowerCase();
+            if (clean && cards.some((card) => cardSlug(card) === clean)) activePicks.add(clean);
+          });
+        const originParam = (params.get("origine") || params.get("origin") || "").trim().toLowerCase();
+        const cleanRole = (raw) => cleanName(raw).slice(0, 50);
+        const recipient = cleanName(params.get("pour") || params.get("for"));
+        const role = cleanRole(params.get("poste") || params.get("role"));
+        const arrivedWithSelection = active.size > 0 || activeMonths.size > 0 || activePicks.size > 0 || ORIGINS.includes(originParam) || recipient !== "" || role !== "";
+
+        const syncAddress = () => {
+          const keep = new URLSearchParams(window.location.search);
+          keep.delete("filtre");
+          keep.delete("filter");
+          keep.delete("mois");
+          keep.delete("months");
+          keep.delete("projets");
+          keep.delete("projects");
+          keep.delete("origine");
+          keep.delete("origin");
+          const slugs = Array.from(active).map(toSlug);
+          const months = Array.from(activeMonths).sort();
+          const picks = Array.from(activePicks).sort();
+          const query = [
+            slugs.length ? "filtre=" + slugs.join(",") : "",
+            months.length ? "mois=" + months.join(",") : "",
+            picks.length ? "projets=" + picks.join(",") : "",
+            originMode() ? "origine=" + originMode() : "",
+            keep.toString(),
+          ]
+            .filter(Boolean)
+            .join("&");
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + (query ? "?" + query : "") + window.location.hash
+          );
+        };
+
+        // AOS (apparition au défilement) mémorise la position des cartes au chargement :
+        // après un filtre, les cartes restantes remontent mais AOS les croit toujours
+        // plus bas et les laisse invisibles. On les révèle donc explicitement.
+        const revealCards = (list) => {
+          list.forEach((card) => card.classList.add("aos-animate"));
+          if (window.AOS && typeof window.AOS.refresh === "function") {
+            requestAnimationFrame(() => window.AOS.refresh());
           }
         };
 
-        const createChip = (value, label) => {
+        const labelSpan = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value;
+          if (tagLabelKeys[value]) span.setAttribute("data-i18n", "projectTags." + tagLabelKeys[value]);
+          return span;
+        };
+
+        const createChip = (value) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "project-filter-chip";
           button.dataset.filter = value;
           button.setAttribute("aria-pressed", "false");
-
-          const labelSpan = document.createElement("span");
-          labelSpan.textContent = label;
-
-          if (value !== "all") {
-            const badge = document.createElement("span");
-            badge.className = "project-filter-chip-badge";
-            badge.textContent = countProjectsByTag(value);
-            button.appendChild(labelSpan);
-            button.appendChild(badge);
-          } else {
-            button.appendChild(labelSpan);
-          }
-
+          const badge = document.createElement("span");
+          badge.className = "project-filter-chip-badge";
+          badge.textContent = countByTag(value);
+          button.append(labelSpan(value), badge);
           button.addEventListener("click", () => {
-            if (value === "all") {
-              document.querySelectorAll(".project-filter-chip").forEach((chip) => {
-                chip.classList.remove("is-active");
-                chip.setAttribute("aria-pressed", "false");
-              });
-              button.classList.add("is-active");
-              button.setAttribute("aria-pressed", "true");
-            } else {
-              document.querySelector(".project-filter-chip[data-filter='all']").classList.remove("is-active");
-              document.querySelector(".project-filter-chip[data-filter='all']").setAttribute("aria-pressed", "false");
-              button.classList.toggle("is-active");
-              button.setAttribute("aria-pressed", button.classList.contains("is-active"));
-            }
-
-            const visibleCards = cards.filter((card) => {
-              const isAllActive = document.querySelector(".project-filter-chip[data-filter='all']").classList.contains("is-active");
-
-              if (isAllActive) return true;
-
-              const activeFilters = Array.from(document.querySelectorAll(".project-filter-chip.is-active"))
-                .map((c) => c.dataset.filter)
-                .filter((f) => f !== "all");
-
-              if (activeFilters.length === 0) return true;
-
-              const cardTags = (card.getAttribute("data-tags") || "")
-                .split(",")
-                .map((tag) => tag.trim())
-                .filter(Boolean);
-
-              return activeFilters.some((filter) => cardTags.includes(filter));
-            });
-
-            cards.forEach((card) => {
-              card.style.display = visibleCards.includes(card) ? "" : "none";
-            });
-
-            if (emptyState) {
-              emptyState.hidden = visibleCards.length > 0;
-            }
-
-            updateFilterState();
+            if (active.has(value)) active.delete(value);
+            else active.add(value);
+            update();
           });
-
           return button;
         };
 
-        filterBar.appendChild(createChip("all", "Tous"));
-        allTags.forEach((tag) => filterBar.appendChild(createChip(tag, tag)));
-
-        if (resetBtn) {
-          resetBtn.addEventListener("click", () => {
-            document.querySelectorAll(".project-filter-chip").forEach((chip) => {
-              chip.classList.remove("is-active");
-              chip.setAttribute("aria-pressed", "false");
+        const renderPills = () => {
+          pillsEl.replaceChildren();
+          active.forEach((value) => {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = labelSpan(value);
+            const source = Array.from(document.querySelectorAll(".project-filter-chip")).find(
+              (chip) => chip.dataset.filter === value
+            );
+            if (source) label.textContent = source.firstElementChild.textContent;
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              active.delete(value);
+              update();
             });
-            const allChip = document.querySelector(".project-filter-chip[data-filter='all']");
-            if (allChip) {
-              allChip.classList.add("is-active");
-              allChip.setAttribute("aria-pressed", "true");
-              allChip.click();
+            pillsEl.appendChild(pill);
+          });
+          Array.from(activeMonths)
+            .sort()
+            .forEach((key) => {
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "project-filter-pill";
+              pill.setAttribute("aria-pressed", "true");
+              const label = document.createElement("span");
+              label.textContent = monthLabel(key, "short", true);
+              const close = document.createElement("span");
+              close.setAttribute("aria-hidden", "true");
+              close.textContent = "×";
+              pill.append(label, close);
+              pill.addEventListener("click", () => {
+                activeMonths.delete(key);
+                update();
+              });
+              pillsEl.appendChild(pill);
+            });
+          Array.from(activePicks)
+            .sort()
+            .forEach((slug) => {
+              const card = cards.find((item) => cardSlug(item) === slug);
+              if (!card) return;
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "project-filter-pill";
+              pill.setAttribute("aria-pressed", "true");
+              const label = document.createElement("span");
+              label.textContent = cardTitle(card);
+              const close = document.createElement("span");
+              close.setAttribute("aria-hidden", "true");
+              close.textContent = "×";
+              pill.append(label, close);
+              pill.addEventListener("click", () => {
+                activePicks.delete(slug);
+                update();
+              });
+              pillsEl.appendChild(pill);
+            });
+          if (originMode()) {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = document.createElement("span");
+            label.textContent = sortSelect.selectedOptions[0].textContent;
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              setSort("default", false);
+              update();
+            });
+            pillsEl.appendChild(pill);
+          }
+          if (favoritesOnly) {
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "project-filter-pill";
+            pill.setAttribute("aria-pressed", "true");
+            const label = document.createElement("span");
+            label.textContent = "★ " + (uiLang() === "en" ? "Favorites" : "Favoris");
+            const close = document.createElement("span");
+            close.setAttribute("aria-hidden", "true");
+            close.textContent = "×";
+            pill.append(label, close);
+            pill.addEventListener("click", () => {
+              favoritesOnly = false;
+              update();
+            });
+            pillsEl.appendChild(pill);
+          }
+          pillsEl.hidden = selectedCount() === 0;
+        };
+
+        function update() {
+          document.querySelectorAll(".project-filter-chip").forEach((chip) => {
+            const on = active.has(chip.dataset.filter);
+            chip.classList.toggle("is-active", on);
+            chip.setAttribute("aria-pressed", String(on));
+          });
+
+          const visible = cards.filter(
+            (card) =>
+              (active.size === 0 || Array.from(active).some((filter) => hasTag(card, filter))) &&
+              (activeMonths.size + activePicks.size === 0 ||
+                activeMonths.has(cardMonth(card)) ||
+                activePicks.has(cardSlug(card))) &&
+              (!originMode() || originOf(card) === originMode()) &&
+              (!favoritesOnly || isFavorite(card))
+          );
+          const selected = selectedCount();
+          cards.forEach((card) => {
+            card.style.display = visible.includes(card) ? "" : "none";
+          });
+          revealCards(visible);
+
+          emptyState.hidden = visible.length > 0;
+          countBadge.textContent = active.size;
+          countBadge.hidden = active.size === 0;
+          resultCount.textContent = visible.length;
+          document.getElementById("shared-count-n").textContent = visible.length;
+          document.getElementById("shared-count-total").textContent = cards.length;
+          document.querySelector(".projects-shared-count").hidden = selected === 0;
+          renderSharedNote();
+          resetBtns[0].hidden = selected === 0;
+          resetBtns[1].disabled = selected === 0;
+          document.getElementById("shared-all-btn").hidden = selected === 0;
+          renderPills();
+          syncCalendar();
+          syncFavorites();
+          syncAddress();
+        }
+
+        // Vue Cartes / Liste (comme le Finder) : choix mémorisé dans le navigateur.
+        const projectsGrid = document.querySelector(".projects-grid");
+        const viewButtons = Array.from(document.querySelectorAll(".projects-view-btn"));
+        const VIEW_KEY = "projectsView";
+        function setView(view, save) {
+          const next = view === "list" ? "list" : "grid";
+          projectsGrid.classList.toggle("is-list", next === "list");
+          viewButtons.forEach((btn) => {
+            const on = btn.dataset.view === next;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          if (save) {
+            try {
+              localStorage.setItem(VIEW_KEY, next);
+            } catch (e) {
+              /* stockage indisponible : le choix vaut pour la visite en cours */
             }
+          }
+          revealCards(cards.filter((card) => card.style.display !== "none"));
+        }
+        viewButtons.forEach((btn) => btn.addEventListener("click", () => setView(btn.dataset.view, true)));
+        let storedView = null;
+        try {
+          storedView = localStorage.getItem(VIEW_KEY);
+        } catch (e) {
+          storedView = null;
+        }
+        if (storedView === "list") setView("list", false);
+
+        // Tri : l'ordre du HTML est chronologique (anciens d'abord) ; choix mémorisé dans le navigateur.
+        const sortSelect = document.getElementById("projects-sort");
+        const SORT_KEY = "projectsSort";
+        const initialOrder = new Map(cards.map((card, index) => [card, index]));
+        const cardTitle = (card) => ((card.querySelector("h3") || {}).textContent || "").trim();
+        const originOf = (card) => {
+          const badge = card.querySelector(".project-card-origin");
+          const key = badge ? badge.getAttribute("data-i18n") || "" : "";
+          if (key.indexOf("trainingStudi") !== -1) return "studi";
+          if (key.indexOf("trainingOc") !== -1) return "oc";
+          return key.indexOf("personalPb") !== -1 ? "pb" : "other";
+        };
+        function applySort(mode) {
+          const collator = new Intl.Collator(document.documentElement.lang || "fr", { sensitivity: "base" });
+          const sorted = cards.slice().sort((a, b) => {
+            if (mode === "recent") return initialOrder.get(b) - initialOrder.get(a);
+            if (mode === "alpha") return collator.compare(cardTitle(a), cardTitle(b));
+            if (mode === "oc" || mode === "studi" || mode === "pb") {
+              const rankA = originOf(a) === mode ? 0 : 1;
+              const rankB = originOf(b) === mode ? 0 : 1;
+              if (rankA !== rankB) return rankA - rankB;
+            }
+            return initialOrder.get(a) - initialOrder.get(b);
+          });
+          sorted.forEach((card) => projectsGrid.appendChild(card));
+          revealCards(cards.filter((card) => card.style.display !== "none"));
+        }
+        function setSort(mode, save) {
+          const next = ["recent", "alpha", "oc", "studi", "pb"].includes(mode) ? mode : "default";
+          sortSelect.value = next;
+          if (save && !ORIGINS.includes(next)) {
+            try {
+              localStorage.setItem(SORT_KEY, next);
+            } catch (e) {
+              /* stockage indisponible */
+            }
+          }
+          applySort(next);
+        }
+        sortSelect.addEventListener("change", () => {
+          setSort(sortSelect.value, true);
+          update();
+        });
+        document.addEventListener("translationCompleted", () => {
+          if (sortSelect.value === "alpha") applySort("alpha");
+        });
+        let storedSort = null;
+        try {
+          storedSort = localStorage.getItem(SORT_KEY);
+        } catch (e) {
+          storedSort = null;
+        }
+        if (storedSort && !ORIGINS.includes(storedSort)) setSort(storedSort, false);
+        if (ORIGINS.includes(originParam)) setSort(originParam, false);
+
+        // Ligne d'explication du bandeau : une phrase par raccourci, seulement quand une
+        // seule étiquette est active (sinon le compteur suffit). Textes dans les traductions.
+        const noteKeys = {
+          "Intelligence Artificielle": "noteAi",
+          "Full-stack": "noteFullstack",
+          React: "noteReact",
+          "Cloudflare Workers": "noteCloud",
+          Cartographie: "noteMaps",
+          Formation: "noteTraining",
+        };
+        const noteEl = document.getElementById("shared-note");
+        function renderSharedNote() {
+          const only = active.size === 1 && activeMonths.size === 0 && activePicks.size === 0 && !originMode() ? Array.from(active)[0] : "";
+          const key = noteKeys[only];
+          noteEl.hidden = !key;
+          noteEl.querySelectorAll("[data-note]").forEach((span) => {
+            span.hidden = span.dataset.note !== key;
           });
         }
 
-        const firstChip = filterBar.querySelector(".project-filter-chip");
-        if (firstChip) {
-          firstChip.classList.add("is-active");
-          firstChip.setAttribute("aria-pressed", "true");
+        // CV dans la langue du visiteur.
+        const cvLink = document.getElementById("shared-cv-link");
+        const refreshCv = () => {
+          const lang = (document.documentElement.lang || localStorage.getItem("language") || "fr").slice(0, 2);
+          cvLink.href = "/assets/docs/" + (lang === "en" ? "En" : "Fr") + "_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf";
+          document.getElementById("shared-portfolio-link").href =
+            lang === "en"
+              ? "https://gamma.app/docs/Djelloul-ABID-Professional-Portfolio-v8mrtkftqc53rg5?mode=doc"
+              : "https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc";
+        };
+        refreshCv();
+        document.addEventListener("translationCompleted", refreshCv);
+
+        shortcuts.forEach((value) => shortcutsEl.appendChild(createChip(value)));
+
+        groups.forEach(([key, title, tags]) => {
+          const section = document.createElement("section");
+          section.className = "projects-filter-group";
+          const heading = document.createElement("h3");
+          heading.className = "projects-filter-group-title";
+          heading.textContent = title;
+          heading.setAttribute("data-i18n", "projectFilterGroups." + key);
+          const list = document.createElement("div");
+          list.className = "projects-filter-group-chips";
+          tags.filter((tag) => countByTag(tag) > 0).forEach((tag) => list.appendChild(createChip(tag)));
+          if (!list.children.length) return;
+          section.append(heading, list);
+          groupsEl.appendChild(section);
+        });
+
+        const normalize = (text) =>
+          text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+        searchInput.addEventListener("input", () => {
+          const query = normalize(searchInput.value.trim());
+          let shown = 0;
+          groupsEl.querySelectorAll(".projects-filter-group").forEach((section) => {
+            let sectionShown = 0;
+            section.querySelectorAll(".project-filter-chip").forEach((chip) => {
+              const match = !query || normalize(chip.textContent + " " + chip.dataset.filter).includes(query);
+              chip.hidden = !match;
+              if (match) sectionShown += 1;
+            });
+            section.hidden = sectionShown === 0;
+            shown += sectionShown;
+          });
+          noMatch.hidden = shown > 0;
+        });
+
+        const resetAll = () => {
+          active.clear();
+          activeMonths.clear();
+          activePicks.clear();
+          if (originMode()) setSort("default", false);
+          favoritesOnly = false;
+          update();
+        };
+        resetBtns.forEach((btn) => btn.addEventListener("click", resetAll));
+
+        // Bandeau d'accueil affiché quand on arrive par un lien partagé.
+        if (arrivedWithSelection && banner) {
+          banner.hidden = false;
+          if (recipient) {
+            document.getElementById("shared-for-you").hidden = true;
+            document.getElementById("shared-for").hidden = false;
+            document.getElementById("shared-recipient").textContent = recipient;
+          }
+          if (role) {
+            const roleEl = document.getElementById("shared-role");
+            roleEl.textContent = role;
+            roleEl.hidden = false;
+          }
+          document.getElementById("shared-close-btn").addEventListener("click", () => {
+            banner.hidden = true;
+          });
+          document.getElementById("shared-all-btn").addEventListener("click", () => {
+            active.clear();
+            activeMonths.clear();
+            activePicks.clear();
+            if (originMode()) setSort("default", false);
+            favoritesOnly = false;
+            update();
+          });
         }
 
-        updateFilterState();
+        // Copie dans le presse-papiers, avec une méthode de secours si l'API est refusée.
+        const copyText = (text) => {
+          const fallback = () => {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+            document.body.appendChild(area);
+            area.select();
+            let ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (error) {
+              ok = false;
+            }
+            area.remove();
+            return ok ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+          };
+          if (!navigator.clipboard) return fallback();
+          return navigator.clipboard.writeText(text).catch(fallback);
+        };
+
+        // Fenêtre de partage : lien (court si la sélection s'y prête), destinataire et QR code.
+        const shareBtn = document.getElementById("share-btn");
+        const shareInput = document.getElementById("share-recipient-input");
+        const shareRole = document.getElementById("share-role-input");
+        const shareUrl = document.getElementById("share-url-input");
+        const shareCopyBtn = document.getElementById("share-copy-btn");
+        const shareCopyLabel = document.getElementById("share-copy-label");
+        const shareCopyDone = document.getElementById("share-copy-done");
+        const shareQr = document.getElementById("share-qr");
+        const shareQrError = document.getElementById("share-qr-error");
+        const shareQrDownload = document.getElementById("share-qr-download");
+        let qrSvg = null;
+
+        const buildShareUrl = () => {
+          const values = Array.from(active);
+          const name = cleanName(shareInput.value);
+          const query = [];
+          let path = "/pages/projects.html";
+          if (values.length === 1 && shortLinks[values[0]] && activeMonths.size === 0 && activePicks.size === 0 && !originMode()) {
+            path = "/" + shortLinks[values[0]];
+          } else if (values.length) {
+            query.push("filtre=" + values.map(toSlug).join(","));
+          }
+          if (activeMonths.size) query.push("mois=" + Array.from(activeMonths).sort().join(","));
+          if (activePicks.size) query.push("projets=" + Array.from(activePicks).sort().join(","));
+          if (originMode()) query.push("origine=" + originMode());
+          const jobTitle = cleanRole(shareRole.value);
+          if (jobTitle) query.push("poste=" + encodeURIComponent(jobTitle));
+          if (name) {
+            query.push("pour=" + encodeURIComponent(name));
+            query.push("utm_source=candidature");
+            query.push("utm_campaign=" + encodeURIComponent(toSlug(name) || "destinataire"));
+          }
+          return window.location.origin + path + (query.length ? "?" + query.join("&") : "");
+        };
+
+        const refreshShare = () => {
+          const url = buildShareUrl();
+          shareUrl.value = url;
+          qrSvg = window.DbsQr ? window.DbsQr.toSvg(url) : null;
+          shareQr.innerHTML = qrSvg || "";
+          if (shareQr.firstElementChild) shareQr.firstElementChild.classList.add("projects-share-qr-svg");
+          shareQr.hidden = !qrSvg;
+          shareQrDownload.hidden = !qrSvg;
+          shareQrError.hidden = !!qrSvg;
+        };
+
+        let copyTimer;
+        shareCopyBtn.addEventListener("click", () => {
+          copyText(shareUrl.value)
+            .then(() => {
+              shareCopyLabel.hidden = true;
+              shareCopyDone.hidden = false;
+              clearTimeout(copyTimer);
+              copyTimer = setTimeout(() => {
+                shareCopyLabel.hidden = false;
+                shareCopyDone.hidden = true;
+              }, 2000);
+            })
+            .catch(() => {});
+        });
+
+        shareQrDownload.addEventListener("click", () => {
+          if (!qrSvg) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([qrSvg], { type: "image/svg+xml" }));
+          link.download = "qr-" + (toSlug(cleanName(shareInput.value)) || "projets") + ".svg";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        });
+
+        shareInput.addEventListener("input", refreshShare);
+        shareRole.addEventListener("input", refreshShare);
+
+        const root = document.documentElement;
+        openBtn.addEventListener("click", () => {
+          root.classList.add("has-filter-dialog");
+          dialog.showModal();
+        });
+        // Nettoyage immédiat à la fermeture ; l'événement "close" couvre la touche Échap.
+        const cleanup = () => {
+          root.classList.remove("has-filter-dialog");
+          searchInput.value = "";
+          searchInput.dispatchEvent(new Event("input"));
+        };
+        const closeDialog = () => {
+          dialog.close();
+          cleanup();
+        };
+        closeBtn.addEventListener("click", closeDialog);
+        applyBtn.addEventListener("click", closeDialog);
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) closeDialog();
+        });
+        dialog.addEventListener("close", cleanup);
+
+        shareBtn.addEventListener("click", () => {
+          shareInput.value = recipient;
+          shareRole.value = role;
+          refreshShare();
+          root.classList.add("has-filter-dialog");
+          shareDialog.showModal();
+        });
+        const closeShare = () => {
+          shareDialog.close();
+          root.classList.remove("has-filter-dialog");
+        };
+        document.getElementById("share-close-btn").addEventListener("click", closeShare);
+        shareDialog.addEventListener("click", (event) => {
+          if (event.target === shareDialog) closeShare();
+        });
+        shareDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
+        // Calendrier des projets : une ligne par année, un bouton par mois. Les mois sans projet
+        // sont grisés ; la grille se construit toute seule à partir des dates des cartes.
+        const calendarDialog = document.getElementById("projects-calendar-dialog");
+        const calendarBtn = document.getElementById("calendar-btn");
+        const calendarYears = document.getElementById("projects-calendar-years");
+        const calendarCount = document.getElementById("calendar-count");
+        const calendarReset = document.getElementById("calendar-reset-btn");
+        const calendarResultCount = document.getElementById("calendar-result-count");
+        const yearTitle = (year) =>
+          (uiLang() === "en" ? "Select all of " : "Sélectionner toute l’année ") + year;
+
+        // Infobulle du calendrier : au survol (ou au focus clavier) d'un mois, les vignettes cliquables
+        // des projets de ce mois. Un popover reste visible malgré le overflow de la fenêtre. Elle est
+        // insérée juste après le mois dans le DOM pour que Tab passe du mois à ses projets, et se
+        // ferme avec un court délai pour laisser la souris la rejoindre.
+        const calendarTip = document.createElement("div");
+        calendarTip.id = "projects-calendar-tip";
+        calendarTip.className = "projects-calendar-tip";
+        calendarTip.setAttribute("popover", "manual");
+        calendarTip.setAttribute("role", "group");
+        calendarDialog.appendChild(calendarTip);
+        const canTip = typeof calendarTip.showPopover === "function";
+        let tipTimer = 0;
+        const cancelHide = () => clearTimeout(tipTimer);
+        const hideTip = () => {
+          clearTimeout(tipTimer);
+          if (canTip && calendarTip.matches(":popover-open")) calendarTip.hidePopover();
+        };
+        const scheduleHide = () => {
+          clearTimeout(tipTimer);
+          tipTimer = setTimeout(hideTip, 160);
+        };
+        calendarTip.addEventListener("mouseenter", cancelHide);
+        calendarTip.addEventListener("mouseleave", scheduleHide);
+        calendarTip.addEventListener("focusout", (event) => {
+          if (!calendarTip.contains(event.relatedTarget)) scheduleHide();
+        });
+        // Un clic sur une vignette ajoute (ou retire) ce seul projet au filtre. Si son mois est déjà
+        // choisi en entier, le mois est remplacé par ses autres projets : on en retire donc un seul.
+        function togglePick(card, key) {
+          const slug = cardSlug(card);
+          if (activeMonths.has(key)) {
+            activeMonths.delete(key);
+            (monthsData.get(key) || []).forEach((other) => {
+              if (other !== card) activePicks.add(cardSlug(other));
+            });
+            activePicks.delete(slug);
+          } else if (activePicks.has(slug)) {
+            activePicks.delete(slug);
+          } else {
+            activePicks.add(slug);
+          }
+          update();
+        }
+
+        function showTip(btn, key, list) {
+          if (!calendarDialog.open) return;
+          cancelHide();
+          if (calendarTip.previousElementSibling !== btn) {
+            if (calendarTip.matches(":popover-open")) calendarTip.hidePopover();
+            btn.after(calendarTip);
+          }
+          calendarTip.setAttribute("aria-label", monthLabel(key, "long", true));
+          const head = document.createElement("p");
+          head.className = "projects-calendar-tip-title";
+          head.textContent = monthLabel(key, "long", true);
+          const items = document.createElement("ul");
+          items.className = "projects-calendar-tip-list";
+          list.forEach((card) => {
+            const source = card.querySelector("img");
+            const item = document.createElement("li");
+            item.className = "projects-calendar-tip-item";
+            const img = document.createElement("img");
+            img.className = "projects-calendar-tip-thumb";
+            img.alt = "";
+            img.decoding = "async";
+            img.height = 64;
+            img.width = 104;
+            img.src = source ? source.currentSrc || source.getAttribute("src") || "" : "";
+            const name = document.createElement("span");
+            name.className = "projects-calendar-tip-name";
+            name.textContent = cardTitle(card);
+            const slug = cardSlug(card);
+            const pick = document.createElement("button");
+            pick.type = "button";
+            pick.className = "projects-calendar-tip-link";
+            pick.dataset.slug = slug;
+            pick.dataset.month = key;
+            pick.addEventListener("click", () => togglePick(card, key));
+            pick.append(img, name);
+            item.appendChild(pick);
+            items.appendChild(item);
+          });
+          calendarTip.replaceChildren(head, items);
+          syncCalendar();
+          if (!calendarTip.matches(":popover-open")) calendarTip.showPopover();
+          const rect = btn.getBoundingClientRect();
+          const width = calendarTip.offsetWidth;
+          const height = calendarTip.offsetHeight;
+          const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 8);
+          let top = rect.top - height - 10;
+          if (top < 8) top = rect.bottom + 10;
+          top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+          calendarTip.style.left = left + "px";
+          calendarTip.style.top = top + "px";
+        }
+
+        function renderCalendar() {
+          if (calendarYears.contains(calendarTip)) {
+            hideTip();
+            calendarDialog.appendChild(calendarTip);
+          }
+          calendarYears.replaceChildren();
+          const keys = Array.from(monthsData.keys()).sort();
+          if (!keys.length) return;
+          const first = Number(keys[0].slice(0, 4));
+          const last = Math.max(Number(keys[keys.length - 1].slice(0, 4)), new Date().getFullYear() + 1);
+          for (let year = first; year <= last; year += 1) {
+            const row = document.createElement("div");
+            row.className = "projects-calendar-year";
+            const yearBtn = document.createElement("button");
+            yearBtn.type = "button";
+            yearBtn.className = "projects-calendar-year-label";
+            yearBtn.textContent = String(year);
+            yearBtn.title = yearTitle(year);
+            const yearKeys = keys.filter((key) => key.slice(0, 4) === String(year));
+            yearBtn.disabled = yearKeys.length === 0;
+            yearBtn.addEventListener("click", () => {
+              const all = yearKeys.every((key) => activeMonths.has(key));
+              yearKeys.forEach((key) => (all ? activeMonths.delete(key) : activeMonths.add(key)));
+              update();
+            });
+            row.appendChild(yearBtn);
+            for (let month = 1; month <= 12; month += 1) {
+              const key = year + "-" + String(month).padStart(2, "0");
+              const list = monthsData.get(key) || [];
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "projects-calendar-month";
+              btn.dataset.month = key;
+              btn.disabled = list.length === 0;
+              const name = document.createElement("span");
+              name.className = "projects-calendar-month-name";
+              name.textContent = monthLabel(key, "short");
+              btn.appendChild(name);
+              if (list.length) {
+                const count = document.createElement("span");
+                count.className = "projects-calendar-month-count";
+                count.textContent = String(list.length);
+                btn.appendChild(count);
+                const label = monthLabel(key, "long", true) + " : " + list.map(cardTitle).join(", ");
+                if (canTip) {
+                  btn.setAttribute("aria-label", label);
+                  btn.addEventListener("mouseenter", () => showTip(btn, key, list));
+                  btn.addEventListener("mouseleave", scheduleHide);
+                  btn.addEventListener("focus", () => {
+                    if (btn.matches(":focus-visible")) showTip(btn, key, list);
+                  });
+                  btn.addEventListener("blur", (event) => {
+                    if (!calendarTip.contains(event.relatedTarget)) scheduleHide();
+                  });
+                } else {
+                  btn.title = label;
+                }
+                btn.addEventListener("click", () => {
+                  if (activeMonths.has(key)) activeMonths.delete(key);
+                  else activeMonths.add(key);
+                  update();
+                });
+              }
+              row.appendChild(btn);
+            }
+            calendarYears.appendChild(row);
+          }
+        }
+
+        function syncCalendar() {
+          calendarYears.querySelectorAll(".projects-calendar-month").forEach((btn) => {
+            const on = activeMonths.has(btn.dataset.month);
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          calendarYears.querySelectorAll(".projects-calendar-month:not(.is-active)").forEach((btn) => {
+            const list = monthsData.get(btn.dataset.month) || [];
+            btn.classList.toggle("is-partial", list.some((card) => activePicks.has(cardSlug(card))));
+          });
+          calendarTip.querySelectorAll("[data-slug]").forEach((btn) => {
+            const on = activePicks.has(btn.dataset.slug) || activeMonths.has(btn.dataset.month);
+            btn.classList.toggle("is-picked", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          const calendarChoices = activeMonths.size + activePicks.size;
+          calendarCount.textContent = calendarChoices;
+          calendarCount.hidden = calendarChoices === 0;
+          calendarReset.disabled = calendarChoices === 0;
+          calendarResultCount.textContent = cards.filter((card) => card.style.display !== "none").length;
+        }
+
+        renderCalendar();
+        document.addEventListener("translationCompleted", () => {
+          renderCalendar();
+          renderPills();
+          syncCalendar();
+        });
+        calendarDialog.addEventListener("close", hideTip);
+        calendarDialog.addEventListener("cancel", hideTip);
+        calendarBtn.addEventListener("click", () => {
+          root.classList.add("has-filter-dialog");
+          calendarDialog.showModal();
+        });
+        const closeCalendar = () => {
+          hideTip();
+          calendarDialog.close();
+          root.classList.remove("has-filter-dialog");
+        };
+        document.getElementById("calendar-close-btn").addEventListener("click", closeCalendar);
+        document.getElementById("calendar-apply-btn").addEventListener("click", closeCalendar);
+        calendarReset.addEventListener("click", () => {
+          activeMonths.clear();
+          activePicks.clear();
+          update();
+        });
+        calendarDialog.addEventListener("click", (event) => {
+          if (event.target === calendarDialog) closeCalendar();
+        });
+        calendarDialog.addEventListener("close", () => root.classList.remove("has-filter-dialog"));
+
+        // Étoiles de favoris : un bouton ajouté par script sur chaque carte, plus un filtre « Favoris ».
+        const favoritesBtn = document.getElementById("favorites-btn");
+        const favoritesCount = document.getElementById("favorites-count");
+        const starSvg =
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"></path></svg>';
+        const starLabel = (on) =>
+          uiLang() === "en"
+            ? on ? "Remove from favorites" : "Add to favorites"
+            : on ? "Retirer des favoris" : "Ajouter aux favoris";
+        const saveFavorites = () => {
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites)));
+          } catch (e) {
+            /* stockage indisponible : les favoris valent pour la visite en cours */
+          }
+        };
+        cards.forEach((card) => {
+          const slug = cardSlug(card);
+          if (!slug) return;
+          const star = document.createElement("button");
+          star.type = "button";
+          star.className = "project-card-fav";
+          star.innerHTML = starSvg;
+          star.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (favorites.has(slug)) favorites.delete(slug);
+            else favorites.add(slug);
+            saveFavorites();
+            update();
+          });
+          card.appendChild(star);
+        });
+        function syncFavorites() {
+          cards.forEach((card) => {
+            const star = card.querySelector(".project-card-fav");
+            if (!star) return;
+            const on = isFavorite(card);
+            star.classList.toggle("is-on", on);
+            star.setAttribute("aria-pressed", String(on));
+            star.setAttribute("aria-label", starLabel(on));
+            star.title = starLabel(on);
+          });
+          const total = cards.filter(isFavorite).length;
+          favoritesCount.textContent = total;
+          favoritesCount.hidden = total === 0;
+          favoritesBtn.classList.toggle("is-on", favoritesOnly);
+          favoritesBtn.setAttribute("aria-pressed", String(favoritesOnly));
+        }
+        favoritesBtn.addEventListener("click", () => {
+          favoritesOnly = !favoritesOnly;
+          update();
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key !== FAV_KEY) return;
+          try {
+            favorites = new Set(JSON.parse(event.newValue || "[]"));
+          } catch (e) {
+            favorites = new Set();
+          }
+          update();
+        });
+        document.addEventListener("translationCompleted", syncFavorites);
+
+        // Aperçu agrandi : en vue Liste, survoler une vignette affiche la capture quasi pleine largeur.
+        const hoverPreview = document.getElementById("projects-hover-preview");
+        const hoverPreviewImg = hoverPreview.querySelector("img");
+        const canHover = window.matchMedia("(hover: hover)");
+        const hidePreview = () => hoverPreview.classList.remove("is-visible");
+        // Environ les deux tiers de l'écran au plus, à la proportion exacte de la capture (pas de bandes vides).
+        function fitPreview() {
+          const ratio = hoverPreviewImg.naturalWidth / hoverPreviewImg.naturalHeight || 1.6;
+          const width = Math.min(window.innerWidth * 0.64, window.innerHeight * 0.72 * ratio);
+          hoverPreviewImg.style.width = Math.round(width) + "px";
+          hoverPreviewImg.style.height = Math.round(width / ratio) + "px";
+        }
+        projectsGrid.addEventListener("mouseover", (event) => {
+          if (!canHover.matches || !projectsGrid.classList.contains("is-list")) return;
+          const thumb = event.target.closest(".parallax-container");
+          const img = thumb && thumb.querySelector("img");
+          if (!img) return;
+          hoverPreviewImg.onload = fitPreview;
+          hoverPreviewImg.src = img.currentSrc || img.src;
+          if (hoverPreviewImg.complete && hoverPreviewImg.naturalWidth) fitPreview();
+          hoverPreview.classList.add("is-visible");
+        });
+        projectsGrid.addEventListener("mouseout", (event) => {
+          const thumb = event.target.closest(".parallax-container");
+          if (thumb && !thumb.contains(event.relatedTarget)) hidePreview();
+        });
+        window.addEventListener("scroll", hidePreview, { passive: true });
+        viewButtons.forEach((btn) => btn.addEventListener("click", hidePreview));
+
+        update();
       });
     </script>
+    <script src="/scripts/qr-code.js"></script>
     <script src="/scripts/translator.js"></script>
     <script src="/scripts/theme-switcher.js"></script>
     <script src="/scripts/loader.js"></script>

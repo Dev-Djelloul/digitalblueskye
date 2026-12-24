@@ -1,0 +1,204 @@
+{
+ "duration": 152.1,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 11.6,
+   "kind": "verse",
+   "en": "Rain taps slow on the leaded glass",
+   "fr": "La pluie tapote doucement sur le verre plombé"
+  },
+  {
+   "t": 13.8,
+   "kind": "verse",
+   "en": "Down by the river where the barges pass",
+   "fr": "Au bord de la rivière où passent les péniches"
+  },
+  {
+   "t": 17.5,
+   "kind": "verse",
+   "en": "My coat still smells of the morning train",
+   "fr": "Mon manteau sent encore le train du matin"
+  },
+  {
+   "t": 21.6,
+   "kind": "verse",
+   "en": "Drying by the grate from the Yorkshire rain",
+   "fr": "Il sèche près de l'âtre sous la pluie du Yorkshire"
+  },
+  {
+   "t": 24.0,
+   "kind": "verse",
+   "en": "There's a ring on the oak where my grandad sat",
+   "fr": "Un rond marque le chêne où s'asseyait mon grand-père"
+  },
+  {
+   "t": 27.1,
+   "kind": "verse",
+   "en": "And four o'clock fading on the worn doormat",
+   "fr": "Et quatre heures s'éteignent sur le paillasson usé"
+  },
+  {
+   "t": 32.8,
+   "kind": "chorus",
+   "en": "Minster bells ringing out through the mist",
+   "fr": "Les cloches du Minster sonnent dans la brume"
+  },
+  {
+   "t": 37.3,
+   "kind": "chorus",
+   "en": "Cobbles shining low in the afternoon drift",
+   "fr": "Les pavés luisent, bas, dans la dérive de l'après-midi"
+  },
+  {
+   "t": 42.6,
+   "kind": "chorus",
+   "en": "Pour another dark pint, let the daylight fade",
+   "fr": "Sers-moi une autre pinte brune, laisse le jour s'éteindre"
+  },
+  {
+   "t": 47.6,
+   "kind": "chorus",
+   "en": "Holding on to the warmth of the years we made",
+   "fr": "Je m'accroche à la chaleur des années que nous avons vécues"
+  },
+  {
+   "t": 51.6,
+   "kind": "verse",
+   "en": "Old brass tap and a low hearth glow",
+   "fr": "Un vieux robinet en laiton et la lueur basse du foyer"
+  },
+  {
+   "t": 54.0,
+   "kind": "verse",
+   "en": "Laughter from the corners that I used to know",
+   "fr": "Des rires venus des coins que je connaissais"
+  },
+  {
+   "t": 57.4,
+   "kind": "verse",
+   "en": "Carved our initials by the Stonegate arch",
+   "fr": "Nous avons gravé nos initiales près de l'arche de Stonegate"
+  },
+  {
+   "t": 62.2,
+   "kind": "verse",
+   "en": "Swore we'd leave the north by the end of March",
+   "fr": "Juré de quitter le Nord avant la fin mars"
+  },
+  {
+   "t": 65.4,
+   "kind": "verse",
+   "en": "Now the leaves pile high on the crooked lane",
+   "fr": "Maintenant les feuilles s'amoncellent dans la ruelle tortueuse"
+  },
+  {
+   "t": 67.8,
+   "kind": "verse",
+   "en": "Waiting out the dusk in the autumn rain",
+   "fr": "À attendre le crépuscule sous la pluie d'automne"
+  },
+  {
+   "t": 72.8,
+   "kind": "chorus",
+   "en": "Minster bells ringing out through the mist",
+   "fr": "Les cloches du Minster sonnent dans la brume"
+  },
+  {
+   "t": 77.3,
+   "kind": "chorus",
+   "en": "Cobbles shining low in the afternoon drift",
+   "fr": "Les pavés luisent, bas, dans la dérive de l'après-midi"
+  },
+  {
+   "t": 82.5,
+   "kind": "chorus",
+   "en": "Pour another dark pint, let the daylight fade",
+   "fr": "Sers-moi une autre pinte brune, laisse le jour s'éteindre"
+  },
+  {
+   "t": 87.6,
+   "kind": "chorus",
+   "en": "Holding on to the warmth of the years we made",
+   "fr": "Je m'accroche à la chaleur des années que nous avons vécues"
+  },
+  {
+   "t": 90.8,
+   "kind": "chorus",
+   "en": "(years we made)",
+   "fr": "(les années que nous avons vécues)"
+  },
+  {
+   "t": 93.1,
+   "kind": "bridge",
+   "en": "Fog creeping up from the Ouse bank wall",
+   "fr": "Le brouillard monte du mur de la rive de l'Ouse"
+  },
+  {
+   "t": 97.6,
+   "kind": "bridge",
+   "en": "Gas lamps flickering as the shadows fall",
+   "fr": "Les lampes à gaz vacillent tandis que les ombres tombent"
+  },
+  {
+   "t": 102.6,
+   "kind": "bridge",
+   "en": "Years slip by, yet the fire stays warm",
+   "fr": "Les années filent, pourtant le feu reste chaud"
+  },
+  {
+   "t": 107.4,
+   "kind": "bridge",
+   "en": "Same old shelter from the coming storm",
+   "fr": "Le même vieil abri contre la tempête qui approche"
+  },
+  {
+   "t": 112.7,
+   "kind": "chorus",
+   "en": "Minster bells ringing out through the mist",
+   "fr": "Les cloches du Minster sonnent dans la brume"
+  },
+  {
+   "t": 117.3,
+   "kind": "chorus",
+   "en": "Cobbles shining low in the afternoon drift",
+   "fr": "Les pavés luisent, bas, dans la dérive de l'après-midi"
+  },
+  {
+   "t": 122.6,
+   "kind": "chorus",
+   "en": "Pour another dark pint, let the daylight fade",
+   "fr": "Sers-moi une autre pinte brune, laisse le jour s'éteindre"
+  },
+  {
+   "t": 126.8,
+   "kind": "chorus",
+   "en": "Holding on to the warmth of the years we made",
+   "fr": "Je m'accroche à la chaleur des années que nous avons vécues"
+  },
+  {
+   "t": 132.5,
+   "kind": "outro",
+   "en": "Warm amber light on a rainy street",
+   "fr": "Une lumière ambrée et chaude sur une rue pluvieuse"
+  },
+  {
+   "t": 137.3,
+   "kind": "outro",
+   "en": "Muddy boots drying by the hearthside heat",
+   "fr": "Des bottes boueuses qui sèchent à la chaleur du foyer"
+  },
+  {
+   "t": 141.0,
+   "kind": "outro",
+   "en": "(ooh, ooh)",
+   "fr": "(ooh, ooh)"
+  },
+  {
+   "t": 145.6,
+   "kind": "outro",
+   "en": "Right back here where I used to be",
+   "fr": "De retour ici, là où j'étais jadis"
+  }
+ ]
+}

@@ -250,6 +250,24 @@ DigitalBlueSkye
 
 ⸻
 
+🔗 Partage de sélections de projets
+
+La page des projets (`pages/projects.html`) permet de partager une sélection filtrée :
+
+* les filtres actifs sont gardés dans l’adresse : `?filtre=ia,react` (identifiants indépendants de la langue) ;
+* des liens courts redirigent vers une sélection : `/ia`, `/fullstack`, `/react`, `/cloud`, `/cartes`, `/formation` (pages de redirection `*/index.html` + `scripts/short-link.js`, qui conservent les paramètres `pour` et `utm_*`) ;
+* `?pour=Acme&poste=Développeur full-stack` affiche un message d’accueil personnalisé, avec une phrase d’explication selon la sélection, la disponibilité et les boutons « Me contacter » et « Télécharger mon CV » (CV dans la langue du visiteur) ; le bouton « Partager » ajoute aussi `utm_source=candidature&utm_campaign=<nom>` pour repérer la visite dans GA4 (uniquement si le visiteur accepte la mesure d’audience) ;
+* le sélecteur de vue (icônes à droite de la barre de filtres) bascule entre les cartes et une liste compacte, façon Finder ; le choix est mémorisé dans le navigateur (`localStorage.projectsView`) ;
+* au survol (appareils à souris), la carte dévoile toute la capture du projet ; en vue Liste, la vignette ouvre un aperçu agrandi (environ les deux tiers de l’écran) (`#projects-hover-preview`) ;
+* chaque carte indique son origine (Projet personnel · Product Builder, OpenClassrooms, Studi) et sa date (mois et année, d’après la création du dépôt GitHub ; la balise `<time datetime>` de la carte est la source du tri) ;
+* la vue Liste affiche un projet par ligne (vignette, titre et compétences, origine et date, étoile) ;
+* un menu de tri (chronologique, plus récents, A → Z) réordonne les cartes ; les options OpenClassrooms, Studi et Product Builder sont de vrais filtres : ils se combinent avec les étiquettes et le calendrier (intersection), s’affichent en pastille et se retrouvent dans les liens partagés (`?origine=studi`) ; le tri choisi est mémorisé (`localStorage.projectsSort`) ;
+* une étoile sur chaque carte ajoute le projet aux favoris (mémorisés dans ce navigateur, `localStorage.projectsFavorites`, jamais dans les liens partagés) ; le bouton étoile de la barre d’outils n’affiche que les favoris ;
+* un calendrier (bouton à côté du tri) filtre les projets par mois ou par année : la grille se construit seule d’après les dates des cartes (l’année suivante est toujours affichée), les mois sans projet sont grisés, et le survol d’un mois (ou le focus clavier) affiche une infobulle avec les vignettes de ses projets : un clic sur une vignette ajoute (ou retire) ce seul projet au filtre (`?projets=slug,slug`, accessible au clavier, combiné aux mois choisis par union), et la sélection est gardée dans l’adresse (`?mois=2026-07,2026-09`) et dans les liens partagés ;
+* la fenêtre « Partager » génère un QR code (SVG téléchargeable) avec `scripts/qr-code.js`, un générateur sans dépendance (limite : 213 octets) testé par `node --test tests/qr-code.test.mjs`.
+
+⸻
+
 ⚙️ Déploiement
 
 Le front-end du site est hébergé sur Netlify :
@@ -291,8 +309,51 @@ Le projet est en amélioration continue. Les prochaines évolutions possibles in
 
 ⸻
 
+📐 Espace avant le pied de page
+
+L’espace entre le contenu de chaque page et le pied de page est piloté par la variable CSS `--footer-gap` (80 px sur ordinateur, 56 px sous 768 px), appliquée en bas de la balise `main`. Le dernier bloc d’une page ne doit pas ajouter sa propre marge basse.
+
 🙏 Remerciements
 
 Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
+
+### Carnets d'inspirations : filtres
+
+Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations » mène à l’accueil) :
+
+* `carnets-inspirations.html` : accueil, deux portes (avec le nombre de fiches et de morceaux, à tenir à jour) et les « Derniers ajouts » (six cartes recopiées à la main) ; les anciens liens filtrés (`?filtre=`, `?pays=`…) sont redirigés vers la bonne page ;
+* `carnet-voyage.html` : les photos (`data-category` parmi `voyage`, `architecture`, `nature`, `temple`, `cuisine`, `collage`) ;
+* `carnet-sonore.html` : la playlist et les morceaux (`data-category="musique chanson"` ou `"musique instrumental"`, plus `videos` pour un clip).
+
+Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à tout le carnet). Chaque fiche affiche son numéro (« 12 / 28 ») calculé par `scripts/detail-number.js` d’après l’ordre des cartes : garder les liens « Précédent » / « Suivant » dans ce même ordre et charger ce script sur toute nouvelle fiche.
+
+Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
+
+* chaque carte porte `data-slug`, `data-country` (`es`, `se`, `tr`, `in`, `ie`, `world`, vide pour la musique) et `data-date` (`AAAA-MM-JJ`, `AAAA-MM` ou `AAAA` si la date est approximative, vide si inconnue ; `data-season="winter|autumn"` affiche une saison à la place du mois) ; la date (mois et année, dans la langue du visiteur) s'affiche sur la carte et sert au tri et au filtre par année ;
+* les dates viennent des métadonnées EXIF des photos (Suède : 15 novembre 2020 ; Turquie : octobre 2022 ; Espagne : 4 et 5 août 2023) et de la création du morceau (11 décembre 2026) ; l'Inde (janvier 2019), l'Irlande (hiver 2023), le collage « Antic cities » (2022) et le collage d'Abisko (automne 2020) viennent d'indications données à la main ; une carte sans `data-date` apparaît en « Date à préciser » ;
+* `scripts/inspirations-filters.js` combine catégories, pays et année (intersection), le tri (ordre du carnet, plus récents, chronologique, pays A → Z, mémorisé dans `localStorage.inspirationsSort`), les favoris (étoile sur chaque carte, `localStorage.inspirationsFavorites`), le compteur et le bouton « Réinitialiser » ;
+* la sélection est gardée dans l'adresse (`?filtre=nature&pays=tr&annee=2022&tri=recent&favoris=1`) ;
+* pour ajouter une inspiration : renseigner `data-slug`, `data-country` et `data-date` sur sa carte (les pastilles d'année se créent toutes seules).
+* recherche par mot (pays, lieu, titre, date ; sans tenir compte des accents, gardée dans `?q=`), bascule « Vue liste » / « Vue grille » (mémorisée dans `localStorage.inspirationsView`), compteur au singulier/pluriel et message quand aucune carte ne correspond ;
+* chaque page de détail d'une inspiration affiche sa date sous le titre (`scripts/date-format.js`, même format que les cartes : mois et année, saison ou année seule) ;
+* la palette d'emojis des réactions reste centrée et dans le cadre sur toutes les largeurs (testé de 320 à 1440 px).
+* sous les commentaires et au bas des articles, la palette s'ouvre au-dessus du bouton, en ligne (deux rangées au besoin), sans sortir de son cadre ;
+* les fiches photos d’une part, les morceaux d’autre part, s’enchaînent en deux boucles distinctes avec les boutons « Précédent » / « Suivant » ; en ajoutant une page, mettre à jour les liens de ses deux voisines.
+* un filtre « Cuisine » (catégorie `cuisine`, combinable avec une autre : `data-category="voyage cuisine"`) ;
+* dix photos de Pologne (`poland-*.html`, images dans `assets/images/travel inspirations/Poland/`) ; la page du mémorial d’Auschwitz n’a volontairement pas de réactions et s’intitule « Ce que j’en retiens ».
+
+### Carnets d'inspirations : musique
+
+* chaque filtre des carnets a sa propre teinte (pastille pastel au repos, dégradé plein une fois actif ; les étiquettes des cartes reprennent la teinte de leur première catégorie, `card-tag-<filtre>`) via les classes `filter-chip-<filtre>` et les variables `--chip-*` en fin de `styles/style.css` ;
+* le logo Flow Music figure aussi dans le pied de page de toutes les pages qui en ont un (y compris `scripts/footer-injector.js`) ; l'intitulé anglais du menu est « My Inspiration Journal » (`nav.blogInspiration`) ;
+* le héros des carnets cite la musique (sous-titre et pastille « Musique & créations », textes `inspirations.heroSubtitle` et `heroBadge5`) ;
+* **paroles synchronisées (karaoké)** : `scripts/music-karaoke.js` colore les paroles en temps réel pendant la lecture, sur la page du morceau (français et version originale) et sous le lecteur de la playlist des carnets (ligne en cours, dans la langue du site). La ligne active se remplit d'un dégradé aux couleurs du site (violet/bleu pour les couplets, rose pour les refrains, turquoise pour le pont, orangé pour l'outro), un gros minuteur translucide (`.music-lyrics-clock`, sans bordure, chiffres seuls au centre de la zone des paroles, teinté comme la section en cours) défile derrière le texte (et derrière la ligne en cours sous le lecteur de la playlist des carnets), synchronisé sur la lecture, les lignes passées gardent leur teinte, un clic sur une ligne y emmène la lecture, `prefers-reduced-motion` supprime l'animation ; les horaires sont dans `assets/audio/minster-bells.lyrics.json` (`t` en secondes, une entrée par ligne) ; Un clic sur une ligne reprend la lecture à cet endroit. Si le serveur ne gère pas les requêtes partielles (cas de `python3 -m http.server`), chaque morceau lancé est chargé en entier pour que les paroles et la barre de progression permettent de s’y déplacer.
+* Quinze morceaux : « Minster Bells », « Saturday Choir » (`musique-saturday-choir.html`), « Golden Kinara », « Не Зігнусь » (en ukrainien, horaires calés en partie sur les mots, le reste au rythme), « Ночной квартал » (en russe, troisième refrain écrit sur Flow Music non chanté et non affiché), « За справжніх » (en ukrainien, horaires calés en partie sur les mots, le reste estimé), « 鴨川の月 » (en japonais, horaires calés sur les mots et la mélodie), « 水都の余白 » (en japonais, horaires calés sur les mots et la mélodie), « Salt and Frankincense » (en arabe et en anglais, lignes arabes remplies de droite à gauche, horaires en partie estimés) et six instrumentaux, « Misty Morning at York Minster (Remix) », « Sunrise Over Angkor & Varanasi », « Neon Monsoon Market », « Bansuri Monsoon Lo-Fi », « Soir d'Hiver au Théâtre » et « Minuit à Shibuya » (`lines` vide dans son fichier `.lyrics.json`, mention « Instrumental » et minuteur, sans section Paroles, avec son propre bouton « Plein écran »). Pour en ajouter un : page `musique-<slug>.html` avec `data-lyrics` sur `.music-audio`, fichiers `assets/audio/<slug>.m4a` et `<slug>.lyrics.json`, pochette dans `assets/images/music/`, carte dans le carnet sonore (`data-country` pour le filtre par pays, plusieurs codes séparés par une espace ; la recherche accepte plusieurs débuts de mots, dans n’importe quel ordre, et porte sur les cartes, les titres et descriptions en français et en anglais, les catégories, les pays et les continents (table `places` de `scripts/inspirations-filters.js`, à compléter pour un nouveau pays), et le drapeau dans la pastille de la carte et en tête de page) et entrée `data-tracks` de la playlist (`title`, `src`, `lyrics`), traductions et `sitemap.xml`. « Golden Kinara » est chantée en hindi et en anglais ; le deuxième pré-refrain, la première ligne du pont et trois lignes de l’outro écrits sur Flow Music, non chantés dans l’enregistrement, ne sont pas affichés. « Saturday Choir » a aussi un clip (`assets/video/saturday-choir.mp4`, recompressé, sous la limite de 25 Mo par fichier de Cloudflare Pages) et apparaît aussi sous le filtre « Vidéos ». Le clip (45 s) tourne en boucle, sans son, pendant la lecture de la chanson (`scripts/music-clip.js`) ; lancé seul, il garde son propre son. La playlist a des boutons Précédent / Suivant et enchaîne les morceaux.
+* une courte phrase d'explication (texte en dégradé, sans cadre, `.music-lyrics-live`) s'affiche en tête de la section Paroles ; deux boutons au-dessus des paroles : « Plein écran » (API Fullscreen, avec boutons lecture/pause et quitter ; masqué si le navigateur ne le permet pas, par exemple sur iPhone) et « Afficher le temps restant / écoulé » pour le minuteur (choix mémorisé dans `localStorage.musicClockMode`, repris par le minuteur de la playlist) ; les horaires fournis sont **estimés** à partir de l'énergie du morceau ; pour les affiner : ouvrir la page du morceau avec `?sync=1`, lancer la lecture et toucher « Marquer » (ou Espace) au début de chaque ligne ; le panneau fonctionne sur mobile (grand bouton, chronomètre, collé en bas de l'écran) ; le tableau final (33 valeurs) s'affiche et se colle dans le champ `t` du JSON ;
+* le filtre « Musique » des carnets (`blog/inspirations/carnet-sonore.html`) affiche une carte par morceau créé avec Google Flow Music (`musique-minster-bells.html`, pochette dans `assets/images/music/`) ;
+* chaque page de morceau affiche la date de création, les paroles (repliables ; en FR, un sélecteur `scripts/music-lyrics.js` permet de choisir entre la traduction libre en français et la version originale en anglais ; en EN, seule l'originale s'affiche) et un lecteur audio local (`assets/audio/`, aucun contenu tiers chargé) avec un lien vers le morceau sur Flow Music, un bouton « Copier le lien » (`scripts/music-share.js`) et le logo Flow Music (`assets/images/ui/flow-music-logo.png`, affiché sur chaque carte musique et chaque page de morceau pour créditer l'outil) ;
+* quand le filtre « Musique » est actif, une playlist locale (`scripts/music-playlist.js`, fichiers dans `assets/audio/`) lit les morceaux (elle les enchaîne dès qu'il y en a plusieurs) ;
+* les pochettes sont en WebP pour l'affichage ; les JPEG restent pour les aperçus de partage (Open Graph) ;
+* pour ajouter un morceau : dupliquer une page `musique-*.html`, changer le fichier audio (`assets/audio/`), ajouter la pochette, la carte, les entrées `inspirationPages.entries.<slug>` dans `translations/fr.json` et `en.json`, et l'URL dans `sitemap.xml`.

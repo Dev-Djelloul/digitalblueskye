@@ -24,7 +24,7 @@ function injectFooter() {
           <h3 data-i18n="footer.services">Services</h3>
           <ul>
             <li><a href="/pages/projects.html" data-i18n="footer.projects">Mes projets web</a></li>
-            <li><a href="/blog/digital/blogarticles" data-i18n="footer.blog">Blog & Articles</a></li>
+            <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
@@ -59,6 +59,8 @@ function injectFooter() {
 
       <!-- Copyright -->
       <div class="footer-bottom">
+        <a class="footer-flow" href="https://www.flowmusic.app" target="_blank" rel="noopener noreferrer" title="Google Flow Music"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></a>
+        <a class="footer-flow" href="https://www.flowmusic.app" target="_blank" rel="noopener noreferrer" title="Google Flow Music"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></a>
         <p data-i18n="footer.copyright">
           &copy; 2026 Digitalblueskye. Tous droits réservés.
         </p>

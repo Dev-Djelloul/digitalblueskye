@@ -1,0 +1,228 @@
+{
+ "duration": 181.2,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 13.6,
+   "kind": "verse",
+   "en": "الفجر يمشي فوق رمل الصحارى",
+   "fr": "L’aube avance sur le sable des déserts"
+  },
+  {
+   "t": 16.8,
+   "kind": "verse",
+   "en": "Gold on the dunes where the morning begins",
+   "fr": "De l’or sur les dunes, là où naît le matin"
+  },
+  {
+   "t": 20.2,
+   "kind": "verse",
+   "en": "صوت النواخذ يسبق الموج ساري",
+   "fr": "La voix des capitaines précède la vague"
+  },
+  {
+   "t": 25.9,
+   "kind": "verse",
+   "en": "Salt on the timber and wind in our sails",
+   "fr": "Du sel sur le bois et le vent dans nos voiles"
+  },
+  {
+   "t": 29.8,
+   "kind": "verse",
+   "en": "Through the old alleyways, clay walls remember",
+   "fr": "Par les vieilles ruelles, les murs d’argile se souviennent"
+  },
+  {
+   "t": 34.0,
+   "kind": "verse",
+   "en": "Steps of the elders in cool morning shade",
+   "fr": "Des pas des anciens dans l’ombre fraîche du matin"
+  },
+  {
+   "t": 38.4,
+   "kind": "chorus",
+   "en": "يا بحر عُمان، يا نبض الرمال",
+   "fr": "Ô mer d’Oman, ô pouls des sables"
+  },
+  {
+   "t": 42.0,
+   "kind": "chorus",
+   "en": "Carry my heart from the coast to the hills",
+   "fr": "Porte mon cœur de la côte jusqu’aux collines"
+  },
+  {
+   "t": 45.7,
+   "kind": "chorus",
+   "en": "من نور الشمس لين همس الهلال",
+   "fr": "Entre la lumière du soleil et le murmure du croissant"
+  },
+  {
+   "t": 49.3,
+   "kind": "chorus",
+   "en": "Home is the fire where the frankincense burns",
+   "fr": "La maison, c’est le feu où brûle l’encens"
+  },
+  {
+   "t": 53.0,
+   "kind": "chorus",
+   "en": "(يا روح الدار، يا روح الدار)",
+   "fr": "(Ô âme du foyer, ô âme du foyer)"
+  },
+  {
+   "t": 56.6,
+   "kind": "chorus",
+   "en": "Home in the stillness, home in the tide",
+   "fr": "La maison dans le calme, la maison dans la marée"
+  },
+  {
+   "t": 89.2,
+   "kind": "verse",
+   "en": "ماي الفلج يجري بين النخيل",
+   "fr": "L’eau du falaj coule entre les palmiers"
+  },
+  {
+   "t": 92.4,
+   "kind": "verse",
+   "en": "Cool through the stones of the ancient canal",
+   "fr": "Fraîche parmi les pierres de l’ancien canal"
+  },
+  {
+   "t": 96.0,
+   "kind": "verse",
+   "en": "قهوة وهيل في دلال الأصيل",
+   "fr": "Café et cardamome dans les cafetières du soir"
+  },
+  {
+   "t": 99.6,
+   "kind": "verse",
+   "en": "Warmth in the courtyard as evening arrives",
+   "fr": "La chaleur dans la cour quand vient le soir"
+  },
+  {
+   "t": 103.6,
+   "kind": "verse",
+   "en": "Mud-brick towers watch over the harbor",
+   "fr": "Des tours de brique crue veillent sur le port"
+  },
+  {
+   "t": 108.0,
+   "kind": "verse",
+   "en": "Lanterns awake by the blue water's edge",
+   "fr": "Les lanternes s’éveillent au bord de l’eau bleue"
+  },
+  {
+   "t": 114.0,
+   "kind": "chorus",
+   "en": "يا بحر عُمان، يا نبض الرمال",
+   "fr": "Ô mer d’Oman, ô pouls des sables"
+  },
+  {
+   "t": 117.7,
+   "kind": "chorus",
+   "en": "Carry my heart from the coast to the hills",
+   "fr": "Porte mon cœur de la côte jusqu’aux collines"
+  },
+  {
+   "t": 121.3,
+   "kind": "chorus",
+   "en": "من نور الشمس لين همس الهلال",
+   "fr": "Entre la lumière du soleil et le murmure du croissant"
+  },
+  {
+   "t": 125.0,
+   "kind": "chorus",
+   "en": "Home is the fire where the frankincense burns",
+   "fr": "La maison, c’est le feu où brûle l’encens"
+  },
+  {
+   "t": 128.6,
+   "kind": "chorus",
+   "en": "(يا روح الدار، يا روح الدار)",
+   "fr": "(Ô âme du foyer, ô âme du foyer)"
+  },
+  {
+   "t": 132.2,
+   "kind": "chorus",
+   "en": "Home in the stillness, home in the tide",
+   "fr": "La maison dans le calme, la maison dans la marée"
+  },
+  {
+   "t": 136.0,
+   "kind": "bridge",
+   "en": "في كل موجة حنين ووفا",
+   "fr": "Dans chaque vague, la nostalgie et la fidélité"
+  },
+  {
+   "t": 139.8,
+   "kind": "bridge",
+   "en": "Every footprint fades in the shifting sand",
+   "fr": "Chaque empreinte s’efface dans le sable mouvant"
+  },
+  {
+   "t": 143.6,
+   "kind": "bridge",
+   "en": "لكنّ أثرنا في القلوب بقا",
+   "fr": "Mais notre trace demeure dans les cœurs"
+  },
+  {
+   "t": 146.8,
+   "kind": "bridge",
+   "en": "Rooted like date palms that stand in the wind",
+   "fr": "Enracinée comme les palmiers dattiers dans le vent"
+  },
+  {
+   "t": 150.2,
+   "kind": "chorus",
+   "en": "يا بحر عُمان، يا نبض الرمال",
+   "fr": "Ô mer d’Oman, ô pouls des sables"
+  },
+  {
+   "t": 153.8,
+   "kind": "chorus",
+   "en": "Carry my heart from the coast to the hills",
+   "fr": "Porte mon cœur de la côte jusqu’aux collines"
+  },
+  {
+   "t": 157.5,
+   "kind": "chorus",
+   "en": "من نور الشمس لين همس الهلال",
+   "fr": "Entre la lumière du soleil et le murmure du croissant"
+  },
+  {
+   "t": 161.1,
+   "kind": "chorus",
+   "en": "Home is the fire where the frankincense burns",
+   "fr": "La maison, c’est le feu où brûle l’encens"
+  },
+  {
+   "t": 164.8,
+   "kind": "chorus",
+   "en": "(يا روح الدار، يا روح الدار)",
+   "fr": "(Ô âme du foyer, ô âme du foyer)"
+  },
+  {
+   "t": 168.4,
+   "kind": "chorus",
+   "en": "Home in the stillness, home in the tide",
+   "fr": "La maison dans le calme, la maison dans la marée"
+  },
+  {
+   "t": 172.2,
+   "kind": "outro",
+   "en": "يا بحر عُمان",
+   "fr": "Ô mer d’Oman"
+  },
+  {
+   "t": 174.2,
+   "kind": "outro",
+   "en": "Home in the stillness, home in the tide",
+   "fr": "La maison dans le calme, la maison dans la marée"
+  },
+  {
+   "t": 176.0,
+   "kind": "outro",
+   "en": "(آه يا وطني، يا نور الدار)",
+   "fr": "(Ah, ô ma patrie, ô lumière du foyer)"
+  }
+ ]
+}

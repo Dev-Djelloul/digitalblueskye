@@ -1,0 +1,210 @@
+{
+ "duration": 177.8,
+ "estimated": true,
+ "lines": [
+  {
+   "t": 16.2,
+   "kind": "verse",
+   "en": "Снег заметает пустые дворы",
+   "fr": "La neige recouvre les cours désertes"
+  },
+  {
+   "t": 20.2,
+   "kind": "verse",
+   "en": "Серые стены молчат до зари",
+   "fr": "Les murs gris se taisent jusqu’à l’aube"
+  },
+  {
+   "t": 24.5,
+   "kind": "verse",
+   "en": "Тусклый фонарь на краю пустырей",
+   "fr": "Un réverbère pâle au bord des terrains vagues"
+  },
+  {
+   "t": 28.6,
+   "kind": "verse",
+   "en": "Светит сквозь дымку январских ночей",
+   "fr": "Brille à travers la brume des nuits de janvier"
+  },
+  {
+   "t": 32.4,
+   "kind": "verse",
+   "en": "Окна погасли в холодных домах",
+   "fr": "Les fenêtres se sont éteintes dans les maisons froides"
+  },
+  {
+   "t": 36.2,
+   "kind": "verse",
+   "en": "Иней застыл на стальных проводах",
+   "fr": "Le givre s’est figé sur les fils d’acier"
+  },
+  {
+   "t": 40.6,
+   "kind": "verse",
+   "en": "Я поднимаю свой ворот от вьюг",
+   "fr": "Je relève mon col contre la bourrasque"
+  },
+  {
+   "t": 44.9,
+   "kind": "verse",
+   "en": "Старый проспект замыкается в круг",
+   "fr": "La vieille avenue se referme en cercle"
+  },
+  {
+   "t": 49.3,
+   "kind": "chorus",
+   "en": "Холодный воздух в бетонной тиши",
+   "fr": "L’air froid dans le silence du béton"
+  },
+  {
+   "t": 53.4,
+   "kind": "chorus",
+   "en": "Следы уносит метель без души",
+   "fr": "La tempête de neige emporte les traces, sans âme"
+  },
+  {
+   "t": 57.6,
+   "kind": "chorus",
+   "en": "Огни далёких седых этажей",
+   "fr": "Les lumières des lointains étages gris"
+  },
+  {
+   "t": 61.7,
+   "kind": "chorus",
+   "en": "Зовут назад в лабиринты теней",
+   "fr": "Rappellent vers les labyrinthes d’ombres"
+  },
+  {
+   "t": 65.9,
+   "kind": "chorus",
+   "en": "И кружит снег над уснувшим двором",
+   "fr": "Et la neige tournoie sur la cour endormie"
+  },
+  {
+   "t": 70.0,
+   "kind": "chorus",
+   "en": "Где каждый камень о чём-то своём",
+   "fr": "Où chaque pierre a sa propre histoire"
+  },
+  {
+   "t": 75.5,
+   "kind": "verse",
+   "en": "Редкий трамвай проезжает вдали",
+   "fr": "Un tramway, rare, passe au loin"
+  },
+  {
+   "t": 79.5,
+   "kind": "verse",
+   "en": "Искры летят от замёрзшей земли",
+   "fr": "Des étincelles jaillissent du sol gelé"
+  },
+  {
+   "t": 83.9,
+   "kind": "verse",
+   "en": "В тёмных подъездах гуляет сквозняк",
+   "fr": "Un courant d’air rôde dans les entrées sombres"
+  },
+  {
+   "t": 88.5,
+   "kind": "verse",
+   "en": "Глухо звенит на ветру старый знак",
+   "fr": "Une vieille enseigne tinte sourdement au vent"
+  },
+  {
+   "t": 93.8,
+   "kind": "verse",
+   "en": "Спрятаны в лёд наши прошлые сны",
+   "fr": "Nos rêves d’autrefois sont pris dans la glace"
+  },
+  {
+   "t": 98.8,
+   "kind": "verse",
+   "en": "Зимние улицы так холодны",
+   "fr": "Les rues d’hiver sont si froides"
+  },
+  {
+   "t": 107.3,
+   "kind": "chorus",
+   "en": "Холодный воздух в бетонной тиши",
+   "fr": "L’air froid dans le silence du béton"
+  },
+  {
+   "t": 111.4,
+   "kind": "chorus",
+   "en": "Следы уносит метель без души",
+   "fr": "La tempête de neige emporte les traces, sans âme"
+  },
+  {
+   "t": 115.6,
+   "kind": "chorus",
+   "en": "Огни далёких седых этажей",
+   "fr": "Les lumières des lointains étages gris"
+  },
+  {
+   "t": 119.7,
+   "kind": "chorus",
+   "en": "Зовут назад в лабиринты теней",
+   "fr": "Rappellent vers les labyrinthes d’ombres"
+  },
+  {
+   "t": 123.9,
+   "kind": "chorus",
+   "en": "И кружит снег над уснувшим двором",
+   "fr": "Et la neige tournoie sur la cour endormie"
+  },
+  {
+   "t": 128.0,
+   "kind": "chorus",
+   "en": "Где каждый камень о чём-то своём",
+   "fr": "Où chaque pierre a sa propre histoire"
+  },
+  {
+   "t": 132.3,
+   "kind": "bridge",
+   "en": "Белые плиты уходят в туман",
+   "fr": "Les dalles blanches s’enfoncent dans le brouillard"
+  },
+  {
+   "t": 140.4,
+   "kind": "bridge",
+   "en": "Небо над ними как серый экран",
+   "fr": "Le ciel au-dessus d’elles, comme un écran gris"
+  },
+  {
+   "t": 148.7,
+   "kind": "bridge",
+   "en": "Медленный шаг отдаётся в груди",
+   "fr": "Un pas lent résonne dans la poitrine"
+  },
+  {
+   "t": 156.3,
+   "kind": "bridge",
+   "en": "Всё что любил уже там позади",
+   "fr": "Tout ce que j’aimais est resté là, derrière"
+  },
+  {
+   "t": 160.0,
+   "kind": "bridge",
+   "en": "(о-о-о)",
+   "fr": "(o-o-o)"
+  },
+  {
+   "t": 162.1,
+   "kind": "outro",
+   "en": "Снег заметает пустые дворы",
+   "fr": "La neige recouvre les cours désertes"
+  },
+  {
+   "t": 166.3,
+   "kind": "outro",
+   "en": "Серые стены молчат до зари",
+   "fr": "Les murs gris se taisent jusqu’à l’aube"
+  },
+  {
+   "t": 170.5,
+   "kind": "outro",
+   "en": "(о-о-о)",
+   "fr": "(o-o-o)"
+  }
+ ]
+}

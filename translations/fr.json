@@ -1,5 +1,8 @@
 {
   "meta": {
+    "inspirationsTitle": "Mes carnets d’inspirations",
+    "inspirationsPhotosTitle": "Carnet de voyage",
+    "inspirationsMusicTitle": "Carnet sonore",
     "title": "Digitalblueskye — Chef de projet digital",
     "homeTitle": "Accueil",
     "aboutTitle": "À propos",
@@ -79,8 +82,8 @@
   },
   "about": {
     "introTitle": "Yellow Blue Skye",
-    "introLead": "<p>Hey Buddy ! Je m’appelle Djelloul, mais tout le monde m’appelle Yellow. Parisien curieux, je suis passionné d’arts, de civilisations anciennes, de voyages et de longues randonnées à vélo 🚲<p/> <br>Alors viens me découvrir et travaillons ensemble sans plus tarder !",
-    "fullContent": "<h2>À propos de moi</h2><p>  En tant que Chef de projet digital Junior, je souhaite mettre mes compétences nouvellement acquises au service de projets web innovants, en intervenant sur la stratégie digitale, le SEO, l’UX, l’accessibilité, le développement web ainsi que l’intégration d’outils et de solutions d’intelligence artificielle. Mon approche est structurée et rigoureuse, de la phase de cadrage jusqu’à la mise en ligne et au suivi en production.</p><br/><p>J’accorde une attention particulière à la performance, à la qualité des livrables, à l’accessibilité et à l’expérience utilisateur afin de concevoir des solutions à la fois fiables, performantes et centrées sur les besoins des utilisateurs. Si mon profil correspond à vos attentes, je serais ravi d’échanger avec vous et de contribuer à vos prochains projets.</p><h2>Mon parcours</h2><p>Après une formation universitaire classique, j'ai découvert ma véritable vocation dans le web il y a 3 ans. J'ai alors suivi <strong>deux parcours de formation intensive</strong> chez OpenClassrooms et Studi pendant lesquels j'ai réalisé <strong>plusieurs projets concrets et complets</strong> : de sites web responsives à des applications full-stack avec authentification et gestion de données.</p><p>Je termine actuellement la <strong>formation de Chef de projet digital</strong> chez OpenClassrooms. Cette étape m'a permis de découvrir concrètement le métier de Chef de projet digital et de développer progressivement mes compétences en cadrage, pilotage agile, coordination d'équipe et gouvernance de projet.</p><p>Chaque projet, visible dans mon portfolio, m'a permis de consolider mes compétences et de comprendre les enjeux réels de la gestion de projet : de la collaboration à la qualité des livrables en passant par la performance et l'expérience utilisateur indispensables au succès de tous projets.</p><p> L'obtention du diplôme devant le Jury est prévue pour l'automne 2026.<p/><h2>Mon projet IA</h2><p>Depuis peu, je développe également Digital Blue Skye AI, un chatbot personnel conçu comme un véritable assistant numérique. Ce projet me permet d'explorer concrètement les usages de l'intelligence artificielle dans la création de produits digitaux : structuration d'un agent conversationnel, intégration de modèles IA, gestion du contexte, amélioration de l'expérience utilisateur, documentation, tests, sécurité et supervision technique.</p><p>La particularité de ce projet est que je le construis avec l'aide de l'IA elle-même. J'utilise des assistants comme partenaires de travail pour analyser mon code, générer des pistes d'amélioration, documenter l'architecture, corriger des bugs, optimiser l'interface et accélérer mes apprentissages. L'IA devient ainsi un outil de conception, d'itération et de montée en compétence, au service d'un projet concret.</p><p>Ce travail illustre ma vision du rôle de chef de projet digital aujourd'hui : savoir cadrer un besoin, orchestrer les bons outils, dialoguer avec la technique, tester, prioriser, documenter et transformer une idée en produit utilisable.<br><p>Digital Blue Skye AI est à la fois un laboratoire personnel, un support d'apprentissage et une démonstration de ma capacité à piloter un projet digital moderne, de l'idée à l'amélioration continue !</p><h2>Ma timeline</h2><div class='about-timeline'><div class='timeline-item' data-aos='fade-up' data-aos-delay='0'><div class='timeline-year'>2010</div><div class='timeline-content'><h3>Licence Droit, Sciences politique et sociales</h3><p><span class='timeline-mention'>Mention : Administration économique et sociale</span><br><span class='timeline-org'>Université Paris 1 - Panthéon-Sorbonne</span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='100'><div class='timeline-year'>2023</div><div class='timeline-content'><h3>Intégrateur Web</h3><p><span class='timeline-org'>OpenClassrooms</span><span class='timeline-links'><a class='timeline-link' href='/projects/riding-cities.html'>Riding Cities</a><a class='timeline-link' href='/projects/booki.html'>Booki</a><a class='timeline-link' href='/projects/ohmyfood.html'>Ohmyfood</a><a class='timeline-link' href='/projects/print-it.html'>Print It</a><a class='timeline-link' href='/projects/sophie-bluel.html'>Sophie Bluel</a></span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='200'><div class='timeline-year'>2024</div><div class='timeline-content'><h3>Graduate Développeur web</h3><p><span class='timeline-org'>Studi</span><span class='timeline-links'><a class='timeline-link' href='/projects/tetris-windsurf.html'>Tetris Windsurf</a><a class='timeline-link' href='/projects/memory-game.html'>Memory Game</a><a class='timeline-link' href='/projects/arcadia-zoo.html'>Arcadia Zoo</a><a class='timeline-link' href='/projects/budget-buddy.html'>Budget Buddy</a></span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='300'><div class='timeline-year'>2025-2026</div><div class='timeline-content'><h3>Chef de projet digital</h3><p><span class='timeline-org'>OpenClassrooms</span><span class='timeline-links'><a class='timeline-link' href='https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc' target='_blank' rel='noopener'>Mon portfolio métier</a></span></p></div></div></div><h2>Ce que je maîtrise</h2><div class='skill-grid'><div class='skill-group'><h3>Frontend</h3><div class='skill-item'><span class='skill-name'>HTML5</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>CSS3</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>JavaScript vanilla & ES6</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>React</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Bootstrap</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Design responsive</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Backend</h3><div class='skill-item'><span class='skill-name'>PHP</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Node.js</span><span class='skill-level' aria-label='Niveau 2 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>REST APIs</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Gestion d'authentification (JWT)</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Bases de données</h3><div class='skill-item'><span class='skill-name'>MySQL</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>MongoDB</span><span class='skill-level' aria-label='Niveau 2 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Modélisation et optimisation</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Stratégie digitale</h3><div class='skill-item'><span class='skill-name'>SEO</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Audits</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Prioritisation</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Cadrage produit</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Gestion de projet</h3><div class='skill-item'><span class='skill-name'>Méthode Agile</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Coordination équipes</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Livraison itérative</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div></div><div class='about-ai-tools'><h3>IA générative & assistants de travail</h3><div class='ai-tools-grid'><div class='ai-tool-item'><span class='ai-tool-name'>ChatGPT</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span><p>Structuration d'idées, rédaction assistée, synthèse et amélioration de livrables.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Claude Code</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span><p>Appui au développement, revue de code, corrections ciblées et documentation technique.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Gemini</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span><p>Recherche, comparaison d'informations, exploration multimodale et veille projet.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Microsoft Copilot</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span><p>Productivité bureautique, préparation de supports, aide à la synthèse et organisation.</p></div></div></div><h2>Mon process</h2><div class='process-steps'><div class='process-step' data-aos='fade-up' data-aos-delay='0'><div class='process-index'>01</div><div class='process-body'><h3>Découverte</h3><p>On clarifie les objectifs, les contraintes et les priorités pour cadrer le besoin.</p><p class='process-meta'><strong>Livrables</strong> : brief, objectifs, périmètre • <strong>Durée</strong> : 1-3 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='80'><div class='process-index'>02</div><div class='process-body'><h3>Cadrage</h3><p>Je structure le scope, les priorités et un plan réaliste pour avancer efficacement.</p><p class='process-meta'><strong>Livrables</strong> : roadmap, backlog, planning • <strong>Durée</strong> : 2-5 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='160'><div class='process-index'>03</div><div class='process-body'><h3>Conception</h3><p>Je conçois une expérience claire et fluide, alignée avec les besoins utilisateurs.</p><p class='process-meta'><strong>Livrables</strong> : wireframes, UI, parcours • <strong>Durée</strong> : 3-7 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='240'><div class='process-index'>04</div><div class='process-body'><h3>Réalisation</h3><p>Développement itératif, tests continus et ajustements selon les retours.</p><p class='process-meta'><strong>Livrables</strong> : versions alpha/bêta, intégration • <strong>Durée</strong> : 1-3 semaines</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='320'><div class='process-index'>05</div><div class='process-body'><h3>Qualité</h3><p>Vérifications performance, accessibilité, SEO et stabilité avant livraison.</p><p class='process-meta'><strong>Livrables</strong> : checklists, correctifs • <strong>Durée</strong> : 2-4 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='400'><div class='process-index'>06</div><div class='process-body'><h3>Livraison</h3><p>Mise en ligne, documentation minimale et suivi pour sécuriser le lancement.</p><p class='process-meta'><strong>Livrables</strong> : release, doc, support • <strong>Durée</strong> : 1-2 jours</p></div></div></div><h2>Pourquoi travailler ensemble ?</h2><ul class='about-values'><li><strong>Rigueur</strong> : Je documente, je teste, je valide avant de livrer.</li><li><strong>Transparence</strong> : Communication régulière, respect des délais et des attentes.</li><li><strong>Approche moderne</strong> : Agile, SEO-first, éco-design et accessibilité intégrés.</li><li><strong>Passion</strong> : Je transforme des besoins métiers en solutions digitales fiables, utiles et maintenables.</li></ul><p><strong></strong></p><div class=\"about-cta\"><a id=\"cv-download\" class=\"btn-download-cv\" href=\"/assets/docs/Fr_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf\" download target=\"_blank\" rel=\"noopener\"><i class=\"fas fa-download\" aria-hidden=\"true\"></i><span>Télécharger mon CV</span></a><p class=\"about-cta-note\"></p></div>"
+    "introLead": "<p>Hey Buddy ! Je m’appelle Djelloul, mais tout le monde m’appelle Yellow. <strong>Product builder et chef de projet digital</strong>, mais aussi Parisien curieux, je suis passionné d’arts, de civilisations anciennes, de voyages et de longues randonnées à vélo 🚲</p><br>Alors viens me découvrir et travaillons ensemble sans plus tarder !",
+    "fullContent": "<h2>À propos de moi</h2><p>Je conçois, développe et mets en ligne des produits web de bout en bout : de l’idée au cadrage, du design à la mise en production, jusqu’au suivi. J’ai déjà livré seul plusieurs produits en ligne, dont <a class='about-cta-button' href='https://velocity.digitalblueskye.com' target='_blank' rel='noopener noreferrer'>VelocityLaunch</a>, un SaaS de plans de lancement produit générés par IA (abonnements, espaces d’équipe, intégrations Notion, Jira et GitHub) conçu pour être commercialisé, <a class='about-cta-button about-cta-almageste' href='https://almageste.digitalblueskye.com' target='_blank' rel='noopener noreferrer'>Almageste</a>, un univers d’astronomie et d’astrologie avec guide IA et abonnements, lui aussi destiné à la commercialisation, un assistant IA personnel <a class='about-cta-button about-cta-assistant' href='/chat.html'><img src='/assets/images/logo/Robot-icon.webp' alt='' width='20' height='20' aria-hidden='true'>Digital Blue Skye AI</a> ainsi que <a class='about-cta-button about-cta-iae' href='https://iaevolution.digitalblueskye.com/' target='_blank' rel='noopener noreferrer'>IAeVolution</a> une plateforme complète de veille IA agrémentée au fur et à mesure de l’évolution de cette nouvelle technologie prodigieuse. Chacun de ces produits suit la même démarche : comprendre le besoin, cadrer, concevoir, tester, puis faire évoluer.</p><br/><p>J’accorde une attention toute particulière à la performance, à la qualité des livrables, à l’accessibilité et à l’expérience utilisateur afin de concevoir des solutions à la fois fiables, robustes et centrées sur les besoins des utilisateurs.</p><br/><p>Si mon profil correspond à vos attentes, je serais ravi d’échanger avec vous et de contribuer à vos prochains projets. Disponible dès janvier 2027 pour une mission, un CDI ou une alternance.<br><br>Une question ? Digital Blue Skye AI vous répond à tout moment.</p><h2>Mon parcours</h2><p>Après une formation universitaire classique, j'ai découvert ma véritable vocation dans le web il y a 3 ans. J'ai alors suivi <strong>deux parcours de formation intensive</strong> chez OpenClassrooms et Studi pendant lesquels j'ai réalisé <strong>plusieurs projets concrets et complets</strong> : de sites web responsives à des applications full-stack avec authentification et gestion de données.</p><p>Je termine actuellement la <strong>formation de Chef de projet digital</strong> chez OpenClassrooms. Cette étape m'a permis de découvrir concrètement le métier de Chef de projet digital et de développer progressivement mes compétences en cadrage, pilotage agile, coordination d'équipe et gouvernance de projet.</p><p>Chaque projet, visible dans mon portfolio, m'a permis de consolider mes compétences et de comprendre les enjeux réels de la gestion de projet : de la collaboration à la qualité des livrables en passant par la performance et l'expérience utilisateur indispensables au succès de tous projets.</p><p> L'obtention du diplôme devant le Jury est prévue pour janvier 2027.<p/><h2>Mon projet IA</h2><p>Depuis peu, je développe également Digital Blue Skye AI, un chatbot personnel conçu comme un véritable assistant numérique. Ce projet me permet d'explorer concrètement les usages de l'intelligence artificielle dans la création de produits digitaux : structuration d'un agent conversationnel, intégration de modèles IA, gestion du contexte, amélioration de l'expérience utilisateur, documentation, tests, sécurité et supervision technique.</p><p>La particularité de ce projet est que je le construis avec l'aide de l'IA elle-même. J'utilise des assistants comme partenaires de travail pour analyser mon code, générer des pistes d'amélioration, documenter l'architecture, corriger des bugs, optimiser l'interface et accélérer mes apprentissages. L'IA devient ainsi un outil de conception, d'itération et de montée en compétence, au service d'un projet concret.</p><p>Ce travail illustre ma vision du rôle de chef de projet digital aujourd'hui : savoir cadrer un besoin, orchestrer les bons outils, dialoguer avec la technique, tester, prioriser, documenter et transformer une idée en produit utilisable.<br><p>Digital Blue Skye AI est à la fois un laboratoire personnel, un support d'apprentissage et une démonstration de ma capacité à piloter un projet digital moderne, de l'idée à l'amélioration continue !</p><h2>Ma timeline</h2><div class='about-timeline'><div class='timeline-item' data-aos='fade-up' data-aos-delay='0'><div class='timeline-year'>2011</div><div class='timeline-content'><h3>Master 1 Droit, Sciences politiques et sociales</h3><p><span class='timeline-mention'>Mention : Études sociales européennes et mondialisation</span><br><span class='timeline-org'>Université Paris 1 - Panthéon-Sorbonne</span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='100'><div class='timeline-year'>2023</div><div class='timeline-content'><h3>Intégrateur Web</h3><p><span class='timeline-org'>OpenClassrooms</span><span class='timeline-links'><a class='timeline-link' href='/projects/riding-cities.html'>Riding Cities</a><a class='timeline-link' href='/projects/booki.html'>Booki</a><a class='timeline-link' href='/projects/ohmyfood.html'>Ohmyfood</a><a class='timeline-link' href='/projects/print-it.html'>Print It</a><a class='timeline-link' href='/projects/sophie-bluel.html'>Sophie Bluel</a></span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='200'><div class='timeline-year'>2024</div><div class='timeline-content'><h3>Graduate Développeur web</h3><p><span class='timeline-org'>Studi</span><span class='timeline-links'><a class='timeline-link' href='/projects/memory-game.html'>Memory Game</a><a class='timeline-link' href='/projects/budget-buddy.html'>Budget Buddy</a><a class='timeline-link' href='/projects/arcadia-zoo.html'>Arcadia Zoo</a><a class='timeline-link' href='/projects/tetris-windsurf.html'>Tetris Windsurf</a></span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='300'><div class='timeline-year'>2024-2026</div><div class='timeline-content'><h3>Product builder</h3><p><span class='timeline-org'>Projets web personnels</span><span class='timeline-links'><a class='timeline-link' href='/projects/networkee.html'>Networkee</a><a class='timeline-link' href='/projects/skye-orbital.html'>Skye Orbital</a><a class='timeline-link' href='/projects/world-wild-life.html'>World Wild Life</a><a class='timeline-link' href='/projects/codex-linguistica.html'>Codex Linguistica</a><a class='timeline-link' href='/projects/dca-time-machine.html'>DCA Time Machine</a><a class='timeline-link timeline-link-featured' href='/projects/velocity-launch.html'>VelocityLaunch</a><a class='timeline-link' href='/projects/jobflow.html'>JobFlow</a><a class='timeline-link' href='/projects/skillforge.html'>SkillForge</a><a class='timeline-link' href='/projects/metrics-dash.html'>Metrics Dash</a><a class='timeline-link' href='/projects/strategos.html'>Strategos</a><a class='timeline-link' href='/projects/human-body.html'>Human Body</a><a class='timeline-link' href='/projects/widget-parcels.html'>Widget Parcels</a><a class='timeline-link' href='/projects/the-riots.html'>The Riots</a><a class='timeline-link timeline-link-iae' href='/projects/iaevolution.html'>IAeVolution</a><a class='timeline-link' href='/projects/nidailleurs.html'>Nid’Ailleurs</a><a class='timeline-link timeline-link-almageste' href='/projects/almageste.html'>Almageste</a></span></p></div></div><div class='timeline-item' data-aos='fade-up' data-aos-delay='400'><div class='timeline-year'>2025-2027</div><div class='timeline-content'><h3>Chef de projet digital</h3><p><span class='timeline-org'>OpenClassrooms</span><span class='timeline-links'><a class='timeline-link' href='/projects/ohmyfood-wordpress.html'>Oh My Food - WordPress</a><a class='timeline-link' href='/projects/ferme-des-amandiers.html'>Ferme des Amandiers</a><a class='timeline-link timeline-link-portfolio' href='https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc' target='_blank' rel='noopener'>Mon portfolio métier</a></span></p></div></div></div><h2>Ce que je maîtrise</h2><div class='skill-grid'><div class='skill-group'><h3>Frontend</h3><div class='skill-item'><span class='skill-name'>HTML5</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>CSS3</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>JavaScript vanilla & ES6</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>React</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Bootstrap</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Design responsive</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Backend</h3><div class='skill-item'><span class='skill-name'>PHP</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Node.js</span><span class='skill-level' aria-label='Niveau 2 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>REST APIs</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Gestion d'authentification (JWT)</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Bases de données</h3><div class='skill-item'><span class='skill-name'>MySQL</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>MongoDB</span><span class='skill-level' aria-label='Niveau 2 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Modélisation et optimisation</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Stratégie digitale</h3><div class='skill-item'><span class='skill-name'>SEO</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Audits</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Prioritisation</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Cadrage produit</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div><div class='skill-group'><h3>Gestion de projet</h3><div class='skill-item'><span class='skill-name'>Méthode Agile</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Coordination équipes</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div><div class='skill-item'><span class='skill-name'>Livraison itérative</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span></div></div></div><div class='about-ai-tools'><h3>IA générative & assistants de travail</h3><div class='ai-tools-grid'><div class='ai-tool-item'><span class='ai-tool-name'>ChatGPT</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span><p>Structuration d'idées, rédaction assistée, synthèse et amélioration de livrables.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Claude Code</span><span class='skill-level' aria-label='Niveau 4 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span></span><p>Appui au développement, revue de code, corrections ciblées et documentation technique.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Gemini</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span><p>Recherche, comparaison d'informations, exploration multimodale et veille projet.</p></div><div class='ai-tool-item'><span class='ai-tool-name'>Microsoft Copilot</span><span class='skill-level' aria-label='Niveau 3 sur 5'><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot is-on'></span><span class='level-dot'></span><span class='level-dot'></span></span><p>Productivité bureautique, préparation de supports, aide à la synthèse et organisation.</p></div></div></div><h2>Mon process</h2><div class='process-steps'><div class='process-step' data-aos='fade-up' data-aos-delay='0'><div class='process-index'>01</div><div class='process-body'><h3>Découverte</h3><p>On clarifie les objectifs, les contraintes et les priorités pour cadrer le besoin.</p><p class='process-meta'><strong>Livrables</strong> : brief, objectifs, périmètre • <strong>Durée</strong> : 1-3 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='80'><div class='process-index'>02</div><div class='process-body'><h3>Cadrage</h3><p>Je structure le scope, les priorités et un plan réaliste pour avancer efficacement.</p><p class='process-meta'><strong>Livrables</strong> : roadmap, backlog, planning • <strong>Durée</strong> : 2-5 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='160'><div class='process-index'>03</div><div class='process-body'><h3>Conception</h3><p>Je conçois une expérience claire et fluide, alignée avec les besoins utilisateurs.</p><p class='process-meta'><strong>Livrables</strong> : wireframes, UI, parcours • <strong>Durée</strong> : 3-7 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='240'><div class='process-index'>04</div><div class='process-body'><h3>Réalisation</h3><p>Développement itératif, tests continus et ajustements selon les retours.</p><p class='process-meta'><strong>Livrables</strong> : versions alpha/bêta, intégration • <strong>Durée</strong> : 1-3 semaines</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='320'><div class='process-index'>05</div><div class='process-body'><h3>Qualité</h3><p>Vérifications performance, accessibilité, SEO et stabilité avant livraison.</p><p class='process-meta'><strong>Livrables</strong> : checklists, correctifs • <strong>Durée</strong> : 2-4 jours</p></div></div><div class='process-step' data-aos='fade-up' data-aos-delay='400'><div class='process-index'>06</div><div class='process-body'><h3>Livraison</h3><p>Mise en ligne, documentation minimale et suivi pour sécuriser le lancement.</p><p class='process-meta'><strong>Livrables</strong> : release, doc, support • <strong>Durée</strong> : 1-2 jours</p></div></div></div><h2>Pourquoi travailler ensemble ?</h2><ul class='about-values'><li><strong>Rigueur</strong> : Je documente, je teste, je valide avant de livrer.</li><li><strong>Transparence</strong> : Communication régulière, respect des délais et des attentes.</li><li><strong>Approche moderne</strong> : Agile, SEO-first, éco-design et accessibilité intégrés.</li><li><strong>Passion</strong> : Je transforme des besoins métiers en solutions digitales fiables, utiles et maintenables.</li></ul><p><strong></strong></p><div class=\"about-cta\"><a id=\"cv-download\" class=\"btn-download-cv\" href=\"/assets/docs/Fr_CV_Djelloul_ABID_Chef_de_Projet_Digital.pdf\" download target=\"_blank\" rel=\"noopener\"><i class=\"fas fa-download\" aria-hidden=\"true\"></i><span>Télécharger mon CV</span></a><p class=\"about-cta-note\"></p></div>"
   },
   "skills": {
     "introKicker": "Expertise",
@@ -130,7 +133,64 @@
     "viewWidgetParcels": "Découvrir le projet Widget Parcels",
     "viewTheRiots": "Découvrir le projet The Riots",
     "viewNidAilleurs": "Découvrir le projet Nid’Ailleurs",
-    "filterBy": "Filtrer par"
+    "viewIAeVolution": "Découvrir le projet IAeVolution",
+    "viewAlmageste": "Découvrir le projet Almageste",
+    "filterBy": "Filtrer par",
+    "filterButton": "Filtrer",
+    "quickFilters": "Filtres rapides",
+    "filterTitle": "Filtrer les projets",
+    "filterClose": "Fermer",
+    "filterSearch": "Rechercher une étiquette…",
+    "filterNoTag": "Aucune étiquette trouvée.",
+    "filterShow": "Voir les résultats",
+    "resetFilters": "Réinitialiser",
+    "resetFiltersLabel": "Réinitialiser les filtres",
+    "sharedForYou": "Sélection préparée pour vous",
+    "sharedFor": "Sélection préparée pour",
+    "sharedAvailability": "Disponible dès janvier 2027",
+    "sharedContact": "Me contacter",
+    "sharedCv": "Télécharger mon CV",
+    "shareRoleLabel": "Poste visé (facultatif)",
+    "shareRolePlaceholder": "Ex. : Développeur full-stack",
+    "noteAi": "Des produits IA livrés de bout en bout, de l’idée à la mise en ligne.",
+    "noteFullstack": "Des applications full-stack complètes : interface, API et mise en production.",
+    "noteReact": "Des interfaces React, de la conception au déploiement.",
+    "noteCloud": "Des projets déployés sur Cloudflare Workers, au plus près des utilisateurs.",
+    "noteMaps": "Des projets de cartographie et de visualisation de données géographiques.",
+    "noteTraining": "Les projets réalisés pendant mes formations OpenClassrooms et Studi.",
+    "sharedLinksLabel": "Retrouvez-moi en ligne",
+    "sharedPortfolio": "Portfolio",
+    "sortLabel": "Trier les projets",
+    "sortDefault": "Chronologique",
+    "sortRecent": "Plus récents",
+    "sortAlpha": "A → Z",
+    "sortOc": "OpenClassrooms",
+    "sortStudi": "Studi",
+    "sortPb": "Product Builder",
+    "favoritesButton": "Favoris",
+    "calendarButton": "Calendrier des projets",
+    "calendarTitle": "Calendrier des projets",
+    "calendarHint": "Choisissez un ou plusieurs mois pour voir les projets réalisés à ces dates. Cliquez sur une année pour la sélectionner en entier.",
+    "calendarClear": "Effacer",
+    "viewLabel": "Affichage des projets",
+    "viewGrid": "Vue en cartes",
+    "viewList": "Vue en liste",
+    "sharedCountOf": "sur",
+    "sharedCountUnit": "projets",
+    "sharedAll": "Voir tous les projets",
+    "sharedClose": "Fermer le message",
+    "shareButton": "Partager",
+    "shareTitle": "Partager cette sélection",
+    "shareRecipientLabel": "Pour qui ? (entreprise ou personne, facultatif)",
+    "shareRecipientPlaceholder": "Ex. : Acme",
+    "shareRecipientHint": "Son nom s'affichera dans le message d'accueil du lien et servira à repérer la visite dans les statistiques (uniquement si le visiteur accepte la mesure d'audience).",
+    "shareLinkLabel": "Lien à envoyer",
+    "shareCopy": "Copier",
+    "shareCopied": "Copié !",
+    "shareQrTitle": "QR code",
+    "shareQrDownload": "Télécharger le QR code (SVG)",
+    "shareQrTooLong": "Ce lien est trop long pour un QR code : raccourcissez ou retirez le nom du destinataire.",
+    "emptyState": "Aucun projet ne correspond à cette sélection."
   },
   "assistant": {
     "launcher": "Digital IA",
@@ -423,7 +483,57 @@
     "humanBody": "HUMAN BODY",
     "widgetParcels": "WIDGET PARCELS",
     "theRiots": "THE RIOTS",
-    "nidAilleurs": "NID’AILLEURS"
+    "nidAilleurs": "NID’AILLEURS",
+    "iaeVolution": "IAEVOLUTION",
+    "almageste": "ALMAGESTE"
+  },
+  "projectTags": {
+    "all": "Tous",
+      "training": "Formation",
+      "ai": "IA",
+      "accessibility": "Accessibilité",
+      "authentication": "Authentification",
+      "cartography": "Cartographie",
+      "digitalProjectManager": "Chef de projet digital",
+      "dynamic": "Dynamique",
+      "geovisualization": "Géovisualisation",
+      "game": "Jeu",
+      "payment": "Paiement",
+      "realTime": "Temps réel",
+      "scienceEducation": "Éducation scientifique"
+  },
+  "projectFilterGroups": {
+    "languages": "Langages",
+    "frameworks": "Frameworks et outils",
+    "cloud": "Cloud et bases de données",
+    "ai": "IA, API et données",
+    "maps": "Cartes et visualisation",
+    "features": "Fonctionnalités",
+    "type": "Type de projet",
+    "other": "Autres"
+  },
+  "projectDates": {
+    "trainingOcWeb": "OpenClassrooms · Intégrateur web",
+    "trainingOcPm": "OpenClassrooms · Chef de projet",
+    "trainingStudi": "Studi · Développeur web",
+    "personalPb": "Projet personnel · Product Builder",
+    "m2023_01": "Janv. 2023",
+    "m2023_02": "Févr. 2023",
+    "m2023_03": "Mars 2023",
+    "m2023_07": "Juil. 2023",
+    "m2023_08": "Août 2023",
+    "m2024_01": "Janv. 2024",
+    "m2024_03": "Mars 2024",
+    "m2024_06": "Juin 2024",
+    "m2024_09": "Sept. 2024",
+    "m2024_11": "Nov. 2024",
+    "m2025_06": "Juin 2025",
+    "m2025_11": "Nov. 2025",
+    "m2026_07": "Juil. 2026",
+    "m2026_09": "Sept. 2026",
+    "m2026_10": "Oct. 2026",
+    "m2026_11": "Nov. 2026",
+    "m2026_12": "Déc. 2026"
   },
   "projectNames": {
     "ridingCities": "Riding Cities",
@@ -450,7 +560,9 @@
     "humanBody": "Human Body",
     "widgetParcels": "Widget Parcels",
     "theRiots": "The Riots",
-    "nidAilleurs": "Nid’Ailleurs"
+    "nidAilleurs": "Nid’Ailleurs",
+    "iaeVolution": "IAeVolution",
+    "almageste": "Almageste"
   },
   "projectDescriptions": {
     "ridingCities": {
@@ -552,6 +664,14 @@
     "nidAilleurs": {
       "short": "Tableau de bord pour organiser une recherche de logement en France, en Europe et en Asie",
       "full": "Nid’Ailleurs est un tableau de bord en français pour organiser une recherche de logement en France, en Europe et en Asie du Sud-Est. Repérez des annonces sur un globe 3D et des cartes, suivez loyers, candidatures et visites, préparez le déménagement avec un calendrier et une checklist, et retrouvez des ressources de location et de colocation. Le compte est facultatif : sans lui, les données restent dans le navigateur."
+    },
+    "iaeVolution": {
+      "short": "Observatoire éditorial de l’IA avec assistant sourcé, parcours visuels animés et interface en douze langues",
+      "full": "IAeVolution est un observatoire éditorial de l’intelligence artificielle : une boussole à cinq angles, sept dossiers thématiques sourcés, sept parcours visuels animés, une carte interactive des réseaux sous-marins mondiaux et un assistant IA qui répond à partir des sources du site en indiquant le modèle utilisé, son coût et son nombre de tokens. L’interface est disponible en douze langues."
+    },
+    "almageste": {
+      "short": "Astronomie et astrologie dans le même ciel : univers 3D, encyclopédie, guide IA et offres par abonnement",
+      "full": "Almageste réunit l’astronomie et l’astrologie dans le même ciel, en français, en anglais et en espagnol : un univers 3D du système solaire, la Lune et les phénomènes du ciel, une encyclopédie de 137 termes, la Tétrabible (thème natal, transits, synastrie) et Véga, un guide IA. Le produit est conçu pour être commercialisé, avec les offres Découverte, Astronome et Observatoire ; le paiement n’est pas encore ouvert."
     }
   },
   "projectDetails": {
@@ -564,7 +684,7 @@
     "objective": "Objectif",
     "backToHome": "Accueil",
     "backToProjectsList": "Tous les projets",
-    "viewLive": "Visiter le site",
+    "viewLive": "Visiter le site web",
     "viewCode": "Code source",
     "previous": "Projet précédent",
     "next": "Projet suivant",
@@ -738,6 +858,18 @@
       "objective": "L’objectif était de réunir au même endroit tout ce qui accompagne une recherche de logement, parfois dans un autre pays : annonces repérées, candidatures, visites, échéances, préparatifs et fuseaux horaires.",
       "technologiesDetail": "L’interface en HTML, CSS et JavaScript, sans étape de compilation, est servie par Cloudflare Workers Static Assets. globe.gl affiche le globe 3D et Leaflet le plan des rues OpenStreetMap ; Nominatim localise les adresses et Open-Meteo fournit la météo. Un Worker gère les comptes facultatifs et la synchronisation dans une base Cloudflare D1, avec une vérification Cloudflare Turnstile. Le calendrier s’exporte au format .ics ou vers Google Agenda.",
       "challengesSolutions": "L’enjeu est de proposer une synchronisation entre appareils sans l’imposer et sans exposer les documents sensibles. Sans compte, tout reste dans le stockage local du navigateur ; la pièce d’identité est chiffrée sur l’appareil (AES-GCM) et n’est jamais synchronisée. Les annonces sont ajoutées à la main : l’application n’est connectée à aucune API d’annonces."
+    },
+    "iaeVolution": {
+      "title": "IAeVolution - Portfolio Digitalblueskye",
+      "objective": "L’objectif était de rendre lisible un sujet qui évolue vite : observer l’IA au-delà des modèles, de la science aux infrastructures, à l’énergie et à la société, avec des contenus datés et sourcés, et un assistant qui reste ancré dans ce corpus au lieu de répondre de mémoire.",
+      "technologiesDetail": "Le site est construit en HTML, CSS et JavaScript, empaqueté par Vite et servi par Cloudflare Workers Static Assets. Un Worker expose l’API de l’assistant : il retrouve des passages dans le corpus local, puis interroge un modèle via OpenRouter, avec réponses en streaming et limitation de débit. Les illustrations sont des SVG animés, les cartes sont dessinées à partir de données Natural Earth, et la lecture à voix haute et la commande vocale s’appuient sur la Web Speech API du navigateur.",
+      "challengesSolutions": "L’enjeu était de garder un assistant génératif vérifiable. Les réponses s’appuient sur des passages retrouvés, avec des renvois numérotés qui ouvrent une carte de source ; le modèle réellement utilisé est affiché, et ni les questions ni les réponses ne sont conservées. Les traductions en douze langues sont générées et intégrées au projet, si bien que les visiteurs ne déclenchent aucune requête de traduction."
+    },
+    "almageste": {
+      "title": "Almageste - Portfolio Digitalblueskye",
+      "objective": "L’objectif est de faire d’un sujet qui fascine un produit complet et commercialisable : explorer le ciel, savoir quoi observer ce soir depuis chez soi et comprendre ce que l’on voit, au même endroit, avec des contenus sourcés et une offre gratuite prolongée par deux abonnements.",
+      "technologiesDetail": "Le site est statique, sans étape de compilation, en JavaScript (modules ES) avec Three.js pour la 3D, installable grâce à un service worker. Il est hébergé sur Cloudflare Pages ; des Pages Functions gèrent les comptes (Google ou lien par e-mail) dans D1, les quotas dans KV, les notifications Web Push et le guide Véga, qui utilise Claude via OpenRouter ou l’API d’Anthropic. Les positions s’appuient sur JPL Horizons, VSOP87 et les séries de Meeus. Stripe est intégré en mode test.",
+      "challengesSolutions": "Il fallait tenir ensemble rigueur et accessibilité : positions calculées à partir de sources reconnues, crédits et licences affichés, et astrologie présentée comme une lecture et non comme une prédiction. Côté produit, les quotas et plafonds de dépense maîtrisent le coût de l’IA, la plupart des calculs se font sur l’appareil pour préserver la vie privée, et le site entier est disponible en trois langues."
     }
   },
   "navigation": {
@@ -773,12 +905,29 @@
     "metaTitle": "Carnets d'inspirations",
     "heroEyebrow": "Fragments d'inspiration",
     "heroTitle": "Mes carnets d'inspirations",
-    "heroSubtitle": "Voyages, textures, couleurs et architectures qui nourrissent mon esprit.",
+    "heroSubtitle": "Voyages, textures, couleurs, architectures, saveurs et musique qui nourrissent mon esprit.",
     "heroCtaPrimary": "Explorer le carnet",
     "heroCtaSecondary": "Voir la couverture",
     "heroBadge1": "Voyages & récits",
     "heroBadge2": "Couleurs & matières",
     "heroBadge3": "Architecture & détails",
+    "heroBadge4": "Nature & instants",
+    "heroBadge5": "Musique & créations",
+    "heroBadge6": "Cuisine & saveurs",
+    "photosTitle": "Carnet de voyage",
+    "photosLead": "Voyages, textures, couleurs, architectures et saveurs qui nourrissent mon esprit.",
+    "musicTitle": "Carnet sonore",
+    "musicLead": "Des morceaux créés avec Google Flow Music, inspirés par les lieux que j’aime.",
+    "photosDoor": "Lieux, architecture, nature et cuisine, en photos.",
+    "musicDoor": "Chansons et instrumentaux, avec paroles synchronisées.",
+    "unitPages": "fiches",
+    "unitTracks": "morceaux",
+    "latestTitle": "Derniers ajouts",
+    "backToHub": "Mes carnets",
+    "badgeSongs": "Chansons & karaoké",
+    "badgeInstrumental": "Instrumentaux",
+    "filterSongs": "Chansons",
+    "filterInstrumental": "Instrumentaux",
     "navFeed": "Carnet",
     "navCover": "Couverture",
     "feedEyebrow": "Carnet",
@@ -792,8 +941,42 @@
     "filterNature": "Nature",
     "filterRitual": "Rituels",
     "filterTemple": "Temple",
+    "filterFood": "Cuisine",
     "filterCollage": "Collage",
     "filterVideos": "Vidéos",
+    "filterMusic": "Musique",
+    "sortLabel": "Trier",
+    "sortDefault": "Ordre du carnet",
+    "sortRecent": "Plus récents",
+    "sortOldest": "Chronologique",
+    "sortAlpha": "Pays A → Z",
+    "countryAll": "Tous les pays",
+    "countryEs": "Espagne",
+    "countrySe": "Suède",
+    "countryTr": "Turquie",
+    "countryIn": "Inde",
+    "countryIe": "Irlande",
+    "countryGb": "Royaume-Uni",
+    "countryJp": "Japon",
+    "countryKh": "Cambodge",
+    "countryTh": "Thaïlande",
+    "countryUa": "Ukraine",
+    "countryRu": "Russie",
+    "countryOm": "Oman",
+    "countryPl": "Pologne",
+    "countryWorld": "Monde",
+    "yearAll": "Toutes les dates",
+    "yearNone": "Date à préciser",
+    "favOnly": "Favoris",
+    "reset": "Réinitialiser",
+    "countLabel": "inspirations",
+    "countOne": "inspiration",
+    "favToggle": "Ajouter aux favoris",
+    "searchLabel": "Rechercher",
+    "searchPlaceholder": "Rechercher (pays, lieu, mot…)",
+    "viewList": "Vue liste",
+    "viewGrid": "Vue grille",
+    "empty": "Aucune inspiration ne correspond à ces filtres.",
     "card1Title": "Façades rose et géométrie",
     "card1Text": "Une palette chaude et des motifs répétitifs qui inspirent des interfaces rythmiques.",
     "card2Title": "Rituels au lever du jour",
@@ -939,20 +1122,192 @@
   },
   "inspirationPages": {
     "common": {
+      "memoryTitle": "Ce que j’en retiens",
       "adventureTitle": "Ce que j'aimé . . .",
       "back": "Retour",
       "prev": "Précédent",
       "next": "Suivant"
+    },
+    "music": {
+      "instrumental": "Instrumental",
+      "videoTitle": "Le clip",
+      "playlistPrev": "Précédent",
+      "playlistNext": "Suivant",
+      "openFlow": "Écouter sur Flow Music",
+      "playerTitle": "Écouter le morceau",
+      "soundTitle": "Ambiance",
+      "created": "Créé le 11 décembre 2026",
+      "lyricsTitle": "Paroles",
+      "lyricsToggleBilingual": "Afficher les paroles (en hindi et en anglais)",
+      "lyricsOriginalBilingual": "Version originale (hindi et anglais)",
+      "lyricsToggleUkrainian": "Afficher les paroles (en ukrainien)",
+      "lyricsOriginalUkrainian": "Version originale (ukrainien)",
+      "lyricsToggleRussian": "Afficher les paroles (en russe)",
+      "lyricsOriginalRussian": "Version originale (russe)",
+      "lyricsToggleJapanese": "Afficher les paroles (en japonais)",
+      "lyricsOriginalJapanese": "Version originale (japonais)",
+      "lyricsToggleArabic": "Afficher les paroles (en arabe et en anglais)",
+      "lyricsOriginalArabic": "Version originale (arabe et anglais)",
+      "lyricsToggle": "Afficher les paroles",
+      "lyricsLive": "Les paroles s’illuminent au rythme du morceau. Touche une ligne pour t’y rendre.",
+      "lyricsFullscreen": "Plein écran",
+      "lyricsPlayPause": "Lecture / pause",
+      "lyricsExit": "Quitter",
+      "lyricsFrNote": "Traduction libre en français",
+      "lyricsOriginal": "Version originale (anglais)",
+      "lyricsViewFr": "Français",
+      "share": "Copier le lien"
     },
     "tags": {
       "voyage": "Voyage",
       "architecture": "Architecture",
       "nature": "Nature",
       "temple": "Temple",
+      "cuisine": "Cuisine",
       "collage": "Collage",
-      "videos": "Vidéos"
+      "videos": "Vidéos",
+      "musique": "Musique"
     },
     "entries": {
+      "musique-sunrise-angkor-varanasi": {
+        "title": "Sunrise Over Angkor & Varanasi",
+        "lead": "Une pièce instrumentale créée avec Google Flow Music : un lever de soleil brumeux sur les vieux temples de pierre, entre Angkor et Varanasi.",
+        "adventure": "Fusion cinématographique des musiques classiques indienne et d’Asie du Sud-Est : sitar expressif, tabla chaleureux, métallophones du gamelan javanais et flûte de bambou, autour de 85 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-neon-monsoon-market": {
+        "title": "Neon Monsoon Market",
+        "lead": "Une pièce électro downtempo instrumentale créée avec Google Flow Music : un marché de nuit sous la pluie et les néons, entre Bangkok et Mumbai.",
+        "adventure": "Électronique asiatique underground : cordes de sarangi indien, breakbeat net, basses profondes et arpèges de khim thaï, groovy et hypnotique, autour de 108 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-bansuri-monsoon-lofi": {
+        "title": "Bansuri Monsoon Lo-Fi",
+        "lead": "Une pièce lo-fi instrumentale créée avec Google Flow Music : la pluie de mousson sur les palmiers, dans le calme d’une campagne d’Asie du Sud-Est.",
+        "adventure": "Lo-fi tropical et nostalgique : flûte bansuri en bambou, guitare acoustique, piano électrique Rhodes, percussions légères et bruit de pluie, autour de 80 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-golden-kinara": {
+        "title": "Golden Kinara",
+        "lead": "Un funk psychédélique aux couleurs des années 70, chanté en hindi et en anglais avec Google Flow Music : une virée ensoleillée sur la route côtière.",
+        "adventure": "Funk vintage indo-asiatique : guitare wah-wah, basse syncopée, tabla et congas, orgue rétro et cuivres serrés, voix mêlées en hindi et en anglais, autour de 115 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-ne-zihnus": {
+        "title": "Не Зігнусь",
+        "lead": "« Je ne plierai pas » : une folktronica en ukrainien créée avec Google Flow Music, entre chants polyphoniques et brume matinale des Carpates.",
+        "adventure": "Folk électronique d’Europe de l’Est : voix féminines polyphoniques, tambours, bandoura, basses synthétiques profondes et nappes aériennes, une tension qui monte vers des pulsations hypnotiques, autour de 112 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-nochnoy-kvartal": {
+        "title": "Ночной квартал (Icier Synth Layer)",
+        "lead": "« Quartier de nuit » : une chanson en russe créée avec Google Flow Music, une ville endormie sous la neige de janvier.",
+        "adventure": "Cours désertes, réverbères pâles et tramway au loin : une ambiance hivernale et nocturne, portée par des nappes de synthé glacées.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-soir-hiver-theatre": {
+        "title": "Soir d'Hiver au Théâtre",
+        "lead": "Une pièce de chambre instrumentale créée avec Google Flow Music : un soir d’hiver dans un vieux théâtre historique.",
+        "adventure": "Néoclassique slave et cinématographique : violon solo expressif, piano mélancolique, trémolos de balalaïka et quatuor à cordes, autour de 72 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-za-spravzhnikh": {
+        "title": "За справжніх (Fiery Vocals)",
+        "lead": "« Aux vrais » : une chanson en ukrainien créée avec Google Flow Music, une veillée à l’auberge où l’on trinque aux amis fidèles.",
+        "adventure": "Le vent d’hiver dehors, le pain chaud et la longue table dedans : des voix ardentes, une ronde qui s’accélère et un toast à ceux qui restent jusqu’au bout.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-kamogawa-no-tsuki": {
+        "title": "鴨川の月",
+        "lead": "« La lune de la Kamogawa » : une ballade japonaise créée avec Google Flow Music, un soir de pluie et de clair de lune à Kyoto.",
+        "adventure": "Hogaku traditionnel : arpèges de koto, flûte shakuhachi, taiko discret et voix d’alto limpide, une ambiance sereine et nostalgique autour de 68 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-minuit-shibuya": {
+        "title": "Minuit à Shibuya",
+        "lead": "Une pièce électronique instrumentale créée avec Google Flow Music : Tokyo à minuit, sous les néons de Shibuya.",
+        "adventure": "Indie électro nocturne : synthétiseurs analogiques chaleureux, percussions nettes, arpèges de guitare claire et basse profonde, autour de 118 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-suito-no-yohaku": {
+        "title": "水都の余白",
+        "lead": "« Les blancs de la cité de l’eau » : une ballade ambient japonaise créée avec Google Flow Music, un crépuscule au bord des rivières d’Osaka.",
+        "adventure": "Ambient pop japonaise : nappes analogiques, piano droit feutré, violoncelle, rumeur de la rivière et voix féminine soufflée, autour de 68 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "musique-salt-and-frankincense": {
+        "title": "Salt and Frankincense",
+        "lead": "« Sel et encens » : une chanson en arabe et en anglais créée avec Google Flow Music, un voyage en Oman, de la côte aux collines.",
+        "adventure": "Folk acoustique omanaise : oud, tabla et tambours sur cadre, voix d’homme ornée et chœurs doux, au rythme balancé de la côte, autour de 92 BPM.",
+        "created": "Créé le 14 décembre 2026"
+      },
+      "poland-memorial-auschwitz": {
+        "title": "Mémorial d’Auschwitz",
+        "lead": "Le portail d’Auschwitz I, à Oświęcim, et son inscription « Arbeit macht frei ». Le camp nazi allemand d’Auschwitz-Birkenau est aujourd’hui un mémorial : environ 1,1 million de personnes y ont été assassinées, pour la grande majorité juives.",
+        "adventure": "Nous avons franchi le portail en groupe, écouteurs sur les oreilles, entre les bâtiments de brique. Un lieu qui impose le silence et le devoir de se souvenir."
+      },
+      "poland-chateau-du-wawel": {
+        "title": "Château du Wawel",
+        "lead": "Sur la colline du Wawel, à Cracovie, la cathédrale et le château royal réunissent coupoles dorées, clochers et toits orange sous un grand ciel bleu.",
+        "adventure": "La lumière de fin d’après-midi, les bancs autour de la maquette, la pelouse : on prend le temps de détailler chaque tour de cet ancien cœur du royaume de Pologne."
+      },
+      "poland-cafe-vis-a-vis": {
+        "title": "Café Vis-à-Vis",
+        "lead": "Sur la grand-place de Cracovie, la statue de Piotr Skrzynecki, fondateur du cabaret Piwnica pod Baranami, garde sa place à la table du café Vis-à-Vis.",
+        "adventure": "À la tombée du soir, une bougie, une tasse, un bouquet glissé dans la main de bronze et la lumière chaude de la salle : la scène semble attendre qu’on s’assoie avec lui."
+      },
+      "poland-pause-dans-un-arbre": {
+        "title": "Pause dans un arbre",
+        "lead": "Une branche basse en guise de siège, un muret de brique et le ciel clair : une halte en hauteur à Cracovie, en août 2019.",
+        "adventure": "Grimper, poser, souffler un instant pendant que les autres regardent le panorama par-dessus le mur."
+      },
+      "poland-mine-de-sel-wieliczka": {
+        "title": "Mine de sel de Wieliczka",
+        "lead": "Sous terre, le roi Casimir III le Grand, sculpté dans le sel, veille sur la chambre qui porte son nom. La plaque commémore les 600 ans du statut des salines de Cracovie (1368-1968).",
+        "adventure": "Les parois luisantes, les ombres et la précision des sculptures donnent l’impression de visiter un palais creusé dans la roche."
+      },
+      "poland-golonka-setka": {
+        "title": "Golonka au SETKA",
+        "lead": "Au SETKA – Restauracja Polska, à Varsovie, un jarret de porc rôti, la golonka, arrive sur sa planche avec pommes de terre, cornichons et sauces.",
+        "adventure": "Un verre de vin rouge, le plan de la ville à côté de l’assiette et la grande fresque au fond de la salle : un moment délicieux. Goûter la cuisine d’un pays, c’est aussi le visiter."
+      },
+      "poland-bibliotheque-mariacka": {
+        "title": "Bibliothèque de la rue Mariacka",
+        "lead": "À Gdańsk, au 42 de la rue Mariacka, la Bibliothèque publique de la voïvodie et de la ville occupe une maison de brique aux grandes fenêtres blanches.",
+        "adventure": "Assis sur le perron de pierre, devant la porte cintrée : une pause en fin de journée dans l’une des rues les plus caractéristiques de la vieille ville."
+      },
+      "poland-cafe-oficyna": {
+        "title": "Café Oficyna",
+        "lead": "Au Café Oficyna, à Gdańsk, une soirée tranquille : tee-shirt jaune, verre à la main et table bien entamée.",
+        "adventure": "Des assiettes vides, un thé, un matcha pétillant au pamplemousse et la lumière dorée de la rue derrière la porte : le moment de souffler après une journée de marche."
+      },
+      "poland-portrait-a-la-carte": {
+        "title": "Face à la carte",
+        "lead": "Au Musée archéologique de Gdańsk, un autoportrait devant une grande carte de la Pologne, en pleine lumière.",
+        "adventure": "Lunettes rondes, coiffe brodée et cordon d’auberge de jeunesse : un instantané de la vie de voyageur, pendant treize jours passés en Pologne en août 2019."
+      },
+      "poland-zurek-republika": {
+        "title": "Żurek au Republika",
+        "lead": "À la Restauracja Republika, à Gdańsk, un bol de soupe crémeuse parsemée de persil, un żurek, la soupe polonaise au levain de seigle, servie avec son petit pain.",
+        "adventure": "Une limonade au romarin, mes lunettes et quelques souvenirs posés sur la table, au milieu des plaques d’immatriculation et des portraits : une pause gourmande dans un décor qui raconte mille histoires."
+      },
+      "musique-misty-morning-york-minster": {
+        "title": "Misty Morning at York Minster (Remix)",
+        "lead": "Une pièce instrumentale créée avec Google Flow Music : un matin de brume à la cathédrale d'York, entre histoire, contemplation et majesté.",
+        "adventure": "Ambiance néoclassique et celto-nordique : violoncelle solo, piano feutré, chœur lointain et tambour sur cadre discret, autour de 75 BPM.",
+        "created": "Créé le 13 décembre 2026"
+      },
+      "musique-saturday-choir": {
+        "title": "Saturday Choir",
+        "lead": "Un hymne indie rock aux accents britpop créé avec Google Flow Music. Ses paroles racontent un samedi soir dans une ville du Yorkshire : la place du marché, le canal, les pubs et un ciel couleur cuivre.",
+        "adventure": "Indie rock des années 90 et britpop : guitare Rickenbacker carillonnante, basse mélodique, batterie acoustique, tambourin, chœurs et voix masculine du nord de l'Angleterre, autour de 122 BPM.",
+        "created": "Créé le 13 décembre 2026"
+      },
+      "musique-minster-bells": {
+        "title": "Minster Bells",
+        "lead": "Une chanson indie folk britannique créée avec Google Flow Music. Ses paroles racontent un après-midi d'automne dans un pub, sous la pluie, entre cloches, pavés mouillés et souvenirs au coin du feu.",
+        "adventure": "Folk acoustique britannique : guitare jouée en fingerpicking, contrebasse chaude, violon discret, balais sur la caisse claire et voix masculine rauque, autour de 95 BPM."
+      },
       "collage-des-cites-antiques-du-monde-entier": {
         "title": "Collage des cités antiques du monde entier",
         "lead": "Un collage de ruines et de pierre claire, où la matière prend le dessus sur la narration. La composition appelle au calme et à l’observation des textures.",

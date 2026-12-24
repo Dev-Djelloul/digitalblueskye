@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Carnet d'inspirations de Digitalblueskye : voyages, couleurs, textures, architecture et instants marquants. Une galerie vivante avec récits et repères visuels."
+      content="Carnet d'inspirations de Digitalblueskye : voyages, couleurs, textures, architecture, musique et instants marquants. Une galerie vivante avec récits et repères visuels."
     />
     <link rel="canonical" href="https://digitalblueskye.com/blog/inspirations/carnets-inspirations.html" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Mes carnets d'inspirations - Digitalblueskye" />
-    <meta property="og:description" content="Voyages, couleurs, textures, architecture et instants marquants. Une galerie vivante avec récits et repères visuels." />
+    <meta property="og:description" content="Voyages, couleurs, textures, architecture, musique et instants marquants. Une galerie vivante avec récits et repères visuels." />
     <meta property="og:image" content="https://digitalblueskye.com/assets/images/logo/DigitalBlueSkye-Logo.png" />
     <meta property="og:url" content="https://digitalblueskye.com/blog/inspirations/carnets-inspirations.html" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Mes carnets d'inspirations - Digitalblueskye" />
-    <meta name="twitter:description" content="Voyages, couleurs, textures, architecture et instants marquants. Une galerie vivante avec récits et repères visuels." />
+    <meta name="twitter:description" content="Voyages, couleurs, textures, architecture, musique et instants marquants. Une galerie vivante avec récits et repères visuels." />
     <meta name="twitter:image" content="https://digitalblueskye.com/assets/images/logo/DigitalBlueSkye-Logo.png" />
     <!-- Google tag (gtag.js) -->
     <script
@@ -36,7 +36,7 @@
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": "Mes carnets d'inspirations",
-        "description": "Voyages, couleurs, textures, architecture et instants marquants. Une galerie vivante avec récits et repères visuels.",
+        "description": "Voyages, couleurs, textures, architecture, musique et instants marquants. Une galerie vivante avec récits et repères visuels.",
         "url": "https://digitalblueskye.com/blog/inspirations/carnets-inspirations.html"
       }
     </script>
@@ -55,6 +55,17 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#1f1d2b">
+    <script>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        if (!["filtre", "pays", "annee", "favoris", "tri", "q"].some((key) => params.has(key))) return;
+        const filter = params.get("filtre");
+        const music = ["musique", "videos"].includes(filter) || ["gb", "kh", "th", "ua", "ru", "jp", "om"].includes(params.get("pays"));
+        if (filter === "musique") params.delete("filtre");
+        const query = params.toString();
+        location.replace(`/blog/inspirations/carnet-${music ? "sonore" : "voyage"}.html${query ? `?${query}` : ""}`);
+      })();
+    </script>
 </head>
   <body class="inspirations-page">
     <!-- Header fixe avec logo et hamburger -->
@@ -183,7 +194,7 @@
           </li>
           <li>
             <a
-              href="/blog/digital/blogarticles"
+              href="/blog/digital/blogArticles.html"
               data-i18n="nav.blogDigital"
               ><h2>L'actu du Coin Digital</h2></a
             >
@@ -232,15 +243,15 @@
       <!-- Section héro immersive -->
       <section class="inspirations-hero" data-aos="fade-up">
         <div
-          class="hero-bg"
-          style="background-image: url('/assets/images/inspirations/hero-voyage.jpg');"
+          class="hero-bg hero-bg-photo"
+          style="background-image: url('/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee.jpg');"
         >
           <div class="hero-overlay"></div>
           <div class="hero-content">
             <p class="hero-eyebrow" data-i18n="inspirations.heroEyebrow">Fragments d'inspiration</p>
             <h1 class="section-title" data-i18n="inspirations.heroTitle">Mes carnets d'inspirations</h1>
             <p class="hero-lead" data-i18n="inspirations.heroSubtitle">
-              Voyages, textures, couleurs et architectures qui nourrissent mon esprit.
+              Voyages, textures, couleurs, architectures, saveurs et musique qui nourrissent mon esprit.
             </p>
             <div class="hero-actions">
             </div>
@@ -249,6 +260,8 @@
               <li data-i18n="inspirations.heroBadge2">Couleurs & matières</li>
               <li data-i18n="inspirations.heroBadge3">Architecture & détails</li>
               <li data-i18n="inspirations.heroBadge4">Nature & instants</li>
+              <li data-i18n="inspirations.heroBadge6">Cuisine & saveurs</li>
+              <li data-i18n="inspirations.heroBadge5">Musique & créations</li>
             </ul>
           </div>
         </div>
@@ -256,127 +269,80 @@
 
 
       <section class="inspirations-feed section-padding" id="inspiration-feed" data-aos="fade-up">
-        <div class="section-header">
+        <div class="carnet-doors">
+          <a class="carnet-door" href="/blog/inspirations/carnet-voyage.html">
+            <img class="carnet-door-image" src="/assets/images/travel inspirations/Turkey/Bibliotheque de Celsus.jpg" alt="" loading="lazy" />
+            <span class="carnet-door-body">
+              <span class="carnet-door-title" data-i18n="inspirations.photosTitle">Carnet de voyage</span>
+              <span class="carnet-door-text" data-i18n="inspirations.photosDoor">Lieux, architecture, nature et cuisine, en photos.</span>
+              <span class="carnet-door-count">28 <span data-i18n="inspirations.unitPages">fiches</span> →</span>
+            </span>
+          </a>
+          <a class="carnet-door" href="/blog/inspirations/carnet-sonore.html">
+            <img class="carnet-door-image" src="/assets/images/music/golden-kinara.jpg" alt="" loading="lazy" />
+            <span class="carnet-door-body">
+              <span class="carnet-door-title" data-i18n="inspirations.musicTitle">Carnet sonore</span>
+              <span class="carnet-door-text" data-i18n="inspirations.musicDoor">Chansons et instrumentaux, avec paroles synchronisées.</span>
+              <span class="carnet-door-count">15 <span data-i18n="inspirations.unitTracks">morceaux</span> →</span>
+            </span>
+          </a>
         </div>
-
-        <p class="inspiration-filters-label" data-i18n="inspirations.filtersLabel">Filtres</p>
-        <div class="inspiration-filters" role="tablist" aria-label="Filtres du carnet">
-          <button class="filter-chip is-active" type="button" data-filter="all" data-i18n="inspirations.filterAll">Tout</button>
-          <button class="filter-chip" type="button" data-filter="voyage" data-i18n="inspirations.filterTravel">Voyage</button>
-          <button class="filter-chip" type="button" data-filter="architecture" data-i18n="inspirations.filterArchitecture">Architecture</button>
-          <button class="filter-chip" type="button" data-filter="nature" data-i18n="inspirations.filterNature">Nature</button>
-          <button class="filter-chip" type="button" data-filter="temple" data-i18n="inspirations.filterTemple">Temple</button>
-          <button class="filter-chip" type="button" data-filter="collage" data-i18n="inspirations.filterCollage">Collage</button>
-          <button class="filter-chip" type="button" data-filter="videos" data-i18n="inspirations.filterVideos">Vidéos</button>
+        <h2 class="inspiration-filters-label carnet-latest" data-i18n="inspirations.latestTitle">Derniers ajouts</h2>
+        <div class="inspiration-grid">
+          <article class="inspiration-card" data-slug="poland-zurek-republika" data-country="pl" data-date="2019-08-29" data-category="cuisine">
+          <a class="card-media" href="/blog/inspirations/poland-zurek-republika.html" aria-label="Żurek au Republika">
+              <img src="/assets/images/travel inspirations/Poland/zurek-republika.jpg" alt="Poland Żurek au Republika" width="2000" height="1500" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-cuisine">Poland <span class="flag-emoji">🇵🇱</span></span>
+              <time class="card-date" data-date-format datetime="2019-08-29"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/poland-zurek-republika.html" data-i18n="inspirationPages.entries.poland-zurek-republika.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="poland-golonka-setka" data-country="pl" data-date="2019-08-27" data-category="cuisine">
+          <a class="card-media" href="/blog/inspirations/poland-golonka-setka.html" aria-label="Golonka au SETKA">
+              <img src="/assets/images/travel inspirations/Poland/golonka-setka.jpg" alt="Poland Golonka au SETKA" width="1440" height="1080" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-cuisine">Poland <span class="flag-emoji">🇵🇱</span></span>
+              <time class="card-date" data-date-format datetime="2019-08-27"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/poland-golonka-setka.html" data-i18n="inspirationPages.entries.poland-golonka-setka.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="poland-cafe-oficyna" data-country="pl" data-date="2019-08-28" data-category="voyage cuisine">
+          <a class="card-media" href="/blog/inspirations/poland-cafe-oficyna.html" aria-label="Café Oficyna">
+              <img src="/assets/images/travel inspirations/Poland/cafe-oficyna.jpg" alt="Poland Café Oficyna" width="1500" height="2000" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-voyage">Poland <span class="flag-emoji">🇵🇱</span></span>
+              <time class="card-date" data-date-format datetime="2019-08-28"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/poland-cafe-oficyna.html" data-i18n="inspirationPages.entries.poland-cafe-oficyna.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="musique-salt-and-frankincense" data-country="om" data-date="2026-12-14" data-category="musique">
+          <a class="card-media" href="/blog/inspirations/musique-salt-and-frankincense.html" aria-label="Salt and Frankincense">
+              <img class="card-cover-music" src="/assets/images/music/salt-and-frankincense.webp" alt="Pochette de Salt and Frankincense" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Oman <span class="flag-emoji">🇴🇲</span> <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-14"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-salt-and-frankincense.html" data-i18n="inspirationPages.entries.musique-salt-and-frankincense.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="musique-suito-no-yohaku" data-country="jp" data-date="2026-12-14" data-category="musique">
+          <a class="card-media" href="/blog/inspirations/musique-suito-no-yohaku.html" aria-label="水都の余白">
+              <img class="card-cover-music" src="/assets/images/music/suito-no-yohaku.webp" alt="Pochette de 水都の余白" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-14"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-suito-no-yohaku.html" data-i18n="inspirationPages.entries.musique-suito-no-yohaku.title"></a>
+          </article>
+          <article class="inspiration-card" data-slug="musique-minuit-shibuya" data-country="jp" data-date="2026-12-14" data-category="musique">
+          <a class="card-media" href="/blog/inspirations/musique-minuit-shibuya.html" aria-label="Minuit à Shibuya">
+              <img class="card-cover-music" src="/assets/images/music/minuit-shibuya.webp" alt="Pochette de Minuit à Shibuya" width="1200" height="654" loading="lazy" />
+              <span class="card-tag card-tag-tint card-tag-musique">Japan <span class="flag-emoji">🇯🇵</span> <span class="flag-emoji">🎵</span></span>
+              <img class="flow-logo card-flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" />
+              <time class="card-date" data-date-format datetime="2026-12-14"></time>
+            </a>
+            <a class="card-list-title" href="/blog/inspirations/musique-minuit-shibuya.html" data-i18n="inspirationPages.entries.musique-minuit-shibuya.title"></a>
+          </article>
         </div>
-
-        <div class="inspiration-grid" id="inspirationGrid">
-          <article class="inspiration-card" data-category="architecture collage">
-            <a class="card-media" href="/blog/inspirations/collage-des-cites-antiques-du-monde-entier.html" aria-label="Antic cities">
-              <img src="/assets/images/travel inspirations/Antic cities/Collage-Turquie.jpg" alt="Antic cities Collage-Turquie" width="2160" height="3240" />
-              <span class="card-tag">Antic cities</span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="voyage">
-            <a class="card-media" href="/blog/inspirations/espana-vanupieds.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Vanupieds.jpg" alt="Espana Vanupieds" width="3472" height="4624" loading="lazy" />
-              <span class="card-tag">Espana <span class="flag-emoji">🇪🇸</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="temple">
-            <a class="card-media" href="/blog/inspirations/espana-cathedrale-de-saint-jacques-de-la-compostelle.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Cathedrale de Saint Jacques de la compostelle.jpg" alt="Espana Cathedrale de Saint Jacques de la compostelle" width="2448" height="3264" loading="lazy" />
-              <span class="card-tag">Espana <span class="flag-emoji">🇪🇸</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/espana-promenons-nous-dans-les-bois.html" aria-label="Espana 🇪🇸">
-              <img src="/assets/images/travel inspirations/Espana/Promenons nous dans les bois.jpg" alt="Espana Promenons nous dans les bois" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag">Espana <span class="flag-emoji">🇪🇸</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature collage">
-            <a class="card-media" href="/blog/inspirations/sweden-abisko-collage.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Abisko-collage.jpg" alt="Sweden Abisko-collage" width="2160" height="3240" loading="lazy" />
-              <span class="card-tag">Sweden <span class="flag-emoji">🇸🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur-2.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur-2.jpg" alt="India Devisinghpura-rajasthan-jaipur-2" width="2322" height="2903" loading="lazy" />
-              <span class="card-tag">India <span class="flag-emoji">🇮🇳</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="temple">
-            <a class="card-media" href="/blog/inspirations/india-devisinghpura-rajasthan-jaipur.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Devisinghpura-rajasthan-jaipur.jpg" alt="India Devisinghpura-rajasthan-jaipur" width="2322" height="2903" loading="lazy" />
-              <span class="card-tag">India <span class="flag-emoji">🇮🇳</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="voyage">
-            <a class="card-media" href="/blog/inspirations/india-orange-height-phase-i-nala-sopara-india.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Orange Height Phase I-Nala Sopara-India.jpg" alt="India Orange Height Phase I-Nala Sopara-India" width="2489" height="1932" loading="lazy" />
-              <span class="card-tag">India <span class="flag-emoji">🇮🇳</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture">
-            <a class="card-media" href="/blog/inspirations/india-taj-mahal.html" aria-label="India 🇮🇳">
-              <img src="/assets/images/travel inspirations/India/Taj Mahal.jpg" alt="India Taj Mahal" width="1926" height="1926" loading="lazy" />
-              <span class="card-tag">India <span class="flag-emoji">🇮🇳</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture voyage">
-            <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork-2.html" aria-label="Ireland 🇮🇪">
-              <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork-2.jpg" alt="Ireland Elizabeth Fort-Cork-2" width="2080" height="2080" loading="lazy" />
-              <span class="card-tag">Ireland <span class="flag-emoji">🇮🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture voyage">
-            <a class="card-media" href="/blog/inspirations/ireland-elizabeth-fort-cork.html" aria-label="Ireland 🇮🇪">
-              <img src="/assets/images/travel inspirations/Ireland/Elizabeth Fort-Cork.jpg" alt="Ireland Elizabeth Fort-Cork" width="2080" height="2080" loading="lazy" />
-              <span class="card-tag">Ireland <span class="flag-emoji">🇮🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee-2.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee-2.jpg" alt="Sweden Kungsleden-circuit de randonnée-2" width="1440" height="1080" loading="lazy" />
-              <span class="card-tag">Sweden <span class="flag-emoji">🇸🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-kungsleden-circuit-de-randonnee.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Kungsleden-circuit de randonnee.jpg" alt="Sweden Kungsleden-circuit de randonnée" width="1440" height="1080" loading="lazy" />
-              <span class="card-tag">Sweden <span class="flag-emoji">🇸🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="nature">
-            <a class="card-media" href="/blog/inspirations/sweden-lake-vuolep-njakajaure.html" aria-label="Sweden 🇸🇪">
-              <img src="/assets/images/travel inspirations/Sweden/Lake Vuolep Njakajaure.jpg" alt="Sweden Lake Vuolep Njakajaure" width="4000" height="3000" loading="lazy" />
-              <span class="card-tag">Sweden <span class="flag-emoji">🇸🇪</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-bibliotheque-de-celsus.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Bibliotheque de Celsus.jpg" alt="Turkey Bibliothèque de Celsus" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag">Turkey <span class="flag-emoji">🇹🇷</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-musee-a-ciel-ouvert-de-goreme.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Musee a ciel ouvert de Goreme.jpg" alt="Turkey Musée à ciel ouvert de Göreme" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag">Turkey <span class="flag-emoji">🇹🇷</span></span>
-            </a>
-          </article>
-          <article class="inspiration-card" data-category="architecture temple">
-            <a class="card-media" href="/blog/inspirations/turkey-theatre-de-hierapolis.html" aria-label="Turkey 🇹🇷">
-              <img src="/assets/images/travel inspirations/Turkey/Theatre de Hierapolis.jpg" alt="Turkey Théâtre de Hierapolis" width="4624" height="3472" loading="lazy" />
-              <span class="card-tag">Turkey <span class="flag-emoji">🇹🇷</span></span>
-            </a>
-          </article>
-</div>
       </section>
 
-      <!-- Section cover stylisée -->
     </main>
 
     <button
@@ -445,7 +411,7 @@
           <ul>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
             <li><a href="/pages/projects.html" data-i18n="footer.projects">Nos projets</a></li>
-            <li><a href="/blog/digital/blogarticles" data-i18n="footer.blog">Blog & Articles</a></li>
+            <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
         </div>
@@ -479,6 +445,7 @@
 
       <!-- Copyright -->
       <div class="footer-bottom">
+        <a class="footer-flow" href="https://www.flowmusic.app" target="_blank" rel="noopener noreferrer" title="Google Flow Music"><img class="flow-logo" src="/assets/images/ui/flow-music-logo.png" alt="Flow Music" width="278" height="84" loading="lazy" /></a>
         <p data-i18n="footer.copyright">
           &copy; 2026 Digitalblueskye. Tous droits réservés.
         </p>
@@ -486,46 +453,7 @@
     </footer>
 
     
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const filterButtons = document.querySelectorAll(".filter-chip");
-    const cards = document.querySelectorAll(".inspiration-card");
-    const countEl = document.getElementById("filterCount");
-
-    function updateCount(count) {
-      if (countEl) {
-        countEl.textContent = count;
-      }
-    }
-
-    function applyFilter(filter) {
-      let visible = 0;
-      cards.forEach((card) => {
-        const categories = (card.dataset.category || "").split(" ");
-        const isVisible = filter === "all" || categories.includes(filter);
-        card.classList.toggle("is-hidden", !isVisible);
-        if (isVisible) visible += 1;
-      });
-      updateCount(visible);
-    }
-
-    if (filterButtons.length) {
-      filterButtons.forEach((button) => {
-        button.setAttribute("aria-pressed", button.classList.contains("is-active"));
-        button.addEventListener("click", () => {
-          filterButtons.forEach((btn) => {
-            btn.classList.remove("is-active");
-            btn.setAttribute("aria-pressed", "false");
-          });
-          button.classList.add("is-active");
-          button.setAttribute("aria-pressed", "true");
-          applyFilter(button.dataset.filter || "all");
-        });
-      });
-      applyFilter("all");
-    }
-  });
-</script>
+<script src="/scripts/date-format.js"></script>
     <script src="/scripts/scroll-to-top.js"></script>
   </body>
 </html>
