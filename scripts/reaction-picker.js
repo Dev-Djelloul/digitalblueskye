@@ -15,8 +15,8 @@
   const isEnglish = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const text = () =>
     isEnglish()
-      ? { title: "Choose a reaction", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded." }
-      : { title: "Choisir une réaction", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée." };
+      ? { title: "Choose a reaction", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded.", remove: "Remove my reaction" }
+      : { title: "Choisir une réaction", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée.", remove: "Retirer ma réaction" };
 
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -39,6 +39,8 @@
   }
 
   let dialog = null;
+  let removeButton = null;
+  let current = "";
   let onPick = () => {};
 
   const pick = (value) => {
@@ -132,7 +134,10 @@
     close.setAttribute("aria-label", labels.close);
     close.addEventListener("click", () => dialog.close());
     tabs.appendChild(close);
-    dialog.append(tabs, panels);
+    removeButton = element("button", "reaction-dialog-more", labels.remove);
+    removeButton.type = "button";
+    removeButton.addEventListener("click", () => pick(current));
+    dialog.append(tabs, panels, removeButton);
     dialog.addEventListener("click", (event) => {
       event.stopPropagation();
       if (event.target === dialog) dialog.close();
@@ -143,7 +148,7 @@
 
   window.ReactionPicker = {
     render,
-    open(callback) {
+    open(callback, selected = "") {
       if (dialog && dialog.dataset.lang !== String(isEnglish())) {
         dialog.remove();
         dialog = null;
@@ -153,6 +158,8 @@
         dialog.dataset.lang = String(isEnglish());
       }
       onPick = callback;
+      current = selected;
+      removeButton.hidden = !selected;
       dialog.showModal();
     },
   };

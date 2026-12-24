@@ -44,7 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "laptop", emoji: String.fromCodePoint(0x1f4bb) }, // 💻
   ];
   const DEFAULT_KEY = "purpleheart";
-  const HOVER_OPEN_DELAY_MS = 2000;
   const isEnglish = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const reactionLabel = (count) => {
     if (isEnglish()) return count <= 1 ? "reaction" : "reactions";
@@ -109,7 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const countEl = button.querySelector("[data-like-count]");
     const labelEl = button.querySelector("[data-like-label]");
-    let palette = null;
 
     const refresh = () => {
       reactions = readReactions(key);
@@ -121,9 +119,6 @@ document.addEventListener("DOMContentLoaded", () => {
       button.classList.toggle("is-active", !!mine);
       button.setAttribute("aria-pressed", mine ? "true" : "false");
       if (onCard) button.setAttribute("aria-label", isEnglish() ? "React" : "Réagir");
-      palette?.querySelectorAll("[data-reaction-key]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.reactionKey === mine);
-      });
     };
 
     const choose = (reactionKey) => {
@@ -143,77 +138,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("translationCompleted", refresh);
 
-    if (onCard) {
-      button.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        window.ReactionPicker.open(choose);
-      });
-      refresh();
-      return;
-    }
-
-    const picker = document.createElement("div");
-    picker.className = "like-reaction-picker";
-    button.parentNode?.insertBefore(picker, button);
-    picker.appendChild(button);
-
-    palette = document.createElement("div");
-    palette.className = "like-reaction-palette";
-    picker.appendChild(palette);
-
-    let hoverTimer = 0;
-    const clearHoverTimer = () => {
-      if (hoverTimer) {
-        window.clearTimeout(hoverTimer);
-        hoverTimer = 0;
-      }
-    };
-
-    const openPalette = () => {
-      clearHoverTimer();
-      picker.classList.add("is-open");
-    };
-    const closePalette = () => {
-      clearHoverTimer();
-      picker.classList.remove("is-open");
-    };
-
-    const scheduleOpenPalette = () => {
-      clearHoverTimer();
-      hoverTimer = window.setTimeout(openPalette, HOVER_OPEN_DELAY_MS);
-    };
-
-    picker.addEventListener("mouseenter", scheduleOpenPalette);
-    picker.addEventListener("mouseleave", closePalette);
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      clearHoverTimer();
-      picker.classList.toggle("is-open");
+      window.ReactionPicker.open(choose, readMine(key));
     });
-
-    const addChoice = (label, onClick) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "like-reaction-choice";
-      btn.textContent = label;
-      btn.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        closePalette();
-        onClick();
-      });
-      palette.appendChild(btn);
-      return btn;
-    };
-
-    REACTIONS.forEach((reaction) => {
-      addChoice(reaction.emoji, () => choose(reaction.key)).dataset.reactionKey = reaction.key;
-    });
-    const more = addChoice("➕", () => window.ReactionPicker.open(choose));
-    more.setAttribute("aria-label", isEnglish() ? "All emojis" : "Tous les emojis");
-
     refresh();
   });
 
@@ -237,17 +166,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (eyebrowRow) {
       eyebrowRow.classList.remove("detail-eyebrow-row-hidden");
-      if (!eyebrowRow.contains(likeButton.closest(".like-reaction-picker") || likeButton)) {
-        eyebrowRow.appendChild(likeButton.closest(".like-reaction-picker") || likeButton);
-      }
+      if (!eyebrowRow.contains(likeButton)) eyebrowRow.prepend(likeButton);
     }
   };
-
-  document.addEventListener("click", () => {
-    document.querySelectorAll(".like-reaction-picker.is-open").forEach((picker) => {
-      picker.classList.remove("is-open");
-    });
-  });
 
   enhanceInspirationHeader();
   document.addEventListener("translationCompleted", enhanceInspirationHeader);

@@ -156,7 +156,8 @@ body.inspirations-page {
 }
 
 body.inspirations-page::after {
-  background: rgb(6 12 26 / 42%);
+  /* Le voile doit reposer sur le fond sombre du site, sinon le blanc du navigateur le grise. */
+  background: linear-gradient(rgb(6 12 26 / 42%), rgb(6 12 26 / 42%)), var(--background-gradient);
 }
 
 body::before,
@@ -5399,7 +5400,11 @@ h1.main-title-animated .title-icon {
 }
 
 .article-reactions .article-comment-count {
+  border: 1px solid rgb(93 93 255 / 45%);
+  border-radius: 999px;
   margin-bottom: 0;
+  min-height: 2.8rem;
+  padding: 0.3rem 1.2rem;
 }
 
 .like-button {
@@ -5422,10 +5427,11 @@ h1.main-title-animated .title-icon {
 
 .article-reactions .like-button {
   background: transparent;
-  border: none;
+  border: 1px solid rgb(93 93 255 / 45%);
   box-shadow: none;
   color: var(--text-color-light);
-  padding: 0;
+  min-height: 2.8rem;
+  padding: 0.3rem 1.2rem;
 }
 
 .like-button.is-active {
@@ -5437,80 +5443,26 @@ h1.main-title-animated .title-icon {
   background: transparent;
 }
 
-.like-reaction-picker {
-  position: relative;
-}
-
 .like-reaction-trigger {
   align-items: center;
   display: inline-flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .like-trigger-emoji {
-  font-size: 1.08rem;
-  line-height: 1;
-}
-
-.like-reaction-palette {
   align-items: center;
-  background: rgb(9 12 27 / 96%);
-  border: 1px solid rgb(93 93 255 / 35%);
-  border-radius: 999px;
-  box-shadow: 0 16px 28px rgb(0 0 0 / 28%);
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: inline-flex;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.3rem;
+  height: 1.6rem;
   justify-content: center;
-  left: 0;
-  max-width: calc(100vw - 2rem);
-  opacity: 0;
-  padding: 8px 10px;
-  pointer-events: none;
-  position: absolute;
-  top: -56px;
-  transform: translateY(6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 25;
-}
-
-.article-reactions .like-reaction-palette,
-.detail-eyebrow-row .like-reaction-palette {
-  left: 50%;
-  transform: translate(-50%, 6px);
-  width: max-content;
-}
-
-.article-reactions .like-reaction-picker {
-  position: static;
-}
-
-.article-reactions .like-reaction-palette {
-  bottom: calc(100% + 4px);
-  max-width: 100%;
-  top: auto;
-}
-
-.like-reaction-choice {
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 1.24rem;
   line-height: 1;
-  padding: 2px;
-  transition: transform 0.16s ease;
-}
-
-.like-reaction-choice:hover,
-.like-reaction-choice.is-active {
-  transform: translateY(-3px) scale(1.08);
+  width: 1.8rem;
 }
 
 .comment-count-icon {
-  height: 22px;
-  width: 22px;
+  height: 24px;
+  width: 24px;
 }
 
 .like-button:hover {
@@ -5536,7 +5488,7 @@ h1.main-title-animated .title-icon {
 }
 
 .article-reactions .like-count {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
 }
 
 .like-label {
@@ -5545,17 +5497,18 @@ h1.main-title-animated .title-icon {
 }
 
 .article-reactions .like-label {
-  font-size: 0.9rem;
+  font-size: 1.05rem;
 }
 
 .detail-like {
   align-self: center;
   background: transparent;
-  border: none;
+  border: 1px solid rgb(93 93 255 / 45%);
   box-shadow: none;
   color: inherit;
-  margin-top: 10px;
-  padding: 0;
+  font-size: 1.05rem;
+  min-height: 2.8rem;
+  padding: 0.3rem 1.2rem;
 }
 
 .detail-like:hover {
@@ -5604,29 +5557,9 @@ h1.main-title-animated .title-icon {
 
 [data-theme="light"] .article-reactions .like-button {
   background: transparent;
-  border: none;
+  border: 1px solid rgb(93 93 255 / 45%);
   box-shadow: none;
   color: #5d5dff;
-}
-
-[data-theme="light"] .like-reaction-palette {
-  background: rgb(255 255 255 / 98%);
-  border-color: rgb(93 93 255 / 25%);
-  box-shadow: 0 12px 20px rgb(93 93 255 / 18%);
-}
-
-.like-reaction-picker:focus-within .like-reaction-palette,
-.like-reaction-picker.is-open .like-reaction-palette {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-.article-reactions .like-reaction-picker:focus-within .like-reaction-palette,
-.article-reactions .like-reaction-picker.is-open .like-reaction-palette,
-.detail-eyebrow-row .like-reaction-picker:focus-within .like-reaction-palette,
-.detail-eyebrow-row .like-reaction-picker.is-open .like-reaction-palette {
-  transform: translate(-50%, 0);
 }
 
 [data-theme="light"] .like-button.is-active {
@@ -7626,15 +7559,17 @@ body.body-menu-open main {
   margin-bottom: 1rem;
 }
 
-.detail-eyebrow-row .like-reaction-picker {
-  display: flex;
-  flex: 0 1 100%;
-  justify-content: center;
-  max-width: 100%;
-}
-
 .detail-eyebrow-row .like-reaction-trigger {
   max-width: 100%;
+  order: -2;
+}
+
+/* La pastille de réaction garde sa propre ligne, au-dessus du pays et de la catégorie. */
+.detail-eyebrow-row::before {
+  content: "";
+  flex-basis: 100%;
+  margin-top: -0.8rem;
+  order: -1;
 }
 
 .detail-tags {
@@ -20258,18 +20193,6 @@ body.body-menu-open #footer {
     font-size: 0.95rem;
   }
 
-  .like-reaction-palette {
-    border-radius: 22px;
-    gap: 4px;
-    max-width: calc(100vw - 1.5rem);
-    padding: 7px 8px;
-    top: -50px;
-  }
-
-  .like-reaction-choice {
-    font-size: 1.08rem;
-  }
-
   .like-reaction-trigger {
     font-size: 0.9rem;
     gap: 6px;
@@ -22685,18 +22608,50 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-radius: 50%;
   color: #fff;
   cursor: pointer;
-  font-size: 1.1rem;
-  height: 2.2rem;
+  font-size: 1.2rem;
+  height: 2.5rem;
   line-height: 1;
   position: absolute;
   right: 16px;
   top: 16px;
-  width: 2.2rem;
+  width: 2.5rem;
   z-index: 2;
 }
 
 .card-fav[aria-pressed="true"] {
   color: #ffca28;
+}
+
+.card-react {
+  align-items: center;
+  background: rgb(0 0 0 / 55%);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  height: 2.5rem;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 16px;
+  top: calc(16px + 3rem);
+  width: 2.5rem;
+  z-index: 2;
+}
+
+.card-react .like-trigger-emoji {
+  font-size: 1.25rem;
+}
+
+.blog-card > .card-react {
+  right: 15px;
+  top: 62px;
+}
+
+.card-react.is-active {
+  background: rgb(0 0 0 / 70%);
+  border-color: #c822ff;
 }
 
 .card-date {
@@ -22946,27 +22901,48 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .inspiration-grid.is-list .inspiration-card {
   align-items: center;
   flex-direction: row;
-  gap: 1rem;
+  gap: 1.2rem;
   height: auto;
+  justify-self: center;
+  max-width: 720px;
+  padding: 8px 8.5rem 8px 8px;
+  position: relative;
+  width: 100%;
 }
 
 .inspiration-grid.is-list .card-media {
   aspect-ratio: 1;
-  flex: 0 0 clamp(110px, 24vw, 170px);
+  flex: 0 0 clamp(130px, 32vw, 220px);
 }
 
 .inspiration-grid.is-list .card-list-title {
   color: inherit;
   display: block;
-  font-size: 1.15rem;
+  font-size: clamp(1.15rem, 3.2vw, 1.6rem);
   font-weight: 700;
+  line-height: 1.3;
   min-width: 0;
+  text-align: left;
   text-decoration: none;
 }
 
 .inspiration-grid.is-list .card-fav {
-  right: 12px;
-  top: 12px;
+  font-size: 1.45rem;
+  height: 3rem;
+  right: 4.8rem;
+  top: calc(50% - 1.5rem);
+  width: 3rem;
+}
+
+.inspiration-grid.is-list .card-react {
+  height: 3rem;
+  right: 1rem;
+  top: calc(50% - 1.5rem);
+  width: 3rem;
+}
+
+.inspiration-grid.is-list .card-react .like-trigger-emoji {
+  font-size: 1.55rem;
 }
 
 .inspiration-grid.is-list .card-date {
@@ -22985,6 +22961,39 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   bottom: 8px;
   right: 8px;
   width: 52px;
+}
+
+/* Sur petit écran, l'étoile et la réaction passent sous le titre. */
+@media (width <= 600px) {
+  .inspiration-grid.is-list .inspiration-card {
+    gap: 0.8rem;
+    padding: 8px;
+  }
+
+  .inspiration-grid.is-list .card-media {
+    flex-basis: 42%;
+  }
+
+  .inspiration-grid.is-list .card-list-title {
+    font-size: 1.05rem;
+    padding-bottom: 3.2rem;
+  }
+
+  .inspiration-grid.is-list .card-fav {
+    bottom: 10px;
+    height: 2.5rem;
+    right: calc(10px + 3rem);
+    top: auto;
+    width: 2.5rem;
+  }
+
+  .inspiration-grid.is-list .card-react {
+    bottom: 10px;
+    height: 2.5rem;
+    right: 10px;
+    top: auto;
+    width: 2.5rem;
+  }
 }
 
 .music-lyrics-stage,
@@ -23411,35 +23420,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   height: 1.4em;
   vertical-align: middle;
   width: 1.4em;
-}
-
-.card-react {
-  align-items: center;
-  background: rgb(0 0 0 / 55%);
-  border: 2px solid transparent;
-  border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  font-size: 1.15rem;
-  height: 2.4rem;
-  justify-content: center;
-  line-height: 1;
-  padding: 0;
-  position: absolute;
-  right: 15px;
-  top: 62px;
-  width: 2.4rem;
-  z-index: 2;
-}
-
-.card-react.is-active {
-  background: rgb(0 0 0 / 70%);
-  border-color: #c822ff;
-  font-size: 1.6rem;
-  height: 3rem;
-  right: 10px;
-  width: 3rem;
 }
 
 .reaction-dialog {
