@@ -1,22 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Pastille de réaction sur chaque image des carnets et du blog, partagée avec la fiche ou l'article.
-  const NO_REACTION = ["poland-memorial-auschwitz"];
-  const addCardButton = (card, key) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "card-react";
-    button.setAttribute("data-like", "");
-    button.setAttribute("data-like-key", key);
-    card.appendChild(button);
-  };
-  document.querySelectorAll(".inspiration-card[data-slug]").forEach((card) => {
-    if (!NO_REACTION.includes(card.dataset.slug)) addCardButton(card, `inspiration:${card.dataset.slug}`);
-  });
-  document.querySelectorAll(".blog-card").forEach((card) => {
-    const href = card.querySelector(".blog-card-image-link")?.getAttribute("href");
-    if (href) addCardButton(card, `article:${href.split("/").pop().replace(".html", "")}`);
-  });
-
   const likeButtons = document.querySelectorAll("[data-like]");
   if (likeButtons.length === 0) return;
 
@@ -92,7 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = baseKey(button);
     let reactions = readReactions(key);
     let mine = readMine(key);
-    const onCard = button.classList.contains("card-react");
 
     button.classList.add("like-reaction-trigger");
 
@@ -118,7 +99,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (labelEl) labelEl.textContent = reactionLabel(total);
       button.classList.toggle("is-active", !!mine);
       button.setAttribute("aria-pressed", mine ? "true" : "false");
-      if (onCard) button.setAttribute("aria-label", isEnglish() ? "React" : "Réagir");
     };
 
     const choose = (reactionKey) => {

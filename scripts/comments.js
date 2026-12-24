@@ -37,7 +37,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const DEFAULT_REACTION = "purpleheart";
   const DEFAULT_EMOJI = REACTIONS.find((r) => r.key === DEFAULT_REACTION)?.emoji || "💜";
-  const HOVER_OPEN_DELAY_MS = 2000;
 
   const getCopy = (key, fallback) => {
     if (!copyEl) return fallback;
@@ -237,7 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const triggerSummary = document.createElement("span");
     triggerSummary.className = "comment-reaction-summary";
-    const active = getMyReaction(commentId);
 
     const triggerCount = document.createElement("span");
     triggerCount.className = "comment-reaction-trigger-count";
@@ -246,43 +244,8 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.appendChild(triggerSummary);
     trigger.appendChild(triggerCount);
 
-    const palette = document.createElement("div");
-    palette.className = "comment-reaction-palette";
-
-    let hoverTimer = 0;
-    const clearHoverTimer = () => {
-      if (hoverTimer) {
-        window.clearTimeout(hoverTimer);
-        hoverTimer = 0;
-      }
-    };
-
-    const closePalette = () => {
-      clearHoverTimer();
-      picker.classList.remove("is-open");
-      trigger.setAttribute("aria-expanded", "false");
-    };
-
-    const openPalette = () => {
-      clearHoverTimer();
-      picker.classList.add("is-open");
-      trigger.setAttribute("aria-expanded", "true");
-    };
-
-    const scheduleOpenPalette = () => {
-      clearHoverTimer();
-      hoverTimer = window.setTimeout(openPalette, HOVER_OPEN_DELAY_MS);
-    };
-
-    picker.addEventListener("mouseenter", scheduleOpenPalette);
-    picker.addEventListener("mouseleave", closePalette);
-    trigger.addEventListener("click", (event) => {
-      event.stopPropagation();
-      clearHoverTimer();
-      const isOpen = picker.classList.contains("is-open");
-      if (isOpen) closePalette();
-      else openPalette();
-    });
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", t("Réagir", "React"));
 
     const refreshTriggerSummary = (nextReactions) => {
       const activeReactions = topActiveReactions(nextReactions);
@@ -302,68 +265,45 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
-    REACTIONS.forEach((reaction) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "comment-reaction-choice";
-      btn.dataset.reactionKey = reaction.key;
-      btn.textContent = reaction.emoji;
-
-      if (active === reaction.key) btn.classList.add("is-active");
-
-      btn.addEventListener("click", async (event) => {
-        event.stopPropagation();
-        const current = getMyReaction(commentId);
-        palette.querySelectorAll("button").forEach((b) => {
-          b.disabled = true;
-        });
-
-        try {
-          let nextActive = current;
-          if (current === reaction.key) {
-            const removed = await postReaction(commentId, reaction.key, "remove");
-            if (!removed.ok) {
-              setStatus(removed.error || getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
-              return;
-            }
-            reactionsState = removed.reactions || reactionsState;
-            nextActive = "";
-          } else {
-            if (current) {
-              const removedPrev = await postReaction(commentId, current, "remove");
-              if (removedPrev.ok) reactionsState = removedPrev.reactions || reactionsState;
-            }
-            const added = await postReaction(commentId, reaction.key, "add");
-            if (!added.ok) {
-              setStatus(added.error || getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
-              return;
-            }
-            reactionsState = added.reactions || reactionsState;
-            nextActive = reaction.key;
+    const react = async (reactionKey) => {
+      const current = getMyReaction(commentId);
+      trigger.disabled = true;
+      try {
+        if (current) {
+          const removed = await postReaction(commentId, current, "remove");
+          if (!removed.ok) {
+            setStatus(removed.error || getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
+            return;
           }
-
-          setMyReaction(commentId, nextActive);
-          refreshTriggerSummary(reactionsState);
-          triggerCount.textContent = String(sumReactions(reactionsState));
-          palette.querySelectorAll("button").forEach((b) => {
-            b.classList.toggle("is-active", b.dataset.reactionKey === nextActive);
-          });
-          closePalette();
-        } catch {
-          setStatus(getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
-        } finally {
-          palette.querySelectorAll("button").forEach((b) => {
-            b.disabled = false;
-          });
+          reactionsState = removed.reactions || reactionsState;
         }
-      });
+        let nextActive = "";
+        if (current !== reactionKey) {
+          const added = await postReaction(commentId, reactionKey, "add");
+          if (!added.ok) {
+            setStatus(added.error || getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
+            return;
+          }
+          reactionsState = added.reactions || reactionsState;
+          nextActive = reactionKey;
+        }
+        setMyReaction(commentId, nextActive);
+        refreshTriggerSummary(reactionsState);
+        triggerCount.textContent = String(sumReactions(reactionsState));
+      } catch {
+        setStatus(getCopy("error", t("Erreur d'envoi", "Send error")), "is-error");
+      } finally {
+        trigger.disabled = false;
+      }
+    };
 
-      palette.appendChild(btn);
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      window.ReactionPicker.open(react, getMyReaction(commentId), REACTIONS);
     });
 
     refreshTriggerSummary(reactionsState);
     picker.appendChild(trigger);
-    picker.appendChild(palette);
     return picker;
   };
 
@@ -455,14 +395,6 @@ document.addEventListener("DOMContentLoaded", () => {
       setStatus(getCopy("error", t("Erreur de chargement", "Loading error")), "is-error");
     }
   };
-
-  document.addEventListener("click", () => {
-    document.querySelectorAll(".comment-reaction-picker.is-open").forEach((picker) => {
-      picker.classList.remove("is-open");
-      const trigger = picker.querySelector(".comment-reaction-trigger");
-      if (trigger) trigger.setAttribute("aria-expanded", "false");
-    });
-  });
 
   setCount(Number.parseInt(countNumberEl?.textContent || "0", 10) || 0);
   loadComments();

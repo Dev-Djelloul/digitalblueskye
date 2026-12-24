@@ -3906,7 +3906,6 @@ h1.main-title-animated .title-icon {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgb(0 0 0 / 10%);
   overflow: hidden;
-  position: relative;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -5856,17 +5855,18 @@ h1.main-title-animated .title-icon {
 
 .comment-reaction-trigger {
   align-items: center;
-  background: rgb(11 40 76 / 22%);
-  border: 1px solid rgb(43 16 82 / 45%);
+  background: transparent;
+  border: 1px solid rgb(93 93 255 / 45%);
   border-radius: 999px;
   color: var(--text-color);
   cursor: pointer;
   display: inline-flex;
   font-family: var(--font-body);
   font-size: 0.92rem;
-  gap: 6px;
+  gap: 8px;
   line-height: 1;
-  padding: 7px 12px;
+  min-height: 2.4rem;
+  padding: 0.3rem 1rem;
 }
 
 .comment-reaction-summary {
@@ -5876,58 +5876,18 @@ h1.main-title-animated .title-icon {
 }
 
 .comment-reaction-summary-item {
-  border-radius: 999px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 24%);
-  font-size: 1rem;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.2rem;
   line-height: 1;
 }
 
 .comment-reaction-summary-item + .comment-reaction-summary-item {
-  margin-left: -5px;
+  margin-left: -3px;
 }
 
 .comment-reaction-trigger-count {
   font-size: 0.85rem;
   font-weight: 600;
-}
-
-.comment-reaction-palette {
-  align-items: center;
-  background: rgb(9 12 27 / 96%);
-  border: 1px solid rgb(93 93 255 / 35%);
-  border-radius: 999px;
-  bottom: calc(100% + 4px);
-  box-shadow: 0 16px 28px rgb(0 0 0 / 28%);
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  left: 0;
-  max-width: 100%;
-  opacity: 0;
-  padding: 8px 10px;
-  pointer-events: none;
-  position: absolute;
-  transform: translateY(6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  width: max-content;
-  z-index: 20;
-}
-
-.comment-reaction-choice {
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 1.22rem;
-  line-height: 1;
-  padding: 2px;
-  transition: transform 0.16s ease;
-}
-
-.comment-reaction-choice:hover,
-.comment-reaction-choice.is-active {
-  transform: translateY(-3px) scale(1.08);
 }
 
 .comment-action-btn {
@@ -6031,22 +5991,9 @@ h1.main-title-animated .title-icon {
 }
 
 [data-theme="light"] .comment-reaction-trigger {
-  background: rgb(255 255 255 / 85%);
-  border-color: rgb(93 93 255 / 30%);
+  background: transparent;
+  border-color: rgb(93 93 255 / 45%);
   color: #5d5dff;
-}
-
-[data-theme="light"] .comment-reaction-palette {
-  background: rgb(255 255 255 / 98%);
-  border-color: rgb(93 93 255 / 25%);
-  box-shadow: 0 12px 20px rgb(93 93 255 / 18%);
-}
-
-.comment-reaction-picker:focus-within .comment-reaction-palette,
-.comment-reaction-picker.is-open .comment-reaction-palette {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
 }
 
 [data-theme="light"] .comment-item-reply {
@@ -20240,16 +20187,6 @@ body.body-menu-open #footer {
     padding: 6px 10px;
   }
 
-  .comment-reaction-palette {
-    border-radius: 16px;
-    gap: 6px;
-    padding: 7px 8px;
-  }
-
-  .comment-reaction-choice {
-    font-size: 1.08rem;
-  }
-
   .comment-replies {
     margin-top: 10px;
     padding-left: 8px;
@@ -22622,38 +22559,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   color: #ffca28;
 }
 
-.card-react {
-  align-items: center;
-  background: rgb(0 0 0 / 55%);
-  border: 2px solid transparent;
-  border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  height: 2.5rem;
-  justify-content: center;
-  padding: 0;
-  position: absolute;
-  right: 16px;
-  top: calc(16px + 3rem);
-  width: 2.5rem;
-  z-index: 2;
-}
-
-.card-react .like-trigger-emoji {
-  font-size: 1.25rem;
-}
-
-.blog-card > .card-react {
-  right: 15px;
-  top: 62px;
-}
-
-.card-react.is-active {
-  background: rgb(0 0 0 / 70%);
-  border-color: #c822ff;
-}
-
 .card-date {
   background: rgb(0 0 0 / 60%);
   border-radius: 999px;
@@ -22905,7 +22810,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   height: auto;
   justify-self: center;
   max-width: 720px;
-  padding: 8px 8.5rem 8px 8px;
+  padding: 8px 5rem 8px 8px;
   position: relative;
   width: 100%;
 }
@@ -22929,20 +22834,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .inspiration-grid.is-list .card-fav {
   font-size: 1.45rem;
   height: 3rem;
-  right: 4.8rem;
-  top: calc(50% - 1.5rem);
-  width: 3rem;
-}
-
-.inspiration-grid.is-list .card-react {
-  height: 3rem;
   right: 1rem;
   top: calc(50% - 1.5rem);
   width: 3rem;
-}
-
-.inspiration-grid.is-list .card-react .like-trigger-emoji {
-  font-size: 1.55rem;
 }
 
 .inspiration-grid.is-list .card-date {
@@ -22963,7 +22857,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   width: 52px;
 }
 
-/* Sur petit écran, l'étoile et la réaction passent sous le titre. */
+/* Sur petit écran, l'étoile passe sous le titre. */
 @media (width <= 600px) {
   .inspiration-grid.is-list .inspiration-card {
     gap: 0.8rem;
@@ -22982,18 +22876,11 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   .inspiration-grid.is-list .card-fav {
     bottom: 10px;
     height: 2.5rem;
-    right: calc(10px + 3rem);
-    top: auto;
-    width: 2.5rem;
-  }
-
-  .inspiration-grid.is-list .card-react {
-    bottom: 10px;
-    height: 2.5rem;
     right: 10px;
     top: auto;
     width: 2.5rem;
   }
+
 }
 
 .music-lyrics-stage,
@@ -23424,8 +23311,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 .reaction-dialog {
   background: #fff;
-  border: 1px solid rgb(93 93 255 / 45%);
+  border: 1px solid rgb(93 93 255 / 55%);
   border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(43 16 82 / 45%);
   color: #1c1c3a;
   margin: auto;
   max-height: min(90vh, 620px);
@@ -23435,7 +23323,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 [data-theme="dark"] .reaction-dialog {
-  background: #12142b;
+  background: linear-gradient(to bottom, #0b284c, #2b1052 3.5rem, #1e1232 7rem);
   color: #fff;
 }
 
@@ -23462,8 +23350,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .reaction-dialog-tab[aria-pressed="true"] {
-  background: #4527a0;
-  border-color: #4527a0;
+  background: linear-gradient(45deg, var(--accent-color), #c822ff);
+  border-color: transparent;
   color: #fff;
 }
 
@@ -23472,8 +23360,32 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .reaction-dialog emoji-picker {
+  --background: #fff;
+  --border-color: rgb(93 93 255 / 25%);
+  --border-size: 0;
+  --button-active-background: rgb(93 93 255 / 30%);
+  --button-hover-background: rgb(93 93 255 / 15%);
+  --category-font-color: #2b1052;
+  --indicator-color: #c822ff;
+  --input-border-color: rgb(93 93 255 / 55%);
+  --input-border-radius: 999px;
+  --input-font-color: #1c1c3a;
+  --input-placeholder-color: #6a6790;
+  --outline-color: #5d5dff;
+
   height: min(60vh, 420px);
   width: 100%;
+}
+
+[data-theme="dark"] .reaction-dialog emoji-picker {
+  --background: #1e1232;
+  --border-color: rgb(93 93 255 / 35%);
+  --button-active-background: rgb(93 93 255 / 45%);
+  --button-hover-background: rgb(93 93 255 / 28%);
+  --category-font-color: #fff;
+  --input-font-color: #fff;
+  --input-placeholder-color: #b9b4d6;
+  --outline-color: #8f8fff;
 }
 
 .reaction-dialog-grid {
@@ -23513,8 +23425,19 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   margin: 0.5rem auto;
 }
 
-.reaction-dialog-more[hidden] {
+.reaction-dialog-more[hidden],
+.reaction-dialog-grid[hidden],
+.reaction-dialog-panels[hidden],
+.reaction-dialog-tab[hidden] {
   display: none;
+}
+
+.reaction-dialog-grid.is-limited {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.reaction-dialog-choice[aria-pressed="true"] {
+  background: rgb(93 93 255 / 35%);
 }
 
 .reaction-dialog-credit {

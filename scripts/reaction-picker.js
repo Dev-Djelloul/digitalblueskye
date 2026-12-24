@@ -39,6 +39,9 @@
   }
 
   let dialog = null;
+  let tabList = [];
+  let panelBox = null;
+  let limitedGrid = null;
   let removeButton = null;
   let current = "";
   let onPick = () => {};
@@ -68,7 +71,6 @@
         i18n,
         dataSource: lang === "en" ? `${DATA}/en/emojibase/data.json` : `${DATA}/fr/cldr/data.json`,
       });
-      picker.classList.add(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
       picker.addEventListener("emoji-click", (event) => pick(event.detail.unicode));
       panel.replaceChildren(picker);
     } catch {
@@ -134,10 +136,13 @@
     close.setAttribute("aria-label", labels.close);
     close.addEventListener("click", () => dialog.close());
     tabs.appendChild(close);
+    tabList = entries.map((entry) => entry.tab);
+    panelBox = panels;
+    limitedGrid = element("div", "reaction-dialog-grid is-limited");
     removeButton = element("button", "reaction-dialog-more", labels.remove);
     removeButton.type = "button";
     removeButton.addEventListener("click", () => pick(current));
-    dialog.append(tabs, panels, removeButton);
+    dialog.append(tabs, panels, limitedGrid, removeButton);
     dialog.addEventListener("click", (event) => {
       event.stopPropagation();
       if (event.target === dialog) dialog.close();
@@ -148,7 +153,8 @@
 
   window.ReactionPicker = {
     render,
-    open(callback, selected = "") {
+    // « limited » réduit le choix à une liste { key, emoji } (commentaires enregistrés sur le serveur).
+    open(callback, selected = "", limited = null) {
       if (dialog && dialog.dataset.lang !== String(isEnglish())) {
         dialog.remove();
         dialog = null;
@@ -160,6 +166,18 @@
       onPick = callback;
       current = selected;
       removeButton.hidden = !selected;
+      panelBox.hidden = Boolean(limited);
+      limitedGrid.hidden = !limited;
+      tabList.forEach((tab) => (tab.hidden = Boolean(limited)));
+      limitedGrid.replaceChildren(
+        ...(limited || []).map(({ key, emoji }) => {
+          const button = element("button", "reaction-dialog-choice", emoji);
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(key === selected));
+          button.addEventListener("click", () => pick(key));
+          return button;
+        }),
+      );
       dialog.showModal();
     },
   };
