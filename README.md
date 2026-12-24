@@ -329,6 +329,8 @@ Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations �
 
 Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à tout le carnet). Chaque fiche affiche son numéro (« 12 / 28 ») calculé par `scripts/detail-number.js` d’après l’ordre des cartes : garder les liens « Précédent » / « Suivant » dans ce même ordre et charger ce script sur toute nouvelle fiche.
 
+Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux y est lue dans `carnet-sonore.html`.
+
 Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
 
 * chaque carte porte `data-slug`, `data-country` (`es`, `se`, `tr`, `in`, `ie`, `world`, vide pour la musique) et `data-date` (`AAAA-MM-JJ`, `AAAA-MM` ou `AAAA` si la date est approximative, vide si inconnue ; `data-season="winter|autumn"` affiche une saison à la place du mois) ; la date (mois et année, dans la langue du visiteur) s'affiche sur la carte et sert au tri et au filtre par année ;

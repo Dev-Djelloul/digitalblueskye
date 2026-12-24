@@ -1131,6 +1131,7 @@
     "music": {
       "instrumental": "Instrumental",
       "videoTitle": "Le clip",
+      "playlistPopout": "Écouter à part",
       "playlistPrev": "Précédent",
       "playlistNext": "Suivant",
       "openFlow": "Écouter sur Flow Music",

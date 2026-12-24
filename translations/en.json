@@ -1132,6 +1132,7 @@
     "music": {
       "instrumental": "Instrumental",
       "videoTitle": "The music video",
+      "playlistPopout": "Pop-out player",
       "playlistPrev": "Previous",
       "playlistNext": "Next",
       "openFlow": "Listen on Flow Music",

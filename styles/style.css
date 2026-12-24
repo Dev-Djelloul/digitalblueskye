@@ -23106,6 +23106,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 .music-playlist-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
   margin-bottom: 1.5rem;
@@ -23258,4 +23259,12 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   font-size: 0.95rem;
   font-weight: 600;
   opacity: 0.75;
+}
+
+.music-player-page {
+  padding: 1rem;
+}
+
+.music-player-page .music-playlist {
+  margin: 0 auto;
 }
