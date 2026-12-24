@@ -18,8 +18,8 @@
   const isEnglish = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const text = () =>
     isEnglish()
-      ? { title: "Choose a reaction", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded.", remove: "Remove my reaction", noGif: "No GIF found.", gifError: "GIFs could not be loaded." }
-      : { title: "Choisir une réaction", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée.", remove: "Retirer ma réaction", noGif: "Aucun GIF trouvé.", gifError: "Les GIF n'ont pas pu être chargés." };
+      ? { title: "Choose a reaction", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded.", remove: "Remove my reaction", noGif: "No GIF found.", ad: "Advertisement", gifError: "GIFs could not be loaded." }
+      : { title: "Choisir une réaction", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée.", remove: "Retirer ma réaction", noGif: "Aucun GIF trouvé.", ad: "Publicité", gifError: "Les GIF n'ont pas pu être chargés." };
 
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -154,6 +154,29 @@
     return button;
   }
 
+  // Publicités KLIPY : demandées et affichées seulement si « Marketing et publicité » est accepté.
+  function adsAllowed() {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("dbs_consent_v1"))?.marketing);
+    } catch {
+      return false;
+    }
+  }
+
+  function adFrame(item) {
+    if (!item.content) return null;
+    const box = element("div", "reaction-dialog-ad");
+    const frame = element("iframe");
+    // Sans « allow-same-origin », l'annonce n'a accès ni au site ni à son stockage.
+    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    frame.title = text().ad;
+    frame.width = item.width;
+    frame.height = item.height;
+    frame.srcdoc = `<body style="margin:0">${item.content}</body>`;
+    box.append(element("span", "", text().ad), frame);
+    return box;
+  }
+
   // KLIPY impose que la recherche parte du navigateur et que le champ affiche « Search KLIPY ».
   function gifPanel(panel) {
     const search = element("input", "reaction-dialog-search");
@@ -185,12 +208,22 @@
         content_filter: "high",
       });
       if (query) params.set("q", query);
+      const ads = adsAllowed();
+      if (ads) {
+        // Tailles seules : aucune information sur l'appareil n'est ajoutée.
+        params.set("ad-min-width", 50);
+        params.set("ad-max-width", grid.clientWidth || 320);
+        params.set("ad-min-height", 50);
+        params.set("ad-max-height", 250);
+      }
       try {
         const response = await fetch(`${KLIPY}/${encodeURIComponent(gifKey)}/gifs/${query ? "search" : "trending"}?${params}`);
         const data = await response.json();
         if (request !== latest) return;
         if (!data.result) throw new Error("KLIPY");
-        const items = (data.data?.data || []).map(gifChoice).filter(Boolean);
+        const items = (data.data?.data || [])
+          .map((item) => (item.type !== "ad" ? gifChoice(item) : ads ? adFrame(item) : null))
+          .filter(Boolean);
         if (next) grid.append(...items);
         else grid.replaceChildren(...items);
         more.hidden = !data.data?.has_next;

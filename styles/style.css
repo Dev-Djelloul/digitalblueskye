@@ -23482,6 +23482,19 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   width: 100%;
 }
 
+.reaction-dialog-ad {
+  font-size: 0.65rem;
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.reaction-dialog-ad iframe {
+  border: 0;
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
 .reaction-dialog-status {
   text-align: center;
 }
