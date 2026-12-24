@@ -329,7 +329,7 @@ Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations �
 
 Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à tout le carnet). Chaque fiche affiche son numéro (« 12 / 28 ») calculé par `scripts/detail-number.js` d’après l’ordre des cartes : garder les liens « Précédent » / « Suivant » dans ce même ordre et charger ce script sur toute nouvelle fiche.
 
-Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux y est lue dans `carnet-sonore.html`.
+Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux, les pochettes et les pays y sont lus dans `carnet-sonore.html` (une nouvelle carte et son entrée `data-tracks` suffisent). La pochette apparaît aussi dans les commandes multimédia du système.
 
 Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
 

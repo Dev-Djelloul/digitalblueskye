@@ -23261,10 +23261,137 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   opacity: 0.75;
 }
 
+.music-popout {
+  background: linear-gradient(120deg, #4527a0, #a21caf);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+  padding: 0.55rem 1.5rem;
+}
+
+.music-popout::before {
+  content: "⧉ ";
+}
+
+/* Le fond du site suit la hauteur du body : il doit remplir toute la fenêtre, même agrandie. */
 .music-player-page {
-  padding: 1rem;
+  min-height: 100vh;
+  padding: 1.2rem;
 }
 
 .music-player-page .music-playlist {
+  display: grid;
+  gap: 1.5rem;
   margin: 0 auto;
+  max-width: 460px;
+}
+
+.music-player-page .music-playlist-stage {
+  margin-bottom: 1rem;
+  min-height: 6.5rem;
+}
+
+.player-clock {
+  opacity: 0.35;
+}
+
+.music-player-page .music-playlist-nav {
+  margin-bottom: 1rem;
+}
+
+.music-player-page .player-button {
+  background: rgb(93 93 255 / 18%);
+  border-width: 2px;
+  font-weight: 700;
+  padding: 0.55rem 1.5rem;
+}
+
+.player-cover {
+  object-fit: cover;
+  aspect-ratio: 1200 / 655;
+  border-radius: 18px;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 35%);
+  height: auto;
+  width: 100%;
+}
+
+.player-place {
+  font-weight: 600;
+  margin: 0.9rem 0 0.2rem;
+}
+
+.music-player-page .music-playlist-title {
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.music-player-page .player-sheet {
+  color: inherit;
+  display: inline-block;
+  font-size: 0.95rem;
+  text-decoration: underline;
+}
+
+.player-list {
+  list-style: none;
+  position: relative;
+  text-align: left;
+}
+
+.player-item {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 0 0.8rem;
+  grid-template-columns: 64px 1fr;
+  padding: 0.4rem;
+  text-align: left;
+  width: 100%;
+}
+
+.player-item:hover,
+.player-item[aria-current="true"] {
+  background: rgb(93 93 255 / 18%);
+}
+
+.player-item[aria-current="true"] {
+  border-color: #7b7bff;
+}
+
+.player-thumb {
+  object-fit: cover;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  grid-row: span 2;
+  width: 64px;
+}
+
+.player-item-title {
+  align-self: end;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.player-item-place {
+  align-self: start;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+@media (width >= 820px) {
+  .music-player-page .music-playlist {
+    align-items: start;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    max-width: 1100px;
+  }
+
+  .player-list {
+    max-height: calc(100vh - 2.4rem);
+    overflow-y: auto;
+  }
 }
