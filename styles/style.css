@@ -24203,11 +24203,12 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .hero-card {
-  backdrop-filter: blur(12px);
-  background: rgb(255 255 255 / 5%);
-  border: 1px solid rgb(255 255 255 / 13%);
+  backdrop-filter: blur(14px) saturate(140%);
+  background: linear-gradient(150deg, rgb(110 100 255 / 26%), rgb(200 34 255 / 12%) 55%, rgb(79 209 255 / 14%));
+  border: 1px solid rgb(165 150 255 / 32%);
   border-radius: 26px;
-  color: rgb(255 255 255 / 78%);
+  box-shadow: 0 20px 60px rgb(60 40 160 / 28%);
+  color: rgb(255 255 255 / 82%);
   flex: 0 0 340px;
   padding: 20px 28px;
   text-align: center;
@@ -24332,8 +24333,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 [data-theme="light"] .hero-card {
-  background: #fff;
-  border-color: #c9c6ff;
+  background: linear-gradient(150deg, rgb(93 93 255 / 14%), rgb(200 34 255 / 7%) 55%, rgb(79 209 255 / 10%));
+  border-color: rgb(93 93 255 / 30%);
+  box-shadow: 0 20px 50px rgb(93 93 255 / 14%);
   color: #3f3d66;
 }
 
