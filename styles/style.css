@@ -6535,6 +6535,7 @@ body.body-menu-open main {
   line-height: 1.35;
   padding: 0 14px;
   text-decoration: none;
+  -webkit-text-fill-color: currentcolor;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -6790,6 +6791,29 @@ body.body-menu-open main {
 
 [data-theme="light"] .page-about .timeline-link:hover {
   color: #5d5dff;
+}
+
+/* Thème clair : les produits gardent leur code couleur. */
+[data-theme="light"] .page-about .timeline-link.timeline-link-featured,
+[data-theme="light"] .page-about .about-text-box a.about-cta-button.about-cta-velocity {
+  background: linear-gradient(135deg, #7c6fd0 0%, #5457e8 45%, #0e7490 100%);
+  border-color: #6366f1;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+[data-theme="light"] .page-about .timeline-link.timeline-link-iae {
+  background: linear-gradient(135deg, #7fd8c0 0%, #a8d6c8 50%, #c8f56a 100%);
+  border-color: #a8d6c8;
+  color: #0e151d;
+  -webkit-text-fill-color: #0e151d;
+}
+
+[data-theme="light"] .page-about .timeline-link.timeline-link-almageste {
+  background: linear-gradient(135deg, #c99b4a 0%, #e0bb74 50%, #f3dca6 100%);
+  border-color: #e0bb74;
+  color: #141033;
+  -webkit-text-fill-color: #141033;
 }
 
 [data-theme="light"] .page-about .skill-group {
