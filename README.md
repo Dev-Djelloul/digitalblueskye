@@ -250,6 +250,16 @@ DigitalBlueSkye
 
 ⸻
 
+⭐ Produits en vedette
+
+VelocityLaunch et Almageste ont leur section « Mes produits » sur l’accueil (avant le parcours) et sur la page Projets (masquée dès qu’un filtre est actif). Ils ne sont plus dans la galerie défilante de l’accueil, mais restent dans la grille complète des projets.
+
+* la capture défile au survol (souris) ou avec le défilement de la page (tactile) ; avec « réduire les animations », elle se fait défiler à la main ;
+* captures en 1200 px de large : `velocity-launch-page.webp` (page d’accueil en pleine hauteur, sans les blocs de statistiques et de témoignages) et `almageste-tour.webp` (six écrans empilés) ;
+* les textes sont dans la clé `products` de `translations/fr.json` et `en.json` ; le bloc HTML existe dans `index.html` et `pages/projects.html` (modifier les deux).
+
+⸻
+
 🔗 Partage de sélections de projets
 
 La page des projets (`pages/projects.html`) permet de partager une sélection filtrée :
