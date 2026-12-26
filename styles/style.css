@@ -2799,7 +2799,6 @@ h3.title-banner {
 }
 
 .home-page .intro-text .hero-media {
-  aspect-ratio: 1920 / 1082;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -2851,10 +2850,12 @@ h3.title-banner {
 .home-page .intro-text .content-wrapper {
   align-items: center;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
   justify-content: center;
   margin: 0 auto;
   max-width: min(100%, var(--home-content-max));
-  padding: clamp(100px, 24vh, 135px) 24px 0;  
+  padding: clamp(124px, 14vh, 150px) 24px 40px;
   text-align: center;
   width: 100%;
 }
@@ -2869,6 +2870,7 @@ h3.title-banner {
 }
 
 .home-page .intro-text .animated-title {
+  font-size: clamp(2.5rem, 9.8vw, 6.5rem);
   margin-top: 0;
 }
 
@@ -19273,7 +19275,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   }
 
   .home-page .intro-text .hero-media {
-    aspect-ratio: 1920 / 1082;
     height: auto;
     margin-top: 0;
     min-height: 420px;
@@ -20950,7 +20951,7 @@ body.body-menu-open #footer {
   }
 
   .home-page .intro-text .content-wrapper {
-    padding: clamp(82px, 16dvh, 136px) 18px 18px;
+    padding: 140px 16px 32px;
   }
 
   .home-page .intro-text .text-content {
@@ -20958,9 +20959,10 @@ body.body-menu-open #footer {
   }
 
   .home-page .intro-text .animated-title {
-    font-size: clamp(2.9rem, 10vw, 4.15rem);
-    line-height: 1.04;
-    padding: 14px 8px;
+    font-size: clamp(3rem, 15vw, 3.6rem);
+    line-height: 1.1;
+    padding: 4px 8px;
+    text-wrap: balance;
   }
 
   .home-page .intro-text .btn-explore {
@@ -23512,6 +23514,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   margin: 0 auto;
   max-width: 1240px;
   padding: 0 24px;
+  scroll-margin-top: 120px;
 }
 
 .home-page .products-section {
@@ -23772,4 +23775,146 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   .products-section {
     padding: 0 14px;
   }
+}
+
+/* =========================
+   HÉRO : PROMESSE ET CARTE DE VISITE
+   ========================= */
+.hero-pitch {
+  color: #c9c9ff;
+  grid-area: 1 / 1;
+  max-width: 800px;
+  position: relative;
+  text-align: center;
+  z-index: 4;
+}
+
+.hero-promise {
+  color: #fff;
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+
+.hero-who {
+  column-gap: 0.45em;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  justify-content: center;
+  line-height: 1.6;
+  margin: 18px 0 0;
+}
+
+.hero-who-item:not(:last-child)::after {
+  content: "·";
+  margin-left: 0.45em;
+}
+
+.hero-name {
+  color: #fff;
+  font-weight: 600;
+}
+
+.hero-availability {
+  align-items: center;
+  background: rgb(10 30 30 / 55%);
+  border: 1px solid rgb(74 222 128 / 35%);
+  border-radius: 999px;
+  color: #e9f9ee;
+  display: inline-flex;
+  font-size: 0.92rem;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 7px 16px;
+}
+
+.hero-availability::before {
+  background: #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(74 222 128 / 18%);
+  content: "";
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+.hero-pitch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.hero-pitch-action {
+  background: rgb(20 20 45 / 60%);
+  border: 1px solid rgb(93 93 255 / 75%);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.98rem;
+  padding: 12px 26px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-pitch-action-primary {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  border-color: transparent;
+}
+
+@media (width <= 576px) {
+  .hero-pitch-actions {
+    gap: 10px;
+  }
+
+  .hero-pitch-action {
+    font-size: 0.92rem;
+    padding: 11px 18px;
+  }
+
+  /* L’onglet de l’assistant ne doit pas masquer la carte de visite. */
+  .home-page .ai-assistant-launcher,
+  .home-page .ai-assistant-collapse-handle {
+    top: 88%;
+  }
+}
+
+.hero-pitch-action:hover {
+  box-shadow: 0 8px 22px rgb(93 93 255 / 35%);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.hero-pitch-action:focus-visible {
+  outline: 2px solid #9ee8ff;
+  outline-offset: 3px;
+}
+
+[data-theme="light"] .hero-pitch {
+  color: #3f3d66;
+}
+
+[data-theme="light"] .hero-promise,
+[data-theme="light"] .hero-name {
+  color: #1e2037;
+}
+
+[data-theme="light"] .hero-availability {
+  background: #ecfdf3;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+[data-theme="light"] .hero-pitch-action {
+  background: #fff;
+  border-color: #5d5dff;
+  color: #2f2a7a;
+}
+
+[data-theme="light"] .hero-pitch-action-primary {
+  background: linear-gradient(45deg, #5d5dff, #c822ff);
+  border-color: transparent;
+  color: #fff;
 }

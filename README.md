@@ -250,6 +250,12 @@ DigitalBlueSkye
 
 ⸻
 
+🪪 Héro de l’accueil
+
+Sous le titre signature : la promesse, le nom et le rôle, la disponibilité et deux boutons (vers les produits et la page Contact). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main.
+
+⸻
+
 ⭐ Produits en vedette
 
 IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web », en tête de l’accueil et de la page Projets ; le reste est présenté sous « Mes projets personnels ». Sur la page Projets, la grille masque les trois produits tant qu’aucun filtre n’est actif ; dès qu’on filtre (ou via un lien partagé filtré), la section produits est masquée et la grille les inclut sous « Tous mes projets ». Ils ne sont pas dans la galerie défilante de l’accueil.
