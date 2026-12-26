@@ -102,7 +102,7 @@
   },
   "projects": {
     "introKicker": "Portfolio",
-    "introTitle": "My web projects",
+    "introTitle": "My personal projects",
     "introLead": "A selection of work ranging from showcase websites to more interactive applications, all built with the same focus: visual quality and a clean technical structure.",
     "pageTitle": "Projects - Digitalblueskye Blog",
     "allTitle": "My web projects",
@@ -404,12 +404,22 @@
     }
   },
   "products": {
-    "title": "My products",
-    "subtitle": "Two live web products, designed and built end to end to be brought to market.",
-    "hint": "Hover to scroll through",
+    "title": "My web products",
+    "subtitle": "Three live web products, designed and built end to end, from idea to launch.",
+    "pause": "Pause scrolling",
     "visit": "Try the product",
     "details": "Product details",
     "allProjects": "All my projects",
+    "iaevolution": {
+      "alt": "IAeVolution: reading AI in motion, sourced assistant, visual journeys and topic files",
+      "kicker": "Web media · Artificial intelligence",
+      "tagline": "Understand fast-moving AI, with sources",
+      "pitch": "AI moves fast and blends facts, projections and hype. IAeVolution turns it into a readable observatory with dated, sourced content and an assistant that answers from those sources.",
+      "point1": "Sourced AI assistant: checkable references, model, cost and tokens shown",
+      "point2": "Seven topic files and seven animated visual journeys",
+      "point3": "Twelve languages, with answers read aloud",
+      "plans": "Free access, no account needed"
+    },
     "velocity": {
       "alt": "VelocityLaunch: preview of the product page, from the promise to the features",
       "kicker": "SaaS · Product launch",
@@ -432,7 +442,7 @@
     }
   },
   "explorer": {
-    "mainPageTitle": "Other projects and experiments",
+    "mainPageTitle": "My personal projects",
     "intro": "Training projects and personal experiments, from my first sites to the latest builds.",
     "prevArrow": "Previous project",
     "nextArrow": "Next project"

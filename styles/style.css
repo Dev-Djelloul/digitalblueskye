@@ -23531,10 +23531,12 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   padding-top: var(--home-block-gap);
 }
 
-.products-lead {
-  margin: -16px auto 0;
-  max-width: 760px;
-  text-align: center;
+#projects .products-section:not([hidden]) + .page-intro {
+  margin-top: 88px;
+}
+
+#projects .projects-grid.hide-featured .project-card[data-featured] {
+  display: none;
 }
 
 .product-feature {
@@ -23573,7 +23575,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   font-family: var(--font-body);
   font-size: 0.78rem;
   gap: 6px;
-  padding: 10px 14px;
+  padding: 7px 14px;
 }
 
 .product-frame-dot {
@@ -23591,10 +23593,34 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   white-space: nowrap;
 }
 
-.product-frame-hint {
+.product-frame-pause {
+  cursor: pointer;
+  display: inline-flex;
   margin-left: auto;
-  opacity: 0.75;
-  white-space: nowrap;
+  position: relative;
+}
+
+.product-pause-icon {
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 6px;
+  display: grid;
+  font-size: 0.6rem;
+  height: 24px;
+  place-items: center;
+  width: 30px;
+}
+
+.product-pause-icon::before {
+  content: "\275A\275A";
+}
+
+.product-pause-input:checked + .product-pause-icon::before {
+  content: "\25B6\FE0E";
+}
+
+.product-pause-input:focus-visible + .product-pause-icon {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .product-frame-screen {
@@ -23607,7 +23633,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 .product-shot {
   display: block;
   height: auto;
-  transition: transform 2s ease;
   width: 100%;
 }
 
@@ -23709,41 +23734,25 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   color: var(--text-color);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .product-frame:hover .product-shot,
-  .product-frame-screen:focus-visible .product-shot {
-    transform: translateY(calc(100cqh - 100%));
-    transition: transform var(--scroll-duration, 12s) linear;
+@media (prefers-reduced-motion: no-preference) {
+  .product-shot {
+    animation: product-scroll var(--scroll-duration, 30s) linear infinite alternate;
   }
-}
 
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    /* Un parent en overflow: hidden figerait le défilement lié à la page. */
-    body:has(.products-section) {
-      display: flow-root;
-      overflow-x: clip;
-    }
-
-    main:has(#projects .products-section) {
-      display: flow-root;
-      overflow: clip;
-    }
-
-    .product-frame {
-      view-timeline: --product-frame block;
-    }
-
-    .product-shot {
-      animation: product-scroll linear both;
-      animation-range: contain;
-      animation-timeline: --product-frame;
-    }
+  .product-frame-screen:hover .product-shot,
+  .product-frame-screen:focus-visible .product-shot,
+  .product-frame:has(.product-pause-input:checked) .product-shot {
+    animation-play-state: paused;
   }
-}
 
 @keyframes product-scroll {
-  to {
+  0%,
+  5% {
+    transform: translateY(0);
+  }
+
+  95%,
+  100% {
     transform: translateY(calc(100cqh - 100%));
   }
 }
@@ -23754,8 +23763,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   }
 }
 
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .product-frame-hint {
+  .product-frame-pause {
     display: none;
   }
 }

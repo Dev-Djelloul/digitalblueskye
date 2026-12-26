@@ -99,7 +99,7 @@
   },
   "projects": {
     "introKicker": "Portfolio",
-    "introTitle": "Mes projets web",
+    "introTitle": "Mes projets personnels",
     "introLead": "Une sélection de réalisations allant du site vitrine aux applications plus interactives, avec un même fil conducteur : une qualité visuelle et une structure technique propre.",
     "title": "Explorez",
     "allTitle": "Mes projets web",
@@ -403,12 +403,22 @@
     }
   },
   "products": {
-    "title": "Mes produits",
-    "subtitle": "Deux produits web en ligne, conçus et développés de bout en bout pour être commercialisés.",
-    "hint": "Survoler pour parcourir",
+    "title": "Mes produits Web",
+    "subtitle": "Trois produits web en ligne, conçus et développés de bout en bout, de l’idée à la mise en service.",
+    "pause": "Mettre le défilement en pause",
     "visit": "Essayer le produit",
     "details": "Voir la fiche",
     "allProjects": "Tous mes projets",
+    "iaevolution": {
+      "alt": "IAeVolution : lire l’IA en mouvement, assistant sourcé, parcours visuels et dossiers",
+      "kicker": "Média web · Intelligence artificielle",
+      "tagline": "Comprendre l’IA qui change, sources à l’appui",
+      "pitch": "L’IA avance vite et mêle faits, projections et effets d’annonce. IAeVolution en fait un observatoire lisible, aux contenus datés et sourcés, avec un assistant qui répond à partir de ces sources.",
+      "point1": "Assistant IA sourcé : renvois vérifiables, modèle, coût et tokens affichés",
+      "point2": "Sept dossiers thématiques et sept parcours visuels animés",
+      "point3": "Douze langues et lecture des réponses à voix haute",
+      "plans": "Accès gratuit, sans compte"
+    },
     "velocity": {
       "alt": "VelocityLaunch : aperçu de la page produit, de la promesse aux fonctionnalités",
       "kicker": "SaaS · Lancement de produit",
@@ -431,7 +441,7 @@
     }
   },
   "explorer": {
-    "mainPageTitle": "Autres projets et explorations",
+    "mainPageTitle": "Mes projets personnels",
     "intro": "Projets de formation et explorations personnelles, des premiers sites aux expériences les plus récentes.",
     "prevArrow": "Projet précédent",
     "nextArrow": "Projet suivant"
