@@ -27,6 +27,18 @@ Ce Worker remplace les endpoints PHP suivants et expose un back-office admin pro
 Reset total des donnees (optionnel):
 - `wrangler d1 execute digitalblueskye --file=cloudflare/d1/reset.sql -c cloudflare/wrangler.api.toml`
 
+### Reactions libres sous les commentaires
+Les neuf reactions d'origine restent dans `article_comments` ; les autres emojis, symboles et emojis animes vont dans `comment_emoji_reactions` (30 differents au plus par commentaire, aucun texte libre). A appliquer une fois sur la base de production :
+- `wrangler d1 execute digitalblueskye --remote --file=cloudflare/d1/comment-emoji-reactions.sql -c cloudflare/wrangler.api.toml`
+
+Sans cette table, l'API garde les neuf reactions : la migration et le deploiement peuvent se faire dans n'importe quel ordre.
+
+### GIF KLIPY
+1. Creer une cle d'application web sur https://partner.klipy.com (cle de test : 100 requetes par heure, puis demander l'acces production).
+2. `wrangler secret put KLIPY_APP_KEY -c cloudflare/wrangler.api.toml`, puis coller la cle a l'invite.
+
+`GET /gifs/config` transmet la cle a la page : les conditions de KLIPY interdisent de relayer les recherches par un serveur sans accord ecrit, la cle est donc visible dans le navigateur mais absente du depot. Sans le secret, l'onglet GIF reste cache.
+
 ## 4) Deployer
 - `wrangler deploy -c cloudflare/wrangler.api.toml`
 

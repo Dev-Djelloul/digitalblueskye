@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Lecteur — Carnet sonore</title>
+    <link rel="stylesheet" href="/styles/style.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <script>
+      try {
+        const theme = document.cookie.match(/(?:^|; )theme=(\w+)/)?.[1] || localStorage.getItem("theme") || "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch {}
+    </script>
+  </head>
+  <body class="music-player-page">
+    <main class="music-playlist is-visible" id="musicPlaylist" data-source="/blog/inspirations/carnet-sonore.html">
+      <div class="player-now">
+        <img class="player-cover" id="playerCover" alt="" width="1200" height="655" />
+        <p class="player-place" id="playerPlace"></p>
+        <p class="music-playlist-title" id="musicPlaylistTitle"></p>
+        <a class="player-sheet" id="playerSheet" target="_blank" rel="noopener" data-i18n="inspirationPages.music.playerSheet">Voir la fiche</a>
+        <div class="music-playlist-stage" id="musicPlaylistStage">
+          <div class="music-lyrics-clock player-clock" id="musicPlaylistClock" aria-hidden="true">0:00</div>
+          <p class="music-playlist-line" id="musicPlaylistLine" aria-hidden="true"></p>
+        </div>
+        <div class="music-playlist-nav">
+          <button class="music-lyrics-tab player-button" type="button" data-playlist-prev data-i18n="inspirationPages.music.playlistPrev">Précédent</button>
+          <button class="music-lyrics-tab player-button" type="button" data-playlist-next data-i18n="inspirationPages.music.playlistNext">Suivant</button>
+        </div>
+        <audio class="music-playlist-audio" id="musicPlaylistAudio" controls preload="none"></audio>
+      </div>
+      <ol class="player-list" id="playerList" aria-label="Playlist"></ol>
+    </main>
+    <script src="/scripts/translator.js"></script>
+    <script src="/scripts/music-playlist.js?v=20261224-pochettes"></script>
+    <script src="/scripts/music-karaoke.js"></script>
+  </body>
+</html>

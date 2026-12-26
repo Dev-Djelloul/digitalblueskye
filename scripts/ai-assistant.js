@@ -100,6 +100,9 @@
         noMatchingDiscussions: 'No conversation found.',
         moreOptions: 'More options',
         resizeSidebar: 'Resize sidebar',
+        projectSourcesLabel: 'Project sources',
+        projectExportLabel: 'Export project',
+        settingsPanelLabel: 'Digital Blue Skye AI settings',
         renameDiscussion: 'Rename conversation',
         renameDiscussionPrompt: 'Conversation name',
         exportDiscussion: 'Export conversation',
@@ -237,6 +240,9 @@
       noMatchingDiscussions: 'Aucune discussion trouvée.',
       moreOptions: 'Plus d’options',
       resizeSidebar: 'Redimensionner le volet',
+      projectSourcesLabel: 'Sources projet',
+      projectExportLabel: 'Exporter le projet',
+      settingsPanelLabel: 'Paramètres Digital Blue Skye AI',
       renameDiscussion: 'Renommer la discussion',
       renameDiscussionPrompt: 'Nom de la discussion',
       exportDiscussion: 'Exporter la discussion',
@@ -5205,6 +5211,9 @@
     if (mediaPreviewShareButton) mediaPreviewShareButton.textContent = i18n.libraryShare;
     if (mediaPreviewDownloadButton) mediaPreviewDownloadButton.textContent = i18n.libraryDownload;
     if (mediaPreviewCloseButton) mediaPreviewCloseButton.setAttribute('aria-label', i18n.libraryPreviewClose);
+    document.querySelector('.ai-assistant-project-sources-submenu')?.setAttribute('aria-label', i18n.projectSourcesLabel);
+    document.querySelector('.ai-assistant-project-export-submenu')?.setAttribute('aria-label', i18n.projectExportLabel);
+    document.getElementById('ai-assistant-settings-view')?.setAttribute('aria-label', i18n.settingsPanelLabel);
     if (sidebarResizeHandle) {
       sidebarResizeHandle.title = i18n.resizeSidebar;
       sidebarResizeHandle.setAttribute('aria-label', i18n.resizeSidebar);
@@ -13481,6 +13490,106 @@
     });
 
     applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
+
+    // Sur mobile, le bouton (robot + poignée) se déplace n'importe où sur l'écran : on le fait glisser,
+    // un simple appui l'ouvre toujours. La position est mémorisée en proportion de l'écran.
+    (function setupLauncherDrag() {
+      const mobileQuery = window.matchMedia('(max-width: 768px)');
+      const STORAGE_KEY = 'ai-assistant-launcher-position';
+      const SIZE = 56;
+      const MARGIN = 8;
+      const OVERHANG = 16; // la poignée dépasse de 16 px à gauche du robot
+      const THRESHOLD = 8;
+      const root = document.documentElement;
+      let drag = null;
+      let suppressClick = false;
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+      const bounds = () => ({
+        minLeft: MARGIN + OVERHANG,
+        maxLeft: window.innerWidth - SIZE - MARGIN,
+        minTop: MARGIN,
+        maxTop: window.innerHeight - SIZE - MARGIN
+      });
+      const setFree = (free) => {
+        launcherButton.classList.toggle('is-free', free);
+        collapseHandle.classList.toggle('is-free', free);
+      };
+      const place = (left, top) => {
+        const b = bounds();
+        const x = clamp(left, b.minLeft, b.maxLeft);
+        const y = clamp(top, b.minTop, b.maxTop);
+        root.style.setProperty('--ai-fab-left', `${x}px`);
+        root.style.setProperty('--ai-fab-top', `${y}px`);
+        setFree(true);
+        return { x, y };
+      };
+      const save = (x, y) => {
+        const b = bounds();
+        const ratioX = (x - b.minLeft) / Math.max(1, b.maxLeft - b.minLeft);
+        const ratioY = (y - b.minTop) / Math.max(1, b.maxTop - b.minTop);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: ratioX, y: ratioY })); } catch (error) { /* stockage indisponible */ }
+      };
+      const restore = () => {
+        if (!mobileQuery.matches) { setFree(false); return; }
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+            const b = bounds();
+            place(b.minLeft + saved.x * (b.maxLeft - b.minLeft), b.minTop + saved.y * (b.maxTop - b.minTop));
+            return;
+          }
+        } catch (error) { /* position illisible : on garde l'ancrage d'origine */ }
+        setFree(false);
+      };
+
+      const onDown = (event) => {
+        if (!mobileQuery.matches || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const rect = launcherButton.getBoundingClientRect();
+        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, moving: false };
+      };
+      const onMove = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (!drag.moving) {
+          if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < THRESHOLD) return;
+          drag.moving = true;
+          launcherButton.classList.add('is-dragging');
+          collapseHandle.classList.add('is-dragging');
+          try { event.target.setPointerCapture(event.pointerId); } catch (error) { /* capture non disponible */ }
+        }
+        event.preventDefault();
+        const position = place(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+        drag.last = position;
+      };
+      const onEnd = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (drag.moving) {
+          if (drag.last) save(drag.last.x, drag.last.y);
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 400);
+        }
+        launcherButton.classList.remove('is-dragging');
+        collapseHandle.classList.remove('is-dragging');
+        drag = null;
+      };
+
+      [launcherButton, collapseHandle].forEach((element) => {
+        element.addEventListener('pointerdown', onDown);
+        element.addEventListener('pointermove', onMove);
+        element.addEventListener('pointerup', onEnd);
+        element.addEventListener('pointercancel', onEnd);
+      });
+      // Un glissement ne doit ni ouvrir l'assistant ni le rabattre.
+      document.addEventListener('click', (event) => {
+        if (!suppressClick || !(launcherButton.contains(event.target) || collapseHandle.contains(event.target))) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }, true);
+      window.addEventListener('resize', restore);
+      window.addEventListener('orientationchange', restore);
+      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', restore);
+      restore();
+    })();
   }
 
   if (closeButton && panel) {

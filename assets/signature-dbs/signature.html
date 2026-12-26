@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature · Digital Blue Skye</title>
+<!--
+  Signature officielle « Founded & Designed by Digital Blue Skye », pour tous les projets.
+  Fichiers à copier avec elle : dbs.jpg (logo) et josefin-latin.woff2 (police).
+  Fond sombre obligatoire (ex. #0b1224). Tout est en em : on ne change que le
+  font-size de .signature (0.75rem = taille d'origine, 0.975rem = taille standard).
+-->
+<style>
+@font-face {
+  font-family: "Josefin Sans";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  size-adjust: 108%;
+  ascent-override: 87%;
+  src: url("josefin-latin.woff2") format("woff2");
+}
+
+body { margin: 0; padding: 2rem; background: #0b1224; }
+
+.signature {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.25em 0.3333em 0.25em 0.5833em;
+  border: 0.5px solid rgba(215,178,116,0.12); border-radius: 0.5em;
+  font: 500 0.975rem/1.2 "Josefin Sans", system-ui, sans-serif;
+  color: #e8e4d8; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.signature:focus:not(:focus-visible) { outline: none; }
+.signature small {
+  display: block; color: #a5acc2;
+  font-size: 0.75em; font-weight: 500; letter-spacing: 0.03em; line-height: 1.2;
+  text-align: left; white-space: nowrap; transition: color 0.2s;
+}
+.signature:hover small { color: #e8e4d8; }
+.signature img {
+  flex: none; width: 2.3333em; height: 1.75em;
+  border-radius: 0.3333em; object-fit: cover;
+  box-shadow: 0 0 0 0.5px rgba(215,178,116,0.45), 0 0 0.5em rgba(177,108,255,0.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.signature:hover img {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 1px #d7b274, 0 0 1.3333em rgba(177,108,255,0.55);
+}
+</style>
+</head>
+<body>
+<a class="signature" href="https://digitalblueskye.com/" target="_blank" rel="noopener author"
+   aria-label="Founded &amp; Designed by Digital Blue Skye" title="digitalblueskye.com" draggable="false">
+  <span><small>Founded &amp;<br>Designed by</small></span>
+  <img src="dbs.jpg" alt="Digital Blue Skye" width="44" height="33">
+</a>
+</body>
+</html>

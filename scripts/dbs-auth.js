@@ -69,7 +69,7 @@
   });
   const BOOLEAN_PREFERENCE_KEYS = ['voiceAuto', 'readResponsesAloud', 'showMicrophone', 'showSuggestions', 'showSourcesWhenAvailable'];
 
-  const AVATAR_FALLBACK = '/assets/images/portrait/my-notion-face-transparent.png';
+  const AVATAR_FALLBACK = '/assets/images/portrait/my-notion-face-transparent.webp';
   // Override avatar local (photo uploadee depuis profile.html) : jamais envoye
   // au serveur, juste un rendu front tant qu'aucun endpoint d'upload n'existe.
   const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';

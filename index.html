@@ -31,20 +31,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link
-      href="https://fonts.googleapis.com/css2?family=Iceland&display=swap"
-      rel="stylesheet"
-    />
     <!-- Polices reellement utilisees par styles/style.css (--font-title, --font-body),
          normalement importees via @import dans le CSS ; dupliquees ici en <link> pour
          etre decouvertes tot par le navigateur et limiter le CLS lie au swap de police. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500;600;700&family=Mozilla+Text:wght@200..700&family=Indie+Flower&family=Space+Mono:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Indie+Flower&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://player.canva.com" />
-    <link rel="stylesheet" href="/styles/style.css?v=20260914-table-borders" />
+    <link rel="stylesheet" href="/styles/style.css?v=20261226-carte" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     <script type="application/ld+json">
       {
@@ -191,7 +186,7 @@
                   class="nav-link submenu-link"
                   href="/pages/projects.html"
                   data-i18n="nav.projects"
-                  >Mes projets web</a>
+                  >Produits et projets</a>
               </li>
               <li>
                 <a
@@ -242,18 +237,143 @@
     <main>
       <!-- Texte d'introduction -->
       <div class="intro-text">
-      <div class="hero-media" aria-hidden="true">
-        <!-- Wrapper pour le contenu descriptif -->
-        <div class="content-wrapper">
-          <!-- Regroupement des paragraphes et du bouton -->
-          <div class="text-content">
-            <div class="job-title">
-              <h1 data-i18n="home.title" class="animated-title">Digital Blue Skye AI</h1>
+      <div class="hero-media">
+        <div class="content-wrapper hero-v hero-v-b">
+<div class="hero-left">
+<div class="text-content"><div class="job-title">
+<h1 data-i18n="home.title" class="animated-title">Digital Blue Skye AI</h1>
+</div></div>
+<div class="hero-promise" data-i18n="home.promise">Je transforme votre idée<br />en <span class="hero-accent">produit web</span></div>
+<div class="hero-pitch-actions hv-fade" style="--d:1.9s">
+<a class="hero-pitch-action hero-pitch-action-primary" href="#products" data-i18n="home.ctaProducts">Voir les produits web</a>
+<a class="hero-pitch-action" href="/pages/contact.html" data-i18n="home.ctaContact">Me contacter</a>
+</div>
+</div>
+<aside class="hero-card hv-fade" style="--d:2.1s">
+<a class="hero-card-avatar" href="https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc" target="_blank" rel="noopener noreferrer" aria-label="Voir mon portfolio Gamma" title="Voir mon portfolio Gamma" data-i18n-aria-label="home.portfolioLink" data-i18n-title="home.portfolioLink"><img src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" width="104" height="104" /></a>
+<p class="hero-availability" data-i18n="home.availability">Disponible dès janvier 2027 · Paris</p>
+<p class="hero-contract" data-i18n="home.contracts">CDI, CDD ou mission freelance</p>
+<p class="hero-who">
+<span class="hero-who-item" data-i18n="home.role">Chef de projet digital junior</span>
+<span class="hero-who-item" data-i18n="home.specialty">Product Builder IA &amp; No Code</span>
+</p>
+<ul>
+<li><a class="hero-card-product" href="/projects/iaevolution.html" aria-label="IAeVolution"><img src="/assets/images/projects/logos/iaevolution-wordmark.webp" alt="" width="394" height="105" style="--h:30px" /></a></li>
+<li><a class="hero-card-product" href="/projects/velocity-launch.html" aria-label="VelocityLaunch"><img src="/assets/images/projects/logos/velocitylaunch-wordmark.webp" alt="" width="405" height="144" style="--h:48px; margin-left:-9px" /></a></li>
+<li><a class="hero-card-product" href="/projects/almageste.html" aria-label="Almageste"><img src="/assets/images/projects/logos/almageste-wordmark.webp" alt="" width="600" height="179" style="--h:32px" /></a></li>
+</ul>
+</aside>
+</div>
+      </div>
+      </div>
+
+
+      <!-- Produits en vedette -->
+      <section id="products" class="products-section" aria-labelledby="products-title">
+        <div class="home-section-heading">
+          <h2 id="products-title" class="section-title" data-i18n="products.title">Mes produits Web</h2>
+          <p class="section-subtitle" data-i18n="products.subtitle">Conçus et développés de bout en bout, de l’idée à la mise en service.</p>
+        </div>
+
+        <article class="product-feature">
+          <div class="product-frame">
+            <div class="product-frame-bar">
+              <i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i>
+              <span class="product-frame-url">iaevolution.digitalblueskye.com</span>
+              <label class="product-frame-pause">
+                <input type="checkbox" class="product-pause-input visually-hidden" data-i18n-aria-label="products.pause" aria-label="Mettre le défilement en pause" />
+                <span class="product-pause-icon" aria-hidden="true"></span>
+              </label>
+            </div>
+            <a class="product-frame-screen" href="https://iaevolution.digitalblueskye.com" target="_blank" rel="noopener noreferrer">
+              <img class="product-shot" src="/assets/images/projects/imagesIAeVolution/iaevolution-tour.webp" alt="IAeVolution : lire l’IA en mouvement, assistant sourcé, parcours visuels et dossiers" data-i18n="products.iaevolution.alt" width="1200" height="4740" loading="lazy" style="--scroll-duration: 30s" />
+            </a>
+          </div>
+          <div class="product-info">
+            <p class="product-kicker" data-i18n="products.iaevolution.kicker">Média web · Intelligence artificielle</p>
+            <h3 class="product-name">IAeVolution</h3>
+            <p class="product-tagline" data-i18n="products.iaevolution.tagline">Comprendre l’IA qui change, sources à l’appui</p>
+            <p class="product-text" data-i18n="products.iaevolution.pitch">L’IA avance vite et mêle faits, projections et effets d’annonce. IAeVolution en fait un observatoire lisible, aux contenus datés et sourcés, avec un assistant qui répond à partir de ces sources.</p>
+            <ul class="product-points">
+                <li class="product-point" data-i18n="products.iaevolution.point1">Assistant IA sourcé : renvois vérifiables, modèle, coût et tokens affichés</li>
+                <li class="product-point" data-i18n="products.iaevolution.point2">Sept dossiers thématiques et sept parcours visuels animés</li>
+                <li class="product-point" data-i18n="products.iaevolution.point3">Douze langues et lecture des réponses à voix haute</li>
+            </ul>
+            <p class="product-plans" data-i18n="products.iaevolution.plans">Accès gratuit, sans compte</p>
+            <div class="project-tech"><span>JavaScript</span><span>Vite</span><span>Cloudflare Workers</span><span>OpenRouter</span><span data-i18n="projectTags.ai">IA</span></div>
+            <div class="product-actions">
+              <a class="product-button product-cta" href="https://iaevolution.digitalblueskye.com" target="_blank" rel="noopener noreferrer" data-i18n="products.visit">Essayer le produit</a>
+              <a class="product-button product-more" href="/projects/iaevolution.html" data-i18n="products.details">Voir la fiche</a>
             </div>
           </div>
-        </div>
-      </div>
-      </div>
+        </article>
+
+        <article class="product-feature">
+          <div class="product-frame">
+            <div class="product-frame-bar">
+              <i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i>
+              <span class="product-frame-url">velocity.digitalblueskye.com</span>
+              <label class="product-frame-pause">
+                <input type="checkbox" class="product-pause-input visually-hidden" data-i18n-aria-label="products.pause" aria-label="Mettre le défilement en pause" />
+                <span class="product-pause-icon" aria-hidden="true"></span>
+              </label>
+            </div>
+            <a class="product-frame-screen" href="https://velocity.digitalblueskye.com" target="_blank" rel="noopener noreferrer">
+              <img class="product-shot" src="/assets/images/projects/imagesVelocityLaunch/velocity-launch-page.webp" alt="VelocityLaunch : aperçu de la page produit, de la promesse aux fonctionnalités" data-i18n="products.velocity.alt" width="1200" height="6994" loading="lazy" style="--scroll-duration: 45s" />
+            </a>
+          </div>
+          <div class="product-info">
+            <p class="product-kicker" data-i18n="products.velocity.kicker">SaaS · Lancement de produit</p>
+            <h3 class="product-name">VelocityLaunch</h3>
+            <p class="product-tagline" data-i18n="products.velocity.tagline">De l’idée au plan de lancement en quelques minutes</p>
+            <p class="product-text" data-i18n="products.velocity.pitch">Cadrer un lancement prend des heures sur des tableurs et des documents épars. VelocityLaunch transforme un questionnaire guidé en un plan structuré et actionnable.</p>
+            <ul class="product-points">
+                <li class="product-point" data-i18n="products.velocity.point1">Roadmap Agile par sprints, avec Gantt interactif</li>
+                <li class="product-point" data-i18n="products.velocity.point2">Stratégie marketing chiffrée, KPIs et prévisionnel financier</li>
+                <li class="product-point" data-i18n="products.velocity.point3">Espaces d’équipe, exports PDF et PPTX, synchronisation Notion, Jira et GitHub</li>
+            </ul>
+            <p class="product-plans" data-i18n="products.velocity.plans">Gratuit · Pro à 9 €/mois · Entreprise sur devis</p>
+            <div class="project-tech"><span>React</span><span>Cloudflare Workers</span><span>Cloudflare D1</span><span>Stripe</span><span data-i18n="projectTags.ai">IA</span></div>
+            <div class="product-actions">
+              <a class="product-button product-cta" href="https://velocity.digitalblueskye.com" target="_blank" rel="noopener noreferrer" data-i18n="products.visit">Essayer le produit</a>
+              <a class="product-button product-more" href="/projects/velocity-launch.html" data-i18n="products.details">Voir la fiche</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-feature">
+          <div class="product-frame">
+            <div class="product-frame-bar">
+              <i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i><i class="product-frame-dot" aria-hidden="true"></i>
+              <span class="product-frame-url">almageste.digitalblueskye.com</span>
+              <label class="product-frame-pause">
+                <input type="checkbox" class="product-pause-input visually-hidden" data-i18n-aria-label="products.pause" aria-label="Mettre le défilement en pause" />
+                <span class="product-pause-icon" aria-hidden="true"></span>
+              </label>
+            </div>
+            <a class="product-frame-screen" href="https://almageste.digitalblueskye.com" target="_blank" rel="noopener noreferrer">
+              <img class="product-shot" src="/assets/images/projects/imagesAlmageste/almageste-tour.webp" alt="Almageste : univers 3D, ciel du jour, Lune, phénomènes, encyclopédie et offres" data-i18n="products.almageste.alt" width="1200" height="4550" loading="lazy" style="--scroll-duration: 28s" />
+            </a>
+          </div>
+          <div class="product-info">
+            <p class="product-kicker" data-i18n="products.almageste.kicker">Application web · Astronomie et astrologie</p>
+            <h3 class="product-name">Almageste</h3>
+            <p class="product-tagline" data-i18n="products.almageste.tagline">Le ciel de ce soir, exploré et compris</p>
+            <p class="product-text" data-i18n="products.almageste.pitch">Explorer le ciel, savoir quoi observer depuis chez soi et comprendre ce que l’on voit : Almageste réunit tout au même endroit, avec des contenus sourcés.</p>
+            <ul class="product-points">
+                <li class="product-point" data-i18n="products.almageste.point1">Univers 3D du système solaire, Lune et phénomènes du ciel</li>
+                <li class="product-point" data-i18n="products.almageste.point2">Encyclopédie de 137 termes et Véga, un guide IA</li>
+                <li class="product-point" data-i18n="products.almageste.point3">En français, anglais et espagnol, installable sur mobile</li>
+            </ul>
+            <p class="product-plans" data-i18n="products.almageste.plans">Découverte gratuite · Astronome 4,99 €/mois · Observatoire 9,99 €/mois · paiement pas encore ouvert</p>
+            <div class="project-tech"><span>JavaScript</span><span>Three.js</span><span>Cloudflare Pages</span><span>PWA</span><span data-i18n="projectTags.ai">IA</span></div>
+            <div class="product-actions">
+              <a class="product-button product-cta" href="https://almageste.digitalblueskye.com" target="_blank" rel="noopener noreferrer" data-i18n="products.visit">Essayer le produit</a>
+              <a class="product-button product-more" href="/projects/almageste.html" data-i18n="products.details">Voir la fiche</a>
+            </div>
+          </div>
+        </article>
+      </section>
 
 
       <!-- Témoignages & Preuves -->
@@ -309,10 +429,10 @@
 
       <section class="page-title-container home-section-heading" id="gallery-section">
         <h2 class="main-page-title text-center news-page-title" data-i18n="explorer.mainPageTitle">
-          Ma galerie de projets web
+          Mes projets personnels
         </h2>
         <p class="page-subtitle news-page-subtitle text-center" data-i18n="explorer.intro">
-          Parcourez mes projets web, des premiers sites réalisés à mes expériences digitales les plus récentes.
+          Projets de formation et explorations personnelles, des premiers sites aux expériences les plus récentes.
         </p>
       </section>
 
@@ -422,7 +542,7 @@
           </div>
           <div id="skye-orbital" class="project-display-content project-card-style">
             <a href="/projects/skye-orbital.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesSkyeOrbital/skye-orbital-hero.png" alt="Skye Orbital" class="project-display-image" width="1600" height="1000" loading="lazy" />
+              <img src="/assets/images/projects/imagesSkyeOrbital/skye-orbital-hero.webp" alt="Skye Orbital" class="project-display-image" width="1600" height="1000" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.skyeOrbital">Skye Orbital</h3></div>
             </a>
@@ -439,13 +559,6 @@
               <img src="/assets/images/projects/imagesDcaTimeMachine/dca-time-machine-logo.png" alt="DCA Time Machine" class="project-display-image" width="1200" height="750" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.dcaTimeMachine">DCA Time Machine</h3></div>
-            </a>
-          </div>
-          <div id="velocity-launch" class="project-display-content project-card-style">
-            <a href="/projects/velocity-launch.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesVelocityLaunch/velocity-launch-hero.png" alt="VelocityLaunch" class="project-display-image" width="1924" height="1278" loading="lazy" />
-              <span class="project-view-icon"><i class="fas fa-eye"></i></span>
-              <div class="project-card-overlay"><h3 data-i18n="projectNames.velocityLaunch">VelocityLaunch</h3></div>
             </a>
           </div>
           <div id="jobflow" class="project-display-content project-card-style">
@@ -471,7 +584,7 @@
           </div>
           <div id="strategos" class="project-display-content project-card-style">
             <a href="/projects/strategos.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesStrategos/strategos-hero.png" alt="Globe 3D Strategos avec visualisation des conflits et tensions géopolitiques" class="project-display-image" width="2560" height="1656" loading="lazy" />
+              <img src="/assets/images/projects/imagesStrategos/strategos-hero.webp" alt="Globe 3D Strategos avec visualisation des conflits et tensions géopolitiques" class="project-display-image" width="2560" height="1656" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.strategos">Strategos</h3></div>
             </a>
@@ -485,14 +598,14 @@
           </div>
           <div id="widget-parcels" class="project-display-content project-card-style">
             <a href="/projects/widget-parcels.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesWidgetParcels/widget-parcels-dashboard.png" alt="Tableau de bord Widget Parcels pour suivre des colis et consulter les fuseaux horaires" class="project-display-image" width="2560" height="1656" loading="lazy" />
+              <img src="/assets/images/projects/imagesWidgetParcels/widget-parcels-dashboard.webp" alt="Tableau de bord Widget Parcels pour suivre des colis et consulter les fuseaux horaires" class="project-display-image" width="2560" height="1656" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.widgetParcels">Widget Parcels</h3></div>
             </a>
           </div>
           <div id="the-riots" class="project-display-content project-card-style">
             <a href="/projects/the-riots.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesTheRiots/the-riots-dashboard.png" alt="Tableau de bord de The Riots, outil de veille éditoriale en France et en Europe" class="project-display-image" width="2560" height="1530" loading="lazy" />
+              <img src="/assets/images/projects/imagesTheRiots/the-riots-dashboard.webp" alt="Tableau de bord de The Riots, outil de veille éditoriale en France et en Europe" class="project-display-image" width="2560" height="1530" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.theRiots">The Riots</h3></div>
             </a>
@@ -502,20 +615,6 @@
               <img src="/assets/images/projects/imagesNidAilleurs/nidailleurs-dashboard.webp" alt="Tableau de bord de Nid’Ailleurs, avec horloges mondiales et globe 3D" class="project-display-image" width="2560" height="1520" loading="lazy" />
               <span class="project-view-icon"><i class="fas fa-eye"></i></span>
               <div class="project-card-overlay"><h3 data-i18n="projectNames.nidAilleurs">Nid’Ailleurs</h3></div>
-            </a>
-          </div>
-          <div id="iaevolution" class="project-display-content project-card-style">
-            <a href="/projects/iaevolution.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesIAeVolution/iaevolution-hero.webp" alt="IAeVolution, observatoire de l’IA" class="project-display-image" width="1440" height="900" loading="lazy" />
-              <span class="project-view-icon"><i class="fas fa-eye"></i></span>
-              <div class="project-card-overlay"><h3 data-i18n="projectNames.iaeVolution">IAeVolution</h3></div>
-            </a>
-          </div>
-          <div id="almageste" class="project-display-content project-card-style">
-            <a href="/projects/almageste.html" class="project-card-link">
-              <img src="/assets/images/projects/imagesAlmageste/almageste-univers.webp" alt="Almageste, univers 3D du système solaire" class="project-display-image" width="1440" height="810" loading="lazy" />
-              <span class="project-view-icon"><i class="fas fa-eye"></i></span>
-              <div class="project-card-overlay"><h3 data-i18n="projectNames.almageste">Almageste</h3></div>
             </a>
           </div>
         </div>
@@ -549,7 +648,7 @@
           Toute l'actualité sur les tendances digitales
         </h1>
         <p class="page-subtitle news-page-subtitle text-center" data-i18n="news.pageSubtitle">
-            Le décryptage mensuel des technologies, des réglementations et des enjeux RSE du numérique.
+            Décryptage mensuel des tendances numériques, de l’IA et de ses usages, des réglementations et des enjeux RSE.
         </p>
       </section>
 
@@ -557,7 +656,7 @@
         <div class="container">
           <div class="news-grid">
             <!-- Article 20 - Bilan 2026 -->
-            <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
+            <article class="news-card news-reveal slide-hidden">
               <a href="/blog/digital/article-bilan-2026-projets-digitaux-2027.html" class="news-card-link">
                 <div class="news-card-image-container">
                   <img src="/assets/images/blog/Bilan-2026/bilan-2026-robot-bureau.jpg" alt="Robot humanoïde devant une table tactile lumineuse" width="1600" height="1094" />
@@ -571,7 +670,7 @@
             </article>
 
             <!-- Article 19 - Sobriété de l'IA -->
-            <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
+            <article class="news-card news-reveal slide-hidden">
               <a href="/blog/digital/article-ia-frugale-projets-digitaux-2026.html" class="news-card-link">
                 <div class="news-card-image-container">
                   <img src="/assets/images/blog/IA-Frugale/ia-frugale-couverture-green-it.jpeg" alt="Téléphone entouré de symboles de recyclage et d’énergies renouvelables" width="1434" height="563" />
@@ -585,7 +684,7 @@
             </article>
 
             <!-- Article 18 - Valeur de l'IA -->
-            <article class="news-card slide-hidden slide-from-bottom" style="transition-delay: 0.2s">
+            <article class="news-card news-reveal slide-hidden">
               <a href="/blog/digital/article-ia-valeur-projet-digital-2026.html" class="news-card-link">
                 <div class="news-card-image-container">
                   <img
@@ -629,7 +728,7 @@
           <h3 data-i18n="footer.services">Services</h3>
           <ul>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
-            <li><a href="/pages/projects.html" data-i18n="footer.projects">Mes projets web</a></li>
+            <li><a href="/pages/projects.html" data-i18n="footer.projects">Produits et projets</a></li>
             <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
@@ -851,6 +950,7 @@
     <script src="scripts/ai-assistant.js?v=20260729-original-file-sync"></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="scripts/hero-constellation.js"></script>
+    <script src="scripts/hero-words.js"></script>
   </body>
 </html>
 <!-- Fin du code HTML -->

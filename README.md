@@ -250,6 +250,40 @@ DigitalBlueSkye
 
 ⸻
 
+🪪 Héro de l’accueil
+
+À gauche : le titre signature, la promesse (le segment en dégradé est balisé `hero-accent`) et deux boutons (vers les produits et la page Contact). À droite : une carte avec l’avatar, la disponibilité, le nom, le rôle et les liens vers les trois fiches produit (une seule colonne sur mobile). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main. Le ciel de constellations dépasse le premier écran. Le titre et la promesse arrivent mot par mot (`scripts/hero-words.js`), sans animation si le visiteur a réduit les mouvements.
+
+⸻
+
+⭐ Produits en vedette
+
+IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web », en tête de l’accueil et de la page Projets ; le reste est présenté sous « Mes projets personnels ». Sur la page Projets, la grille masque les trois produits tant qu’aucun filtre n’est actif ; dès qu’on filtre (ou via un lien partagé filtré), la section produits est masquée et la grille les inclut sous « Tous mes projets ». Ils ne sont pas dans la galerie défilante de l’accueil.
+
+* chaque capture défile en continu (aller-retour) ; elle se met en pause au survol ou avec le bouton ⏸ ; avec « réduire les animations », elle se fait défiler à la main. La durée se règle par `--scroll-duration` sur l’image ;
+* captures en 1200 px de large : `iaevolution-tour.webp` (boussole, assistant, parcours et explorateur), `velocity-launch-page.webp` (page d’accueil en pleine hauteur, refaite le 26/12/2026 depuis la version « en quelques clics ») et `almageste-tour.webp` (six écrans empilés) ;
+* les textes sont dans la clé `products` de `translations/fr.json` et `en.json` ; le bloc HTML existe dans `index.html` et `pages/projects.html` (modifier les deux). Dans la grille, les produits portent l’attribut `data-featured`.
+
+⸻
+
+🤖 Bouton de l’assistant sur mobile
+
+Sur écran ≤ 768 px, le bouton robot et sa poignée se déplacent n’importe où : on les fait glisser (au-delà de 8 px de mouvement), un simple appui ouvre toujours l’assistant. La position est mémorisée en proportion de l’écran (`localStorage`, clé `ai-assistant-launcher-position`) et recalée à chaque rotation ; sur ordinateur, le bouton reste ancré au bord droit. Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js`, la position passe par les variables CSS `--ai-fab-left` et `--ai-fab-top`.
+
+⸻
+
+🏷️ Infobulles et libellés d’accessibilité
+
+Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.
+
+⸻
+
+🔤 Typographie
+
+Tout le site utilise Inter (`--font-title`, `--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil garde Indie Flower (`--font-signature`).
+
+⸻
+
 🔗 Partage de sélections de projets
 
 La page des projets (`pages/projects.html`) permet de partager une sélection filtrée :
@@ -328,6 +362,10 @@ Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations �
 * `carnet-sonore.html` : la playlist et les morceaux (`data-category="musique chanson"` ou `"musique instrumental"`, plus `videos` pour un clip).
 
 Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à tout le carnet). Chaque fiche affiche son numéro (« 12 / 28 ») calculé par `scripts/detail-number.js` d’après l’ordre des cartes : garder les liens « Précédent » / « Suivant » dans ce même ordre et charger ce script sur toute nouvelle fiche.
+
+Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux, les pochettes et les pays y sont lus dans `carnet-sonore.html` (une nouvelle carte et son entrée `data-tracks` suffisent). La pochette apparaît aussi dans les commandes multimédia du système.
+
+Réactions : chaque fiche des carnets et chaque article a une pastille 💜 qui ouvre un sélecteur (`scripts/reaction-picker.js`) : tous les emojis (bibliothèque [emoji-picker-element](https://github.com/nolanlawson/emoji-picker-element), chargée depuis jsDelivr à la première ouverture ; seuls les emojis que l’appareil sait afficher apparaissent), des emojis animés ([Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0) et des symboles. Un onglet « GIF » ([KLIPY](https://klipy.com)) apparaît quand la clé est configurée sur l’API (secret `KLIPY_APP_KEY`, voir `cloudflare/README-api.md`). Les publicités KLIPY (activées sur la clé, diffusées sur mobile) ne sont demandées que si le visiteur accepte « Marketing et publicité » ; elles s’affichent dans un cadre isolé. Ces réactions restent dans le navigateur du visiteur (`localStorage`). Les vignettes des listes n’en ont pas, la fiche du mémorial d’Auschwitz non plus. Sous les commentaires, la même fenêtre propose les neuf réactions enregistrées par l’API, puis tout le sélecteur dès que l’API annonce `free_reactions` (voir `cloudflare/README-api.md`).
 
 Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
 

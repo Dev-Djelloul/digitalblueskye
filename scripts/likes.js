@@ -26,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "laptop", emoji: String.fromCodePoint(0x1f4bb) }, // 💻
   ];
   const DEFAULT_KEY = "purpleheart";
-  const HOVER_OPEN_DELAY_MS = 2000;
   const isEnglish = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const reactionLabel = (count) => {
     if (isEnglish()) return count <= 1 ? "reaction" : "reactions";
@@ -49,13 +48,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const readReactions = (key) => {
     try {
       const parsed = JSON.parse(storage.getItem(reactionsStorageKey(key)) || "{}");
-      const result = {};
-      REACTIONS.forEach((reaction) => {
-        result[reaction.key] = Number(parsed?.[reaction.key] || 0);
-      });
-      return result;
+      return Object.fromEntries(Object.entries(parsed || {}).map(([name, count]) => [name, Number(count) || 0]));
     } catch {
-      return Object.fromEntries(REACTIONS.map((reaction) => [reaction.key, 0]));
+      return {};
     }
   };
 
@@ -69,13 +64,11 @@ document.addEventListener("DOMContentLoaded", () => {
     else storage.setItem(reactionMineKey(key), reactionKey);
   };
 
-  const totalCount = (reactions) =>
-    REACTIONS.reduce((acc, reaction) => acc + Number(reactions?.[reaction.key] || 0), 0);
+  const totalCount = (reactions) => Object.values(reactions).reduce((acc, count) => acc + count, 0);
 
+  // Les réactions d'origine sont enregistrées par leur nom, les autres par leur emoji ou leur code.
   const emojiByKey = (reactionKey) =>
-    REACTIONS.find((reaction) => reaction.key === reactionKey)?.emoji ||
-    REACTIONS.find((reaction) => reaction.key === DEFAULT_KEY)?.emoji ||
-    "💜";
+    REACTIONS.find((reaction) => reaction.key === reactionKey)?.emoji || reactionKey;
 
   likeButtons.forEach((button) => {
     const key = baseKey(button);
@@ -97,89 +90,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const countEl = button.querySelector("[data-like-count]");
     const labelEl = button.querySelector("[data-like-label]");
 
-    const picker = document.createElement("div");
-    picker.className = "like-reaction-picker";
-    button.parentNode?.insertBefore(picker, button);
-    picker.appendChild(button);
-
-    const palette = document.createElement("div");
-    palette.className = "like-reaction-palette";
-    picker.appendChild(palette);
-
     const refresh = () => {
-      triggerEmoji.textContent = emojiByKey(mine || DEFAULT_KEY);
+      reactions = readReactions(key);
+      mine = readMine(key);
+      window.ReactionPicker.render(triggerEmoji, emojiByKey(mine || DEFAULT_KEY));
       const total = totalCount(reactions);
       if (countEl) countEl.textContent = String(total);
       if (labelEl) labelEl.textContent = reactionLabel(total);
       button.classList.toggle("is-active", !!mine);
       button.setAttribute("aria-pressed", mine ? "true" : "false");
-      palette.querySelectorAll("button").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.reactionKey === mine);
-      });
     };
 
-    let hoverTimer = 0;
-    const clearHoverTimer = () => {
-      if (hoverTimer) {
-        window.clearTimeout(hoverTimer);
-        hoverTimer = 0;
+    const choose = (reactionKey) => {
+      reactions = readReactions(key);
+      mine = readMine(key);
+      if (mine) reactions[mine] = Math.max(0, (reactions[mine] || 0) - 1);
+      if (mine === reactionKey) {
+        mine = "";
+      } else {
+        reactions[reactionKey] = (reactions[reactionKey] || 0) + 1;
+        mine = reactionKey;
       }
+      writeReactions(key, reactions);
+      writeMine(key, mine);
+      refresh();
     };
 
-    const openPalette = () => {
-      clearHoverTimer();
-      picker.classList.add("is-open");
-    };
-    const closePalette = () => {
-      clearHoverTimer();
-      picker.classList.remove("is-open");
-    };
+    document.addEventListener("translationCompleted", refresh);
 
-    const scheduleOpenPalette = () => {
-      clearHoverTimer();
-      hoverTimer = window.setTimeout(openPalette, HOVER_OPEN_DELAY_MS);
-    };
-
-    picker.addEventListener("mouseenter", scheduleOpenPalette);
-    picker.addEventListener("mouseleave", closePalette);
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      clearHoverTimer();
-      picker.classList.toggle("is-open");
+      window.ReactionPicker.open(choose, readMine(key));
     });
-
-    REACTIONS.forEach((reaction) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "like-reaction-choice";
-      btn.dataset.reactionKey = reaction.key;
-      btn.textContent = reaction.emoji;
-
-      btn.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (mine === reaction.key) {
-          reactions[reaction.key] = Math.max(0, Number(reactions[reaction.key] || 0) - 1);
-          mine = "";
-        } else {
-          if (mine) {
-            reactions[mine] = Math.max(0, Number(reactions[mine] || 0) - 1);
-          }
-          reactions[reaction.key] = Number(reactions[reaction.key] || 0) + 1;
-          mine = reaction.key;
-        }
-
-        writeReactions(key, reactions);
-        writeMine(key, mine);
-        refresh();
-        closePalette();
-      });
-
-      palette.appendChild(btn);
-    });
-
     refresh();
   });
 
@@ -203,17 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (eyebrowRow) {
       eyebrowRow.classList.remove("detail-eyebrow-row-hidden");
-      if (!eyebrowRow.contains(likeButton.closest(".like-reaction-picker") || likeButton)) {
-        eyebrowRow.appendChild(likeButton.closest(".like-reaction-picker") || likeButton);
-      }
+      if (!eyebrowRow.contains(likeButton)) eyebrowRow.prepend(likeButton);
     }
   };
-
-  document.addEventListener("click", () => {
-    document.querySelectorAll(".like-reaction-picker.is-open").forEach((picker) => {
-      picker.classList.remove("is-open");
-    });
-  });
 
   enhanceInspirationHeader();
   document.addEventListener("translationCompleted", enhanceInspirationHeader);

@@ -23,6 +23,12 @@ document.addEventListener('DOMContentLoaded', function() {
       avatarLink.href = portfolioUrl;
     }
 
+    // Mettre à jour le lien de l’avatar de la carte d’accueil
+    const cardAvatar = document.querySelector('.hero-card-avatar');
+    if (cardAvatar) {
+      cardAvatar.href = portfolioUrl;
+    }
+
     // Mettre à jour le lien dans le menu dropdown
     const gammaLink = dropdownMenu.querySelector('.dropdown-gamma-link');
     if (gammaLink) {
@@ -112,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
     avatarLink.title = 'Portfolio - Chef de projet digital';
     avatarLink.innerHTML = `
       <img
-        src="/assets/images/portrait/my-notion-face-transparent.png"
+        src="/assets/images/portrait/my-notion-face-transparent.webp"
         alt=""
         width="60"
         height="60"
@@ -168,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <span data-i18n="nav.gammaPortfolio">Portfolio métier</span>
         <img
           class="dropdown-gamma-avatar"
-          src="/assets/images/portrait/my-notion-face-transparent.png"
+          src="/assets/images/portrait/my-notion-face-transparent.webp"
           alt=""
           width="34"
           height="34"

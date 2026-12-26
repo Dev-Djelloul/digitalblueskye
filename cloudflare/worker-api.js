@@ -66,6 +66,24 @@ const REACTION_ALIASES = Object.freeze({
   dislike: "sweatsmile",
 });
 
+// Réactions libres, hors des neuf colonnes historiques (table comment_emoji_reactions).
+const REACTION_EMOJIS = Object.freeze({
+  "👍": "thumbsup",
+  "💜": "purpleheart",
+  "😉": "wink",
+  "😅": "sweatsmile",
+  "🤓": "nerd",
+  "💡": "idea",
+  "🤖": "robot",
+  "📲": "mobile",
+  "💻": "laptop",
+});
+const REACTION_SYMBOLS = new Set(
+  "✦ ✧ ✶ ✺ ❋ ❀ ✿ ❁ ☘ ❦ ♡ ♥ ❥ ☾ ☽ ☼ ☀ ☁ ❄ ⚡ ★ ☆ ✩ ✨ ♫ ♪ ♬ ♩ ✈ ⚓ ⛵ ⛰ ♨ ☕ ⚜ ☯ ☮ ∞ ✓ ✔ ➳ ➶ ◈ ◆ ◇ ● ○ ◎ ▲ △ ⬡ ⌘ ⚙ ✎ ✉ ☎ ⌛ ♛ ♞ ♠ ♣".split(" ")
+);
+const MAX_EMOJIS_PER_COMMENT = 30;
+const KLIPY_MEDIA = /^https:\/\/static\d?\.klipy\.com?\/[^\s"'<>\\]+$/;
+
 const ALLOWED_EXPORT_TABLES = Object.freeze({
   contact_messages: [
     "id",
@@ -197,7 +215,74 @@ function textResponse(request, env, body, status = 200, contentType = "text/plai
 
 function normalizeReaction(input) {
   const key = String(input || "").trim().toLowerCase();
-  return REACTION_ALIASES[key] || "";
+  return REACTION_ALIASES[key] || REACTION_EMOJIS[key] || "";
+}
+
+// Un seul emoji, un symbole du sélecteur, un emoji animé « gif:<code> » ou un GIF hébergé par KLIPY : jamais de texte libre.
+function freeReaction(input) {
+  const value = String(input || "").trim();
+  if (value.length <= 300 && KLIPY_MEDIA.test(value)) return value;
+  if (/^gif:[0-9a-f]{4,6}(_[0-9a-f]{4,6}){0,3}$/.test(value) || REACTION_SYMBOLS.has(value)) return value;
+  if (value.length > 32 || [...new Intl.Segmenter().segment(value)].length !== 1) return "";
+  const emoji = /^(?:[\p{Extended_Pictographic}\p{Regional_Indicator}][\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f]*|[#*0-9]\ufe0f\u20e3)$/u;
+  return emoji.test(value) ? value : "";
+}
+
+// Tant que la migration n'est pas appliquée, les réactions libres sont simplement indisponibles.
+async function ignoreMissingTable(run) {
+  try {
+    return await run();
+  } catch (error) {
+    if (/no such table: comment_emoji_reactions/i.test(String(error?.message))) return null;
+    throw error;
+  }
+}
+
+function emojiReactionsByComment(env, article) {
+  return ignoreMissingTable(async () => {
+    const rows = await env.DB.prepare(
+      `SELECT r.comment_id, r.emoji, r.count
+       FROM comment_emoji_reactions r
+       JOIN article_comments c ON c.id = r.comment_id
+       WHERE c.article_slug = ? AND r.count > 0`
+    )
+      .bind(article)
+      .all();
+    const byComment = new Map();
+    for (const row of rows.results || []) {
+      const reactions = byComment.get(Number(row.comment_id)) || {};
+      reactions[row.emoji] = Number(row.count);
+      byComment.set(Number(row.comment_id), reactions);
+    }
+    return byComment;
+  });
+}
+
+async function updateEmojiReaction(env, commentId, emoji, operation) {
+  if (operation === "remove") {
+    await env.DB.prepare(
+      "UPDATE comment_emoji_reactions SET count = max(count - 1, 0) WHERE comment_id = ? AND emoji = ?"
+    )
+      .bind(commentId, emoji)
+      .run();
+    await env.DB.prepare("DELETE FROM comment_emoji_reactions WHERE comment_id = ? AND count = 0")
+      .bind(commentId)
+      .run();
+    return true;
+  }
+  const used = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM comment_emoji_reactions WHERE comment_id = ? AND emoji <> ?"
+  )
+    .bind(commentId, emoji)
+    .first();
+  if (Number(used?.total || 0) >= MAX_EMOJIS_PER_COMMENT) return false;
+  await env.DB.prepare(
+    `INSERT INTO comment_emoji_reactions (comment_id, emoji, count) VALUES (?, ?, 1)
+     ON CONFLICT (comment_id, emoji) DO UPDATE SET count = count + 1`
+  )
+    .bind(commentId, emoji)
+    .run();
+  return true;
 }
 
 function toBoolInt(value) {
@@ -3943,11 +4028,12 @@ async function handleComments(request, env, url) {
       .bind(article)
       .all();
 
+    const emojis = await emojiReactionsByComment(env, article);
     const comments = (rows.results || []).map((row) => ({
       ...row,
-      reactions: reactionsPayload(row),
+      reactions: { ...reactionsPayload(row), ...emojis?.get(Number(row.id)) },
     }));
-    return jsonResponse(request, env, { ok: true, comments });
+    return jsonResponse(request, env, { ok: true, comments, free_reactions: emojis !== null });
   }
 
   if (request.method !== "POST") {
@@ -3965,8 +4051,33 @@ async function handleComments(request, env, url) {
     const commentId = Number(input.comment_id || 0);
     const reaction = normalizeReaction(input.reaction || (action === "like" ? "thumbsup" : ""));
     const operation = String(input.operation || "add").trim().toLowerCase();
-    if (!article || !commentId || !reaction) {
+    const emoji = reaction ? "" : freeReaction(input.reaction);
+    if (!article || !commentId || (!reaction && !emoji)) {
       return jsonResponse(request, env, { ok: false, error: "Missing required fields" }, 422);
+    }
+
+    if (emoji) {
+      const comment = await env.DB.prepare(
+        `SELECT likes_count, reactions_thumbsup, reactions_purpleheart, reactions_wink, reactions_sweatsmile,
+         reactions_nerd, reactions_idea, reactions_robot, reactions_mobile, reactions_laptop
+         FROM article_comments WHERE id = ? AND article_slug = ? AND status = 'approved' LIMIT 1`
+      )
+        .bind(commentId, article)
+        .first();
+      if (!comment) {
+        return jsonResponse(request, env, { ok: false, error: "Comment not found" }, 404);
+      }
+      const updated = await ignoreMissingTable(() => updateEmojiReaction(env, commentId, emoji, operation));
+      if (!updated) {
+        const error = updated === null ? "Invalid reaction" : "Too many reactions";
+        return jsonResponse(request, env, { ok: false, error }, 422);
+      }
+      const emojis = await emojiReactionsByComment(env, article);
+      return jsonResponse(request, env, {
+        ok: true,
+        likes_count: Number(comment.likes_count || 0),
+        reactions: { ...reactionsPayload(comment), ...emojis?.get(commentId) },
+      });
     }
 
     const column = REACTION_MAP[reaction];
@@ -4004,7 +4115,10 @@ async function handleComments(request, env, url) {
     return jsonResponse(request, env, {
       ok: true,
       likes_count: Number(selected?.likes_count || 0),
-      reactions: reactionsPayload(selected || {}),
+      reactions: {
+        ...reactionsPayload(selected || {}),
+        ...(await emojiReactionsByComment(env, article))?.get(commentId),
+      },
     });
   }
 
@@ -5144,6 +5258,14 @@ async function handleAdminCommentDelete(request, env) {
   }
 
   const placeholders = sqlPlaceholders(ids.length);
+  await ignoreMissingTable(() =>
+    env.DB.prepare(
+      `DELETE FROM comment_emoji_reactions WHERE comment_id IN (
+         SELECT id FROM article_comments WHERE id IN (${placeholders}) OR parent_id IN (${placeholders}))`
+    )
+      .bind(...ids, ...ids)
+      .run()
+  );
   await env.DB.prepare(`DELETE FROM article_comments WHERE parent_id IN (${placeholders})`).bind(...ids).run();
   const result = await env.DB.prepare(`DELETE FROM article_comments WHERE id IN (${placeholders})`).bind(...ids).run();
   if (!result.success || result.meta.changes === 0) {
@@ -6834,6 +6956,8 @@ export default {
       if (pathname.startsWith("/admin/")) return await handleAdmin(request, env, url);
       if (pathname === "/backend/consent.php") return await handleConsent(request, env);
       if (pathname === "/backend/comments.php") return await handleComments(request, env, url);
+      // KLIPY impose que le navigateur appelle son API : la clé est transmise à la page, sans figurer dans le code.
+      if (pathname === "/gifs/config") return jsonResponse(request, env, { ok: true, key: env.KLIPY_APP_KEY || "" });
       if (pathname === "/contact-submit.php") return await handleContactSubmit(request, env);
       if (pathname === "/export-csv.php") return await handleExportCsv(request, env, url);
       return jsonResponse(request, env, { ok: false, error: "Not found" }, 404);

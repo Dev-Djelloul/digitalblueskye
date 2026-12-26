@@ -72,6 +72,13 @@ CREATE INDEX IF NOT EXISTS idx_article_slug ON article_comments (article_slug);
 CREATE INDEX IF NOT EXISTS idx_status_created ON article_comments (status, created_at);
 CREATE INDEX IF NOT EXISTS idx_parent_created ON article_comments (parent_id, created_at);
 
+CREATE TABLE IF NOT EXISTS comment_emoji_reactions (
+  comment_id INTEGER NOT NULL,
+  emoji TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (comment_id, emoji)
+);
+
 CREATE TABLE IF NOT EXISTS contact_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   first_name TEXT NOT NULL,

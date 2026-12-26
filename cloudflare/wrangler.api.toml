@@ -48,6 +48,8 @@ EMAIL_LOGIN_RATE_LIMIT = "5"
 # wrangler secret put GITHUB_CLIENT_ID -c cloudflare/wrangler.api.toml
 # wrangler secret put GITHUB_CLIENT_SECRET -c cloudflare/wrangler.api.toml
 # wrangler secret put AUTH_SESSION_SECRET -c cloudflare/wrangler.api.toml
+# Onglet GIF du selecteur de reactions (cle creee sur https://partner.klipy.com) :
+# wrangler secret put KLIPY_APP_KEY -c cloudflare/wrangler.api.toml
 
 [[routes]]
 pattern = "api.digitalblueskye.com"

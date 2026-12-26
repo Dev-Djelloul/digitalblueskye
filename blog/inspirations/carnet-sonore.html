@@ -42,11 +42,6 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link
-      href="https://fonts.googleapis.com/css2?family=Iceland&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="/styles/style.css" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -305,6 +300,7 @@
           <div class="music-playlist-nav">
             <button class="music-lyrics-tab" type="button" data-playlist-prev data-i18n="inspirationPages.music.playlistPrev">Précédent</button>
             <button class="music-lyrics-tab" type="button" data-playlist-next data-i18n="inspirationPages.music.playlistNext">Suivant</button>
+            <button class="music-lyrics-tab music-popout" type="button" data-playlist-popout data-i18n="inspirationPages.music.playlistPopout">Écouter à part</button>
           </div>
           <audio class="music-playlist-audio" id="musicPlaylistAudio" controls preload="none"></audio>
         </div>
@@ -577,7 +573,7 @@
 <script src="/scripts/date-format.js"></script>
 <script src="/scripts/inspirations-filters.js?v=20261214-pages"></script>
     <script src="/scripts/scroll-to-top.js"></script>
-    <script src="/scripts/music-playlist.js"></script>
+    <script src="/scripts/music-playlist.js?v=20261224-pochettes"></script>
     <script src="/scripts/music-karaoke.js"></script>
   </body>
 </html>
