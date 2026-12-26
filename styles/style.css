@@ -23918,3 +23918,14 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-color: transparent;
   color: #fff;
 }
+
+/* Bouton « Envoyer le message » lisible en thème clair. */
+[data-theme="light"] .contact-form button:not(:hover) {
+  background: linear-gradient(45deg, #c822ff, #5d5dff);
+}
+
+[data-theme="light"] .contact-form .contact-submit-text {
+  background-image: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
