@@ -266,6 +266,12 @@ IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web 
 
 ⸻
 
+🤖 Bouton de l’assistant sur mobile
+
+Sur écran ≤ 768 px, le bouton robot et sa poignée se déplacent n’importe où : on les fait glisser (au-delà de 8 px de mouvement), un simple appui ouvre toujours l’assistant. La position est mémorisée en proportion de l’écran (`localStorage`, clé `ai-assistant-launcher-position`) et recalée à chaque rotation ; sur ordinateur, le bouton reste ancré au bord droit. Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js`, la position passe par les variables CSS `--ai-fab-left` et `--ai-fab-top`.
+
+⸻
+
 🏷️ Infobulles et libellés d’accessibilité
 
 Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.

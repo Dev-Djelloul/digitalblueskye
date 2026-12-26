@@ -24496,3 +24496,65 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   }
 }
 /* stylelint-enable no-descending-specificity */
+
+/* stylelint-disable no-descending-specificity */
+
+/* MOBILE : boutons du héro côte à côte et plus compacts ;
+   bouton de l'assistant déplaçable partout sur l'écran (position en variables CSS, voir ai-assistant.js). */
+@media (width <= 576px) {
+  .hero-v-b .hero-pitch-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .hero-v-b .hero-pitch-action {
+    font-size: 0.86rem;
+    padding: 10px 15px;
+    white-space: nowrap;
+  }
+}
+
+@media (width <= 380px) {
+  .hero-v-b .hero-pitch-action {
+    font-size: 0.8rem;
+    padding: 9px 12px;
+  }
+}
+
+@media (width <= 768px) {
+  .ai-assistant-launcher,
+  .ai-assistant-collapse-handle {
+    touch-action: none;
+    user-select: none;
+  }
+
+  .ai-assistant-launcher.is-free,
+  .ai-assistant-collapse-handle.is-free {
+    top: var(--ai-fab-top);
+    transform: none;
+  }
+
+  .ai-assistant-launcher.is-free {
+    left: var(--ai-fab-left);
+    right: auto;
+  }
+
+  .ai-assistant-collapse-handle.is-free:not(.is-collapsed) {
+    left: calc(var(--ai-fab-left) - 16px);
+    right: auto;
+  }
+
+  .ai-assistant-launcher.is-free:hover {
+    transform: none;
+  }
+
+  .ai-assistant-launcher.is-dragging,
+  .ai-assistant-collapse-handle.is-dragging {
+    transition: none;
+  }
+
+  .ai-assistant-launcher.is-dragging {
+    filter: brightness(1.15) drop-shadow(0 6px 14px rgb(8 8 24 / 55%));
+  }
+}
+/* stylelint-enable no-descending-specificity */
