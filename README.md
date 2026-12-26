@@ -252,7 +252,7 @@ DigitalBlueSkye
 
 🪪 Héro de l’accueil
 
-Sous le titre signature : la promesse, le nom et le rôle, la disponibilité et deux boutons (vers les produits et la page Contact). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main.
+Sous le titre signature : la promesse (le segment en dégradé est balisé `hero-accent`), le nom et le rôle, la disponibilité et deux boutons (vers les produits et la page Contact). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main. Le ciel de constellations dépasse le premier écran et chaque élément arrive l’un après l’autre en CSS (sans animation si le visiteur a réduit les mouvements).
 
 ⸻
 
