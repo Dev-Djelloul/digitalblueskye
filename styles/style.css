@@ -24209,7 +24209,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-radius: 26px;
   color: rgb(255 255 255 / 78%);
   flex: 0 0 340px;
-  padding: 24px 28px;
+  padding: 20px 28px;
   text-align: center;
 }
 
@@ -24218,11 +24218,11 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-radius: 50%;
   box-shadow: 0 10px 34px rgb(140 70 255 / 45%);
   display: block;
-  height: 104px;
-  margin: 0 auto 16px;
+  height: 92px;
+  margin: 0 auto 12px;
   padding: 3px;
   transition: box-shadow 0.2s ease, translate 0.2s ease;
-  width: 104px;
+  width: 92px;
 }
 
 .hero-card-avatar img {
@@ -24279,9 +24279,20 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   display: flex;
   font-weight: 600;
   justify-content: space-between;
-  min-height: 58px;
-  padding: 10px 2px;
+  min-height: 52px;
+  padding: 8px 2px;
   text-decoration: none;
+}
+
+.hero-card .hero-contract {
+  color: rgb(255 255 255 / 62%);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  margin: 8px 0 0;
+}
+
+[data-theme="light"] .hero-card .hero-contract {
+  color: #5f5c85;
 }
 
 .hero-card-product img {
@@ -24310,8 +24321,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 [data-theme="light"] .hero-card-product {
   background: #14152e;
   border-radius: 14px;
-  margin: 6px 0;
-  min-height: 54px;
+  margin: 5px 0;
+  min-height: 50px;
   padding: 8px 16px;
 }
 
