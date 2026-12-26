@@ -23,6 +23,12 @@ document.addEventListener('DOMContentLoaded', function() {
       avatarLink.href = portfolioUrl;
     }
 
+    // Mettre à jour le lien de l’avatar de la carte d’accueil
+    const cardAvatar = document.querySelector('.hero-card-avatar');
+    if (cardAvatar) {
+      cardAvatar.href = portfolioUrl;
+    }
+
     // Mettre à jour le lien dans le menu dropdown
     const gammaLink = dropdownMenu.querySelector('.dropdown-gamma-link');
     if (gammaLink) {

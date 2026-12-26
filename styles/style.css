@@ -24221,6 +24221,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   height: 104px;
   margin: 0 auto 16px;
   padding: 3px;
+  transition: box-shadow 0.2s ease, translate 0.2s ease;
   width: 104px;
 }
 
@@ -24273,12 +24274,45 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .hero-card li a {
+  align-items: center;
   color: #fff;
   display: flex;
   font-weight: 600;
   justify-content: space-between;
-  padding: 12px 2px;
+  min-height: 58px;
+  padding: 10px 2px;
   text-decoration: none;
+}
+
+.hero-card-product img {
+  display: block;
+  height: var(--h, 28px);
+  width: auto;
+}
+
+.hero-card-avatar:hover {
+  box-shadow: 0 14px 40px rgb(140 70 255 / 70%);
+  translate: 0 -3px;
+}
+
+.hero-card-avatar:focus-visible,
+.hero-card-product:focus-visible {
+  outline: 2px solid #9ee8ff;
+  outline-offset: 3px;
+}
+
+/* Le portfolio Gamma est désormais sur la carte de l’accueil. */
+.home-page .header-portfolio-avatar {
+  display: none;
+}
+
+/* Les logos sont conçus pour fond sombre : pastille sombre en thème clair. */
+[data-theme="light"] .hero-card-product {
+  background: #14152e;
+  border-radius: 14px;
+  margin: 6px 0;
+  min-height: 54px;
+  padding: 8px 16px;
 }
 
 .hero-card li a::after {
