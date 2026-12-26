@@ -85,6 +85,7 @@
     "contracts": "CDI, CDD ou mission freelance",
     "ctaProducts": "Voir les produits web",
     "ctaContact": "Me contacter",
+    "portfolioLink": "Voir mon portfolio Gamma",
     "viewMore": "Voir tous les articles"
   },
   "about": {
@@ -1517,5 +1518,10 @@
       "recent": "Récent",
       "historical": "Historique"
     }
+  },
+  "tooltips": {
+    "Change language": "Changer de langue",
+    "Change theme": "Changer de thème",
+    "Back to home": "Retour à l'accueil"
   }
 }

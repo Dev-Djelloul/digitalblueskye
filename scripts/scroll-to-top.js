@@ -5,8 +5,9 @@
     button.className = "scroll-to-top";
     button.type = "button";
     button.setAttribute("data-i18n-title", "ui.backToTop");
-    button.setAttribute("title", "Retour en haut");
-    button.setAttribute("aria-label", "Retour en haut");
+    var label = (document.documentElement.lang || "").toLowerCase().indexOf("en") === 0 ? "Back to top" : "Retour en haut";
+    button.setAttribute("title", label);
+    button.setAttribute("aria-label", label);
     button.innerHTML =
       '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
       '<path d="M7 14l5-5 5 5z" fill="currentColor"></path>' +

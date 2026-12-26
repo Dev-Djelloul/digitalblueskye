@@ -105,6 +105,12 @@
               : 'Connectez-vous pour accéder à votre assistant IA.';
           }
           if (signInBtn) signInBtn.textContent = en ? 'Sign in' : 'Se connecter';
+          const homeLogo = document.querySelector('.profile-floating-logo');
+          if (homeLogo) {
+            const homeLabel = en ? 'Back to home' : "Retour à l'accueil";
+            homeLogo.title = homeLabel;
+            homeLogo.setAttribute('aria-label', homeLabel);
+          }
           const gateTitle = document.querySelector('[data-chat-gate] h1');
           if (gateTitle) gateTitle.textContent = en ? 'AI Assistant Digital Blue Skye' : 'Assistant IA Digital Blue Skye';
           const logoutTitle = document.querySelector('[data-chat-logout-title]');

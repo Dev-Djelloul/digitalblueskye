@@ -266,6 +266,12 @@ IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web 
 
 ⸻
 
+🏷️ Infobulles et libellés d’accessibilité
+
+Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.
+
+⸻
+
 🔤 Typographie
 
 Tout le site utilise Inter (`--font-title`, `--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil garde Indie Flower (`--font-signature`).

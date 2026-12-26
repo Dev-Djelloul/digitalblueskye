@@ -100,6 +100,9 @@
         noMatchingDiscussions: 'No conversation found.',
         moreOptions: 'More options',
         resizeSidebar: 'Resize sidebar',
+        projectSourcesLabel: 'Project sources',
+        projectExportLabel: 'Export project',
+        settingsPanelLabel: 'Digital Blue Skye AI settings',
         renameDiscussion: 'Rename conversation',
         renameDiscussionPrompt: 'Conversation name',
         exportDiscussion: 'Export conversation',
@@ -237,6 +240,9 @@
       noMatchingDiscussions: 'Aucune discussion trouvée.',
       moreOptions: 'Plus d’options',
       resizeSidebar: 'Redimensionner le volet',
+      projectSourcesLabel: 'Sources projet',
+      projectExportLabel: 'Exporter le projet',
+      settingsPanelLabel: 'Paramètres Digital Blue Skye AI',
       renameDiscussion: 'Renommer la discussion',
       renameDiscussionPrompt: 'Nom de la discussion',
       exportDiscussion: 'Exporter la discussion',
@@ -5205,6 +5211,9 @@
     if (mediaPreviewShareButton) mediaPreviewShareButton.textContent = i18n.libraryShare;
     if (mediaPreviewDownloadButton) mediaPreviewDownloadButton.textContent = i18n.libraryDownload;
     if (mediaPreviewCloseButton) mediaPreviewCloseButton.setAttribute('aria-label', i18n.libraryPreviewClose);
+    document.querySelector('.ai-assistant-project-sources-submenu')?.setAttribute('aria-label', i18n.projectSourcesLabel);
+    document.querySelector('.ai-assistant-project-export-submenu')?.setAttribute('aria-label', i18n.projectExportLabel);
+    document.getElementById('ai-assistant-settings-view')?.setAttribute('aria-label', i18n.settingsPanelLabel);
     if (sidebarResizeHandle) {
       sidebarResizeHandle.title = i18n.resizeSidebar;
       sidebarResizeHandle.setAttribute('aria-label', i18n.resizeSidebar);
