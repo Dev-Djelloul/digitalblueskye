@@ -260,6 +260,12 @@ IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web 
 
 ⸻
 
+🔤 Typographie
+
+Tout le site utilise Inter (`--font-title`, `--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil garde Indie Flower (`--font-signature`).
+
+⸻
+
 🔗 Partage de sélections de projets
 
 La page des projets (`pages/projects.html`) permet de partager une sélection filtrée :
