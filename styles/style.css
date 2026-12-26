@@ -2813,7 +2813,7 @@ h3.title-banner {
   /* Le « ciel » dépasse le premier écran pour laisser vivre les constellations. */
   min-height: max(112svh, 880px);
   overflow: hidden;
-  place-items: center;
+  place-items: start center;
   position: relative;
   width: 100%;
   z-index: 0;
@@ -23806,15 +23806,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 /* =========================
    HÉRO : PROMESSE ET CARTE DE VISITE
    ========================= */
-.hero-pitch {
-  color: #c9c9ff;
-  grid-area: 1 / 1;
-  max-width: 920px;
-  position: relative;
-  text-align: center;
-  z-index: 4;
-}
-
 .hero-promise {
   color: #fff;
   font-size: clamp(1.75rem, 4.1vw, 3.25rem);
@@ -23940,10 +23931,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   outline-offset: 3px;
 }
 
-[data-theme="light"] .hero-pitch {
-  color: #3f3d66;
-}
-
 [data-theme="light"] .hero-promise,
 [data-theme="light"] .hero-name {
   color: #1e2037;
@@ -23990,108 +23977,6 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   transition: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .home-page .hero-media .animated-title {
-    animation: hero-title-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
-  }
-
-  .home-page .hero-media .hero-promise {
-    animation: hero-reveal 1.1s ease-out 0.8s backwards;
-  }
-
-  .home-page .hero-media .hero-who-item:nth-child(1) {
-    animation: hero-from-left 0.7s ease-out 1.5s backwards;
-  }
-
-  .home-page .hero-media .hero-who-item:nth-child(2) {
-    animation: hero-rise 0.7s ease-out 1.7s backwards;
-  }
-
-  .home-page .hero-media .hero-who-item:nth-child(3) {
-    animation: hero-from-right 0.7s ease-out 1.9s backwards;
-  }
-
-  .home-page .hero-media .hero-availability {
-    animation: hero-pop 0.7s ease-out 2.2s backwards;
-  }
-
-  .home-page .hero-media .hero-availability::before {
-    animation: hero-pulse 2.4s ease-out 3s infinite;
-  }
-
-  .home-page .hero-media .hero-pitch-action {
-    animation: hero-bounce-up 0.8s ease-out 2.45s backwards;
-  }
-
-  .home-page .hero-media .hero-pitch-action + .hero-pitch-action {
-    animation-delay: 2.65s;
-  }
-}
-
-@keyframes hero-title-in {
-  from {
-    filter: blur(16px);
-    opacity: 0;
-    transform: scale(1.45);
-  }
-}
-
-@keyframes hero-reveal {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(28px);
-  }
-
-  to {
-    clip-path: inset(0 0 -10% 0);
-  }
-}
-
-@keyframes hero-from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-80px);
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(34px);
-  }
-}
-
-@keyframes hero-from-right {
-  from {
-    opacity: 0;
-    transform: translateX(80px);
-  }
-}
-
-@keyframes hero-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-
-  70% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes hero-bounce-up {
-  0% {
-    opacity: 0;
-    transform: translateY(56px);
-  }
-
-  65% {
-    opacity: 1;
-    transform: translateY(-7px);
-  }
-}
-
 @keyframes hero-pulse {
   0% {
     box-shadow: 0 0 0 0 rgb(74 222 128 / 60%);
@@ -24102,3 +23987,365 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
     box-shadow: 0 0 0 10px rgb(74 222 128 / 0%);
   }
 }
+
+/* Surcharges volontairement placées après les règles génériques. */
+/* stylelint-disable no-descending-specificity */
+
+/* =========================
+   HÉRO : PROMESSE EN GRAND, MOTS ANIMÉS
+   ========================= */
+.home-page .intro-text .hero-media .content-wrapper.hero-v {
+  align-items: center;
+  box-sizing: border-box;
+  gap: 0;
+  grid-area: 1 / 1;
+  max-width: 100%;
+  min-height: 100svh;
+  position: relative;
+  width: 100%;
+  z-index: 4;
+}
+
+.hero-v .text-content,
+.hero-v .job-title {
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+
+.home-page .intro-text .hero-media .hero-v .animated-title {
+  background: none;
+  filter: none;
+  line-height: 1.2;
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+
+.hero-v .hv-word {
+  display: inline-block;
+}
+
+.hero-v .animated-title .hv-word,
+.hero-v .hero-accent .hv-word {
+  background-clip: text;
+  background-position: calc(var(--x, 0px) * -1) 0;
+  background-size: var(--w, 100%) 100%;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-v .animated-title .hv-word {
+  background-image: linear-gradient(90deg, #4fd1ff 0%, #7c5cff 16%, #30d158 32%, #ffb547 48%, #ff5f6d 64%, #b16cff 100%);
+  padding: 0.12em 0.06em;
+}
+
+.home-page .intro-text .hero-media .hero-v .hero-promise {
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.hero-v .hero-accent {
+  display: inline-block;
+  position: relative;
+}
+
+.home-page .hero-v .hero-promise .hero-accent {
+  background: none;
+  filter: drop-shadow(0 0 22px rgb(150 120 255 / 40%));
+}
+
+.hero-v .hero-accent .hv-word {
+  background-image: linear-gradient(90deg, #8fe3ff, #c3a6ff 50%, #ff9bd2);
+}
+
+.hero-v .hero-accent::after {
+  background: linear-gradient(90deg, #8fe3ff, #c3a6ff 50%, #ff9bd2);
+  border-radius: 99px;
+  bottom: -0.1em;
+  content: "";
+  height: 0.07em;
+  left: 0;
+  position: absolute;
+  right: 0;
+  transform-origin: left;
+}
+
+[data-theme="light"] .hero-v .hero-accent .hv-word,
+[data-theme="light"] .hero-v .hero-accent::after {
+  background-image: linear-gradient(90deg, #4f46e5, #9333ea 50%, #db2777);
+}
+
+[data-theme="light"] .home-page .hero-v .hero-promise .hero-accent {
+  filter: none;
+}
+
+.hero-v .hero-pitch-action {
+  font-size: 1.03rem;
+  font-weight: 600;
+  padding: 15px 30px;
+}
+
+.hero-v .hero-pitch-action-primary {
+  box-shadow: 0 12px 44px rgb(140 70 255 / 48%);
+}
+
+.hero-v .hero-pitch-action-primary::after {
+  content: " →";
+}
+
+.hv-wait .animated-title,
+.hv-wait .hero-promise,
+.hv-wait .hv-fade {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hv-play .animated-title .hv-word {
+    animation: hv-fly 1s cubic-bezier(0.3, 0.7, 0.25, 1.1) var(--d) backwards;
+  }
+
+  .hv-play .hero-promise .hv-word {
+    animation: hv-focus 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards;
+  }
+
+  .hv-play .hero-accent::after {
+    animation: hv-draw 0.7s cubic-bezier(0.16, 1, 0.3, 1) 2.1s backwards;
+  }
+
+  .hv-play .hv-fade {
+    animation: hv-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards;
+  }
+
+  .home-page .hero-media .hv-play .hero-availability::before {
+    animation: hero-pulse 2.4s ease-out 3s infinite;
+  }
+}
+
+.hero-v .from-left {
+  --x0: -55vw;
+  --y0: 0px;
+}
+
+.hero-v .from-right {
+  --x0: 55vw;
+  --y0: 0px;
+}
+
+.hero-v .from-top {
+  --x0: 0px;
+  --y0: -48svh;
+}
+
+@keyframes hv-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0));
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes hv-focus {
+  0% {
+    filter: blur(14px);
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+@keyframes hv-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes hv-draw {
+  0% {
+    transform: scaleX(0);
+  }
+}
+
+/* Éditoriale : promesse à gauche, carte à droite. */
+.home-page .intro-text .hero-media .content-wrapper.hero-v-b {
+  flex-direction: row;
+  gap: clamp(32px, 6vw, 96px);
+  justify-content: center;
+  padding: calc(var(--site-header-height, 112px) + clamp(24px, 4svh, 64px)) 5vw 40px;
+}
+
+.hero-v-b .hero-left {
+  flex: 0 1 720px;
+  min-width: 0;
+  text-align: left;
+}
+
+.home-page .intro-text .hero-media .hero-v-b .animated-title {
+  font-size: clamp(1.8rem, 2.9vw, 2.6rem);
+  text-align: left;
+}
+
+.home-page .intro-text .hero-media .hero-v-b .hero-promise {
+  font-size: clamp(2.5rem, 6.8vw, 5.9rem);
+  margin-top: clamp(12px, 2.6svh, 30px);
+}
+
+.hero-v-b .hero-promise br {
+  display: none;
+}
+
+.hero-v-b .hero-pitch-actions {
+  justify-content: flex-start;
+  margin-top: clamp(30px, 5.4svh, 56px);
+}
+
+.hero-card {
+  backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 26px;
+  color: rgb(255 255 255 / 78%);
+  flex: 0 0 340px;
+  padding: 24px 28px;
+  text-align: center;
+}
+
+.hero-card-avatar {
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border-radius: 50%;
+  box-shadow: 0 10px 34px rgb(140 70 255 / 45%);
+  display: block;
+  height: 104px;
+  margin: 0 auto 16px;
+  padding: 3px;
+  width: 104px;
+}
+
+.hero-card-avatar img {
+  object-fit: contain;
+  background: #f4f2ff;
+  border-radius: 50%;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.hero-card .hero-availability {
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.hero-card .hero-who {
+  display: block;
+  margin-top: 20px;
+}
+
+.hero-card .hero-who-item {
+  display: block;
+}
+
+.hero-card .hero-who-item::after {
+  content: none !important;
+}
+
+.hero-card .hero-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.hero-card ul {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.hero-card li {
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  margin: 0;
+}
+
+.hero-card li:last-child {
+  border-bottom: 0;
+}
+
+.hero-card li a {
+  color: #fff;
+  display: flex;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: 12px 2px;
+  text-decoration: none;
+}
+
+.hero-card li a::after {
+  color: #c3a6ff;
+  content: "→";
+}
+
+[data-theme="light"] .hero-card {
+  background: #fff;
+  border-color: #c9c6ff;
+  color: #3f3d66;
+}
+
+[data-theme="light"] .hero-card ul,
+[data-theme="light"] .hero-card li {
+  border-color: #e3e1ff;
+}
+
+[data-theme="light"] .hero-card li a {
+  color: #1e2037;
+}
+
+@media (width <= 900px) {
+  .home-page .intro-text .hero-media .content-wrapper.hero-v-b {
+    flex-direction: column;
+  }
+
+  .hero-v-b .hero-left {
+    flex: 0 0 auto;
+    text-align: center;
+    width: 100%;
+  }
+
+  .home-page .intro-text .hero-media .hero-v-b .animated-title {
+    text-align: center;
+  }
+
+  .hero-v-b .hero-pitch-actions {
+    justify-content: center;
+  }
+
+  .hero-card {
+    flex: 0 0 auto;
+    width: min(360px, 100%);
+  }
+}
+
+@media (width <= 576px) {
+  .home-page .intro-text .hero-media .hero-v-b .hero-promise {
+    font-size: clamp(2rem, 9.8vw, 2.4rem);
+  }
+}
+
+.home-page .intro-text .hero-media .hero-v-b .hero-left .text-content,
+.home-page .intro-text .hero-media .hero-v-b .hero-left .job-title {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+}
+
+@media (width <= 900px) {
+  .home-page .intro-text .hero-media .hero-v-b .hero-left .text-content,
+  .home-page .intro-text .hero-media .hero-v-b .hero-left .job-title {
+    align-items: center;
+    text-align: center;
+  }
+}
+/* stylelint-enable no-descending-specificity */

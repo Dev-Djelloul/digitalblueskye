@@ -79,7 +79,7 @@
   },
   "home": {
     "title": "Digital Blue Skye AI",
-    "promise": "I turn an idea<br>into a <span class='hero-accent'>web product</span>",
+    "promise": "I turn your idea<br>into a <span class='hero-accent'>web product</span>",
     "role": "Junior Digital Project Manager",
     "specialty": "AI & No-Code Product Builder",
     "availability": "Available from January 2027 · Paris",
@@ -411,7 +411,7 @@
   },
   "products": {
     "title": "My web products",
-    "subtitle": "Three live web products, designed and built end to end, from idea to launch.",
+    "subtitle": "Designed and built end to end, from idea to launch.",
     "pause": "Pause scrolling",
     "visit": "Try the product",
     "details": "Product details",

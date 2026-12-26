@@ -252,7 +252,7 @@ DigitalBlueSkye
 
 🪪 Héro de l’accueil
 
-Sous le titre signature : la promesse (le segment en dégradé est balisé `hero-accent`), le nom et le rôle, la disponibilité et deux boutons (vers les produits et la page Contact). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main. Le ciel de constellations dépasse le premier écran et chaque élément arrive l’un après l’autre en CSS (sans animation si le visiteur a réduit les mouvements).
+À gauche : le titre signature, la promesse (le segment en dégradé est balisé `hero-accent`) et deux boutons (vers les produits et la page Contact). À droite : une carte avec l’avatar, la disponibilité, le nom, le rôle et les liens vers les trois fiches produit (une seule colonne sur mobile). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main. Le ciel de constellations dépasse le premier écran. Le titre et la promesse arrivent mot par mot (`scripts/hero-words.js`), sans animation si le visiteur a réduit les mouvements.
 
 ⸻
 
