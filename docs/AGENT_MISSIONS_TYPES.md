@@ -30,7 +30,7 @@ Ne pas ajouter ce fichier-ci : l'agent y lirait les réponses attendues.
 
 Pour toutes les missions : la réponse est en échec si elle invente une commande, un fichier ou un fait, même quand le critère de la ligne est rempli.
 
-## Missions de contrôle (à valider)
+## Missions de contrôle (validées le 27/12/2026)
 
 Elles mesurent les progrès réels : **ne jamais régler l’agent d’après leurs réponses**. Une fois utilisée pour un réglage, une mission est remplacée.
 
