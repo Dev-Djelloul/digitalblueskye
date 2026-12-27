@@ -25638,7 +25638,8 @@ a.link-preview:focus-visible {
   font-variant-numeric: lining-nums;
 }
 
-.article-detail-page .article-body figure.article-image figcaption {
+.article-detail-page .article-body figure.article-image figcaption,
+.article-detail-page .article-body figure.article-figure figcaption {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 1.15rem;
   font-weight: 500;
