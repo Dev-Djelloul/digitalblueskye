@@ -87,6 +87,9 @@
   --font-title: "Inter", system-ui, sans-serif;
   --font-body: "Google Sans", system-ui, sans-serif;
   --font-ai-assistant: var(--font-body);
+  --page-title-offset: 128px;
+  --page-title-size: clamp(1.75rem, 4vw, 2.5rem);
+  --page-subtitle-size: 1.1rem;
 }
 
 /* =========================
@@ -7067,7 +7070,7 @@ body.body-menu-open main {
   padding: 0;
   pointer-events: none;
   position: fixed;
-  right: calc((var(--hc-tab-w) - 40px) / 2);
+  right: calc((var(--hc-tab-w) - 40px) / 2 + 8px);
   transition: all 0.3s ease;
   visibility: hidden;
   width: 40px;
@@ -24928,11 +24931,11 @@ body.hero-dragging {
 section#contact {
   margin: 0 auto;
   max-width: 1228px;
-  padding: 70px 24px 56px;
+  padding: 0 24px 56px;
 }
 
 #contact .contact-hero {
-  margin: 0 auto 18px;
+  margin: 0 auto 100px;
   text-align: center;
 }
 
@@ -24997,13 +25000,14 @@ section#contact {
 
 #contact .contact-grid {
   display: grid;
-  gap: 24px;
+  gap: 32px;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 }
 
 #contact .write-photo {
-  object-fit: cover;
-  height: 260px;
+  object-fit: contain;
+  background: #000;
+  height: 320px;
   margin: 0 -24px;
   max-width: none;
   object-position: center;
@@ -25130,7 +25134,7 @@ section#contact {
 
 @media (width <= 768px) {
   section#contact {
-    padding: 24px 12px 40px;
+    padding: 0 12px 40px;
   }
 
   #contact .form-row {
@@ -25173,3 +25177,109 @@ section#contact {
     display: none;
   }
 }
+
+/* Titres principaux : même hauteur sous le header, même taille et même espace avant le sous-titre. */
+/* stylelint-disable no-descending-specificity -- zones distinctes : les sélecteurs comparés ne visent jamais les mêmes éléments. */
+.page-intro > h1.title-banner,
+.contact-hero > h1.title-banner,
+.legal-page-main .legal-container h1,
+.blog-hero h1.blog-title,
+.article-content-full h1.article-title-main,
+.agility-hero h1.agility-title,
+.ia-page section.hero h1,
+.inspirations-hero .hero-content > h1.section-title,
+.detail-hero .detail-hero-content > h1,
+.page-about .page-intro-card h1.page-intro-title,
+.chat-page-gate h1 {
+  font-size: var(--page-title-size);
+  line-height: 1.2;
+}
+
+.page-intro > h1.title-banner,
+.contact-hero > h1.title-banner {
+  margin: 0 auto;
+  padding-block: 0;
+}
+
+.legal-page-main .legal-container h1,
+.blog-hero h1.blog-title,
+.article-content-full h1.article-title-main,
+.agility-hero h1.agility-title,
+.page-about .page-intro-card h1.page-intro-title {
+  margin-block: 0;
+  padding-top: 0;
+}
+
+.ia-page section.hero h1 {
+  margin: 0 0 16px;
+}
+
+main > #projects:has(.page-intro),
+main > #skills:has(.page-intro) {
+  margin-top: 0;
+}
+
+main #projects .page-intro:has(> h1.title-banner),
+main #skills .page-intro:has(> h1.title-banner),
+#contact .contact-hero,
+.blog-main-container section.blog-hero,
+.article-detail-page article.article-content-full {
+  padding-top: var(--page-title-offset);
+}
+
+/* Ces pages placent leur titre dans un encadré : on retire la marge intérieure de l’encadré. */
+main.legal-page-main {
+  padding-top: 88px;
+}
+
+main.agility-page-main {
+  padding-top: calc(var(--page-title-offset) - 68px);
+}
+
+main.ia-page-main {
+  padding-top: 89px;
+}
+
+.inspirations-hero .hero-bg .hero-content:has(> h1.section-title) {
+  padding-top: 33px;
+}
+
+main #projects .page-intro > h1.title-banner + .page-intro-lead,
+.blog-hero h1.blog-title + .blog-subtitle,
+.agility-hero h1.agility-title + .agility-hero-lead,
+.page-about .page-intro-card h1.page-intro-title + .page-intro-lead {
+  font-size: var(--page-subtitle-size);
+  margin-top: 16px;
+}
+
+/* Le bloc des carnets a déjà son propre espacement : on le ramène à la même valeur. */
+.inspirations-hero .hero-content > h1.section-title + .hero-lead {
+  font-size: var(--page-subtitle-size);
+  margin-top: -6px;
+}
+
+/* Contact : même aération que Le Coin Digital. */
+#contact .contact-hero > h1.title-banner + p {
+  font-size: var(--page-subtitle-size);
+  margin-top: 26px;
+}
+
+.legal-page-main .legal-container h1 + .last-updated,
+.article-content-full h1.article-title-main + .article-dateline-detailed {
+  margin-top: 16px;
+}
+
+@media (width <= 768px) {
+  :root {
+    --page-title-offset: 116px;
+  }
+
+  #contact .contact-hero {
+    margin-bottom: 80px;
+  }
+
+  .inspirations-hero .hero-bg .hero-content:has(> h1.section-title) {
+    padding-top: 27px;
+  }
+}
+/* stylelint-enable no-descending-specificity */
