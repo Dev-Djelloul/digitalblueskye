@@ -10343,7 +10343,7 @@ html.has-filter-dialog {
 .methodology-item-combined {
   background-color: #000;
   background-image: url("/assets/images/backgrounds/robotic-hand-pointing.webp");
-  background-position: center;
+  background-position: center 34%;
   background-repeat: no-repeat;
   background-size: cover;
   border-radius: 24px;
@@ -25285,3 +25285,13 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
   }
 }
 /* stylelint-enable no-descending-specificity */
+
+/* Main robotique : le bout du doigt reste visible. Sur petit écran, le cadre suit les proportions de l’image. */
+@media (width <= 768px) {
+  .home-page .trust-methodology .methodology-item-combined {
+    aspect-ratio: 3 / 2;
+    background-position: left center;
+    height: auto;
+    max-height: 420px;
+  }
+}
