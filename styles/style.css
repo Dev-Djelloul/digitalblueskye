@@ -24692,9 +24692,8 @@ body.hero-dragging {
   cursor: grab;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   height: var(--hc-tab-h);
-  justify-content: space-between;
+  justify-content: center;
   padding: 18px 0;
   position: fixed;
   right: 0;
@@ -24741,35 +24740,6 @@ body.hero-dragging {
   transform: rotate(180deg);
 }
 
-.hero-tab-chevron {
-  fill: none;
-  flex: none;
-  height: 20px;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.4;
-  transition: transform 0.3s ease;
-  width: 20px;
-}
-
-.hero-tab[data-edge="right"][aria-expanded="true"] .hero-tab-chevron,
-.hero-tab[data-edge="left"][aria-expanded="false"] .hero-tab-chevron {
-  transform: rotate(180deg);
-}
-
-.hero-tab img {
-  object-fit: contain;
-  background: #f4f2ff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 60%);
-  display: block;
-  flex: none;
-  height: 32px;
-  pointer-events: none;
-  width: 32px;
-}
-
 .hero-tab:hover {
   box-shadow: 0 12px 34px rgb(8 8 24 / 50%), 0 0 30px rgb(150 110 255 / 50%);
 }
@@ -24792,10 +24762,6 @@ body.hero-dragging {
 
 [data-theme="light"] .hero-tab:hover {
   box-shadow: 0 12px 32px rgb(93 93 255 / 36%);
-}
-
-[data-theme="light"] .hero-tab img {
-  box-shadow: 0 0 0 2px rgb(93 93 255 / 35%);
 }
 
 /* Tiroir : la carte glisse depuis le bord, collée à l’onglet. */
@@ -24858,7 +24824,6 @@ body.hero-dragging {
 
   .hero-bubble,
   .hero-tab,
-  .hero-tab-chevron,
   .hero-card.is-floating.is-drawer,
   .hero-card.is-floating.is-drawer.is-open {
     transition: none;
