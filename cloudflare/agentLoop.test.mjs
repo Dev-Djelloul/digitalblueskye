@@ -147,3 +147,13 @@ test('la trace montre ce que l’agent cherche et ce qu’il trouve', async () =
   assert.equal(steps[0].query, 'tests');
   assert.deepEqual(steps[0].found, ['S1 README.md › Tests']);
 });
+
+test('le classement préfère un court passage précis à un long passage fourre-tout', async () => {
+  const filler = Array.from({ length: 300 }, (_, i) => `mot${i}`).join(' ');
+  const passages = [
+    { documentName: 'README.md', locator: 'Intro', text: `fusion master tests ${filler}` },
+    { documentName: 'README.md', locator: 'Workers', text: 'La fusion dans master met les workers en ligne.' }
+  ];
+  const { selected } = await createLocalSearch(passages)({}, { query: 'fusion master workers' });
+  assert.equal(selected[0].locator, 'Workers');
+});
