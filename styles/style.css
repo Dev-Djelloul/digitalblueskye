@@ -25647,4 +25647,28 @@ a.link-preview:focus-visible {
   opacity: 0.85;
   text-align: center;
 }
+
+.article-detail-page .article-share,
+.article-detail-page .article-share .article-section-title,
+.article-detail-page .article-section-subtitle,
+.article-detail-page .article-comments .article-section-title,
+.article-detail-page .article-comments p {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.article-detail-page .article-share .article-section-title {
+  font-size: 2.3rem;
+  font-weight: 700;
+}
+
+.article-detail-page .article-share .article-section-subtitle {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+@media (width <= 768px) {
+  .article-detail-page .article-share .article-section-title {
+    font-size: 1.9rem;
+  }
+}
 /* stylelint-enable no-descending-specificity */
