@@ -1011,17 +1011,3 @@ body.chat-page #ai-assistant-panel > #ai-assistant-scroll-bottom {
 body.chat-page #ai-assistant-scroll-bottom span {
   border-color: var(--sky-accent);
 }
-
-/* Menu du compte : mêmes rubriques et icônes que le profil. */
-body.chat-page .dbs-account-popover {
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-}
-
-body.chat-page .dbs-account-popover-group {
-  color: var(--sky-muted);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  margin: 8px 10px 2px;
-  text-transform: uppercase;
-}

@@ -696,7 +696,7 @@
   }
 
   function ensureAccountPopover(slot) {
-    let popover = slot.querySelector('#dbs-account-popover');
+    let popover = document.getElementById('dbs-account-popover');
     if (popover) return popover;
     const labels = accountPopoverI18nLabels(isEnglish());
     popover = document.createElement('div');
@@ -756,8 +756,17 @@
           <span data-dbs-account-i18n="logout">${labels.logout}</span>
         </button>
       </div>`;
-    slot.appendChild(popover);
+    // Sur profile.html, hors de .pf-app pour ne pas hériter de ses styles de boutons.
+    (slot.closest('.pf-app') ? document.body : slot).appendChild(popover);
     popover.addEventListener('click', async (event) => {
+      // Déjà sur le profil : changer de section sans recharger la page.
+      const link = event.target.closest('a.dbs-account-popover-action');
+      if (link && document.querySelector('[data-dbs-account-rail]')) {
+        event.preventDefault();
+        closeAccountPopover();
+        window.location.hash = link.hash;
+        return;
+      }
       const action = event.target.closest('[data-dbs-account-action]');
       if (!action) return;
       if (action.dataset.dbsAccountAction === 'language') {
@@ -821,6 +830,11 @@
     setTextIfChanged(nameEl, displayName);
     setTextIfChanged(languageEl, languageActionLabel());
     const labels = accountPopoverI18nLabels(isEnglish());
+    const onProfile = Boolean(document.querySelector('[data-dbs-account-rail]'));
+    popover.querySelectorAll('a.dbs-account-popover-action').forEach((link) => {
+      if (onProfile && link.hash === (window.location.hash || '#identity')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
     popover.querySelectorAll('[data-dbs-account-i18n]').forEach((el) => {
       const key = el.dataset.dbsAccountI18n;
       if (labels[key]) setTextIfChanged(el, labels[key]);
@@ -896,7 +910,7 @@
   // Idempotent par construction : si le slot/avatar existe deja et que l'etat
   // (connecte/deconnecte) n'a pas change, aucune mutation DOM n'est faite.
   function renderProfileAvatar() {
-    const rail = document.getElementById('ai-assistant-rail');
+    const rail = document.getElementById('ai-assistant-rail') || document.querySelector('[data-dbs-account-rail]');
     if (!rail) return;
     const slot = rail.querySelector('.dbs-rail-account-slot');
 
