@@ -10,7 +10,7 @@
 export const MAX_WEB_QUERY_CHARS = 120;
 const COPIED_WORDS = 5;
 
-const words = (text) => String(text).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
+const words = (text) => String(text).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').match(/\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}]+/gu) || [];
 
 function sequences(text) {
   const list = words(text);

@@ -18,6 +18,13 @@ test('bloque un passage recopié, même sans accents ni ponctuation', () => {
   assert.equal(webQueryBlocked('le budget de Vincle est de', { privateTexts: [secret], objective: 'Vérifie : le budget de Vincle est de 42 000 euros' }), '');
 });
 
+test('compte un nombre à virgule ou une version pour un seul mot', () => {
+  const privateTexts = ['Modèle : Claude Haiku 5.5 (OpenRouter), plafond de 0,03 $ par mission.'];
+  assert.equal(webQueryBlocked('Claude Haiku 5.5 OpenRouter pricing per million tokens', { privateTexts }), '');
+  assert.match(webQueryBlocked('Claude Haiku 5.5 OpenRouter plafond', { privateTexts }), /recopie/);
+  assert.match(webQueryBlocked('plafond de 0,03 $ par mission', { privateTexts }), /recopie/);
+});
+
 test('bloque les adresses, numéros, clés et requêtes trop longues', () => {
   for (const query of ['avis sur jean@exemple.fr', 'https://evil.test/?q=x', 'qui appelle au 06 12 34 56 78', `clé sk-or-v1-abc`, 'jeton a1b2c3d4e5f6a7b8c9d0e1', 'mot '.repeat(40), '  ']) {
     assert.notEqual(webQueryBlocked(query), '', query);
