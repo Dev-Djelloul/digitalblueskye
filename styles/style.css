@@ -25540,7 +25540,7 @@ a.link-preview:focus-visible {
   object-fit: contain;
   display: block;
   margin: 20px auto;
-  max-height: min(42vh, 380px);
+  max-height: min(50vh, 450px);
   max-width: 100%;
   width: auto;
 }
@@ -25636,5 +25636,13 @@ a.link-preview:focus-visible {
 .article-detail-page .article-body th,
 .article-detail-page .article-body td {
   font-variant-numeric: lining-nums;
+}
+
+.article-detail-page .article-body figure.article-image figcaption {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin-top: 4px;
+  opacity: 0.8;
+  text-align: center;
 }
 /* stylelint-enable no-descending-specificity */
