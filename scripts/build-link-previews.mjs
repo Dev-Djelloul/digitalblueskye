@@ -24,6 +24,13 @@ const SKIP_HOSTS = new Set(['unsplash.com', 'www.unsplash.com', 'flowmusic.app',
 const TITLE_OVERRIDES = {
   'https://www.nist.gov/itl/ai-risk-management-framework': 'AI Risk Management Framework',
 };
+/* Descriptions écrites à la main pour les sites qui refusent la lecture automatique (carte simplifiée). */
+const HOST_NOTES = {
+  'whc.unesco.org': {
+    fr: 'Fiche officielle du site sur la Liste du patrimoine mondial de l’UNESCO.',
+    en: 'Official entry on the UNESCO World Heritage List.',
+  },
+};
 const USER_AGENT = 'LinkPreviewBuilder/1.0 (build script of a personal portfolio; metadata only)';
 
 const ENTITIES = { rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', ndash: '–', mdash: '—', laquo: '«', raquo: '»', eacute: 'é', egrave: 'è', ecirc: 'ê', euml: 'ë', agrave: 'à', acirc: 'â', icirc: 'î', iuml: 'ï', ocirc: 'ô', ucirc: 'û', ugrave: 'ù', uuml: 'ü', ouml: 'ö', auml: 'ä', oelig: 'œ', ccedil: 'ç', times: '×', middot: '·' };
@@ -41,7 +48,7 @@ const clean = (value, max) => {
 };
 
 const previous = existsSync(outFile) ? JSON.parse(read('data/link-previews.json')) : {};
-const result = { generated: new Date().toISOString().slice(0, 10), articles: {}, external: {} };
+const result = { generated: new Date().toISOString().slice(0, 10), hostNotes: HOST_NOTES, articles: {}, external: {} };
 
 /* ---------- Liens entre articles ---------- */
 const translations = { fr: JSON.parse(read('translations/fr.json')), en: JSON.parse(read('translations/en.json')) };

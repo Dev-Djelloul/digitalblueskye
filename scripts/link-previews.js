@@ -42,7 +42,8 @@
       if (SITE.test(href)) return null;
       const label = node.textContent.replace(/\s+/g, ' ').trim();
       const fallback = detail ? [label, pageTitle()].filter(Boolean).join(' · ') : label;
-      const item = data.external[href] || { title: fallback.slice(0, 110), description: '' };
+      const note = data.hostNotes?.[new URL(href).hostname.replace(/^www\./, '')]?.[lang] || '';
+      const item = data.external[href] || { title: fallback.slice(0, 110), description: note };
       if (!item.title) return null;
       return { key: href, href, internal: false, site: new URL(href).hostname.replace(/^www\./, ''), title: item.title, description: item.description };
     } catch (_) {

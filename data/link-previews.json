@@ -1,5 +1,11 @@
 {
   "generated": "2026-12-27",
+  "hostNotes": {
+    "whc.unesco.org": {
+      "fr": "Fiche officielle du site sur la Liste du patrimoine mondial de l’UNESCO.",
+      "en": "Official entry on the UNESCO World Heritage List."
+    }
+  },
   "articles": {
     "/blog/digital/article-bilan-2026-projets-digitaux-2027.html": {
       "image": "/assets/images/blog/Bilan-2026/bilan-2026-robot-bureau.jpg",

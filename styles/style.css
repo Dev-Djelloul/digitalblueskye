@@ -39,7 +39,7 @@
   - RESPONSIVE BLOG + ARTICLES (line 7373)
   - SECTION CONFIANCE (TRUST) - TESTIMONIES & PARTNERS (line 7486)
 */
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Changa+One:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Changa+One:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&display=swap");
 
 /* =========================
    VARIABLES & THÈMES
@@ -25314,6 +25314,8 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
 
 .link-preview-group {
   display: grid;
+  font-family: var(--font-body);
+  font-weight: 400;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   margin: -4px 0 30px;
@@ -25337,10 +25339,6 @@ a.link-preview {
     transform 0.25s ease;
 }
 
-a.link-preview.is-internal {
-  flex-direction: column;
-}
-
 a.link-preview.is-external {
   border-left: 3px solid var(--accent-color);
 }
@@ -25354,20 +25352,17 @@ a.link-preview:focus-visible {
 }
 
 .link-preview-thumb {
-  background: rgb(0 0 0 / 35%);
-  flex: none;
-  width: 100%;
-}
-
-[data-theme="light"] .link-preview-thumb {
-  background: rgb(93 93 255 / 8%);
+  background: #000;
+  flex: 0 0 200px;
+  min-height: 132px;
+  position: relative;
 }
 
 .link-preview-img {
   object-fit: contain;
-  display: block;
-  height: auto;
-  max-height: 340px;
+  height: 100%;
+  inset: 0;
+  position: absolute;
   width: 100%;
 }
 
@@ -25422,8 +25417,9 @@ a.link-preview:focus-visible {
 }
 
 @media (width <= 576px) {
-  .link-preview-img {
-    max-height: 240px;
+  .link-preview-thumb {
+    flex-basis: 120px;
+    min-height: 112px;
   }
 
   .link-preview-body {
@@ -25446,3 +25442,84 @@ a.link-preview:focus-visible {
 .link-preview-group.is-detail {
   margin: 1.4rem 0;
 }
+
+/* stylelint-disable no-descending-specificity */
+
+/* Texte des articles du Coin Digital en Cormorant Garamond (les titres gardent Inter). */
+.article-detail-page .article-body p,
+.article-detail-page .article-body li,
+.article-detail-page .article-body blockquote {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.article-detail-page .article-dateline-detailed,
+.article-detail-page .article-body h2,
+.article-detail-page .article-body h3,
+.article-detail-page .article-body th,
+.article-detail-page .article-body td {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.article-detail-page .article-body h2 {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.article-detail-page .article-body h3 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.article-detail-page .article-dateline-detailed {
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.article-detail-page .article-body th,
+.article-detail-page .article-body td {
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.article-detail-page .article-body td {
+  font-weight: 500;
+}
+
+@media (width <= 768px) {
+  .article-detail-page .article-body p,
+  .article-detail-page .article-body li,
+  .article-detail-page .article-body blockquote {
+    font-size: 1.4rem;
+  }
+}
+
+@media (width <= 576px) {
+  .article-detail-page .article-body p,
+  .article-detail-page .article-body li,
+  .article-detail-page .article-body blockquote {
+    font-size: 1.25rem;
+  }
+
+  .article-detail-page .article-dateline-detailed {
+    font-size: 1.2rem;
+  }
+
+  .article-detail-page .article-body h2 {
+    font-size: 2rem;
+  }
+
+  .article-detail-page .article-body h3 {
+    font-size: 1.55rem;
+  }
+
+  .article-detail-page .article-body th,
+  .article-detail-page .article-body td {
+    font-size: 1.05rem;
+  }
+}
+/* stylelint-enable no-descending-specificity */

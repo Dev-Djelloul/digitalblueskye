@@ -375,6 +375,13 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
+### Articles du Coin Digital : police Cormorant Garamond
+
+- Le texte des articles (paragraphes, listes, citations, tableaux), la ligne « Publié en … » ainsi que les sous-titres (`h2`) et sous-sous-titres (`h3`) sont en Cormorant Garamond. Le titre principal (`h1`) reste en Inter et les cartes d’aperçu en Google Sans.
+- Elle est chargée avec les autres polices dans l’`@import` de `styles/style.css`. Les tailles sont majorées (elle paraît petite) et réduites sous 768 px et 576 px.
+- Les cartes d’aperçu ont un fond noir derrière l’image, qui s’affiche en entier dans une vignette de 200 px (120 px sur mobile).
+- Les sites qui refusent la lecture automatique (UNESCO) ont une description écrite à la main dans `HOST_NOTES` de `scripts/build-link-previews.mjs`, en français et en anglais.
+
 ### Articles du Coin Digital et carnets : cartes d’aperçu des liens
 
 Sous chaque paragraphe (ou liste de sources) d’un article qui contient un lien, une carte permanente s’affiche : image, titre et résumé pour un lien vers un autre article du blog ; domaine, titre et description pour un lien externe.
