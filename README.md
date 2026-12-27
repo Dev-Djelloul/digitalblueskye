@@ -266,6 +266,12 @@ IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web 
 
 ⸻
 
+🎓 Parcours et certifications
+
+Sur l’accueil, chaque colonne de la carte (OpenClassrooms, Studi) a son visuel en fond, rangé dans `assets/images/backgrounds/`. Il est défini par les variables `--col-bg` (image) et `--col-bg-pos` (cadrage) des classes `trust-card-col-openclassrooms` et `trust-card-col-studi`, sous un voile sombre (blanc en thème clair) et un léger flou qui gardent le texte lisible ; sur mobile, le cadrage se recentre sur la photo. Pour changer un visuel : remplacer le fichier ou modifier ces deux variables.
+
+⸻
+
 🤖 Bouton de l’assistant sur mobile
 
 Sur écran ≤ 768 px, le bouton robot et sa poignée se déplacent n’importe où : on les fait glisser (au-delà de 8 px de mouvement), un simple appui ouvre toujours l’assistant. La position est mémorisée en proportion de l’écran (`localStorage`, clé `ai-assistant-launcher-position`) et recalée à chaque rotation ; sur ordinateur, le bouton reste ancré au bord droit. Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js`, la position passe par les variables CSS `--ai-fab-left` et `--ai-fab-top`.
