@@ -25639,10 +25639,12 @@ a.link-preview:focus-visible {
 }
 
 .article-detail-page .article-body figure.article-image figcaption {
-  font-size: 0.95rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
   line-height: 1.4;
-  margin-top: 4px;
-  opacity: 0.8;
+  margin: 4px 0 18px;
+  opacity: 0.85;
   text-align: center;
 }
 /* stylelint-enable no-descending-specificity */
