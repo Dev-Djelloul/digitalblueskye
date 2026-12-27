@@ -2,6 +2,8 @@
  * Cartes d’aperçu sous les liens des articles du Coin Digital.
  * Les données viennent de /data/link-previews.json (généré par scripts/build-link-previews.mjs) :
  * aucune requête vers un site tiers n’est faite depuis le navigateur du visiteur.
+ * Les liens du texte deviennent des mentions colorées non cliquables (la carte porte le lien) ;
+ * une liste qui ne contient que des liens (« Sources utiles ») est masquée, seules les cartes restent.
  */
 (() => {
   const body = document.querySelector('.article-body');
@@ -21,8 +23,8 @@
     return node;
   };
 
-  const lookup = (anchor, lang) => {
-    const raw = anchor.getAttribute('href') || '';
+  const lookup = (node, lang) => {
+    const raw = node.dataset.href || node.getAttribute('href') || '';
     const path = raw.replace(SITE, '').split(/[?#]/)[0];
     if (path.startsWith('/blog/digital/') && data.articles[path]) {
       if (path === location.pathname) return null;
@@ -33,8 +35,9 @@
     if (!/^https?:/.test(raw)) return null;
     try {
       const href = new URL(raw).href;
-      const item = data.external[href];
-      if (!item) return null;
+      if (SITE.test(href)) return null;
+      const item = data.external[href] || { title: node.textContent.replace(/\s+/g, ' ').trim().slice(0, 110), description: '' };
+      if (!item.title) return null;
       return { key: href, href, internal: false, site: new URL(href).hostname.replace(/^www\./, ''), title: item.title, description: item.description };
     } catch (_) {
       return null;
@@ -74,14 +77,28 @@
     const labels = LABELS[lang];
     const seen = new Set();
     const groups = new Map();
-    body.querySelectorAll('a[href]').forEach((anchor) => {
-      const info = lookup(anchor, lang);
-      if (!info || seen.has(info.key)) return;
-      const host = anchor.closest('li') ? anchor.closest('ul, ol') : anchor.closest('p');
+    const lists = new Set();
+    body.querySelectorAll('a[href], .link-preview-ref[data-href]').forEach((node) => {
+      const info = lookup(node, lang);
+      if (!info) return;
+      const inList = node.closest('li');
+      const host = inList ? inList.closest('ul, ol') : node.closest('p');
       if (!host || !body.contains(host)) return;
+      if (node.tagName === 'A') {
+        const ref = el('span', 'link-preview-ref');
+        ref.dataset.href = node.getAttribute('href');
+        ref.append(...node.childNodes);
+        node.replaceWith(ref);
+      }
+      if (inList) lists.add(host);
+      if (seen.has(info.key)) return;
       seen.add(info.key);
       if (!groups.has(host)) groups.set(host, []);
       groups.get(host).push(info);
+    });
+    lists.forEach((list) => {
+      const onlyLinks = [...list.querySelectorAll(':scope > li')].every((li) => li.querySelector('.link-preview-ref'));
+      list.classList.toggle('link-preview-source-list', onlyLinks);
     });
     groups.forEach((items, host) => {
       const group = el('div', 'link-preview-group');

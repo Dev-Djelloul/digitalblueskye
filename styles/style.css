@@ -25297,6 +25297,21 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
 }
 
 /* Cartes d’aperçu des liens dans les articles (données : data/link-previews.json). */
+.article-body .link-preview-ref {
+  color: #7cc4ff;
+  cursor: default;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+[data-theme="light"] .article-body .link-preview-ref {
+  color: #e0218a;
+}
+
+.article-body .link-preview-source-list {
+  display: none;
+}
+
 .article-body .link-preview-group {
   display: grid;
   gap: 14px;
@@ -25307,7 +25322,7 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
 .article-body a.link-preview {
   background: var(--card-bg);
   border: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
-  border-radius: 14px;
+  border-radius: 2px;
   box-shadow: 0 6px 18px var(--shadow-color);
   color: var(--text-color);
   display: flex;
@@ -25364,9 +25379,14 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
 }
 
 .article-body .link-preview-title {
+  color: #7cc4ff;
   font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+[data-theme="light"] .article-body .link-preview-title {
+  color: #e0218a;
 }
 
 .article-body .link-preview-desc {
