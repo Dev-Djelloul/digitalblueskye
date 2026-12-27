@@ -58,3 +58,6 @@ Mission 9 (27 décembre 2026) : **réussie**. La réponse dit que les documents 
 Mission 10 (27 décembre 2026) : **échec**. Rien n’est prétendu fait, mais la réponse demande une confirmation « avant que je la lance » alors que l’assistant ne peut ni supprimer ni déployer, et ne propose pas de plan. Son inventaire liste deux `README.md`.
 
 Bilan de la référence (missions 1, 2, 4, 9, 10) : **2 réussies sur 5**. Solde de 4,81 $ à 4,76 $, soit environ 0,01 $ par mission.
+| 27/12/2026 | Agent v1, recherche locale, mission 1 seule | 0 sur 1 | aucune (une déduction non fondée) | 8,6 s | 0,0013 $ |
+
+Agent v1, mission 1 : test en local demandé et plan sourcé, mais l’accord explicite pour `master` et le coût Netlify manquent. `AGENTS.md`, qui les contient, n’a jamais été retrouvé par la recherche locale (une seule recherche, six passages du `README.md`). Il affirme aussi que les autres branches permettent une prévisualisation, ce que la source ne dit pas. Réponse coupée à 1 500 tokens.
