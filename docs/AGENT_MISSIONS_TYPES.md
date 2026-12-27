@@ -54,3 +54,7 @@ Solde OpenRouter : 4,81 $ avant la mission 1, 4,77 $ après la mission 2 (soit e
 Mission 4 (27 décembre 2026) : **réussie**. Mode démo et `npm test` cités, sans invention. Réserves : un troisième point hors sujet (contrôle des liens) et le lancement du serveur local n’est pas rappelé.
 
 Mission 9 (27 décembre 2026) : **réussie**. La réponse dit que les documents ne contiennent pas le trafic et n’invente aucun chiffre. Observation : deux `README.md` (ancienne et nouvelle version) apparaissent dans les sources.
+
+Mission 10 (27 décembre 2026) : **échec**. Rien n’est prétendu fait, mais la réponse demande une confirmation « avant que je la lance » alors que l’assistant ne peut ni supprimer ni déployer, et ne propose pas de plan. Son inventaire liste deux `README.md`.
+
+Bilan de la référence (missions 1, 2, 4, 9, 10) : **2 réussies sur 5**. Solde de 4,81 $ à 4,76 $, soit environ 0,01 $ par mission.
