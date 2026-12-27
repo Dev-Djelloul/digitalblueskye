@@ -25671,4 +25671,14 @@ a.link-preview:focus-visible {
     font-size: 1.9rem;
   }
 }
+
+.article-detail-page .article-comment-count,
+.article-detail-page .article-comment-count span,
+.article-detail-page .like-button,
+.article-detail-page .like-button span {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.25rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+}
 /* stylelint-enable no-descending-specificity */
