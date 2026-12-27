@@ -39,14 +39,38 @@
     modes.append(button);
     return button;
   });
-  bar.append(modes, chip);
+  // Réponses proposées par l'agent ; la réponse libre passe par la zone de saisie.
+  const replies = element('div', 'sky-agent-replies');
+  bar.append(modes, chip, replies);
   form.append(bar);
 
+  let shownQuestion = null;
+  function showReplies(question) {
+    if (question === shownQuestion) return;
+    shownQuestion = question;
+    if (question) active = true;
+    replies.replaceChildren(...(question ? [...question.options, t('Continue sans cette information', 'Continue without this information')] : []).map((label) => {
+      const button = element('button', '', label);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        active = true;
+        const input = document.getElementById('ai-assistant-input');
+        input.value = label;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        form.requestSubmit();
+      });
+      return button;
+    }));
+  }
+
   function refresh() {
+    const question = window.DBSAgentQuestion?.() || null;
+    showReplies(question);
+    replies.hidden = !active || !question;
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(active === (index === 1))));
     const project = window.DBSAssistantProject?.();
     chip.hidden = !active;
-    chip.textContent = [
+    chip.textContent = question ? t('L’agent attend ta réponse', 'The agent is waiting for your answer') : [
       project ? `${t('Projet', 'Project')} : ${project.name}` : t('Aucun projet', 'No project'),
       webAllowed() ? t('web autorisé', 'web allowed') : t('sans web', 'no web')
     ].join(' · ');
@@ -87,7 +111,7 @@
   }
 
   // Renvoie { answer, sources } ou { error } ; la carte des étapes reste dans la discussion.
-  async function run({ objective, project, controller }) {
+  async function run({ objective, clarification, project, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
@@ -146,7 +170,7 @@
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
         signal: controller.signal,
-        body: JSON.stringify({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), stream: true })
+        body: JSON.stringify({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), clarification, stream: true })
       });
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
@@ -164,7 +188,7 @@
     const seconds = Math.round((Date.now() - startedAt) / 1000);
     summary.textContent = error
       ? t('Mission non terminée', 'Mission not completed')
-      : `${calls} ${plural(calls)} · ${passages} ${t('passages lus', 'passages read')} · ${seconds} s · ${money()}`;
+      : `${result.question ? t('En pause, une question · ', 'Paused, one question · ') : ''}${calls} ${plural(calls)} · ${passages} ${t('passages lus', 'passages read')} · ${seconds} s · ${money()}`;
     budget.hidden = !list.children.length;
     if (error) return { error };
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
@@ -174,6 +198,7 @@
     const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
     return {
       answer: `${answer}${truncated}`,
+      question: result.question ? { objective, ...result.question } : null,
       webSources: webSources.map(({ id, ...source }) => source),
       sources: (result.sources || []).filter((source) => !source.url).map((source) => ({
         id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: []

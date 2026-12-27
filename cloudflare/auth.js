@@ -1462,6 +1462,7 @@ export async function handleAiAgent(request, env) {
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
     searchWeb: payload?.searchWeb === true,
+    clarification: payload?.clarification,
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true }
   });

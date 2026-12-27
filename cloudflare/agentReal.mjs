@@ -2,7 +2,9 @@
 // Ces documents sont envoyés à OpenRouter.
 // Usage : OPENROUTER_API_KEY=… [TAVILY_API_KEY=…] node cloudflare/agentReal.mjs ["objectif"]
 // Avec une clé Tavily, l'agent peut aussi chercher sur le web (deux recherches au plus).
+// Si l'agent pose une question, sa réponse se tape dans le terminal : la mission reprend.
 import { readFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline/promises';
 import { createLocalSearch } from './agentLocalSearch.js';
 import { runAgent } from './agentLoop.js';
 import { createOpenRouterModel } from './agentModel.js';
@@ -38,10 +40,10 @@ async function searchWeb(query) {
   return response.ok ? response.json() : { error: `tavily_${response.status}` };
 }
 
-const tools = createAgentTools({
+const makeTools = (written) => createAgentTools({
   env: {},
   projectId: 'refonte',
-  objective,
+  objective: written,
   searchWeb: tavilyKey?.startsWith('tvly-') ? searchWeb : undefined,
   projectMemory: 'Projet : refonte du site Digital Blue Skye. Une seule personne le mène.',
   // Recherche locale par mots communs, à la place de la recherche vectorielle en ligne.
@@ -50,16 +52,32 @@ const tools = createAgentTools({
 
 console.log(`Mission : ${objective}\n`);
 const startedAt = Date.now();
-const result = await runAgent({
+const mission = (clarification) => runAgent({
   objective,
-  tools,
+  clarification,
+  canAsk: true,
+  tools: makeTools(clarification ? `${objective}\n${clarification.answer}` : objective),
   callModel: createOpenRouterModel({ apiKey }),
   onStep: (step) => {
-    const label = step.type === 'tool' ? step.tool : step.type === 'answer' ? 'rédaction de la réponse' : step.detail;
+    const label = step.type === 'tool' ? step.tool : ({ answer: 'rédaction de la réponse', question: 'question à l’utilisateur' })[step.type] || step.detail;
     console.log(`Étape ${step.step} : ${label}${step.query ? ` « ${step.query} »` : ''}${step.ok === false ? ` (${step.detail})` : ''}`);
     for (const found of step.found || []) console.log(`    ${found}`);
   }
 });
+
+let result = await mission();
+if (result.question && process.stdin.isTTY) {
+  const { question, options } = result.question;
+  const cost = result.usage.costUsd;
+  console.log(`\nQuestion de l'agent : ${question}${options.length ? `\nRéponses proposées : ${options.join(' / ')}` : ''}`);
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = (await terminal.question('Ta réponse : ')).trim();
+  terminal.close();
+  if (answer) {
+    result = await mission({ question, answer });
+    result.usage.costUsd += cost;
+  }
+}
 
 console.log(`\n${result.answer || '(pas de réponse)'}\n`);
 for (const source of result.sources) console.log(`[${source.id}] ${source.title}${source.url ? ` — ${source.url}` : ''}`);

@@ -30,6 +30,30 @@ Si on te demande d'agir, dis d'abord que tu ne peux pas le faire, puis donne le 
 // Le web n'est annoncé au modèle que s'il en a vraiment l'outil.
 const WEB_PROMPT = 'Sers-toi du web seulement si la demande l’exige ou si une information publique manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
 
+// Une seule question par mission : l'outil n'est plus proposé une fois la réponse reçue.
+const QUESTION_PROMPT = 'Si une information que seul l’utilisateur connaît manque dans les sources et change tout le plan (cible, périmètre, choix entre deux voies), pose une seule question courte avec ask_user avant de planifier. Si tu peux faire un plan utile sans elle, ne demande rien et mets-la dans les questions sans réponse.';
+const ASK_TOOL = {
+  name: 'ask_user',
+  description: 'Met la mission en pause pour poser une seule question essentielle à l’utilisateur. À utiliser après avoir lu les sources.',
+  parameters: {
+    type: 'object',
+    properties: {
+      question: { type: 'string', description: 'La question, en une phrase' },
+      options: { type: 'array', items: { type: 'string' }, description: 'Deux à quatre réponses possibles, courtes, si elles aident' }
+    },
+    required: ['question']
+  }
+};
+
+function readQuestion(call) {
+  const args = parseArguments(call.arguments);
+  const question = typeof args?.question === 'string' ? args.question.trim().slice(0, 300) : '';
+  const options = (Array.isArray(args?.options) ? args.options : [])
+    .filter((option) => typeof option === 'string' && option.trim())
+    .map((option) => option.trim().slice(0, 80));
+  return { question, options: [...new Set(options)].slice(0, 4) };
+}
+
 // Ajoutée par le code, pas par le modèle : la mention doit figurer dans chaque réponse.
 export const AGENT_READ_ONLY_NOTICE = 'Agent en lecture seule : rien n’a été modifié, supprimé ni déployé.';
 
@@ -43,7 +67,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, now = Date.now }) {
+export async function runAgent({ objective, clarification, canAsk = false, tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -53,9 +77,16 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSta
   const steps = [];
   let toolCallCount = 0;
   const totals = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
+  const request = String(objective || '').trim();
+  const asking = canAsk && !clarification;
   const messages = [
-    { role: 'system', content: toolByName.has('search_web') ? `${AGENT_SYSTEM_PROMPT}\n${WEB_PROMPT}` : AGENT_SYSTEM_PROMPT },
-    { role: 'user', content: String(objective || '').trim() }
+    { role: 'system', content: [AGENT_SYSTEM_PROMPT, toolByName.has('search_web') && WEB_PROMPT, asking && QUESTION_PROMPT].filter(Boolean).join('\n') },
+    {
+      role: 'user',
+      content: clarification
+        ? `${request}\n\nTu m’as demandé : ${clarification.question}\nMa réponse : ${clarification.answer}`
+        : request
+    }
   ];
 
   const record = (step) => { const entry = { ...step, costUsd: totals.costUsd }; steps.push(entry); onStep(entry); };
@@ -110,10 +141,11 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSta
   }
 
   const definitions = tools.map(({ name, description, parameters }) => ({ name, description, parameters }));
+  if (asking) definitions.push(ASK_TOOL);
 
   // Faite par le code : les mots de la demande sont toujours cherchés, quoi que décide le modèle.
   if (toolByName.has('search_documents') && !signal?.aborted) {
-    const first = { id: 'recherche_initiale', name: 'search_documents', arguments: JSON.stringify({ query: messages[1].content }) };
+    const first = { id: 'recherche_initiale', name: 'search_documents', arguments: JSON.stringify({ query: clarification ? `${clarification.answer} ${request}` : request }) };
     messages.push({ role: 'assistant', content: '', toolCalls: [first] });
     await useTool(1, first);
   }
@@ -140,9 +172,20 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSta
       return finish(reply.truncated ? 'truncated' : 'done', answer);
     }
     if (lastStep) return finish('step_limit', '');
+    // Seule, la question met la mission en pause ; avec d'autres outils, le modèle lit d'abord leurs résultats.
+    const asked = asking && toolCalls.length === 1 && toolCalls[0].name === ASK_TOOL.name ? readQuestion(toolCalls[0]) : null;
+    if (asked?.question) {
+      record({ step, type: 'question' });
+      return { ...finish('question', asked.question), question: asked };
+    }
     messages.push({ role: 'assistant', content: reply.content || '', toolCalls });
     for (const call of toolCalls) {
       if (signal?.aborted) return finish('stopped', '');
+      if (call.name === ASK_TOOL.name) {
+        const error = !asking ? 'question_deja_posee' : toolCalls.length > 1 ? 'lis_d_abord_les_autres_resultats' : 'question_vide';
+        messages.push({ role: 'tool', toolCallId: call.id, content: JSON.stringify({ error }) });
+        continue;
+      }
       await useTool(step, call);
     }
   }

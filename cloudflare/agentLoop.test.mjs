@@ -184,3 +184,43 @@ test('le web n’est annoncé que si l’outil est fourni, et un passage de 2 50
   assert.doesNotMatch(prompts[0], /web/i);
   assert.match(prompts[1], /web/i);
 });
+
+const ask = (args) => call('ask_user', args);
+
+test('une question essentielle met la mission en pause', async () => {
+  const model = scriptedModel([ask({ question: ' Quels documents ? ', options: ['Août', 'Août', '', 4, 'Doublons'] })]);
+  const result = await runAgent({ objective: 'Supprime', canAsk: true, tools: makeTools(), callModel: model.callModel });
+  assert.equal(result.status, 'question');
+  assert.deepEqual(result.question, { question: 'Quels documents ?', options: ['Août', 'Doublons'] });
+  assert.ok(result.answer.endsWith(AGENT_READ_ONLY_NOTICE));
+  assert.equal(result.steps.at(-1).type, 'question');
+  assert.equal(result.steps[0].tool, 'search_documents');
+});
+
+test('après la réponse, la mission reprend et aucune autre question n’est possible', async () => {
+  const offered = [];
+  const model = scriptedModel([ask({ question: 'Encore ?' }), say('Plan [S1].')]);
+  const result = await runAgent({
+    objective: 'Supprime', canAsk: true, clarification: { question: 'Quels documents ?', answer: 'Ceux d’août' }, tools: makeTools(),
+    callModel: (input) => { offered.push(input.tools.map((tool) => tool.name)); return model.callModel(input); }
+  });
+  assert.equal(result.status, 'done');
+  assert.ok(offered.every((names) => !names.includes('ask_user')));
+  assert.match(model.seen[0].messages[1].content, /Supprime[\s\S]*Quels documents \?[\s\S]*Ceux d’août/);
+  assert.match(result.steps[0].query, /Ceux d’août Supprime/);
+  assert.match(model.seen[1].messages.at(-1).content, /question_deja_posee/);
+});
+
+test('une question posée avec d’autres outils attend leurs résultats', async () => {
+  const both = { content: '', toolCalls: [...ask({ question: 'Quoi ?' }).toolCalls, ...call('read_project_memory').toolCalls] };
+  const model = scriptedModel([both, say('Plan.')]);
+  const result = await runAgent({ objective: 'Plan', canAsk: true, tools: makeTools(), callModel: model.callModel });
+  assert.equal(result.status, 'done');
+  assert.ok(model.seen[1].messages.some((message) => /lis_d_abord/.test(message.content)));
+});
+
+test('sans autorisation, l’outil de question n’existe pas', async () => {
+  let names;
+  await runAgent({ objective: 'Plan', tools: makeTools(), callModel: async ({ tools }) => { names = tools.map((tool) => tool.name); return say('Plan.'); } });
+  assert.ok(!names.includes('ask_user'));
+});

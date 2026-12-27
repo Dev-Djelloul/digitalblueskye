@@ -112,3 +112,42 @@ test('fermer le flux arrête l’agent avant tout appel au modèle', async () =>
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(calls, 0);
 });
+
+test('la question de l’agent passe par la route, et la réponse relance la mission', async () => {
+  const requests = [];
+  const deps = {
+    apiKey: 'sk-or-test',
+    searchDocuments: async () => ({ ok: true, selected: [] }),
+    fetchImpl: async (url, options) => {
+      const sent = JSON.parse(options.body);
+      requests.push(sent);
+      const canAsk = sent.tools.some((tool) => tool.function.name === 'ask_user');
+      const message = canAsk
+        ? { tool_calls: [{ id: 'q', function: { name: 'ask_user', arguments: '{"question":"Quels documents ?"}' } }] }
+        : { content: 'Plan.' };
+      return new Response(JSON.stringify({ choices: [{ message }] }));
+    }
+  };
+  const first = await handleAgentRequest(mission, admin, deps);
+  assert.equal(first.body.ok, true);
+  assert.equal(first.body.question.question, 'Quels documents ?');
+  const clarification = { question: first.body.question.question, answer: 'Ceux d’août' };
+  const second = await handleAgentRequest({ ...mission, clarification }, admin, deps);
+  assert.equal(second.body.status, 'done');
+  assert.match(requests[1].messages[1].content, /Ceux d’août/);
+});
+
+test('l’API transmet la précision de l’utilisateur à l’agent', async () => {
+  const forwarded = [];
+  const clarification = { question: 'Quoi ?', answer: 'Ça' };
+  await handleAiAgent(new Request('https://api.test/ai/agent', {
+    method: 'POST',
+    headers: { Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' },
+    body: JSON.stringify({ ...mission, clarification })
+  }), {
+    DB: fakeDb(),
+    ADMIN_TOKEN: 'secret-long',
+    AI_WORKER: { async fetch(request) { forwarded.push(await request.json()); return new Response('{"ok":true}'); } }
+  });
+  assert.deepEqual(forwarded[0].clarification, clarification);
+});

@@ -22,9 +22,20 @@
   ].join('\n');
 
   // Mission factice : les étapes arrivent une à une, et l'arrêt coupe le flux.
-  const agentReply = (signal, web) => {
+  const agentReply = (signal, { searchWeb: web, objective = '', clarification }) => {
     const query = 'règles fusion master';
-    const events = [
+    // « Supprime… » déclenche la question factice.
+    const question = { question: 'Quels documents faut-il considérer comme anciens ?', options: ['Ceux d’août', 'Les doublons'] };
+    const events = /supprime/i.test(objective) && !clarification ? [
+      { type: 'step_start', step: 1, tool: 'search_documents', query: objective },
+      { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 AGENTS.md › Sécurité'], costUsd: 0.0003 },
+      { type: 'step', kind: 'question', step: 1, costUsd: 0.0004 },
+      {
+        type: 'result', ok: true, status: 'question', question,
+        answer: `${question.question}\n\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.`,
+        sources: [{ id: 'S1', title: 'AGENTS.md › Sécurité', excerpt: 'Extrait factice.' }]
+      }
+    ] : [
       { type: 'step_start', step: 1, tool: 'read_project_memory' },
       { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 Mémoire du projet'], costUsd: 0.0002 },
       { type: 'step_start', step: 2, tool: 'search_documents', query },
@@ -38,7 +49,7 @@
       { type: 'step', kind: 'answer', step: web ? 4 : 3, costUsd: 0.001 },
       {
         type: 'result', ok: true, status: 'done',
-        answer: 'Réponse **factice** de l’agent.\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
+        answer: 'Réponse **factice** de l’agent.' + (clarification ? ` Ta précision : ${clarification.answer}.` : '') + '\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
         sources: [
           { id: 'S1', title: 'Mémoire du projet', excerpt: 'Extrait factice.' },
           { id: 'S2', title: 'AGENTS.md › Git', excerpt: 'Extrait factice sur la fusion.' },
@@ -68,7 +79,7 @@
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
     if (!isServer) return realFetch(resource, options);
 
-    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}').searchWeb === true));
+    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}')));
 
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {

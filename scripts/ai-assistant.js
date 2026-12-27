@@ -3078,6 +3078,16 @@
   // Cette fonction prepare l'historique pour la persistance locale, jamais
   // pour le payload OpenRouter (voir askAI : payload.history ne garde que
   // {role, content}).
+  // Question laissée en suspens par l'agent : elle doit survivre au rechargement de la page.
+  function normalizeAgentQuestion(value) {
+    if (!value?.objective || !value?.question) return null;
+    return {
+      objective: String(value.objective).slice(0, 2000),
+      question: String(value.question).slice(0, 300),
+      options: (Array.isArray(value.options) ? value.options : []).slice(0, 4).map((option) => String(option).slice(0, 80))
+    };
+  }
+
   function normalizeHistory(history) {
     if (!Array.isArray(history)) return [];
     return history
@@ -3090,6 +3100,8 @@
           if (ragSourcesUsed.length) normalized.ragSourcesUsed = ragSourcesUsed;
           const webSourcesUsed = normalizeWebSourcesUsed(entry?.webSourcesUsed);
           if (webSourcesUsed.length) normalized.webSourcesUsed = webSourcesUsed;
+          const agentQuestion = normalizeAgentQuestion(entry?.agentQuestion);
+          if (agentQuestion) normalized.agentQuestion = agentQuestion;
         }
         return normalized;
       })
@@ -13372,20 +13384,32 @@
 
   window.DBSAssistantProject = () => getProjectById(getActiveSession()?.projectId) || null;
 
+  window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
+
   // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
   async function askAgent(objective) {
     const session = getActiveSession();
     const project = window.DBSAssistantProject();
+    // Le message envoyé juste après une question de l'agent est sa réponse.
+    const pending = chatHistory.at(-2)?.agentQuestion || null;
     const controller = new AbortController();
     activeAssistantRequestController = controller;
     setAssistantRequestRunning(true);
     try {
       const outcome = project
-        ? await window.DBSAgent.run({ objective, project, controller })
+        ? await window.DBSAgent.run({
+          objective: pending?.objective || objective,
+          clarification: pending ? { question: pending.question, answer: objective } : undefined,
+          project,
+          controller
+        })
         : { error: currentLanguage === 'en' ? 'Open a chat inside a project: the agent reads its documents.' : 'Ouvre une discussion dans un projet : l’agent lit ses documents.' };
       const entry = { role: 'assistant', content: outcome.error || outcome.answer };
       if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
       if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
+      // Mission interrompue après la réponse : la question reste ouverte pour réessayer.
+      const question = outcome.question || (outcome.error ? pending : null);
+      if (question) entry.agentQuestion = question;
       if (getActiveSession()?.id === session?.id) {
         addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
         chatHistory.push(entry);

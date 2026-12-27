@@ -910,6 +910,33 @@ body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes button[
   font-weight: 600;
 }
 
+body.chat-page #ai-assistant-form .sky-agent-replies {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.chat-page #ai-assistant-form .sky-agent-replies[hidden] {
+  display: none;
+}
+
+body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-replies button {
+  background: var(--sky-chip);
+  border: 1px solid var(--sky-strong);
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.85rem;
+  height: auto;
+  padding: 7px 14px;
+  width: auto;
+}
+
+body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-replies button:hover {
+  border-color: var(--sky-accent);
+}
+
 body.chat-page .sky-agent-chip {
   color: var(--sky-muted);
   font-size: 0.8rem;

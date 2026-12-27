@@ -28,7 +28,7 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 
 1. Je choisis un projet et j'écris mon objectif.
 2. L'agent affiche ses étapes en direct (« je lis le cahier des charges… »).
-3. S'il lui manque une information essentielle, il me pose une question (prévu ; aujourd'hui, il la liste dans les questions sans réponse).
+3. S'il lui manque une information essentielle, il me pose une seule question, puis reprend avec ma réponse.
 4. Il livre le plan ; je le corrige ou je l'exporte.
 
 ## Outils de la première version

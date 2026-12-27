@@ -10,6 +10,12 @@ import { createOpenRouterModel } from './agentModel.js';
 const MAX_OBJECTIVE_CHARS = 2000;
 const MAX_MEMORY_CHARS = 4000;
 
+function readClarification(value) {
+  const question = String(value?.question || '').trim().slice(0, 300);
+  const answer = String(value?.answer || '').trim().slice(0, 1000);
+  return question && answer ? { question, answer } : null;
+}
+
 const refuse = (status, error) => ({ status, body: { ok: false, error } });
 
 export async function handleAgentRequest(body, env, { apiKey, searchDocuments, searchWeb, fetchImpl } = {}) {
@@ -20,18 +26,21 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   if (!objective || !projectId) return refuse(400, 'objective_and_project_required');
   if (!apiKey) return refuse(503, 'model_unavailable');
 
+  const clarification = readClarification(body?.clarification);
+
   const tools = createAgentTools({
     env,
     projectId,
-    objective,
+    // Ce que l'utilisateur a écrit lui-même peut partir dans une requête web.
+    objective: clarification ? `${objective}\n${clarification.answer}` : objective,
     projectMemory: String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS),
     searchDocuments,
     // Le web est un choix de l'utilisateur, mission par mission.
     searchWeb: body?.searchWeb === true ? searchWeb : undefined
   });
   const run = async (hooks) => {
-    const result = await runAgent({ objective, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
-    return { ok: ['done', 'truncated'].includes(result.status), ...result };
+    const result = await runAgent({ objective, clarification, canAsk: true, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
+    return { ok: ['done', 'truncated', 'question'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };
   return { status: 200, body: await run() };
