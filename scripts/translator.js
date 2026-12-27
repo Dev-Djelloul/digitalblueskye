@@ -11,6 +11,18 @@ if (window.location.hostname === 'deploy-preview-1--digitalblueskye.netlify.app'
   }
 }
 
+// Langue d’arrivée : anglais tant que le visiteur n’a pas choisi le français. Posée dès maintenant,
+// avant que les autres scripts (bandeau cookies, assistant, agenda) ne la lisent.
+(function () {
+  const cookie = document.cookie.match(/(?:^|; )language=(\w+)/);
+  let language = cookie ? cookie[1] : '';
+  try {
+    language = language || localStorage.getItem('language') || 'en';
+    localStorage.setItem('language', language);
+  } catch (error) { /* stockage indisponible */ }
+  document.documentElement.lang = language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
   console.log("Translator script initialized");
 
@@ -92,8 +104,8 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   
   // Configuration de la langue
-  let currentLanguage = getCookie('language') || localStorage.getItem('language') || 'fr';
-  currentLanguage = normalizeLanguage(currentLanguage) || 'fr';
+  let currentLanguage = getCookie('language') || localStorage.getItem('language') || 'en';
+  currentLanguage = normalizeLanguage(currentLanguage) || 'en';
   let translations = {};
 
   // Éléments DOM pour les boutons de langue

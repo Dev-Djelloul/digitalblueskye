@@ -13,7 +13,7 @@
         // document.documentElement.lang restait fige sur "fr" apres un
         // changement de langue depuis la pop-up compte (isEnglish() dans
         // dbs-auth.js ne lit que cet attribut, pas localStorage directement).
-        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
         document.documentElement.lang = savedLanguage;
       })();
     </script>

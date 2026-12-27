@@ -294,6 +294,8 @@ Le bouton `.scroll-to-top` (créé par `scripts/scroll-to-top.js` si la page ne 
 
 🏷️ Infobulles et libellés d’accessibilité
 
+Le site s’affiche en **anglais** à la première visite ; le drapeau passe en français, et ce choix est mémorisé (`language`). La valeur par défaut est posée au chargement de `scripts/translator.js` (et dans `chat.html` et `profile.html`, qui ne le chargent pas).
+
 Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.
 
 ⸻
