@@ -3,6 +3,7 @@
  * Génère data/link-previews.json : les données des cartes d’aperçu de liens du blog.
  *
  *   node scripts/build-link-previews.mjs            # recalcule tout
+ *   node scripts/build-link-previews.mjs --missing  # ne relit que les liens externes sans aperçu
  *   node scripts/build-link-previews.mjs --offline  # liens entre articles seulement (aucun accès réseau)
  *
  * - Liens entre articles : lus dans blog/digital/blogArticles.html et translations/*.json (image, titre, résumé FR/EN).
@@ -16,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = join(root, 'data', 'link-previews.json');
 const offline = process.argv.includes('--offline');
+const missingOnly = process.argv.includes('--missing');
 const SITE_HOSTS = new Set(['digitalblueskye.com', 'www.digitalblueskye.com']);
 const SKIP_HOSTS = new Set(['unsplash.com', 'www.unsplash.com', 'flowmusic.app', 'www.flowmusic.app']);
 /* Titres corrigés à la main quand la page source affiche une erreur. */
@@ -125,6 +127,10 @@ if (!offline) {
   console.log(`${list.length} liens externes à lire…`);
   const lastCall = new Map();
   for (const href of list) {
+    if (missingOnly && previous.external?.[href]) {
+      result.external[href] = previous.external[href];
+      continue;
+    }
     const host = new URL(href).hostname;
     const wait = (lastCall.get(host) || 0) + 700 - Date.now();
     if (wait > 0) await sleep(wait);

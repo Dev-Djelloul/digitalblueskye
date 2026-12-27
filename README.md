@@ -375,7 +375,7 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
-### Articles du Coin Digital : cartes d’aperçu des liens
+### Articles du Coin Digital et carnets : cartes d’aperçu des liens
 
 Sous chaque paragraphe (ou liste de sources) d’un article qui contient un lien, une carte permanente s’affiche : image, titre et résumé pour un lien vers un autre article du blog ; domaine, titre et description pour un lien externe.
 
@@ -384,6 +384,9 @@ Sous chaque paragraphe (ou liste de sources) d’un article qui contient un lien
 * Dans le texte, les liens deviennent des mentions non soulignées et non cliquables (bleu ciel en thème sombre, rose en thème clair) : la carte porte le lien. Une liste qui ne contient que des liens (« Sources utiles ») est masquée, seules les cartes restent. Un lien dont la page source refuse la lecture reçoit une carte simplifiée (domaine et texte du lien).
 * Les cartes ont des angles presque droits (`border-radius: 2px`) et leur titre reprend la même couleur que les mentions.
 * À relancer après avoir ajouté un article, un lien ou une source. Les liens vers Unsplash et Flow Music sont ignorés.
+* Pour un lien vers un autre article, la carte affiche l’image en entier (empilée au-dessus du texte, hauteur maximale 340 px).
+* Dans les carnets d’inspirations (`blog/inspirations/`), les boutons Wikipedia, UNESCO… restent cliquables et les cartes forment une bande sous le héro. `scripts/link-previews.js` est chargé sur les pages qui ont un lien externe (hors Flow Music).
+* `node scripts/build-link-previews.mjs --missing` ne relit que les liens sans aperçu. Quelques sites (UNESCO, Gartner, AllTrails, Fortune Business Insights) refusent la lecture automatique (HTTP 403) : leur carte est simplifiée (domaine et texte du lien).
 * `TITLE_OVERRIDES`, dans le script, corrige à la main un titre erroné sur le site source.
 
 ### Carnets d'inspirations : filtres

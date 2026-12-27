@@ -1,13 +1,15 @@
 /**
- * Cartes d’aperçu sous les liens des articles du Coin Digital.
+ * Cartes d’aperçu sous les liens des articles du Coin Digital et des carnets d’inspirations.
  * Les données viennent de /data/link-previews.json (généré par scripts/build-link-previews.mjs) :
  * aucune requête vers un site tiers n’est faite depuis le navigateur du visiteur.
  * Les liens du texte deviennent des mentions colorées non cliquables (la carte porte le lien) ;
  * une liste qui ne contient que des liens (« Sources utiles ») est masquée, seules les cartes restent.
+ * Dans les carnets, les boutons (Wikipedia, UNESCO…) restent cliquables et les cartes forment une bande sous le héro.
  */
 (() => {
   const body = document.querySelector('.article-body');
-  if (!body) return;
+  const detail = document.querySelector('.inspiration-detail .detail-hero');
+  if (!body && !detail) return;
 
   const LABELS = {
     fr: { blog: 'Sur ce blog', read: 'Lire l’article', open: 'Ouvrir la source' },
@@ -23,6 +25,8 @@
     return node;
   };
 
+  const pageTitle = () => (document.querySelector('.detail-hero h1')?.textContent || '').replace(/\s+/g, ' ').trim();
+
   const lookup = (node, lang) => {
     const raw = node.dataset.href || node.getAttribute('href') || '';
     const path = raw.replace(SITE, '').split(/[?#]/)[0];
@@ -36,7 +40,9 @@
     try {
       const href = new URL(raw).href;
       if (SITE.test(href)) return null;
-      const item = data.external[href] || { title: node.textContent.replace(/\s+/g, ' ').trim().slice(0, 110), description: '' };
+      const label = node.textContent.replace(/\s+/g, ' ').trim();
+      const fallback = detail ? [label, pageTitle()].filter(Boolean).join(' · ') : label;
+      const item = data.external[href] || { title: fallback.slice(0, 110), description: '' };
       if (!item.title) return null;
       return { key: href, href, internal: false, site: new URL(href).hostname.replace(/^www\./, ''), title: item.title, description: item.description };
     } catch (_) {
@@ -70,8 +76,27 @@
     return link;
   };
 
+  const renderDetail = () => {
+    document.querySelectorAll('.link-preview-group').forEach((node) => node.remove());
+    const labels = LABELS[document.documentElement.lang === 'en' ? 'en' : 'fr'];
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+    const seen = new Set();
+    const group = el('div', 'link-preview-group is-detail');
+    detail.querySelectorAll('.detail-links a[href^="http"]').forEach((anchor) => {
+      const info = lookup(anchor, lang);
+      if (!info || seen.has(info.key)) return;
+      seen.add(info.key);
+      group.append(card(info, labels));
+    });
+    if (group.childElementCount) detail.after(group);
+  };
+
   const render = () => {
     if (!data) return;
+    if (!body) {
+      renderDetail();
+      return;
+    }
     body.querySelectorAll('.link-preview-group').forEach((node) => node.remove());
     const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
     const labels = LABELS[lang];

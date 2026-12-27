@@ -329,6 +329,18 @@
       "description": "El castillo de San Felipe es una de las antiguas fortalezas militares de la ría de Ferrol. Se encuentra en la localidad de Ferrol, provincia de La Coruña en España. Fue construida en el siglo XVI.…",
       "lang": "es"
     },
+    "https://eur-lex.europa.eu/eli/reg/2024/1689/oj": {
+      "site": "eur-lex.europa.eu",
+      "title": "EUR-Lex - Official Journal of the European Union",
+      "description": "",
+      "lang": "en"
+    },
+    "https://eur-lex.europa.eu/eli/reg/2026/1744/oj": {
+      "site": "eur-lex.europa.eu",
+      "title": "EUR-Lex - Official Journal of the European Union",
+      "description": "",
+      "lang": "en"
+    },
     "https://fr.wikipedia.org/wiki/Biblioth%C3%A8que_de_Celsus": {
       "site": "Wikipedia",
       "title": "Bibliothèque de Celsus",
@@ -430,6 +442,12 @@
       "title": "Global businesses face escalating AI risk, as 87% hit by AI cyberattacks",
       "description": "London, 6 March 2025 – 87% of security professionals report that their organisation has encountered an AI-driven cyberattack in the last year, according to a",
       "lang": "en"
+    },
+    "https://wbpg.org.pl/": {
+      "site": "WOJEWÓDZKA I MIEJSKA BIBLIOTEKA PUBLICZNA w Gdańsku",
+      "title": "Strona główna",
+      "description": "Wojewódzka I miejska biblioteka publiczna im. Josepha Conrada Korzeniowskiego w Gdansku",
+      "lang": "pl"
     },
     "https://www.anthropic.com/claude-code": {
       "site": "Claude",
