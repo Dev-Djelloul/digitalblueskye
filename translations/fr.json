@@ -86,6 +86,9 @@
     "ctaProducts": "Voir les produits web",
     "ctaContact": "Me contacter",
     "portfolioLink": "Voir mon portfolio Gamma",
+    "cardCollapse": "Réduire ma carte de visite en bouton",
+    "cardBubble": "Afficher ma carte de visite",
+    "cardDock": "Remettre la carte dans l’accueil",
     "viewMore": "Voir tous les articles"
   },
   "about": {

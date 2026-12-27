@@ -278,6 +278,12 @@ Le bouton robot se déplace n’importe où sur la page, à gauche comme à droi
 
 ⸻
 
+🪪 Carte de visite réductible en bulle avatar
+
+La carte de visite de l’accueil (`#hero-card`) se réduit en une petite bulle avatar déplaçable partout dans la page : on la fait glisser (souris, ou doigt depuis l’avatar, au-delà de 8 px) ou on utilise le bouton « réduire » en haut à droite de la carte. La carte quitte alors le héro (la colonne de texte se recentre en douceur) et la bulle suit le pointeur. Un simple clic sur la bulle ouvre la carte en fiche flottante au premier plan (fermée par un clic à l’extérieur, par Échap ou en recliquant sur la bulle), et le bouton « Remettre la carte dans l’accueil » la replace dans le héro. Au clavier : Entrée ouvre la fiche et les flèches déplacent la bulle (Maj pour aller plus vite). L’état et la position (en proportion de l’écran, recalée au redimensionnement) sont mémorisés dans `localStorage`, clé `hero-card-state` ; supprimer cette clé rétablit la carte d’origine. Le code est dans `scripts/hero-card.js` (chargé par `index.html` seulement), les styles dans le bloc « CARTE DE VISITE RÉDUCTIBLE » en fin de `styles/style.css` et les libellés dans `home.cardCollapse`, `home.cardBubble` et `home.cardDock`. La bulle et la fiche flottante sont rattachées au `body`, car le héro crée son propre empilement et les sections suivantes passeraient par-dessus.
+
+⸻
+
 🏷️ Infobulles et libellés d’accessibilité
 
 Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.

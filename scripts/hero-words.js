@@ -70,4 +70,5 @@
   document.addEventListener('translationCompleted', () => document.fonts.ready.then(start));
   setTimeout(start, 1500);
   window.addEventListener('resize', paint);
+  document.addEventListener('hero-layout', paint);
 })();

@@ -23939,6 +23939,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   color: rgb(255 255 255 / 82%);
   flex: 0 0 340px;
   padding: 20px 28px;
+  position: relative;
   text-align: center;
 }
 
@@ -23950,6 +23951,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   height: 92px;
   margin: 0 auto 12px;
   padding: 3px;
+  touch-action: none;
   transition: box-shadow 0.2s ease, translate 0.2s ease;
   width: 92px;
 }
@@ -24401,3 +24403,202 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
     transform: none;
   }
 }
+
+/* CARTE DE VISITE RÉDUCTIBLE : bouton « réduire » sur la carte, bulle avatar déplaçable, fiche flottante à l’ouverture (voir scripts/hero-card.js). */
+/* stylelint-disable no-descending-specificity */
+.hero-card-collapse,
+.hero-card-dock {
+  align-items: center;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(165 150 255 / 40%);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-card-collapse {
+  border-radius: 50%;
+  display: inline-flex;
+  height: 30px;
+  padding: 0;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 30px;
+}
+
+.hero-card-dock {
+  border-radius: 999px;
+  display: none;
+  font-size: 0.8rem;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 14px;
+  width: 100%;
+}
+
+.hero-card-collapse svg,
+.hero-card-dock svg {
+  fill: none;
+  flex: none;
+  height: 15px;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 15px;
+}
+
+.hero-card-collapse:hover,
+.hero-card-dock:hover {
+  background: rgb(165 150 255 / 22%);
+  border-color: rgb(165 150 255 / 70%);
+}
+
+.hero-card-collapse:focus-visible,
+.hero-card-dock:focus-visible,
+.hero-bubble:focus-visible {
+  outline: 2px solid #9ee8ff;
+  outline-offset: 3px;
+}
+
+[data-theme="light"] .hero-card-collapse,
+[data-theme="light"] .hero-card-dock {
+  background: rgb(93 93 255 / 8%);
+  border-color: rgb(93 93 255 / 35%);
+}
+
+[data-theme="light"] .hero-card-collapse:hover,
+[data-theme="light"] .hero-card-dock:hover {
+  background: rgb(93 93 255 / 16%);
+  border-color: rgb(93 93 255 / 60%);
+}
+
+.hero-card.is-floating {
+  display: none;
+}
+
+.hero-card.is-floating .hero-card-collapse {
+  display: none;
+}
+
+.hero-card.is-floating .hero-card-dock {
+  display: inline-flex;
+}
+
+.hero-card.is-floating.is-open {
+  animation: hero-card-pop 0.22s ease-out;
+  background: linear-gradient(150deg, rgb(110 100 255 / 30%), rgb(200 34 255 / 14%) 55%, rgb(79 209 255 / 16%)), rgb(12 14 36 / 94%);
+  box-shadow: 0 24px 70px rgb(8 8 24 / 55%), 0 0 0 1px rgb(165 150 255 / 20%);
+  display: block;
+  left: var(--hc-left, 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  position: fixed;
+  top: var(--hc-top, 16px);
+  width: min(340px, calc(100vw - 16px));
+  z-index: 2102;
+}
+
+.hero-card.is-floating:focus {
+  outline: none;
+}
+
+[data-theme="light"] .hero-card.is-floating.is-open {
+  background: linear-gradient(150deg, rgb(93 93 255 / 12%), rgb(200 34 255 / 6%) 55%, rgb(79 209 255 / 8%)), rgb(255 255 255 / 97%);
+  box-shadow: 0 24px 60px rgb(93 93 255 / 24%), 0 0 0 1px rgb(93 93 255 / 22%);
+}
+
+.hero-bubble {
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 10px 30px rgb(140 70 255 / 50%), 0 0 0 4px rgb(10 12 30 / 55%);
+  cursor: grab;
+  height: 60px;
+  padding: 3px;
+  position: fixed;
+  touch-action: none;
+  transition: box-shadow 0.2s ease, scale 0.2s ease;
+  user-select: none;
+  width: 60px;
+  z-index: 2090;
+}
+
+.hero-bubble[hidden] {
+  display: none;
+}
+
+.hero-bubble img {
+  object-fit: contain;
+  background: #f4f2ff;
+  border-radius: 50%;
+  display: block;
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}
+
+.hero-bubble:hover {
+  box-shadow: 0 14px 38px rgb(140 70 255 / 70%), 0 0 0 4px rgb(10 12 30 / 55%);
+  scale: 1.06;
+}
+
+.hero-bubble[aria-expanded="true"] {
+  box-shadow: 0 10px 30px rgb(140 70 255 / 55%), 0 0 0 3px #9ee8ff;
+}
+
+.hero-bubble.is-dragging {
+  cursor: grabbing;
+  scale: 1.12;
+  transition: none;
+}
+
+.hero-bubble.is-entering {
+  animation: hero-bubble-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 1.2s backwards;
+}
+
+[data-theme="light"] .hero-bubble {
+  box-shadow: 0 10px 26px rgb(93 93 255 / 35%), 0 0 0 4px rgb(255 255 255 / 90%);
+}
+
+[data-theme="light"] .hero-bubble:hover {
+  box-shadow: 0 14px 34px rgb(93 93 255 / 50%), 0 0 0 4px rgb(255 255 255 / 90%);
+}
+
+[data-theme="light"] .hero-bubble[aria-expanded="true"] {
+  box-shadow: 0 10px 26px rgb(93 93 255 / 40%), 0 0 0 3px #5d5dff;
+}
+
+body.hero-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+@keyframes hero-card-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes hero-bubble-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card.is-floating.is-open,
+  .hero-bubble.is-entering {
+    animation: none;
+  }
+
+  .hero-bubble {
+    transition: none;
+  }
+}
+/* stylelint-enable no-descending-specificity */

@@ -87,6 +87,9 @@
     "ctaProducts": "See the web products",
     "ctaContact": "Contact me",
     "portfolioLink": "View my Gamma portfolio",
+    "cardCollapse": "Collapse my business card into a button",
+    "cardBubble": "Show my business card",
+    "cardDock": "Put the card back on the home page",
     "explore": "Start exploring",
     "viewMore": "View all articles"
   },
