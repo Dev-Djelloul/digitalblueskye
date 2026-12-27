@@ -20,7 +20,7 @@
  */
 
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
-import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument } from './ragPipeline.js';
+import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
 import {
@@ -2524,6 +2524,11 @@ export default {
       return jsonResponse({ ok: false, error: 'invalid_json' }, 400, corsHeaders);
     }
 
+    // L'identité vient du proxy authentifié de l'API (handleAiChat), seul accès
+    // public à ce worker (workers_dev = false) : elle cloisonne les documents.
+    const adminAuthStatus = getKnowledgeAuthStatus(request, env);
+    env = { ...env, RAG_OWNER_ID: String(body?.user?.userId || ''), RAG_ADMIN: adminAuthStatus === 0 };
+
     if (url.pathname.startsWith('/knowledge/')) {
       const result = await handleKnowledgeRoute(request, env, url, body, rawBodyText);
       return jsonResponse(result, result?.status || (result?.error === 'not_found' ? 404 : 200), corsHeaders);
@@ -2547,6 +2552,10 @@ export default {
         meta: body?.meta || {}
       });
       return jsonResponse({ ok: true, tracked: true }, 200, corsHeaders);
+    }
+
+    if (['rag_diagnose', 'openai_diagnose', 'openrouter_key_diagnose'].includes(mode) && adminAuthStatus !== 0) {
+      return jsonResponse({ ok: false, error: adminAuthStatus === 401 ? 'missing_token' : 'invalid_token' }, adminAuthStatus, corsHeaders);
     }
 
     if (mode === 'rag_diagnose') {
@@ -2667,8 +2676,8 @@ export default {
     if (body?.projectId && env?.DB) {
       try {
         const chunkCount = await env.DB
-          .prepare('SELECT COUNT(*) AS count FROM rag_chunks WHERE project_id = ? LIMIT 1')
-          .bind(body.projectId)
+          .prepare('SELECT COUNT(*) AS count FROM rag_chunks WHERE project_id = ? AND owner_id = ? LIMIT 1')
+          .bind(body.projectId, getRagOwnerId(env))
           .first();
         projectHasIndexedDocuments = Number(chunkCount?.count || 0) > 0;
       } catch (error) {

@@ -18,6 +18,31 @@ function chunkVectorId(documentId, chunkIndex) {
   return `${documentId}::${chunkIndex}`;
 }
 
+// Cloisonnement par utilisateur : le worker pose RAG_OWNER_ID à partir de
+// l'identité vérifiée par le proxy de l'API. Sans propriétaire, aucun accès.
+const ownerColumnReady = new WeakMap();
+
+function ensureOwnerColumn(db) {
+  if (!ownerColumnReady.has(db)) {
+    // Échoue si la colonne existe déjà, ce qui est le cas normal.
+    ownerColumnReady.set(db, Promise.resolve()
+      .then(() => db.prepare('ALTER TABLE rag_chunks ADD COLUMN owner_id TEXT').run())
+      .catch(() => null));
+  }
+  return ownerColumnReady.get(db);
+}
+
+export function getRagOwnerId(env) {
+  return String(env?.RAG_OWNER_ID || '');
+}
+
+async function isOwnedByAnother(env, documentId, ownerId) {
+  const row = await env.DB.prepare(
+    'SELECT 1 AS found FROM rag_chunks WHERE document_id = ? AND owner_id IS NOT NULL AND owner_id != ? LIMIT 1'
+  ).bind(documentId, ownerId).first();
+  return Boolean(row);
+}
+
 /**
  * Indexe les chunks d'un document : embedding + upsert vectoriel (metadata
  * légère) + texte complet en D1 (le vector store ne stocke jamais de texte
@@ -29,6 +54,10 @@ export async function indexDocumentChunks(env, { documentId, projectId, document
   if (!documentId || !Array.isArray(chunks) || !chunks.length) {
     return { ok: false, error: 'invalid_payload' };
   }
+  const ownerId = getRagOwnerId(env);
+  if (!ownerId || !env?.DB) return { ok: false, error: 'auth_required' };
+  await ensureOwnerColumn(env.DB);
+  if (await isOwnedByAnother(env, documentId, ownerId)) return { ok: false, error: 'forbidden' };
 
   const items = [];
   const d1Rows = [];
@@ -48,6 +77,7 @@ export async function indexDocumentChunks(env, { documentId, projectId, document
       values: vector,
       metadata: {
         documentId,
+        ownerId,
         projectId: projectId || '',
         documentName: documentName || '',
         chunkIndex: chunk.index,
@@ -63,10 +93,10 @@ export async function indexDocumentChunks(env, { documentId, projectId, document
     await provider.upsert({ namespace: NAMESPACE, items });
     if (env?.DB) {
       await Promise.all(d1Rows.map((row) => env.DB.prepare(
-        `INSERT INTO rag_chunks (id, document_id, project_id, document_name, chunk_index, locator, text)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET project_id = excluded.project_id, text = excluded.text, locator = excluded.locator, document_name = excluded.document_name`
-      ).bind(row.id, documentId, projectId || null, documentName || '', row.chunkIndex, row.locator, row.text).run()));
+        `INSERT INTO rag_chunks (id, document_id, project_id, document_name, chunk_index, locator, text, owner_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET owner_id = excluded.owner_id, project_id = excluded.project_id, text = excluded.text, locator = excluded.locator, document_name = excluded.document_name`
+      ).bind(row.id, documentId, projectId || null, documentName || '', row.chunkIndex, row.locator, row.text, ownerId).run()));
       // Granularite documentaire (onglet admin Sources & RAG) : additif,
       // n'affecte jamais la recherche vectorielle (rag_chunks reste la seule
       // source de verite pour queryRag()).
@@ -142,7 +172,15 @@ export async function deleteDocumentVectors(env, { documentId }) {
   if (!provider) return { ok: false, error: 'vector_store_unavailable' };
   if (!documentId) return { ok: false, error: 'invalid_payload' };
 
+  const ownerId = getRagOwnerId(env);
+  const isAdmin = env?.RAG_ADMIN === true;
+  if (!isAdmin && !ownerId) return { ok: false, error: 'auth_required' };
+
   try {
+    if (env?.DB) await ensureOwnerColumn(env.DB);
+    if (!isAdmin && (!env?.DB || await isOwnedByAnother(env, documentId, ownerId))) {
+      return { ok: false, error: 'forbidden' };
+    }
     let knownIds = [];
     if (env?.DB) {
       const rows = await env.DB.prepare('SELECT id FROM rag_chunks WHERE document_id = ?').bind(documentId).all();
@@ -185,6 +223,9 @@ export async function queryRag(env, { query, projectId, includeGlobalLibrary, ma
   if (!provider) return { ok: false, error: 'vector_store_unavailable' };
   const text = String(query || '').trim();
   if (!text) return { ok: false, error: 'empty_query' };
+  const ownerId = getRagOwnerId(env);
+  if (!ownerId || !env?.DB) return { ok: false, error: 'auth_required' };
+  await ensureOwnerColumn(env.DB);
 
   const vector = await embedText(env, text);
   if (!vector) return { ok: false, error: 'embedding_failed' };
@@ -217,11 +258,11 @@ export async function queryRag(env, { query, projectId, includeGlobalLibrary, ma
     const aboveThreshold = scoped.filter((match) => match.score >= threshold);
 
     let textsById = new Map();
-    if (env?.DB && aboveThreshold.length) {
+    if (aboveThreshold.length) {
       const placeholders = aboveThreshold.map(() => '?').join(',');
       const rows = await env.DB.prepare(
-        `SELECT id, text FROM rag_chunks WHERE id IN (${placeholders})`
-      ).bind(...aboveThreshold.map((m) => m.id)).all();
+        `SELECT id, text FROM rag_chunks WHERE id IN (${placeholders}) AND owner_id = ?`
+      ).bind(...aboveThreshold.map((m) => m.id), ownerId).all();
       textsById = new Map((rows?.results || []).map((row) => [row.id, row.text]));
     }
 
@@ -264,13 +305,15 @@ export async function queryRag(env, { query, projectId, includeGlobalLibrary, ma
  * Le indexedAt est approxime par le created_at le plus recent des chunks.
  */
 export async function listIndexedDocuments(env, { projectId, includeGlobalLibrary } = {}) {
-  if (!env?.DB) return [];
+  const ownerId = getRagOwnerId(env);
+  if (!env?.DB || !ownerId) return [];
   try {
+    await ensureOwnerColumn(env.DB);
     let sql = `SELECT document_id, document_name, MAX(created_at) AS indexed_at
-               FROM rag_chunks`;
-    const binds = [];
+               FROM rag_chunks WHERE owner_id = ?`;
+    const binds = [ownerId];
     if (!includeGlobalLibrary) {
-      sql += ' WHERE project_id = ?';
+      sql += ' AND project_id = ?';
       binds.push(projectId || '');
     }
     sql += ' GROUP BY document_id ORDER BY indexed_at DESC';
@@ -298,16 +341,19 @@ export async function listIndexedDocuments(env, { projectId, includeGlobalLibrar
 export async function queryDocumentTail(env, { documentId, projectId, limit } = {}) {
   if (!env?.DB) return { ok: false, error: 'db_unavailable', selected: [] };
   if (!documentId) return { ok: false, error: 'missing_document_id', selected: [] };
+  const ownerId = getRagOwnerId(env);
+  if (!ownerId) return { ok: false, error: 'auth_required', selected: [] };
+  await ensureOwnerColumn(env.DB);
   const startedAt = Date.now();
   const max = Math.max(1, Math.min(30, Number(limit) || 10));
   try {
     const rows = await env.DB.prepare(
       `SELECT id, document_id, document_name, chunk_index, locator, text
        FROM rag_chunks
-       WHERE document_id = ?
+       WHERE document_id = ? AND owner_id = ?
        ORDER BY chunk_index DESC
        LIMIT ?`
-    ).bind(documentId, max).all();
+    ).bind(documentId, ownerId, max).all();
     const selected = (rows?.results || [])
       .map((row) => ({
         documentId: row.document_id,
@@ -344,7 +390,9 @@ export async function queryDocumentTail(env, { documentId, projectId, limit } = 
  * section. Lecture seule sur rag_chunks (source de verite de l'indexation).
  */
 export async function getChunksByIndices(env, { documentId, indices } = {}) {
-  if (!env?.DB || !documentId) return [];
+  const ownerId = getRagOwnerId(env);
+  if (!env?.DB || !documentId || !ownerId) return [];
+  await ensureOwnerColumn(env.DB);
   const wanted = Array.from(new Set((Array.isArray(indices) ? indices : [])
     .map((n) => Number(n))
     .filter((n) => Number.isInteger(n) && n >= 0)))
@@ -355,9 +403,9 @@ export async function getChunksByIndices(env, { documentId, indices } = {}) {
     const rows = await env.DB.prepare(
       `SELECT id, document_id, document_name, chunk_index, locator, text
        FROM rag_chunks
-       WHERE document_id = ? AND chunk_index IN (${placeholders})
+       WHERE document_id = ? AND owner_id = ? AND chunk_index IN (${placeholders})
        ORDER BY chunk_index ASC`
-    ).bind(documentId, ...wanted).all();
+    ).bind(documentId, ownerId, ...wanted).all();
     return (rows?.results || [])
       .map((row) => ({
         documentId: row.document_id,
@@ -389,6 +437,9 @@ export async function lexicalSearchChunks(env, { terms, projectId, includeGlobal
     .filter((t) => t.length >= 3)
     .slice(0, 16);
   if (!cleanTerms.length) return { ok: false, error: 'no_terms', selected: [] };
+  const ownerId = getRagOwnerId(env);
+  if (!ownerId) return { ok: false, error: 'auth_required', selected: [] };
+  await ensureOwnerColumn(env.DB);
   const startedAt = Date.now();
   const max = Math.max(1, Math.min(40, Number(limit) || 16));
   // Sur-echantillonne en SQL (les termes peuvent co-occurrer dans un meme
@@ -401,12 +452,13 @@ export async function lexicalSearchChunks(env, { terms, projectId, includeGlobal
       conditions.push('LOWER(text) LIKE ?');
       binds.push(`%${term}%`);
     });
-    let scopeClause = '';
+    let scopeClause = ' AND owner_id = ?';
+    binds.push(ownerId);
     if (documentId) {
-      scopeClause = ' AND document_id = ?';
+      scopeClause += ' AND document_id = ?';
       binds.push(documentId);
     } else if (!includeGlobalLibrary) {
-      scopeClause = ' AND project_id = ?';
+      scopeClause += ' AND project_id = ?';
       binds.push(projectId || '');
     }
     const rows = await env.DB.prepare(
@@ -463,8 +515,9 @@ export async function reindexSingleDocument(env, { documentId }) {
   if (!documentId) return { ok: false, error: 'invalid_payload' };
   if (!env?.DB) return { ok: false, error: 'db_unavailable' };
   try {
+    await ensureOwnerColumn(env.DB);
     const rows = await env.DB.prepare(
-      `SELECT id, document_id, project_id, document_name, chunk_index, locator, text
+      `SELECT id, document_id, project_id, document_name, chunk_index, locator, text, owner_id
        FROM rag_chunks WHERE document_id = ?`
     ).bind(documentId).all();
     const chunks = (rows?.results || []).filter((row) => String(row.text || '').trim());
@@ -480,6 +533,7 @@ export async function reindexSingleDocument(env, { documentId }) {
         values: vector,
         metadata: {
           documentId: row.document_id,
+          ownerId: row.owner_id || '',
           projectId: row.project_id || '',
           documentName: row.document_name || '',
           chunkIndex: Number(row.chunk_index),
@@ -516,6 +570,7 @@ export async function reindexChunksBatch(env, { cursor, limit } = {}) {
   // sous-requetes du plan Workers Free meme en cas d'echec des lots.
   const safeLimit = Math.max(1, Math.min(40, Number(limit) || 40));
   try {
+    await ensureOwnerColumn(env.DB);
     const totalRow = await env.DB.prepare('SELECT COUNT(*) AS total FROM rag_chunks').all();
     const total = Number(totalRow?.results?.[0]?.total || 0);
     // Pagination KEYSET (WHERE rowid > cursor), pas OFFSET : une suppression
@@ -523,7 +578,7 @@ export async function reindexChunksBatch(env, { cursor, limit } = {}) {
     // sous un OFFSET et elles seraient sautees silencieusement ; le curseur
     // rowid, lui, est insensible aux suppressions avant le curseur.
     const rows = await env.DB.prepare(
-      `SELECT rowid AS row_id, id, document_id, project_id, document_name, chunk_index, locator, text
+      `SELECT rowid AS row_id, id, document_id, project_id, document_name, chunk_index, locator, text, owner_id
        FROM rag_chunks WHERE rowid > ? ORDER BY rowid LIMIT ?`
     ).bind(safeCursor, safeLimit).all();
     const pageRows = rows?.results || [];
@@ -542,6 +597,7 @@ export async function reindexChunksBatch(env, { cursor, limit } = {}) {
         values: vector,
         metadata: {
           documentId: row.document_id,
+          ownerId: row.owner_id || '',
           projectId: row.project_id || '',
           documentName: row.document_name || '',
           chunkIndex: Number(row.chunk_index),

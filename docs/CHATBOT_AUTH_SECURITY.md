@@ -233,3 +233,12 @@ Dépassement → `429 RATE_LIMITED`. Fail-open si D1 indisponible.
 - Exposer un `client_secret` ou tout secret côté front.
 - Stocker un token OAuth sensible dans `localStorage`.
 - Traiter `payload.user` / un flag `isAuthenticated` client comme une preuve.
+
+## Accès au worker IA et cloisonnement des documents
+
+- Le worker IA n'a pas d'adresse publique (`workers_dev = false`) : seul le Worker API l'appelle, via le binding `AI_WORKER`. Le front doit passer par `/ai/chat`.
+- L'identité posée par `/ai/chat` détermine le propriétaire des documents. Sans elle, aucune lecture ni écriture.
+- Les diagnostics et la suppression des documents d'autrui exigent le jeton administrateur. `ADMIN_TOKEN` doit avoir la même valeur sur les deux Workers.
+- Les documents indexés avant ce changement restent invisibles tant qu'ils ne sont pas attribués (`cloudflare/d1/rag-owner.sql`) ou réindexés.
+- La fausse connexion locale et la Deploy Preview ne peuvent plus appeler le worker IA de production.
+
