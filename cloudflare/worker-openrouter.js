@@ -21,7 +21,7 @@
 
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument } from './ragPipeline.js';
-import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey } from './modelRouter.js';
+import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
 import {
   detectCapabilities,
@@ -61,11 +61,11 @@ import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectM
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
-// Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 4.5,
+// Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
 // payant) : ce fallback code ne sert que si la variable d'env est absente.
-const DEFAULT_MODEL = 'anthropic/claude-haiku-4.5';
+const DEFAULT_MODEL = 'anthropic/claude-haiku-5.5';
 const FALLBACK_MODEL = 'openrouter/auto';
-const WORKER_BUILD = '2026-07-12-streaming-haiku-v1';
+const WORKER_BUILD = '2026-12-27-haiku-5-5';
 const TAVILY_SEARCH_ENDPOINT = 'https://api.tavily.com/search';
 const DEFAULT_MAX_TOKENS = 2000;
 // Plafond absolu du budget de sortie envoye aux modeles. L'ancien plafond de
@@ -1807,7 +1807,7 @@ async function pingOpenRouterHealth(env, { configured, configuredModel, healthMo
           { role: 'user', content: 'OK' }
         ],
         max_tokens: 16,
-        temperature: 0
+        ...samplingParams(healthModel, 0)
       })
     }, timeoutMs);
     const latencyMs = Date.now() - startedAt;

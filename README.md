@@ -66,6 +66,8 @@ DigitalBlueSkye intègre une fenêtre de chatbot IA connectée à un backend Clo
 
 L’architecture permet de faire transiter les requêtes de l’utilisateur par un Worker serverless avant d’interroger un fournisseur de modèle IA, notamment via OpenRouter.
 
+Modèles utilisés via OpenRouter : Claude Haiku 5.5 en principal, puis GPT-6 Luna et Mistral Small (2603) en repli. La réflexion des deux premiers est coupée pour garder des réponses rapides et peu coûteuses (`samplingParams` dans `cloudflare/modelRouter.js`).
+
 L’objectif est d’expérimenter progressivement un assistant capable de :
 
 * répondre aux visiteurs ;
