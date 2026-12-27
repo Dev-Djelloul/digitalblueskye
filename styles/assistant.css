@@ -785,3 +785,83 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-project-context-menu, .ai-a
 body.chat-page #ai-assistant-panel .ai-assistant-media-card-body {
   padding: 4px 10px 8px;
 }
+
+/* Panneau des sources : volet à droite, assorti à la barre latérale */
+body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
+  backdrop-filter: blur(18px);
+  background: var(--sky-side);
+  border: 0;
+  border-left: 1px solid var(--sky-line);
+  border-radius: 0;
+  bottom: 0;
+  box-shadow: none;
+  color: var(--sky-text);
+  right: 0;
+  top: 0;
+  width: 320px;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-header {
+  border-bottom-color: var(--sky-line);
+  min-height: 52px;
+  padding: 0 14px 0 16px;
+}
+
+body.chat-page #ai-assistant-sources-panel :is(.ai-sources-panel-title, .ai-source-title) {
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-sources-panel :is(.ai-sources-panel-count, .ai-sources-section-title, .ai-source-domain, .ai-source-meta, .ai-source-snippet, .ai-source-added) {
+  color: var(--sky-muted);
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-close {
+  background: transparent;
+  border: 0;
+  color: var(--sky-muted);
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-close:is(:hover, :focus-visible) {
+  background: var(--sky-hover);
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-body {
+  padding: 14px;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-card {
+  background: var(--sky-soft);
+  border-color: var(--sky-line);
+}
+
+body.chat-page #ai-assistant-sources-panel :is(a.ai-source-card, .ai-source-card-openable):hover {
+  background: var(--sky-hover);
+  border-color: var(--sky-strong);
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-title {
+  overflow-wrap: anywhere;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-thumb {
+  background: var(--sky-chip);
+  border-color: var(--sky-line);
+  height: 44px;
+  width: 44px;
+}
+
+body.chat-page :is(.ai-source-number-badge, .ai-citation-badge) {
+  background: var(--sky-chip);
+  border-color: var(--sky-strong);
+  color: var(--sky-accent);
+}
+
+@media (width < 1100px) {
+  body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
+    background: var(--sky-surface);
+    left: auto;
+    width: min(320px, 90%);
+    z-index: 32;
+  }
+}

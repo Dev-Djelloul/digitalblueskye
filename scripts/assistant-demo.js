@@ -30,7 +30,15 @@
     if (!isChat) {
       return Promise.resolve(new Response('{"ok":false,"error":"demo"}', { status: 503, headers: { 'Content-Type': 'application/json' } }));
     }
-    const events = [{ type: 'meta', ok: true, model: 'demo' }, { type: 'delta', text: reply }, { type: 'done' }];
+    const sources = {
+      web_search_requested: true,
+      web_search_performed: true,
+      web_search_results: [
+        { title: 'Source factice : documentation du projet', link: 'https://example.com/documentation', snippet: 'Extrait factice pour vérifier le panneau des sources.' },
+        { title: 'Source factice : guide de mise en ligne', link: 'https://example.org/guide', snippet: 'Second extrait factice.' }
+      ]
+    };
+    const events = [{ type: 'meta', ok: true, model: 'demo', ...sources }, { type: 'delta', text: reply }, { type: 'done' }];
     const body = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
     return Promise.resolve(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }));
   };
