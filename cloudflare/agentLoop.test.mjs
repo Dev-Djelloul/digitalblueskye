@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { createOpenRouterModel } from './agentModel.js';
+import { createLocalSearch } from './agentLocalSearch.js';
 
 // Modèle simulé : rejoue des réponses écrites à l'avance et garde ce qu'il a reçu.
 function scriptedModel(replies) {
@@ -130,4 +131,11 @@ test('adaptateur OpenRouter : une erreur HTTP arrête proprement la boucle', asy
   const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: createOpenRouterModel({ apiKey: 'x', fetchImpl }) });
   assert.equal(result.status, 'model_error');
   assert.match(result.steps[0].detail, /openrouter_401: No auth/);
+});
+
+test('recherche locale : un long document n’évince pas les autres', async () => {
+  const passages = [1, 2, 3, 4].map((n) => ({ documentName: 'README.md', text: `tester la mise en ligne ${n}` }));
+  passages.push({ documentName: 'AGENTS.md', text: 'fusion en ligne sur accord' });
+  const { selected } = await createLocalSearch(passages)({}, { query: 'tester la mise en ligne', maxPassages: 3 });
+  assert.deepEqual(selected.map((item) => item.documentName), ['README.md', 'AGENTS.md', 'README.md']);
 });

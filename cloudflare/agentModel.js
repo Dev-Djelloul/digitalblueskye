@@ -26,7 +26,7 @@ function toApiMessage(message) {
   return { role: message.role, content: message.content };
 }
 
-export function createOpenRouterModel({ apiKey, model = AGENT_MODEL, maxTokens = 1500, timeoutMs = 30000, fetchImpl = fetch }) {
+export function createOpenRouterModel({ apiKey, model = AGENT_MODEL, maxTokens = 3000, timeoutMs = 30000, fetchImpl = fetch }) {
   return async function callModel({ messages, tools, allowTools = true }) {
     const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
