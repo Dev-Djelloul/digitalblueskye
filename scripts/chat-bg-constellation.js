@@ -6,8 +6,8 @@
  * un ciel étoilé (Digital Blue Skye). Visible surtout quand l'assistant est
  * réduit en pastille (la page derrière est alors vide).
  *
- * Contraintes : Canvas 2D pur (aucune dépendance), léger, en pause quand le
- * panneau couvre l'écran ou que l'onglet est masqué, respect de
+ * Contraintes : Canvas 2D pur (aucune dépendance), léger, en pause quand
+ * l'onglet est masqué, respect de
  * prefers-reduced-motion, couleurs adaptées aux thèmes clair et sombre.
  */
 (function () {
@@ -76,14 +76,6 @@
     createNodes();
   }
 
-  // Le panneau plein écran couvre le canvas : inutile de dessiner. On anime
-  // seulement quand l'assistant est réduit (pastille) ou fermé.
-  function isCovered() {
-    const panel = document.getElementById('ai-assistant-panel');
-    const minimized = document.body.classList.contains('ai-assistant-minimized');
-    return Boolean(panel && panel.classList.contains('is-open') && !minimized);
-  }
-
   const maxDist = 148;
   const maxDistSq = maxDist * maxDist;
 
@@ -141,7 +133,7 @@
 
   function loop() {
     rafId = window.requestAnimationFrame(loop);
-    if (document.hidden || isCovered()) return;
+    if (document.hidden) return;
     step();
     draw();
   }
@@ -150,7 +142,7 @@
     if (rafId) return;
     if (prefersReducedMotion) {
       // Rendu statique unique : présence visuelle sans mouvement.
-      if (!isCovered()) draw();
+      draw();
       return;
     }
     loop();
@@ -161,13 +153,13 @@
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       resize();
-      if (prefersReducedMotion && !isCovered()) draw();
+      if (prefersReducedMotion) draw();
     }, 180);
   });
 
   // Redessiner une fois au changement de thème (couleurs adaptées).
   const themeObserver = new MutationObserver(() => {
-    if (!isCovered()) draw();
+    draw();
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 

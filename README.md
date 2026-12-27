@@ -375,6 +375,12 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
+### Assistant IA : habillage « Ciel »
+
+`chat.html` a son propre habillage : `styles/assistant.css` (couleurs et mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Les autres pages ne les chargent pas.
+
+Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
+
 ### Contrôle des liens et des images
 
 `npm run check:links` (ou `node scripts/check-links.mjs --verbose`) parcourt les pages HTML, le CSS, les textes des traductions et les aperçus de liens, sans réseau. Il signale : un fichier absent, une casse ou des accents différents du nom réel (sensible sur Netlify et Cloudflare, pas sur macOS), et un lien de navigation écrit avec l’adresse du site en ligne (il quitte le serveur local). Code de sortie 1 s’il reste une erreur. Les pages `share/` et la signature gardent volontairement l’adresse complète.
