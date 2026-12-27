@@ -295,6 +295,18 @@ const PREFERRED_LANGUAGE_BLOCKS = {
   }
 };
 
+// Meme liste que les preferences (auth.js) : seuls ces codes entrent dans le prompt.
+const ANSWER_LANGUAGES = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'];
+
+function buildAnswerLanguageBlock(code, lang) {
+  if (PREFERRED_LANGUAGE_BLOCKS[lang][code]) return PREFERRED_LANGUAGE_BLOCKS[lang][code];
+  if (code === 'fr' || !ANSWER_LANGUAGES.includes(code)) return '';
+  const name = new Intl.DisplayNames([lang], { type: 'language' }).of(code);
+  return lang === 'en'
+    ? `Always reply in ${name}, whatever language the message is written in, unless it explicitly requests otherwise. This overrides the language rule given earlier in this prompt.`
+    : `Reponds toujours en ${name}, quelle que soit la langue du message, sauf demande explicite contraire. Ceci prime sur la regle de langue donnee plus haut dans ce prompt.`;
+}
+
 const TONE_BLOCKS = {
   fr: {
     pedagogical: 'Ton pedagogique : explique les concepts, illustre avec des exemples, vulgarise sans etre condescendant.',
@@ -332,7 +344,8 @@ function buildPreferencesPromptBlock(preferences, language) {
   if (DETAIL_LEVEL_BLOCKS[lang][detailLevel]) parts.push(DETAIL_LEVEL_BLOCKS[lang][detailLevel]);
 
   const preferredLanguage = String(prefs.preferredLanguage || '').trim().toLowerCase();
-  if (PREFERRED_LANGUAGE_BLOCKS[lang][preferredLanguage]) parts.push(PREFERRED_LANGUAGE_BLOCKS[lang][preferredLanguage]);
+  const languageBlock = buildAnswerLanguageBlock(preferredLanguage, lang);
+  if (languageBlock) parts.push(languageBlock);
 
   const tone = String(prefs.tone || '').trim().toLowerCase();
   if (TONE_BLOCKS[lang][tone]) parts.push(TONE_BLOCKS[lang][tone]);

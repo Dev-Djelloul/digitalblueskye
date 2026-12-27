@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=menu-4" />
+    <link rel="stylesheet" href="/styles/profile.css?v=menu-6" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -86,7 +86,7 @@
             <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-conversation-64.png" alt="" width="20" height="20"><span data-i18n="tabUsage">Utilisation</span></button>
             <p class="pf-group" data-i18n="groupApp">Application</p>
             <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="20" height="20"><span data-i18n="tabAppearance">Apparence</span></button>
-            <button type="button" class="pf-link" data-pf-language><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-language-94.png" alt="" width="20" height="20"><span data-i18n="menuLanguage">Langue</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-language" aria-controls="dbs-panel-language" data-dbs-profile-tab="language"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-language-94.png" alt="" width="20" height="20"><span data-i18n="menuLanguage">Langue</span></button>
             <button type="button" class="pf-link" id="dbs-tab-local-data" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-files-64.png" alt="" width="20" height="20"><span data-i18n="tabLocalData">Données locales</span></button>
           </nav>
           <button type="button" class="pf-link pf-link-danger" data-pf-logout><span data-i18n="menuLogout">Se déconnecter</span></button>
@@ -194,7 +194,7 @@
                 </div>
                 <div class="pf-choice">
                   <h2 id="pf-label-preferredLanguage" data-i18n="preferredLanguage">Langue préférée</h2>
-                  <div class="pf-pills" role="group" aria-labelledby="pf-label-preferredLanguage" data-pf-pills="preferredLanguage"></div>
+                  <a class="pf-btn" href="#language" aria-labelledby="pf-label-preferredLanguage" data-pf-language-link></a>
                   <select id="dbs-pref-language" data-dbs-pref="preferredLanguage" hidden></select>
                 </div>
                 <div class="pf-choice">
@@ -319,6 +319,13 @@
                     <button type="button" class="pf-pill" data-pf-theme="system" data-i18n="themeSystem">Système</button>
                   </div>
                 </div>
+              </div>
+            </section>
+
+            <section class="pf-panel" id="dbs-panel-language" aria-labelledby="pf-title-language" data-dbs-profile-panel="language" hidden>
+              <h1 id="pf-title-language" data-i18n="menuLanguage">Langue</h1>
+              <p class="pf-lead" data-i18n="languageDesc">Choisissez la langue de l'interface et celle des réponses.</p>
+              <div class="pf-card">
                 <div class="pf-choice">
                   <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
                   <div class="pf-pills" role="group" aria-labelledby="pf-label-language">
@@ -326,6 +333,13 @@
                     <button type="button" class="pf-pill" data-pf-language="en" lang="en">English</button>
                   </div>
                 </div>
+                <p class="pf-hint" data-i18n="interfaceLanguageHint">S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.</p>
+              </div>
+              <div class="pf-card">
+                <h2 data-i18n="answerLanguage">Langue des réponses</h2>
+                <p class="pf-hint" data-i18n="answerLanguageHint">L'assistant répondra dans cette langue, quelle que soit celle de votre message.</p>
+                <div data-pf-answer-languages></div>
+                <p class="pf-saved" data-pf-language-status role="status" hidden></p>
               </div>
             </section>
 
@@ -380,7 +394,7 @@
       connecte. L'etat par defaut visible (avant tout script) est la carte
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
-    <script src="/scripts/dbs-auth.js?v=menu-4"></script>
+    <script src="/scripts/dbs-auth.js?v=menu-6"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -405,6 +419,14 @@
           receiveLoginLink: ['Recevoir le lien de connexion', 'Receive sign-in link'],
           accountConnected: ['Compte connecté', 'Account connected'],
           menuLanguage: ['Langue', 'Language'],
+          languageDesc: ["Choisissez la langue de l'interface et celle des réponses.", 'Choose the language of the interface and of the answers.'],
+          interfaceLanguageHint: ["S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.", 'Applies to the site, the assistant and your profile, in this browser. The page reloads.'],
+          answerLanguage: ['Langue des réponses', 'Answer language'],
+          answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de votre message.", 'The assistant will reply in this language, whatever language you write in.'],
+          europeLanguages: ['Europe', 'Europe'],
+          asiaLanguages: ['Asie', 'Asia'],
+          eastLanguages: ['Moyen-Orient et Asie centrale', 'Middle East and Central Asia'],
+          edit: ['Modifier', 'Edit'],
           menuLogout: ['Se déconnecter', 'Sign out'],
           profileSectionsAria: ['Sections du profil', 'Profile sections'],
           tabIdentity: ['Identité', 'Identity'],
@@ -597,12 +619,57 @@
           google: '/assets/images/ui/icons8-google-50.png',
           github: '/assets/images/ui/icons8-github-96.png'
         };
-        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'local-data'];
+        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'language', 'local-data'];
         const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';
         // 256px suffisait pour le petit avatar circulaire, mais le rendait flou
         // une fois agrandi dans le lightbox (600px+). 768px reste largement
         // acceptable pour localStorage (~150-250 Ko en base64) et net a l'agrandissement.
         const AVATAR_MAX_DIMENSION = 768;
+
+        const LANGUAGE_GROUPS = [
+          ['europeLanguages', ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru']],
+          ['asiaLanguages', ['zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl']],
+          ['eastLanguages', ['tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk']]
+        ];
+        const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'];
+
+        function languageName(code, locale = EN ? 'en' : 'fr') {
+          if (code === 'bilingual') return EN ? 'Bilingual FR/EN' : 'Bilingue FR/EN';
+          const name = new Intl.DisplayNames([locale], { type: 'language' }).of(code);
+          return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+        }
+
+        function answerLanguageOptions() {
+          return [...LANGUAGE_GROUPS.flatMap(([, codes]) => codes), 'bilingual'].map((code) => [code, languageName(code)]);
+        }
+
+        function renderAnswerLanguages() {
+          const target = document.querySelector('[data-pf-answer-languages]');
+          if (!target) return;
+          target.innerHTML = LANGUAGE_GROUPS.map(([key, codes], index) => `
+            <p class="pf-lang-group">${escapeHtml(t(key))}</p>
+            <div class="pf-langs">${(index ? codes : [...codes, 'bilingual']).map((code) => `
+              <button type="button" class="pf-lang" data-pf-answer="${code}" aria-pressed="false">
+                <strong ${code === 'bilingual' ? '' : `lang="${code}"`} dir="${RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr'}">${escapeHtml(code === 'bilingual' ? 'FR + EN' : languageName(code, code))}</strong>
+                <small>${escapeHtml(languageName(code))}</small>
+              </button>`).join('')}
+            </div>`).join('');
+          target.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-pf-answer]');
+            if (!button) return;
+            const select = document.querySelector('[data-dbs-pref="preferredLanguage"]');
+            try {
+              await window.DBSAuth.saveAssistantPreferences({ preferredLanguage: button.dataset.pfAnswer });
+              select.value = button.dataset.pfAnswer;
+              syncPills();
+              setStatus('[data-pf-language-status]', false);
+            } catch (error) {
+              console.warn('[profile] answer language save failed', error);
+              setText('[data-pf-language-status]', t('saveFailed'));
+              setStatus('[data-pf-language-status]', true);
+            }
+          });
+        }
 
         const PREF_OPTIONS = EN ? {
           projectStyle: [
@@ -629,11 +696,7 @@
             ['detailed', 'Detailed'],
             ['expert', 'Expert']
           ],
-          preferredLanguage: [
-            ['fr', 'French'],
-            ['en', 'English'],
-            ['bilingual', 'Bilingual FR/EN']
-          ],
+          preferredLanguage: answerLanguageOptions(),
           tone: [
             ['standard', 'Standard'],
             ['pedagogical', 'Educational'],
@@ -667,11 +730,7 @@
             ['detailed', 'Approfondi'],
             ['expert', 'Expert']
           ],
-          preferredLanguage: [
-            ['fr', 'Français'],
-            ['en', 'Anglais'],
-            ['bilingual', 'Bilingue FR/EN']
-          ],
+          preferredLanguage: answerLanguageOptions(),
           tone: [
             ['standard', 'Standard'],
             ['pedagogical', 'Pédagogique'],
@@ -787,6 +846,10 @@
         }
 
         function syncPills() {
+          const answer = document.querySelector('[data-dbs-pref="preferredLanguage"]')?.value;
+          document.querySelectorAll('[data-pf-answer]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.pfAnswer === answer)));
+          const link = document.querySelector('[data-pf-language-link]');
+          if (link && answer) link.textContent = languageName(answer);
           document.querySelectorAll('[data-pf-pills]').forEach((group) => {
             const value = document.querySelector(`[data-dbs-pref="${group.dataset.pfPills}"]`)?.value;
             group.querySelectorAll('[data-value]').forEach((pill) => pill.setAttribute('aria-pressed', String(pill.dataset.value === value)));
@@ -1415,7 +1478,6 @@
         }
 
         function wireShell() {
-          document.querySelector('[data-pf-language]')?.addEventListener('click', () => window.DBSAuth.toggleLanguage());
           document.querySelector('[data-pf-logout]')?.addEventListener('click', () => window.DBSAuth.logout());
           document.querySelector('[data-pf-menu]')?.addEventListener('click', () => setDrawer(true));
           document.querySelector('[data-pf-scrim]')?.addEventListener('click', () => setDrawer(false));
@@ -1471,6 +1533,7 @@
 
         try {
           applyStaticTranslations();
+          renderAnswerLanguages();
           fillPreferenceOptions();
           fillAiVoiceOptions('auto');
           try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (!dirtyForms.has(aiSettingsForm())) renderAiSettings(window.DBSAuth?.getAssistantPreferences?.()); }); } catch (_) { /* no-op */ }

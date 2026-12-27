@@ -83,7 +83,7 @@ const USER_PREFERENCE_OPTIONS = Object.freeze({
   projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
   favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
   detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-  preferredLanguage: ['fr', 'en', 'bilingual'],
+  preferredLanguage: ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'],
   tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
   theme: ['system', 'light', 'dark'],
   companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],

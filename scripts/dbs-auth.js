@@ -61,7 +61,7 @@
     projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
     favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
     detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-    preferredLanguage: ['fr', 'en', 'bilingual'],
+    preferredLanguage: ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'],
     tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
     companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],
     voiceLanguage: ['auto', 'fr', 'en'],
@@ -676,21 +676,6 @@
     return isEnglish() ? 'Language' : 'Langue';
   }
 
-  // Reutilise le bouton existant
-  // de translator.js quand il est present (index.html), sinon bascule
-  // directement la langue et recharge (chat.html/profile.html ne chargent
-  // pas translator.js, mais lisent tous deux localStorage 'language').
-  function toggleLanguageFromAccount() {
-    const isFr = !isEnglish();
-    const switchButton = document.getElementById(isFr ? 'switch-to-en' : 'switch-to-fr');
-    if (switchButton) { switchButton.click(); return; }
-    const next = isFr ? 'en' : 'fr';
-    try { localStorage.setItem('language', next); } catch (_) { /* no-op */ }
-    try { document.cookie = `language=${next}; max-age=${180 * 24 * 60 * 60}; path=/; samesite=lax`; } catch (_) { /* no-op */ }
-    document.documentElement.lang = next;
-    window.location.reload();
-  }
-
   function accountUrl(hash = '') {
     return `/profile.html${hash ? `#${hash}` : ''}`;
   }
@@ -742,10 +727,10 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="appearance">${labels.appearance}</span>
         </a>
-        <button class="dbs-account-popover-action" type="button" role="menuitem" data-dbs-account-action="language">
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('language')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-language-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-language-label>${languageActionLabel()}</span>
-        </button>
+        </a>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('local-data')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-files-64.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="localData">${labels.localData}</span>
@@ -767,11 +752,6 @@
       if (!action) return;
       if (action.dataset.dbsAccountAction === 'close') {
         closeAccountPopover();
-        return;
-      }
-      if (action.dataset.dbsAccountAction === 'language') {
-        toggleLanguageFromAccount();
-        updateAccountPopover(getCachedUser());
         return;
       }
       if (action.dataset.dbsAccountAction === 'logout') {
@@ -993,7 +973,6 @@
     saveAssistantPreferences,
     clearLocalProfileData,
     resetLocalProfileExperience,
-    toggleLanguage: toggleLanguageFromAccount,
     fetchUsageStats,
     fetchSessionHistory,
     revokeSession,

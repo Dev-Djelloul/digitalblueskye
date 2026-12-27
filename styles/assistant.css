@@ -1137,3 +1137,9 @@ body.chat-page #dbs-account-popover a.dbs-account-popover-brand {
 [data-theme="light"] body.chat-page #dbs-account-popover .dbs-account-popover-danger {
   color: #c62f4a;
 }
+
+/* Réponses en arabe, hébreu, persan... : le sens suit chaque paragraphe. */
+body.chat-page .ai-assistant-message :is(p, li, h1, h2, h3, h4, td, th, blockquote) {
+  text-align: start;
+  unicode-bidi: plaintext;
+}
