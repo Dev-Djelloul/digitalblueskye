@@ -232,12 +232,12 @@
       "image": "/assets/images/blog/RGPD/RGPD-dispositions-nationales.jpg",
       "fr": {
         "title": "RGPD : les changements clés de 2025",
-        "summary": "Les nouvelles obligations et sanctions qui impactent votre stratégie de données...",
+        "summary": "Ce qui a réellement changé pour le RGPD en 2025, et ce qui reste inchangé : amendes, décisions automatisées, projets d’IA.",
         "dateline": "Réglementation • Juillet 2025"
       },
       "en": {
         "title": "GDPR: Key Changes in 2025",
-        "summary": "New obligations and penalties that impact your data strategy...",
+        "summary": "What actually changed for the GDPR in 2025, and what stays the same: fines, automated decisions, AI projects.",
         "dateline": "Regulation • July 2025"
       }
     },
@@ -497,6 +497,12 @@
       "description": "",
       "lang": "fr"
     },
+    "https://www.cnil.fr/fr/reglement-europeen-protection-donnees": {
+      "site": "cnil.fr",
+      "title": "Le règlement général sur la protection des données - RGPD",
+      "description": "",
+      "lang": "fr"
+    },
     "https://www.data4group.com/dictionnaire-du-datacenter/qu-est-ce-qu-un-pue/": {
       "site": "DATA4 - Smart Data Centers at Scale",
       "title": "Qu'est-ce que Le Power Usage Effectiveness ? - Définition du PUE",
@@ -536,8 +542,14 @@
     "https://www.innoteo.fr/la-realite-mixte-dans-lindustrie-quels-cas-dusage/": {
       "site": "Innoteo",
       "title": "La Réalité Mixte dans l’Industrie : Quels sont les cas d’usage ?",
-      "description": "Les cas d’usage de la Réalité Mixte dans l’industrie 4.0 sont principalement : la formation, la maintenance, l’assistance, et la projection d'éléments 3D. Cette technologie permet d’afficher…",
+      "description": "Les cas d’usage de la Réalité Mixte dans l’industrie 4.0 sont principalement : la formation, la maintenance, l’assistance, et la projection d'éléments 3D. Cette technologie permet d’afficher des…",
       "lang": "fr"
+    },
+    "https://www.lw.com/en/insights/digital-omnibus-eu-commission-proposes-to-streamline-gdpr-and-eu-ai-act": {
+      "site": "lw.com",
+      "title": "Digital Omnibus: EU Commission Proposes to Streamline GDPR and EU AI Act",
+      "description": "The Commission’s proposals may present far-reaching implications for companies operating in the EU’s digital landscape.",
+      "lang": "en"
     },
     "https://www.nist.gov/itl/ai-risk-management-framework": {
       "site": "NIST",
@@ -566,7 +578,7 @@
     "https://www.usinenouvelle.com/article/modelisation-moleculaire-et-code-ultra-rapide-qubit-pharmaceuticals-met-la-physique-quantique-au-service-des-labos-pharma.N1812437": {
       "site": "L'Usine Nouvelle",
       "title": "Modélisation moléculaire et code ultra rapide : Qubit pharmaceuticals met la physique quantique au service…",
-      "description": "Qubit Pharmaceuticals veut aider les labos pharma à développer des médicaments grâce à un outil de modélisation fine des interactions moléculaires…",
+      "description": "Qubit Pharmaceuticals veut aider les labos pharma à développer des médicaments grâce à un outil de modélisation fine des interactions moléculaires qui intègre des effets quantiques tout en…",
       "lang": "fr"
     }
   }

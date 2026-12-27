@@ -125,7 +125,8 @@ async function preview(href) {
   const site = meta(html, ['og:site_name']) || url.hostname.replace(/^www\./, '');
   const lang = html.match(/<html[^>]*\slang=["']([a-zA-Z-]+)["']/i)?.[1]?.slice(0, 2).toLowerCase() || '';
   if (!clean(title, 110)) throw new Error('titre introuvable');
-  return { site: clean(site, 60), title: clean(title, 110), description: clean(description, 200), lang };
+  const text = clean(description, 200);
+  return { site: clean(site, 60), title: clean(title, 110), description: text.length < 25 ? '' : text, lang };
 }
 
 if (!offline) {
