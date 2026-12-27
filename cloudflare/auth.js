@@ -1434,6 +1434,51 @@ export async function handleAiChat(request, env) {
 }
 
 // ---------------------------------------------------------------------------
+// Agent chef de projet : POST /ai/agent. Reserve a l'administrateur, qui doit
+// avoir une session (proprietaire des documents) ET le jeton ADMIN_TOKEN.
+// ---------------------------------------------------------------------------
+export async function handleAiAgent(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+
+  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+  if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+
+  const authorization = request.headers.get('Authorization') || '';
+  if (!env.ADMIN_TOKEN || authorization !== `Bearer ${env.ADMIN_TOKEN}`) {
+    return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
+  }
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let payload = {};
+  try { payload = await request.json(); } catch (_) { payload = {}; }
+  const body = JSON.stringify({
+    mode: 'agent',
+    objective: payload?.objective,
+    projectId: payload?.projectId,
+    projectMemory: payload?.projectMemory,
+    user: { userId: user.id, email: user.email, verified: true }
+  });
+
+  let aiResponse;
+  try {
+    aiResponse = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: authorization },
+      body
+    }));
+  } catch (error) {
+    return authJson(request, env, { ok: false, error: 'ai_fetch_failed' }, 502);
+  }
+  return new Response(await aiResponse.text(), {
+    status: aiResponse.status,
+    headers: authCorsHeaders(request, env)
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Routeur principal. Retourne une Response ou null si le chemin n'est pas gere.
 // ---------------------------------------------------------------------------
 export async function handleAuthRoutes(request, env, url) {
@@ -1479,7 +1524,7 @@ export function authOptionsResponse(request, env) {
 }
 
 const SYNC_AI_PATHS = new Set([
-  '/ai/chat',
+  '/ai/chat', '/ai/agent',
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push'

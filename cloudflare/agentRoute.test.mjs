@@ -1,0 +1,83 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handleAgentRequest } from './agentRoute.js';
+import { handleAiAgent } from './auth.js';
+import aiWorker from './worker-openrouter.js';
+
+const admin = { RAG_ADMIN: true, RAG_OWNER_ID: 'moi' };
+const mission = { objective: 'Prépare le plan', projectId: 'refonte' };
+
+function fakeModel(...messages) {
+  let turn = 0;
+  return async () => new Response(JSON.stringify({ choices: [{ message: messages[Math.min(turn++, messages.length - 1)] }] }));
+}
+
+test('l’agent refuse sans droit admin, sans compte ou sans projet, avant tout appel au modèle', async () => {
+  const fetchImpl = async () => { throw new Error('appel interdit'); };
+  const deps = { apiKey: 'sk-or-test', fetchImpl };
+  assert.equal((await handleAgentRequest(mission, { RAG_OWNER_ID: 'moi' }, deps)).status, 403);
+  assert.equal((await handleAgentRequest(mission, { RAG_ADMIN: true }, deps)).status, 401);
+  assert.equal((await handleAgentRequest({ objective: 'Plan' }, admin, deps)).status, 400);
+});
+
+test('l’agent cherche dans les documents du compte et du projet fixés par le serveur', async () => {
+  const seen = [];
+  const searchDocuments = async (env, options) => {
+    seen.push({ owner: env.RAG_OWNER_ID, ...options });
+    return { ok: true, selected: [{ documentName: 'AGENTS.md', text: 'règles' }] };
+  };
+  const fetchImpl = fakeModel(
+    { tool_calls: [{ id: 'a', function: { name: 'search_documents', arguments: '{"query":"règles","projectId":"autre"}' } }] },
+    { content: 'Plan [S1].' }
+  );
+  const { status, body } = await handleAgentRequest(mission, admin, { apiKey: 'sk-or-test', fetchImpl, searchDocuments });
+  assert.equal(status, 200);
+  assert.equal(body.status, 'done');
+  assert.equal(seen[0].owner, 'moi');
+  assert.equal(seen[0].projectId, 'refonte');
+  assert.equal(seen[0].includeGlobalLibrary, false);
+});
+
+test('le worker IA refuse le mode agent sans jeton admin', async () => {
+  const response = await aiWorker.fetch(new Request('https://ai-worker/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: 'agent', ...mission, user: { userId: 'moi' } })
+  }), { ADMIN_TOKEN: 'secret-long', OPENROUTER_API_KEY: 'sk-or-test' }, { waitUntil() {} });
+  assert.equal(response.status, 403);
+});
+
+// Base factice : une seule session valide, le reste est accepté sans effet.
+function fakeDb() {
+  const statement = (sql) => ({
+    bind() { return this; },
+    async first() {
+      return sql.includes('FROM user_sessions') ? { session_id: 's', id: 'moi', email: 'a@b.test', expires_at: '2999-01-01' } : null;
+    },
+    async run() { return {}; },
+    async all() { return { results: [] }; }
+  });
+  return { prepare: statement, async batch() { return []; }, async exec() {} };
+}
+
+test('l’API exige session et jeton admin, et impose l’identité transmise à l’agent', async () => {
+  const forwarded = [];
+  const env = {
+    DB: fakeDb(),
+    ADMIN_TOKEN: 'secret-long',
+    AI_WORKER: { async fetch(request) { forwarded.push(await request.json()); return new Response('{"ok":true}'); } }
+  };
+  const call = (headers) => handleAiAgent(new Request('https://api.test/ai/agent', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ ...mission, mode: 'rag_diagnose', user: { userId: 'intrus' } })
+  }), env);
+
+  assert.equal((await call({})).status, 401);
+  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer faux' })).status, 403);
+  assert.equal(forwarded.length, 0);
+
+  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' })).status, 200);
+  assert.equal(forwarded[0].mode, 'agent');
+  assert.equal(forwarded[0].user.userId, 'moi');
+});

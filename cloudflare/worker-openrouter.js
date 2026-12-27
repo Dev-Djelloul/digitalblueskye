@@ -19,6 +19,7 @@
  * - TAVILY_API_KEY (secret) - for real-time web search capability
  */
 
+import { handleAgentRequest } from './agentRoute.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
@@ -2556,6 +2557,11 @@ export default {
 
     if (['rag_diagnose', 'openai_diagnose', 'openrouter_key_diagnose'].includes(mode) && adminAuthStatus !== 0) {
       return jsonResponse({ ok: false, error: adminAuthStatus === 401 ? 'missing_token' : 'invalid_token' }, adminAuthStatus, corsHeaders);
+    }
+
+    if (mode === 'agent') {
+      const { status, body: result } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      return jsonResponse(result, status, corsHeaders);
     }
 
     if (mode === 'rag_diagnose') {
