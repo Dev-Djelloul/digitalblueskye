@@ -888,6 +888,7 @@ section#skills {
   display: inline-block;
   font-family: var(--font-signature);
   font-size: 3.3rem;
+  font-weight: 400;
   line-height: 1.18;
   margin-bottom: 0;
   margin-top: 40px;
