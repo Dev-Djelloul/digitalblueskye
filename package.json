@@ -6,7 +6,9 @@
     "wrangler": "^4.115.0"
   },
   "scripts": {
+    "test": "node --test \"cloudflare/*.test.mjs\" \"tests/*.test.mjs\"",
     "lint:css": "node scripts/lint-css-baseline.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "lint:css:strict": "stylelint \"styles/**/*.css\"",
     "build:info": "node scripts/generate-build-info.mjs",
     "predeploy:api": "npm run build:info",

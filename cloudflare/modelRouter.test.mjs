@@ -1,4 +1,11 @@
-import { routeChatCompletion } from './modelRouter.js';
+import { routeChatCompletion, samplingParams } from './modelRouter.js';
+
+// console.assert ne change pas le code de sortie : un echec doit faire echouer le test.
+console.assert = (condition, message) => {
+  if (condition) return;
+  console.error(`Assertion failed: ${message}`);
+  process.exitCode = 1;
+};
 
 function fakeResponse(status, body) {
   return {
@@ -24,11 +31,17 @@ function commonArgs(fetchImpl) {
   };
 }
 
+function scenarioSamplingParams() {
+  console.assert(samplingParams('anthropic/claude-haiku-5.5', 0.35).temperature === undefined, 'sampling: pas de temperature pour Haiku 5.5');
+  console.assert(samplingParams('openai/gpt-6-luna', 0.35).reasoning?.effort === 'none', 'sampling: reflexion coupee pour Luna');
+  console.assert(samplingParams('mistralai/mistral-small-2603', 0.35).temperature === 0.35, 'sampling: temperature conservee pour Mistral');
+}
+
 async function scenarioPrimaryOk() {
-  const fetchImpl = async () => fakeResponse(200, { model: 'google/gemini-2.5-flash-lite', choices: [{ message: { content: 'Reponse OK' } }] });
+  const fetchImpl = async () => fakeResponse(200, { model: 'anthropic/claude-haiku-5.5', choices: [{ message: { content: 'Reponse OK' } }] });
   const result = await routeChatCompletion(commonArgs(fetchImpl));
   console.assert(result.ok === true, 'scenario1: should succeed');
-  console.assert(result.model === 'google/gemini-2.5-flash-lite', 'scenario1: should use primary model');
+  console.assert(result.model === 'anthropic/claude-haiku-5.5', 'scenario1: should use primary model');
   console.log('scenario1 (modele principal OK):', result.ok, result.model);
 }
 
@@ -37,12 +50,12 @@ async function scenario429ThenFallback() {
   const fetchImpl = async (url, opts) => {
     call += 1;
     const model = JSON.parse(opts.body).model;
-    if (model === 'google/gemini-2.5-flash-lite') return fakeResponse(429, { error: { message: 'free-models-per-day limit' } });
+    if (model === 'anthropic/claude-haiku-5.5') return fakeResponse(429, { error: { message: 'free-models-per-day limit' } });
     return fakeResponse(200, { model, choices: [{ message: { content: 'Reponse fallback' } }] });
   };
   const result = await routeChatCompletion(commonArgs(fetchImpl));
   console.assert(result.ok === true, 'scenario2: should eventually succeed');
-  console.assert(result.model !== 'google/gemini-2.5-flash-lite', 'scenario2: should have moved to next model');
+  console.assert(result.model !== 'anthropic/claude-haiku-5.5', 'scenario2: should have moved to next model');
   console.log('scenario2 (429 puis fallback):', result.ok, result.model, 'calls=', call);
 }
 
@@ -131,35 +144,32 @@ async function scenarioCloudflareAiUnavailable() {
   console.log('scenario7 (Cloudflare AI indisponible, echec propre):', result.ok, result.errorType);
 }
 
-async function scenarioCloudflareAiModelCascade() {
+// La chaine Cloudflare AI ne compte qu'un modele depuis le retrait du 3.1.
+async function scenarioCloudflareAiModelFailure() {
   const fetchImpl = async () => fakeResponse(429, { error: { message: 'free-models-per-day limit' } });
   const args = commonArgs(fetchImpl);
   let aiCallCount = 0;
   args.env = {
     ...baseEnv,
     AI: {
-      run: async (model) => {
+      run: async () => {
         aiCallCount += 1;
-        if (model === '@cf/meta/llama-3.1-8b-instruct') {
-          const err = new Error('3001: model not found in catalog');
-          err.name = 'AiError';
-          throw err;
-        }
-        return { response: `Reponse de ${model}` };
+        const err = new Error('3001: model not found in catalog');
+        err.name = 'AiError';
+        throw err;
       }
     }
   };
   const result = await routeChatCompletion(args);
-  console.assert(result.ok === true, 'scenario8: should succeed on second Cloudflare AI model');
-  console.assert(result.model === '@cf/meta/llama-3.2-3b-instruct', 'scenario8: should have moved to second model');
-  console.assert(aiCallCount === 2, 'scenario8: should have tried exactly 2 models');
-  const failedFirst = events.find((e) => e.type === 'cloudflare_ai_failed');
-  console.assert(failedFirst?.payload?.error_detail?.name === 'AiError', 'scenario8: should capture error name in error_detail');
-  console.log('scenario8 (cascade modeles Cloudflare AI):', result.ok, result.model, 'error_detail.name=', failedFirst?.payload?.error_detail?.name);
+  console.assert(result.ok === false, 'scenario8: should fail when the only Cloudflare AI model fails');
+  console.assert(aiCallCount === 1, 'scenario8: should have tried the single Cloudflare AI model once');
+  const failed = events.find((e) => e.type === 'cloudflare_ai_failed');
+  console.assert(failed?.payload?.error_detail?.name === 'AiError', 'scenario8: should capture error name in error_detail');
+  console.log('scenario8 (echec Cloudflare AI):', result.ok, 'error_detail.name=', failed?.payload?.error_detail?.name);
 }
 
 async function scenarioInvalidModelExcluded() {
-  const envWithInvalid = { ...baseEnv, OPENROUTER_MODEL: 'not-a-valid-model-id', OPENROUTER_FALLBACK_MODELS: 'google/gemini-2.5-flash-lite' };
+  const envWithInvalid = { ...baseEnv, OPENROUTER_MODEL: 'not-a-valid-model-id', OPENROUTER_FALLBACK_MODELS: 'anthropic/claude-haiku-5.5' };
   const fetchImpl = async (url, opts) => {
     const payload = JSON.parse(opts.body);
     return fakeResponse(200, { model: payload.model, choices: [{ message: { content: 'ok' } }] });
@@ -168,7 +178,7 @@ async function scenarioInvalidModelExcluded() {
   args.env = envWithInvalid;
   const result = await routeChatCompletion(args);
   console.assert(result.ok === true, 'scenario5: should succeed with valid fallback');
-  console.assert(result.model === 'google/gemini-2.5-flash-lite', 'scenario5: invalid model should be skipped');
+  console.assert(result.model === 'anthropic/claude-haiku-5.5', 'scenario5: invalid model should be skipped');
   const invalidEvent = events.find((e) => e.type === 'model_invalid');
   console.assert(Boolean(invalidEvent), 'scenario5: should log model_invalid');
   console.log('scenario5 (modele invalide exclu):', result.ok, result.model);
@@ -182,12 +192,12 @@ async function scenarioCompletionGuardContinues() {
     call += 1;
     if (call === 1) {
       return fakeResponse(200, {
-        model: 'google/gemini-2.5-flash-lite',
+        model: 'anthropic/claude-haiku-5.5',
         choices: [{ message: { content: 'Introduction détaillée. '.repeat(12) + '\n```js\nconst x = 1;' }, finish_reason: 'length' }]
       });
     }
     return fakeResponse(200, {
-      model: 'google/gemini-2.5-flash-lite',
+      model: 'anthropic/claude-haiku-5.5',
       choices: [{ message: { content: '\nconst y = 2;\n```\nFin.' }, finish_reason: 'stop' }]
     });
   };
@@ -203,7 +213,7 @@ async function scenarioCompletionGuardContinues() {
 async function scenarioCompletionGuardClosesWhenExhausted() {
   // Toujours tronque -> apres maxContinuations (2 par defaut), ferme le code fence.
   const fetchImpl = async () => fakeResponse(200, {
-    model: 'google/gemini-2.5-flash-lite',
+    model: 'anthropic/claude-haiku-5.5',
     choices: [{ message: { content: 'x'.repeat(220) + '\n```js\nconst a = 1;' }, finish_reason: 'length' }]
   });
   const result = await routeChatCompletion(commonArgs(fetchImpl));
@@ -216,7 +226,7 @@ async function scenarioCompletionGuardClosesWhenExhausted() {
 
 async function scenarioCompletionGuardDisabled() {
   const fetchImpl = async () => fakeResponse(200, {
-    model: 'google/gemini-2.5-flash-lite',
+    model: 'anthropic/claude-haiku-5.5',
     choices: [{ message: { content: 'x'.repeat(220) + '\n```js\nconst a = 1;' }, finish_reason: 'length' }]
   });
   const args = commonArgs(fetchImpl);
@@ -256,19 +266,19 @@ async function scenarioStrongTierPrioritizesStrongModel() {
   args.modelTier = 'strong';
   const result = await routeChatCompletion(args);
   console.assert(result.ok === true, 'lot6-scenario2: should succeed');
-  console.assert(['qwen/qwen3-30b-a3b', 'mistralai/mistral-small-3.2-24b-instruct'].includes(result.model), 'lot6-scenario2: strong tier should try a strong model first');
+  console.assert(['anthropic/claude-haiku-5.5', 'mistralai/mistral-small-2603'].includes(result.model), 'lot6-scenario2: strong tier should try a strong model first');
   const used = events.find((e) => e.type === 'model_tier_used');
   console.assert(used?.payload?.tier_used === 'strong', 'lot6-scenario2: should infer tier_used=strong');
   console.log('lot6-scenario2 (strong -> modele robuste priorise):', result.ok, result.model);
 }
 
 async function scenarioBalancedTierUsesStandardChain() {
-  const fetchImpl = async () => fakeResponse(200, { model: 'google/gemini-2.5-flash-lite', choices: [{ message: { content: 'Reponse OK' } }] });
+  const fetchImpl = async () => fakeResponse(200, { model: 'anthropic/claude-haiku-5.5', choices: [{ message: { content: 'Reponse OK' } }] });
   const args = commonArgs(fetchImpl);
   args.modelTier = 'balanced';
   const result = await routeChatCompletion(args);
   console.assert(result.ok === true, 'lot6-scenario3: should succeed');
-  console.assert(result.model === 'google/gemini-2.5-flash-lite', 'lot6-scenario3: balanced tier keeps standard chain order');
+  console.assert(result.model === 'anthropic/claude-haiku-5.5', 'lot6-scenario3: balanced tier keeps standard chain order');
   console.log('lot6-scenario3 (balanced -> chaine standard):', result.ok, result.model);
 }
 
@@ -289,6 +299,7 @@ async function scenarioStrongModelFailsFallsBackToBalancedThenCloudflareAi() {
 }
 
 async function run() {
+  scenarioSamplingParams();
   await scenarioPrimaryOk();
   await scenario429ThenFallback();
   await scenario402ThenReducedTokens();
@@ -296,7 +307,7 @@ async function run() {
   await scenarioCloudflareAiFallback();
   await scenarioLowOpenRouterCreditShortCircuitsToCloudflareAi();
   await scenarioCloudflareAiUnavailable();
-  await scenarioCloudflareAiModelCascade();
+  await scenarioCloudflareAiModelFailure();
   await scenarioInvalidModelExcluded();
   await scenarioCompletionGuardContinues();
   await scenarioCompletionGuardClosesWhenExhausted();

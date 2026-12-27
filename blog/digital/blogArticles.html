@@ -39,11 +39,6 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link
-      href="https://fonts.googleapis.com/css2?family=Iceland&display=swap"
-      rel="stylesheet"
-    />
     <link rel="preconnect" href="https://player.canva.com" />
     <link rel="stylesheet" href="/styles/style.css" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
@@ -264,6 +259,16 @@
                 </option>
                 <option value="pedagogy" data-i18n="blog.categoryPedagogy">
                   Pédagogie
+                </option>
+              </select>
+            </div>
+            <div class="category-filter year-filter">
+              <label class="visually-hidden" for="year-select" data-i18n="blog.filterByYear">
+                Filtrer par année
+              </label>
+              <select id="year-select">
+                <option value="all" data-i18n="blog.allYears">
+                  Toutes les années
                 </option>
               </select>
             </div>
@@ -491,7 +496,7 @@
                 >
                   <div class="blog-card-image-container">
                     <img
-                      src="/assets/images/blog/IA agentique/robot-handshake-human-background-futuristic-digital-age.jpg"
+                      src="/assets/images/blog/IA agentique/robot-handshake-human-background-futuristic-digital-age.webp"
                       alt="Robot et humain collaborant dans un environnement digital futuriste"
                       class="blog-card-image" width="3309" height="2206"
                     />
@@ -910,7 +915,7 @@
             <article class="blog-card" data-aos="zoom-in" data-aos-delay="1000">
               <div class="blog-card-link">
                 <a
-                  href="https://digitalblueskye.com/blog/digital/article-rse-digital.html"
+                  href="/blog/digital/article-rse-digital.html"
                   class="blog-card-image-link"
                 >
                   <div class="blog-card-image-container">
@@ -942,7 +947,7 @@
                       >Juillet 2025</span
                     >
                     <a
-                      href="https://digitalblueskye.com/blog/digital/article-rse-digital.html"
+                      href="/blog/digital/article-rse-digital.html"
                       class="blog-card-readmore"
                       data-i18n="blog.readMore"
                       >Lire l'article</a
@@ -979,8 +984,7 @@
                     class="blog-card-summary"
                     data-i18n="news.article3.summary"
                   >
-                    Les nouvelles obligations et sanctions qui impactent votre
-                    stratégie de données...
+                    Ce qui a réellement changé pour le RGPD en 2025, et ce qui reste inchangé : amendes, décisions automatisées, projets d’IA.
                   </p>
                   <div class="blog-card-meta">
                     <span
@@ -1096,7 +1100,7 @@
 
           <!-- Pagination -->
           <div class="blog-pagination">
-            <button class="pagination-btn pagination-nav" data-nav="prev" aria-label="Page precedente">&larr;</button>
+            <button class="pagination-btn pagination-nav" data-nav="prev" aria-label="Page précédente">&larr;</button>
             <button class="pagination-btn active" data-page="1">1</button>
             <button class="pagination-btn" data-page="2">2</button>
             <button class="pagination-btn" data-page="3">3</button>

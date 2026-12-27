@@ -14,6 +14,8 @@ function check(label, condition) {
 }
 
 // Fabrique une DB factice a partir de lignes rag_chunks.
+const OWNER = 'utilisateur-test';
+
 function makeDB(rows) {
   const captured = { sql: [] };
   const handler = (sql, binds) => {
@@ -72,7 +74,8 @@ function makeDB(rows) {
     prepare(sql) {
       return {
         _binds: [],
-        bind(...args) { this._binds = args; return this; },
+        // Le filtre par propriétaire est vérifié par ragOwnership.test.mjs.
+        bind(...args) { this._binds = args.filter((arg) => arg !== OWNER); return this; },
         async all() { return { results: handler(sql, this._binds) }; },
         async first() { return handler(sql, this._binds)[0] || null; },
         async run() { return { success: true }; }
@@ -103,7 +106,7 @@ for (let i = 0; i < 12; i += 1) {
 
 // ── queryDocumentTail : derniers chunks par chunk_index ──────────────────
 {
-  const res = await queryDocumentTail({ DB: makeDB(rows) }, { documentId: 'pdf', limit: 3 });
+  const res = await queryDocumentTail({ RAG_OWNER_ID: OWNER, DB: makeDB(rows) }, { documentId: 'pdf', limit: 3 });
   check('tail: ok', res.ok === true);
   check('tail: 3 chunks', res.selected.length === 3);
   check('tail: derniers chunks (9,10,11) par chunk_index', JSON.stringify(res.selected.map((s) => s.chunkIndex)) === JSON.stringify([9, 10, 11]));
@@ -113,7 +116,7 @@ for (let i = 0; i < 12; i += 1) {
 
 // ── lexicalSearchChunks : bibliographie / chercheurs ─────────────────────
 {
-  const res = await lexicalSearchChunks({ DB: makeDB(rows) }, {
+  const res = await lexicalSearchChunks({ RAG_OWNER_ID: OWNER, DB: makeDB(rows) }, {
     terms: ['bibliographie', 'chercheurs', 'auteurs', 'ouvrages', 'sources'],
     projectId: 'proj-islam',
     includeGlobalLibrary: false,
@@ -128,21 +131,21 @@ for (let i = 0; i < 12; i += 1) {
 // ── lexicalSearchChunks : scope au document cible ────────────────────────
 {
   const extra = rows.concat([{ id: 'autre::0', document_id: 'autre', project_id: 'proj-islam', document_name: 'Autre.pdf', chunk_index: 0, locator: 'page 1', text: 'Bibliographie de l’autre document avec auteurs.', created_at: '2026-07-01T00:00:00Z' }]);
-  const res = await lexicalSearchChunks({ DB: makeDB(extra) }, { terms: ['bibliographie', 'auteurs'], documentId: 'pdf', limit: 5 });
+  const res = await lexicalSearchChunks({ RAG_OWNER_ID: OWNER, DB: makeDB(extra) }, { terms: ['bibliographie', 'auteurs'], documentId: 'pdf', limit: 5 });
   check('lexical scope: ne renvoie que le document cible', res.selected.every((s) => s.documentId === 'pdf'));
 }
 
 // ── listIndexedDocuments : un par document_id ────────────────────────────
 {
   const extra = rows.concat([{ id: 'autre::0', document_id: 'autre', project_id: 'proj-islam', document_name: 'Autre.pdf', chunk_index: 0, locator: '', text: 'x', created_at: '2026-07-01T00:00:00Z' }]);
-  const docs = await listIndexedDocuments({ DB: makeDB(extra) }, { projectId: 'proj-islam', includeGlobalLibrary: false });
+  const docs = await listIndexedDocuments({ RAG_OWNER_ID: OWNER, DB: makeDB(extra) }, { projectId: 'proj-islam', includeGlobalLibrary: false });
   check('list: 2 documents distincts', docs.length === 2);
   check('list: plus recent en premier (Autre.pdf)', docs[0].id === 'autre');
 }
 
 // ── getChunksByIndices : voisinage par (document_id, chunk_index) ─────────
 {
-  const neighbors = await getChunksByIndices({ DB: makeDB(rows) }, { documentId: 'pdf', indices: [4, 6] });
+  const neighbors = await getChunksByIndices({ RAG_OWNER_ID: OWNER, DB: makeDB(rows) }, { documentId: 'pdf', indices: [4, 6] });
   check('voisinage: 2 chunks demandes', neighbors.length === 2);
   check('voisinage: indices 4 et 6 (autour du chunk biblio 5)', JSON.stringify(neighbors.map((n) => n.chunkIndex)) === JSON.stringify([4, 6]));
 }
@@ -152,7 +155,7 @@ for (let i = 0; i < 12; i += 1) {
 // donc seul le retrieval structurel D1 alimente le résultat.
 {
   const source = createRagKnowledgeSource();
-  const items = await source.semanticSearch({ DB: makeDB(rows) }, 'Que contient la bibliographie du document ?', {
+  const items = await source.semanticSearch({ RAG_OWNER_ID: OWNER, DB: makeDB(rows) }, 'Que contient la bibliographie du document ?', {
     projectContext: { projectId: 'proj-islam' },
     structural: { isStructural: true, kind: 'bibliography', type: 'bibliography', retrieval: 'section', lexicalTerms: ['bibliographie', 'sources', 'ouvrages'] },
     targetDocumentId: 'pdf',
@@ -167,7 +170,7 @@ for (let i = 0; i < 12; i += 1) {
 // ── ragSource (réel) : retrieval tail = derniers chunks par chunk_index ──
 {
   const source = createRagKnowledgeSource();
-  const items = await source.semanticSearch({ DB: makeDB(rows) }, 'Donne-moi les 10 derniers paragraphes du document.', {
+  const items = await source.semanticSearch({ RAG_OWNER_ID: OWNER, DB: makeDB(rows) }, 'Donne-moi les 10 derniers paragraphes du document.', {
     projectContext: { projectId: 'proj-islam' },
     structural: { isStructural: true, kind: 'tail', type: 'tail', retrieval: 'tail', lexicalTerms: [] },
     targetDocumentId: 'pdf',
@@ -203,6 +206,7 @@ for (let i = 0; i < 12; i += 1) {
     }
   };
   const env = {
+    RAG_OWNER_ID: OWNER,
     AI: fakeAi,
     VECTOR_INDEX: fakeVectorIndex,
     DB: makeDB([

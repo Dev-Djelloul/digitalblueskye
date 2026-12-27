@@ -100,6 +100,9 @@
         noMatchingDiscussions: 'No conversation found.',
         moreOptions: 'More options',
         resizeSidebar: 'Resize sidebar',
+        projectSourcesLabel: 'Project sources',
+        projectExportLabel: 'Export project',
+        settingsPanelLabel: 'Digital Blue Skye AI settings',
         renameDiscussion: 'Rename conversation',
         renameDiscussionPrompt: 'Conversation name',
         exportDiscussion: 'Export conversation',
@@ -237,6 +240,9 @@
       noMatchingDiscussions: 'Aucune discussion trouvée.',
       moreOptions: 'Plus d’options',
       resizeSidebar: 'Redimensionner le volet',
+      projectSourcesLabel: 'Sources projet',
+      projectExportLabel: 'Exporter le projet',
+      settingsPanelLabel: 'Paramètres Digital Blue Skye AI',
       renameDiscussion: 'Renommer la discussion',
       renameDiscussionPrompt: 'Nom de la discussion',
       exportDiscussion: 'Exporter la discussion',
@@ -551,7 +557,7 @@
         <div class="ai-assistant-settings-view-inner">
           <div class="ai-assistant-settings-head">
             <h3>Paramètres</h3>
-            <p>Profil, IA, recherche web, documents, apparence et donnees.</p>
+            <p>Profil, IA, recherche web, documents, apparence et données.</p>
           </div>
           <div id="ai-assistant-settings-sections" class="ai-assistant-settings-sections"></div>
         </div>
@@ -563,9 +569,9 @@
     return `
       <div id="ai-assistant-project-delete-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
         <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-project-delete-title">
-          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer definitivement ce projet ?'}</h3>
+          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?'}</h3>
           <p id="ai-assistant-project-delete-summary"></p>
-          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliotheque globale.'}</p>
+          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.'}</p>
           <div class="ai-assistant-project-delete-actions">
             <button id="ai-assistant-project-delete-cancel" type="button">${en ? 'Cancel' : 'Annuler'}</button>
             <button id="ai-assistant-project-delete-confirm" type="button">${en ? 'Delete' : 'Supprimer'}</button>
@@ -1749,21 +1755,30 @@
   function attachDocumentToProject(doc, projectId) {
     const project = getProjectById(projectId);
     if (!doc || !project) return false;
+    const previousProjectId = getDocumentProjectId(doc);
     const ids = new Set(getDocumentProjectIds(doc));
     ids.add(project.id);
     doc.projectIds = Array.from(ids);
     doc.projectId = doc.projectIds[0] || null;
     doc.updatedAt = Date.now();
+    syncDocumentIndexProject(doc, previousProjectId);
     return true;
   }
 
   function detachDocumentFromProject(doc, projectId) {
     if (!doc || !projectId) return false;
+    const previousProjectId = getDocumentProjectId(doc);
     const ids = getDocumentProjectIds(doc).filter((id) => id !== projectId);
     doc.projectIds = ids;
     doc.projectId = ids[0] || null;
     doc.updatedAt = Date.now();
+    syncDocumentIndexProject(doc, previousProjectId);
     return true;
+  }
+
+  // La recherche serveur filtre sur le projet enregistré à l'indexation.
+  function syncDocumentIndexProject(doc, previousProjectId) {
+    if (getDocumentProjectId(doc) !== previousProjectId) indexDocumentRemotely(doc);
   }
 
   function ensureProjectLinks() {
@@ -4761,6 +4776,10 @@
           }
           const doc = createStoredKnowledgeDocument(file, extracted, targetProject?.id || null, documentId);
           doc.hasOriginalFile = await putKnowledgeOriginalFile(doc.id, file);
+          // Un fichier remplacé doit aussi quitter l'index, sinon les deux versions répondent.
+          (knowledgeLibrary.documents || [])
+            .filter((existing) => existing.name === doc.name && existing.id !== doc.id)
+            .forEach((existing) => deleteDocumentRemotely(existing.id));
           knowledgeLibrary.documents = [
             doc,
             ...(knowledgeLibrary.documents || []).filter((existing) => existing.name !== doc.name)
@@ -5205,6 +5224,9 @@
     if (mediaPreviewShareButton) mediaPreviewShareButton.textContent = i18n.libraryShare;
     if (mediaPreviewDownloadButton) mediaPreviewDownloadButton.textContent = i18n.libraryDownload;
     if (mediaPreviewCloseButton) mediaPreviewCloseButton.setAttribute('aria-label', i18n.libraryPreviewClose);
+    document.querySelector('.ai-assistant-project-sources-submenu')?.setAttribute('aria-label', i18n.projectSourcesLabel);
+    document.querySelector('.ai-assistant-project-export-submenu')?.setAttribute('aria-label', i18n.projectExportLabel);
+    document.getElementById('ai-assistant-settings-view')?.setAttribute('aria-label', i18n.settingsPanelLabel);
     if (sidebarResizeHandle) {
       sidebarResizeHandle.title = i18n.resizeSidebar;
       sidebarResizeHandle.setAttribute('aria-label', i18n.resizeSidebar);
@@ -5267,8 +5289,8 @@
     // au demarrage avec le texte fige dans la langue d'alors).
     const deleteTitle = document.getElementById('ai-assistant-project-delete-title');
     const deleteNote = document.querySelector('.ai-assistant-project-delete-note');
-    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer definitivement ce projet ?';
-    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliotheque globale.';
+    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?';
+    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.';
     if (projectDeleteCancelButton) projectDeleteCancelButton.textContent = currentLanguage === 'en' ? 'Cancel' : 'Annuler';
     if (projectDeleteConfirmButton) projectDeleteConfirmButton.textContent = currentLanguage === 'en' ? 'Delete' : 'Supprimer';
   }
@@ -6223,7 +6245,7 @@
     const sessions = (sessionsState.sessions || [])
       .filter((session) => getSessionProjectId(session) === project.id)
       .sort((a, b) => b.updatedAt - a.updatedAt);
-    if (!sessions.length) { appendEmptyProjectState(container, currentLanguage === 'en' ? 'No conversation linked to this project yet.' : 'Aucune conversation rattachee a ce projet.'); return; }
+    if (!sessions.length) { appendEmptyProjectState(container, currentLanguage === 'en' ? 'No conversation linked to this project yet.' : 'Aucune conversation rattachée à ce projet.'); return; }
     const list = document.createElement('div');
     list.className = 'ai-assistant-project-list';
     sessions.forEach((session) => {
@@ -6945,8 +6967,8 @@
           ? 'Personal preferences stay in your profile: voice, audio, language, microphone, density, suggestions, visible sources, companion and writing preferences.'
           : 'Les préférences personnelles restent dans Mon profil : voix, audio, langue, micro, densité, suggestions, sources visibles, compagnon et préférences rédactionnelles.',
         links: [
-          { label: en ? 'Open AI settings' : 'Ouvrir Paramètres IA', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
-          { label: en ? 'Open AI preferences' : 'Ouvrir Préférences IA', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
+          { label: en ? 'Open voice and display' : 'Ouvrir Voix et affichage', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
+          { label: en ? 'Open answer settings' : 'Ouvrir les réglages des réponses', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
         ]
       },
       {
@@ -6973,7 +6995,7 @@
         ]
       },
       {
-        title: en ? 'Local data' : 'Donnees',
+        title: en ? 'Local data' : 'Données',
         note: en
           ? 'Personal local data is in your profile. Exports and backups stay here temporarily before moving to Studio.'
           : 'Les données locales personnelles sont dans Mon profil. Les exports et sauvegardes restent ici temporairement, avant leur déplacement vers le Studio.'
@@ -6986,7 +7008,7 @@
       const heading = document.createElement('h4');
       heading.textContent = config.title;
       section.appendChild(heading);
-      if (config.title === 'Donnees' || config.title === 'Local data') {
+      if (config.title === 'Données' || config.title === 'Local data') {
         renderSettingsRedirectSection(section, [{ label: en ? 'Open local data' : 'Ouvrir Données locales', detail: 'profile.html#local-data', href: '/profile.html#local-data' }], config.note);
         renderDataSettingsSection(section);
         settingsSections.appendChild(section);
@@ -13477,10 +13499,167 @@
       event.stopPropagation();
       const collapsed = !launcherButton.classList.contains('is-collapsed');
       applyCollapseState(collapsed);
-      localStorage.setItem('ai-assistant-collapsed', String(collapsed));
     });
 
-    applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
+
+    // Le bouton se déplace n'importe où sur la page : on le fait glisser, la fiche (poignée) disparaît et il ne
+    // reste qu'un petit bouton rond. Déposé contre le bord gauche ou droit, il redevient une fiche collée à ce
+    // bord. Un simple appui l'ouvre toujours. La position n'est pas conservée : à chaque chargement, la fiche revient à sa place d'arrivée.
+    (function setupLauncherDrag() {
+      const SIZE = 48;
+      const MARGIN = 8;
+      const THRESHOLD = 8;
+      const SNAP = 48;
+      const GAP = 12;
+      const root = document.documentElement;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let drag = null;
+      let suppressClick = false;
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+      const bounds = () => ({
+        minLeft: MARGIN,
+        maxLeft: root.clientWidth - SIZE - MARGIN,
+        minTop: MARGIN,
+        maxTop: root.clientHeight - SIZE - MARGIN
+      });
+      // Centre vertical de la fiche collée à un bord : toujours dans l'écran, avec la même marge.
+      const edgeRange = () => ({ min: MARGIN + SIZE / 2, max: root.clientHeight - MARGIN - SIZE / 2 });
+      const nearEdge = (x) => {
+        if (x < SNAP) return 'left';
+        return root.clientWidth - (x + SIZE) < SNAP ? 'right' : null;
+      };
+      const showHint = (side) => {
+        if (side) root.dataset.edgeHint = side;
+        else delete root.dataset.edgeHint;
+      };
+      const place = (left, top) => {
+        const b = bounds();
+        const x = clamp(left, b.minLeft, b.maxLeft);
+        const y = clamp(top, b.minTop, b.maxTop);
+        root.style.setProperty('--ai-fab-left', `${x}px`);
+        root.style.setProperty('--ai-fab-top', `${y}px`);
+        if (!launcherButton.classList.contains('is-free')) {
+          // Devenu libre, le bouton ne doit plus rester « rabattu » sur le côté.
+          applyCollapseState(false);
+          delete root.dataset.aiEdge;
+          launcherButton.classList.add('is-free');
+          collapseHandle.classList.add('is-free');
+        }
+        return { x, y };
+      };
+      // Évite de se superposer à l'onglet de la carte de visite quand il est collé au même bord.
+      const clearOfOtherTab = (side, centerY) => {
+        const other = document.getElementById('hero-tab');
+        if (!other || other.hidden || other.dataset.edge !== side) return centerY;
+        const rect = other.getBoundingClientRect();
+        const need = SIZE / 2 + GAP;
+        if (centerY <= rect.top - need || centerY >= rect.bottom + need) return centerY;
+        const { min, max } = edgeRange();
+        const free = [rect.top - need, rect.bottom + need].filter((value) => value >= min && value <= max);
+        if (!free.length) return centerY;
+        return free.reduce((a, b) => (Math.abs(a - centerY) <= Math.abs(b - centerY) ? a : b));
+      };
+      const applyEdge = (side, centerY) => {
+        const { min, max } = edgeRange();
+        const y = clamp(centerY, min, max);
+        root.dataset.aiEdge = side;
+        root.style.setProperty('--ai-dock-top', `${y}px`);
+        launcherButton.classList.remove('is-free', 'is-dragging');
+        collapseHandle.classList.remove('is-free');
+        return y;
+      };
+      // Le bouton rond redevient la fiche collée au bord où on l'a déposé, à la même hauteur.
+      const dockTo = (side, centerY, from) => {
+        const y = applyEdge(side, clearOfOtherTab(side, centerY));
+        applyCollapseState(false);
+        if (!from || reduceMotion.matches || !launcherButton.animate) return;
+        const to = launcherButton.getBoundingClientRect();
+        const options = { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+        launcherButton.animate([
+          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) translateY(-50%)` },
+          { transform: 'translate(0px, 0px) translateY(-50%)' }
+        ], options);
+        collapseHandle.animate([
+          { opacity: 0, transform: `translate(${side === 'left' ? '-' : ''}70%, -50%)` },
+          { opacity: 1, transform: 'translate(0%, -50%)' }
+        ], options);
+      };
+      // Arrivée, à chaque chargement (écran de 1024 px ou plus) : fiche dépliée au bord droit, à la hauteur du titre
+      // sur l'accueil (repère --hero-anchor-y, posé par hero-card.js), à mi-hauteur ailleurs.
+      const arrive = () => {
+        try {
+          localStorage.removeItem('ai-assistant-collapsed');
+          localStorage.removeItem('ai-assistant-launcher-position');
+        } catch (error) { /* stockage indisponible */ }
+        if (!window.matchMedia('(min-width: 1024px)').matches) return;
+        root.dataset.aiEdge = 'right';
+        root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 50%)');
+        applyCollapseState(false);
+      };
+      // Au redimensionnement, un bouton déplacé pendant la visite reste dans l'écran.
+      const keepVisible = () => {
+        if (!launcherButton.classList.contains('is-free')) return;
+        const rect = launcherButton.getBoundingClientRect();
+        place(rect.left, rect.top);
+      };
+
+      const onMove = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (!drag.moving) {
+          if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < THRESHOLD) return;
+          drag.moving = true;
+          launcherButton.classList.add('is-dragging');
+        }
+        event.preventDefault();
+        drag.last = place(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+        drag.edge = nearEdge(drag.last.x);
+        showHint(drag.edge);
+      };
+      const onEnd = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        if (drag.moving) {
+          showHint(null);
+          if (drag.last && drag.edge) dockTo(drag.edge, drag.last.y + SIZE / 2, launcherButton.getBoundingClientRect());
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 400);
+        }
+        launcherButton.classList.remove('is-dragging');
+        drag = null;
+      };
+      const onDown = (event) => {
+        if (drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const rect = launcherButton.getBoundingClientRect();
+        drag = {
+          id: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          offsetX: clamp(event.clientX - rect.left, 0, SIZE),
+          offsetY: clamp(event.clientY - rect.top, 0, SIZE),
+          moving: false
+        };
+        // Écoute sur la fenêtre : le suivi continue même quand la poignée disparaît pendant le glissement.
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      };
+
+      launcherButton.addEventListener('pointerdown', onDown);
+      collapseHandle.addEventListener('pointerdown', onDown);
+      // Un glissement ne doit ni ouvrir l'assistant ni le rabattre.
+      document.addEventListener('click', (event) => {
+        if (!suppressClick || !(launcherButton.contains(event.target) || collapseHandle.contains(event.target))) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }, true);
+      window.addEventListener('resize', keepVisible);
+      // Retour arrière : la page restaurée depuis le cache repart elle aussi de l'arrivée.
+      window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
+      arrive();
+    })();
   }
 
   if (closeButton && panel) {

@@ -44,11 +44,18 @@ export function normalizeModelTier(tier) {
   return VALID_MODEL_TIERS.has(value) ? value : MODEL_TIERS.BALANCED;
 }
 
-export const FAST_MODEL_HINTS = ['google/gemini-2.5-flash-lite'];
-// Haiku 4.5 en tete des hints "strong" : sans lui, une requete tier strong
-// reordonnait mistral-small DEVANT le modele principal configure (Haiku),
-// c'est-a-dire un modele plus faible en premier.
-export const STRONG_MODEL_HINTS = ['anthropic/claude-haiku-4.5', 'qwen/qwen3-30b-a3b', 'mistralai/mistral-small-3.2-24b-instruct'];
+export const FAST_MODEL_HINTS = ['openai/gpt-6-luna'];
+// Le modele principal reste en tete des hints "strong" : sans lui, une requete
+// tier strong passerait sur un repli plus faible en premier.
+export const STRONG_MODEL_HINTS = ['anthropic/claude-haiku-5.5', 'mistralai/mistral-small-2603'];
+
+// Ces modeles refusent `temperature` et reflechissent par defaut : la
+// reflexion est coupee pour garder des reponses rapides et peu couteuses.
+const NO_TEMPERATURE_MODELS = new Set(['anthropic/claude-haiku-5.5', 'openai/gpt-6-luna']);
+
+export function samplingParams(model, temperature) {
+  return NO_TEMPERATURE_MODELS.has(model) ? { reasoning: { effort: 'none' } } : { temperature };
+}
 
 function getOpenAiModel(env, tier = MODEL_TIERS.BALANCED) {
   const normalizedTier = normalizeModelTier(tier);
@@ -99,10 +106,9 @@ export const CLOUDFLARE_AI_MODEL_CHAIN = [
 ];
 
 export const DEFAULT_MODEL_CHAIN = [
-  'google/gemini-2.5-flash-lite',
-  'openai/gpt-oss-120b',
-  'qwen/qwen3-30b-a3b',
-  'mistralai/mistral-small-3.2-24b-instruct'
+  'anthropic/claude-haiku-5.5',
+  'openai/gpt-6-luna',
+  'mistralai/mistral-small-2603'
 ];
 
 export const EVENT_TYPES = {
@@ -219,7 +225,7 @@ async function callModel({ fetchImpl, headers, model, messages, maxTokens, tempe
       body: JSON.stringify({
         model,
         messages,
-        temperature: Number.isFinite(temperature) ? temperature : 0.35,
+        ...samplingParams(model, Number.isFinite(temperature) ? temperature : 0.35),
         max_tokens: maxTokens
       })
     });
@@ -1196,7 +1202,7 @@ export async function routeChatCompletionStream({
           body: JSON.stringify({
             model,
             messages: fullMessages,
-            temperature: Number.isFinite(temperature) ? temperature : 0.35,
+            ...samplingParams(model, Number.isFinite(temperature) ? temperature : 0.35),
             max_tokens: tokenLimit,
             stream: true
           })

@@ -40,14 +40,6 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Iceland&display=swap"
-      rel="stylesheet"
-    />
     <link rel="preconnect" href="https://player.canva.com" />
     <link rel="stylesheet" href="/styles/style.css" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
@@ -170,7 +162,7 @@
                   class="nav-link submenu-link"
                   href="/pages/projects.html"
                   data-i18n="nav.projects"
-                  >Mes projets web</a>
+                  >Produits et projets</a>
               </li>
               <li>
                 <a
@@ -225,137 +217,56 @@
     <div class="menu-overlay" id="menu-overlay"></div>
     <!-- Fin du menu dropdown -->
     <main>
-      <!-- Section Contact -->
-      <section id="contact" data-aos="fade-up">
-        <div class="contact-container">
-          <!-- Bloc de localisation -->
-          <div class="contact-map" data-aos="fade-up">
-            <h1 class="title-banner" data-i18n="contact.locationTitle">
-              CONTACT
-            </h1>
+      <!-- Section Contact : la réservation d'abord, le formulaire ensuite -->
+      <section id="contact">
+        <div class="contact-hero">
+          <h1 class="title-banner" data-i18n="contact.heroTitle">Construisons ensemble</h1>
+          <p data-i18n="contact.heroLead">Réservez 30 minutes en visio, ou écrivez-moi si vous préférez.</p>
+        </div>
+
+        <div class="contact-grid">
+        <div class="booking-card">
+          <div class="booking-frame-wrap">
+            <iframe id="booking-frame" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3fwwWNMAxiOwEwrg66HinbAIIJK34TvZnv-l_SJvldIFrxbwTePMUU24c0TYmHWVyUf_a3fyn1?gv=true" aria-label="Réservation d’un créneau dans Google Agenda" data-i18n-aria-label="contact.bookingFrame"></iframe>
+          </div>
+          <a class="booking-open" href="https://calendar.app.google/F81AnM42aqTSnuM3A" target="_blank" rel="noopener noreferrer" data-i18n="contact.bookingOpen">Ouvrir dans un nouvel onglet</a>
+        </div>
+
+        <div class="write-card">
+          <img class="write-photo" src="/assets/images/backgrounds/Digital-vector-contact.webp" alt="" />
+          <div class="write-intro">
+            <h2 data-i18n="contact.formTitle">Vous préférez écrire ?</h2>
+            <p class="write-text" data-i18n="contact.writeText">Décrivez votre projet ou le poste en quelques lignes.</p>
+            <p class="write-text contact-direct">
+              <span data-i18n="contact.alternateContact">Vous pouvez aussi m’écrire à</span>
+              <a class="contact-direct-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@digitalblueskye.com" target="_blank" rel="noopener noreferrer">contact@digitalblueskye.com</a>
+            </p>
           </div>
 
-          <!-- Bloc de formulaire -->
-          <div class="contact-form" data-aos="fade-up">
-            <h3 class="title-banner" data-i18n="contact.formTitle">
-              LAISSEZ VOTRE MESSAGE
-            </h3>
+          <div class="contact-form">
             <form id="contact-form" data-endpoint="/contact-submit.php">
+              <div class="form-row">
               <div class="form-group">
-                <label for="user_last_name">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <defs>
-                      <linearGradient
-                        id="icon-gradient-1"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="1"
-                      >
-                        <stop offset="0%" stop-color="#5d5dff" />
-                        <stop offset="100%" stop-color="#c822ff" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                      fill="url(#icon-gradient-1)"
-                    />
-                  </svg>
-                  <span data-i18n="contact.lastName">Nom</span>
-                </label>
+                <label for="user_last_name" data-i18n="contact.lastName">Nom</label>
                 <input type="text" id="user_last_name" name="user_last_name" required />
               </div>
-
               <div class="form-group">
-                <label for="user_first_name">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <defs>
-                      <linearGradient
-                        id="icon-gradient-1b"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="1"
-                      >
-                        <stop offset="0%" stop-color="#5d5dff" />
-                        <stop offset="100%" stop-color="#c822ff" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                      fill="url(#icon-gradient-1b)"
-                    />
-                  </svg>
-                  <span data-i18n="contact.firstName">Prénom</span>
-                </label>
+                <label for="user_first_name" data-i18n="contact.firstName">Prénom</label>
                 <input type="text" id="user_first_name" name="user_first_name" required />
               </div>
-
-              <div class="form-group">
-                <label for="user_email">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <defs>
-                      <linearGradient
-                        id="icon-gradient-2"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="1"
-                      >
-                        <stop offset="0%" stop-color="#5d5dff" />
-                        <stop offset="100%" stop-color="#c822ff" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                      fill="url(#icon-gradient-2)"
-                    />
-                  </svg>
-                  <span data-i18n="contact.email">Email</span>
-                </label>
-                <input
-                  type="email"
-                  id="user_email"
-                  name="user_email"
-                  required
-                />
               </div>
-
               <div class="form-group">
-                <label for="message">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <defs>
-                      <linearGradient
-                        id="icon-gradient-3"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="1"
-                      >
-                        <stop offset="0%" stop-color="#5d5dff" />
-                        <stop offset="100%" stop-color="#c822ff" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"
-                      fill="url(#icon-gradient-3)"
-                    />
-                  </svg>
-                  <span data-i18n="contact.message">Message</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows="5"
-                  required
-                ></textarea>
+                <label for="user_email" data-i18n="contact.email">Email</label>
+                <input type="email" id="user_email" name="user_email" required />
+              </div>
+              <div class="form-group">
+                <label for="message" data-i18n="contact.message">Message</label>
+                <textarea id="message" name="message" rows="3" required></textarea>
               </div>
               <div class="form-group contact-consent">
                 <label class="contact-consent-label">
                   <input type="checkbox" name="contact_consent" required />
-                  <span data-i18n="contact.consentText">
-                    En soumettant ce formulaire, j'accepte que les informations saisies soient utilisées pour répondre à ma demande. Je peux exercer mes droits en consultant la politique de confidentialité.
-                  </span>
+                  <span data-i18n="contact.consentText">En soumettant ce formulaire, j'accepte que les informations saisies soient utilisées pour répondre à ma demande. Je peux exercer mes droits en consultant la politique de confidentialité.</span>
                 </label>
               </div>
               <input type="hidden" id="user_name" name="user_name" />
@@ -367,19 +278,8 @@
             </form>
           </div>
         </div>
-
-        <p class="contact-email" data-aos="fade-up">
-          <span data-i18n="contact.alternateContact"
-            >Vous pouvez également m'envoyer un email à</span
-          >
-          <a
-            href="https://mail.google.com/mail/?view=cm&fs=1&to=contact@digitalblueskye.com"
-            target="_blank"
-          >
-            contact@digitalblueskye.com
-          </a>
-        </p>
-</section>
+        </div>
+      </section>
     </main>
 
     <footer id="footer">
@@ -389,7 +289,7 @@
           <h3 data-i18n="footer.services">Services</h3>
           <ul>
             <li><a href="/pages/about.html" data-i18n="footer.expertise">Mon expertise</a></li>
-            <li><a href="/pages/projects.html" data-i18n="footer.projects">Mes projets web</a></li>
+            <li><a href="/pages/projects.html" data-i18n="footer.projects">Produits et projets</a></li>
             <li><a href="/blog/digital/blogArticles.html" data-i18n="footer.blog">Blog & Articles</a></li>
             <li><a href="/pages/contact.html" data-i18n="footer.contact">Formulaire de contact</a></li>
           </ul>
@@ -657,11 +557,11 @@
     <script src="/scripts/loader.js"></script>
     <script src="/scripts/translator.js"></script>
     <script src="/scripts/contact-validation.js"></script>
-    <script src="/scripts/navbar.js"></script>
     <script src="/scripts/theme-switcher.js"></script>
     <script src="/scripts/dbs-auth.js"></script>
     <script src="/scripts/ai-assistant.js"></script>
     <script src="/scripts/navbar-dropdown.js?v=20260604-click-menu"></script>
     <script src="/scripts/scroll-to-top.js"></script>
+    <script src="/scripts/contact-booking.js"></script>
   </body>
 </html>

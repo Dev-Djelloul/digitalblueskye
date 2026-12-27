@@ -344,7 +344,7 @@ Aucune fonctionnalite n'a ete supprimee : le chatbot, le bouton « retour en hau
 Risques residuels :
 
 - le `<link>` de polices ajoute dans `index.html` duplique l'URL de l'`@import` de `styles/style.css` ; c'est volontaire (mise en cache navigateur), mais cela reste une duplication de declaration a nettoyer un jour en retirant l'`@import` du CSS global, hors perimetre de cette passe ;
-- `Roboto Condensed` et `Iceland`, charges dans `<head>` mais non utilises dans `styles/style.css`, n'ont pas ete retires : leur suppression n'est pas une correction de CLS et sort du perimetre prudent de cette tache ;
+- `Roboto Condensed` et `Iceland`, charges dans `<head>` mais non utilises, ont ete retires le 2026-12-26.
 - aucune mesure PageSpeed/Lighthouse reelle n'a ete faite ; seule une mesure locale de `layout-shift` via `PerformanceObserver` dans un navigateur de previsualisation a confirme l'absence de decalage sur la home apres correction ;
 - le CLS peut aussi dependre de facteurs non reproductibles en local (latence reseau reelle des polices/CDN, connexion lente, extensions navigateur) ; un nouveau releve PageSpeed en production reste necessaire pour confirmer le gain ;
 - les 7 autres pages qui chargent `scripts/welcome-animations.js` sans `.intro-text` n'ont pas ete modifiees ; elles beneficient seulement de la garde ajoutee contre l'erreur JS potentielle, sans changement de comportement visible.

@@ -48,7 +48,7 @@ import {
 
 // --- export réussi -----------------------------------------------------------
 
-const now = "2026-06-28T10:00:00.000Z";
+const now = new Date().toISOString();
 const completedRows = [
   { status: "completed", generated_at: now, size_bytes: 2048, duration_ms: 120, download_count: 1 },
 ];

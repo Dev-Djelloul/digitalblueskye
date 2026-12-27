@@ -13,12 +13,15 @@
         // document.documentElement.lang restait fige sur "fr" apres un
         // changement de langue depuis la pop-up compte (isEnglish() dans
         // dbs-auth.js ne lit que cet attribut, pas localStorage directement).
-        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
         document.documentElement.lang = savedLanguage;
       })();
     </script>
+    <script src="/scripts/ambiance.js?v=ciel-3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles/style.css?v=20260729-rag-overflow-fix" />
+    <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
+    <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
+    <link rel="stylesheet" href="/styles/profile.css?v=ciel-3" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -43,392 +46,320 @@
         </form>
       </section>
 
-      <!-- Etat connecte : coquille a onglets. Masquee tant que l'auth n'a pas confirme une session. -->
-      <section class="dbs-profile-shell" data-dbs-profile-shell hidden aria-labelledby="dbs-profile-title">
-        <div class="dbs-profile-shell-header">
-          <div class="dbs-profile-shell-logo-block">
-            <img class="dbs-profile-shell-logo" src="/assets/images/logo/Robot.png" alt="" aria-hidden="true" />
-            <p class="dbs-profile-kicker dbs-profile-kicker-center">Digital Blue Skye AI</p>
-          </div>
-          <div class="dbs-profile-identity-block">
-            <div>
-              <h1 id="dbs-profile-title" data-i18n="myProfile">Mon profil</h1>
-              <p class="dbs-profile-shell-subtitle" data-i18n="shellSubtitle">Gérez votre identité, vos préférences IA, votre sécurité et votre expérience assistant.</p>
-            </div>
-          </div>
-          <div class="dbs-profile-status-block">
-            <div class="dbs-profile-status-row">
-              <span class="dbs-status-badge is-secure" data-i18n="accountConnected" data-i18n-title="accountConnectedHint" data-i18n-aria-label="accountConnectedAria" title="Affiché uniquement lorsqu'une session authentifiée est confirmée." aria-label="Compte connecté confirmé">Compte connecté</span>
-              <span class="dbs-status-badge" data-i18n="sessionActive" data-i18n-title="sessionActiveHint" data-i18n-aria-label="sessionActive" title="Session serveur active pour ce navigateur." aria-label="Session active">Session active</span>
-            </div>
-          </div>
-        </div>
+      <!-- Etat connecte : barre latérale et sections. Masqué tant que l'auth n'a pas confirmé une session. -->
+      <div class="pf-app" data-dbs-profile-shell hidden>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <symbol id="pf-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+          <symbol id="pf-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+          <symbol id="pf-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+          <symbol id="pf-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/></symbol>
+          <symbol id="pf-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol>
+          <symbol id="pf-sliders" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+          <symbol id="pf-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+          <symbol id="pf-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol>
+          <symbol id="pf-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></symbol>
+          <symbol id="pf-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+          <symbol id="pf-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+          <symbol id="pf-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/></symbol>
+          <symbol id="pf-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></symbol>
+          <symbol id="pf-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+          <symbol id="pf-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+          <symbol id="pf-clip" viewBox="0 0 24 24"><path d="m20 11-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.8 6.6"/></symbol>
+          <symbol id="pf-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></symbol>
+          <symbol id="pf-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+          <symbol id="pf-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L3 18v3h3l6.5-6.5a4 4 0 0 0 5-5L15 12l-3-3z"/></symbol>
+          <symbol id="pf-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+          <symbol id="pf-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+        </svg>
 
-        <div class="dbs-profile-layout">
-          <nav class="dbs-profile-nav" role="tablist" data-i18n-aria-label="profileSectionsAria" aria-label="Sections du profil">
-            <button type="button" class="dbs-profile-tab is-active" id="dbs-tab-identity" role="tab" aria-selected="true" aria-controls="dbs-panel-identity" data-dbs-profile-tab="identity" data-i18n="tabIdentity">Identité</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-companion" role="tab" aria-selected="false" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion" data-i18n="tabCompanion">Compagnon IA</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-preferences" role="tab" aria-selected="false" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences" data-i18n="tabPreferences">Préférences IA</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-usage" role="tab" aria-selected="false" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage" data-i18n="tabUsage">Utilisation IA</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-ai-settings" role="tab" aria-selected="false" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings" data-i18n="tabAiSettings">Paramètres IA</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-history" role="tab" aria-selected="false" aria-controls="dbs-panel-history" data-dbs-profile-tab="history" data-i18n="tabHistory">Historique</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-local-data" role="tab" aria-selected="false" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data" data-i18n="tabLocalData">Données locales</button>
-            <button type="button" class="dbs-profile-tab" id="dbs-tab-security" role="tab" aria-selected="false" aria-controls="dbs-panel-security" data-dbs-profile-tab="security" data-i18n="tabSecurity">Sécurité</button>
+        <aside class="pf-side">
+          <div class="pf-brand"><img src="/assets/images/logo/Robot.png" alt="" /><span>Digital Blue Skye</span></div>
+          <a class="pf-back" href="/chat.html"><svg class="pf-ico" aria-hidden="true"><use href="#pf-back"/></svg><span data-i18n="backToAssistant">Retour à l'assistant</span></a>
+          <nav class="pf-nav" data-i18n-aria-label="profileSectionsAria" aria-label="Sections du profil">
+            <p class="pf-group" data-i18n="groupAccount">Compte</p>
+            <button type="button" class="pf-link" id="dbs-tab-identity" aria-controls="dbs-panel-identity" data-dbs-profile-tab="identity"><svg class="pf-ico" aria-hidden="true"><use href="#pf-user"/></svg><span data-i18n="tabIdentity">Identité</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-security" aria-controls="dbs-panel-security" data-dbs-profile-tab="security"><svg class="pf-ico" aria-hidden="true"><use href="#pf-shield"/></svg><span data-i18n="tabSecurity">Sécurité et connexions</span></button>
+            <p class="pf-group" data-i18n="groupAssistant">Assistant</p>
+            <button type="button" class="pf-link" id="dbs-tab-companion" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion"><svg class="pf-ico" aria-hidden="true"><use href="#pf-compass"/></svg><span data-i18n="tabCompanion">Compagnon</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sliders"/></svg><span data-i18n="tabPreferences">Réponses</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sound"/></svg><span data-i18n="tabAiSettings">Voix et affichage</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><svg class="pf-ico" aria-hidden="true"><use href="#pf-chart"/></svg><span data-i18n="tabUsage">Utilisation</span></button>
+            <p class="pf-group" data-i18n="groupApp">Application</p>
+            <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><svg class="pf-ico" aria-hidden="true"><use href="#pf-star"/></svg><span data-i18n="tabAppearance">Apparence</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-local-data" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><span data-i18n="tabLocalData">Données locales</span></button>
           </nav>
+          <div class="pf-account">
+            <img data-dbs-profile-avatar src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" />
+            <div><strong data-dbs-profile-display-label>Digitalblueskye</strong><small data-i18n="accountConnected">Compte connecté</small></div>
+          </div>
+        </aside>
+        <div class="pf-scrim" data-pf-scrim></div>
 
-          <div class="dbs-profile-content">
-            <section class="dbs-profile-panel is-active" id="dbs-panel-identity" role="tabpanel" aria-labelledby="dbs-tab-identity" data-dbs-profile-panel="identity">
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabIdentity">Identité</h2>
-                <p data-i18n="identityDesc">Informations du compte connecté et nom affiché dans l'expérience IA.</p>
+        <div class="pf-main">
+          <div class="pf-top">
+            <button type="button" class="pf-menu" data-pf-menu data-i18n-aria-label="openMenu" aria-label="Ouvrir le menu"><svg class="pf-ico" aria-hidden="true"><use href="#pf-menu"/></svg></button>
+          </div>
+          <div class="pf-scroll" data-pf-scroll>
+            <div class="pf-col">
+            <section class="pf-panel" id="dbs-panel-identity" aria-labelledby="pf-title-identity" data-dbs-profile-panel="identity" hidden>
+              <h1 id="pf-title-identity" data-i18n="tabIdentity">Identité</h1>
+              <p class="pf-lead" data-i18n="identityDesc">Votre compte et le nom affiché par l'assistant.</p>
+              <div class="pf-card pf-who">
+                <img class="pf-avatar" data-dbs-profile-avatar data-dbs-avatar-enlarge src="/assets/images/portrait/my-notion-face-transparent.webp" data-i18n-alt="profilePhoto" data-i18n-title="enlargePhoto" alt="Photo de profil" title="Agrandir la photo" />
+                <div class="pf-who-text">
+                  <strong data-dbs-profile-display-label>Digitalblueskye</strong>
+                  <span class="pf-hint" data-dbs-profile-provider>Connecté via OAuth</span>
+                  <p class="pf-saved" data-dbs-avatar-saved role="status" hidden data-i18n="photoUpdated">Photo de profil mise à jour.</p>
+                </div>
+                <button type="button" class="pf-btn" data-pf-photo data-i18n="changePhoto">Changer la photo</button>
+                <input type="file" id="dbs-profile-avatar-input" data-dbs-avatar-input accept="image/png,image/jpeg,image/webp" hidden />
               </div>
-              <form class="dbs-profile-grid" data-dbs-identity-form>
-                <div class="dbs-identity-card" style="grid-column: 1 / -1;">
-                  <div class="dbs-profile-avatar-upload">
-                    <img class="dbs-profile-identity-avatar" data-dbs-profile-avatar data-dbs-avatar-enlarge src="/assets/images/portrait/my-notion-face-transparent.png" data-i18n-alt="profilePhoto" data-i18n-title="enlargePhoto" alt="Photo de profil" title="Agrandir la photo" />
-                    <label class="dbs-avatar-upload-btn" for="dbs-profile-avatar-input" data-i18n-aria-label="changePhoto" data-i18n-title="changePhoto" aria-label="Changer la photo de profil" title="Changer la photo de profil">
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                    </label>
-                    <input type="file" id="dbs-profile-avatar-input" data-dbs-avatar-input accept="image/png,image/jpeg,image/webp" hidden />
-                  </div>
-                  <div>
-                    <strong data-dbs-profile-display-label>Digitalblueskye</strong>
-                    <span data-dbs-profile-provider>Connecté via OAuth</span>
-                    <p class="dbs-profile-saved" data-dbs-avatar-saved role="status" hidden data-i18n="photoUpdated">Photo de profil mise à jour.</p>
-                  </div>
-                </div>
-                <div class="dbs-setting-field">
-                  <label for="dbs-profile-email" data-i18n="emailAddress">Adresse email</label>
-                  <input id="dbs-profile-email" type="email" disabled />
-                  <small data-i18n="emailVerifiedHint">Adresse email vérifiée par le fournisseur OAuth.</small>
-                </div>
-                <div class="dbs-setting-field">
+              <form class="pf-card pf-fields" data-dbs-identity-form>
+                <div class="pf-field">
                   <label for="dbs-profile-name" data-i18n="displayName">Nom d'affichage</label>
                   <input id="dbs-profile-name" type="text" autocomplete="nickname" data-i18n-placeholder="displayNamePlaceholder" placeholder="Votre nom d'affichage" />
+                  <p class="pf-hint" data-i18n="displayNameHint">Utilisé dans vos discussions.</p>
                 </div>
-                <div class="dbs-profile-actions-row dbs-profile-form-footer">
-                  <button type="submit" class="dbs-profile-save" data-i18n="save">Enregistrer</button>
+                <div class="pf-field">
+                  <label for="dbs-profile-email" data-i18n="emailAddress">Adresse email</label>
+                  <input id="dbs-profile-email" type="email" disabled />
+                  <p class="pf-hint" data-i18n="emailVerifiedHint">Adresse email vérifiée par le fournisseur OAuth.</p>
                 </div>
-                <p class="dbs-profile-saved dbs-profile-form-footer" data-dbs-identity-saved role="status" hidden data-i18n="changesSaved">Modifications enregistrées.</p>
+                <button type="submit" hidden></button>
               </form>
+              <p class="pf-saved" data-dbs-identity-saved role="status" hidden data-i18n="changesSaved">Modifications enregistrées.</p>
             </section>
 
-            <section class="dbs-profile-panel" id="dbs-panel-preferences" role="tabpanel" aria-labelledby="dbs-tab-preferences" data-dbs-profile-panel="preferences" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabPreferences">Préférences IA</h2>
-                <p data-i18n="preferencesDesc">Ces réglages influencent réellement les réponses de l'assistant à chaque message : angle métier, format par défaut, niveau de détail, langue et ton.</p>
+            <section class="pf-panel" id="dbs-panel-security" aria-labelledby="pf-title-security" data-dbs-profile-panel="security" hidden>
+              <h1 id="pf-title-security" data-i18n="tabSecurity">Sécurité et connexions</h1>
+              <p class="pf-lead" data-i18n="securityDesc">Session gérée côté serveur. Aucune clé API n'est exposée dans le navigateur.</p>
+              <div class="pf-stats pf-stats-3">
+                <div class="pf-card"><span class="pf-label" data-i18n="account">Compte</span><strong class="pf-ok" data-i18n="secured">Sécurisé</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="session">Session</span><strong data-i18n="secureCookie">Cookie sécurisé HttpOnly</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="connectedProvider">Fournisseur connecté</span><strong data-dbs-security-provider>OAuth</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="activeSessions">Sessions actives</span><strong data-dbs-history-active-count data-i18n="loading">Chargement…</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="lastLogin">Dernière connexion</span><strong data-dbs-last-login data-i18n="loading">Chargement…</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="accountCreated">Compte créé le</span><strong data-dbs-history-created data-i18n="loading">Chargement…</strong></div>
               </div>
-              <form class="dbs-profile-grid" data-dbs-preferences-form>
-                <div class="dbs-setting-field">
-                  <label for="dbs-pref-project-style" data-i18n="projectStyle">Style de projet</label>
-                  <select id="dbs-pref-project-style" data-dbs-pref="projectStyle"></select>
-                  <small data-i18n="projectStyleHint">Oriente l'angle métier des réponses (technique, produit, marketing, veille, portfolio...).</small>
+              <p class="pf-note" data-dbs-history-message hidden></p>
+              <div class="pf-card">
+                <div class="pf-card-head">
+                  <h2 data-i18n="sessionsTitle">Sessions</h2>
+                  <button type="button" class="pf-btn" data-dbs-history-refresh data-i18n="refresh">Actualiser</button>
                 </div>
-                <div class="dbs-setting-field">
-                  <label for="dbs-pref-favorite-format" data-i18n="favoriteFormat">Format favori</label>
-                  <select id="dbs-pref-favorite-format" data-dbs-pref="favoriteFormat"></select>
-                  <small data-i18n="favoriteFormatHint">Format utilisé par défaut quand ta question ne précise pas de format particulier.</small>
+                <ul class="pf-sessions" data-dbs-session-list></ul>
+                <button type="button" class="pf-btn pf-btn-danger" data-dbs-revoke-others data-i18n="revokeOtherSessions">Terminer les autres sessions</button>
+                <p class="pf-saved" data-dbs-security-saved role="status" hidden></p>
+              </div>
+            </section>
+
+            <section class="pf-panel" id="dbs-panel-companion" aria-labelledby="pf-title-companion" data-dbs-profile-panel="companion" hidden>
+              <h1 id="pf-title-companion" data-i18n="tabCompanion">Compagnon</h1>
+              <p class="pf-lead" data-i18n="companionDesc">Le mode de travail actif guide chaque réponse.</p>
+              <div class="pf-companions" data-dbs-companion-grid></div>
+              <div class="pf-card pf-try">
+                <div>
+                  <h2 data-pf-try-title></h2>
+                  <p class="pf-hint" data-pf-try-example></p>
                 </div>
-                <div class="dbs-setting-field">
-                  <label for="dbs-pref-detail-level" data-i18n="detailLevel">Niveau de détail</label>
-                  <select id="dbs-pref-detail-level" data-dbs-pref="detailLevel"></select>
-                  <small data-i18n="detailLevelHint">Longueur et profondeur des réponses : court, équilibré, approfondi ou expert.</small>
+                <button type="button" class="pf-btn pf-btn-main" data-pf-try data-i18n="askQuestion">Poser la question</button>
+              </div>
+              <p class="pf-saved" data-dbs-companion-saved role="status" hidden data-i18n="companionUpdated">Compagnon mis à jour.</p>
+            </section>
+
+            <section class="pf-panel" id="dbs-panel-preferences" aria-labelledby="pf-title-preferences" data-dbs-profile-panel="preferences" hidden>
+              <h1 id="pf-title-preferences" data-i18n="tabPreferences">Réponses</h1>
+              <p class="pf-lead" data-i18n="preferencesDesc">Ces réglages s'appliquent à chaque message.</p>
+              <div class="pf-card pf-preview">
+                <img src="/assets/images/logo/Robot.png" alt="" />
+                <p data-pf-preview></p>
+              </div>
+              <form class="pf-card" data-dbs-preferences-form>
+                <div class="pf-choice">
+                  <h2 id="pf-label-projectStyle" data-i18n="projectStyle">Style de projet</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-projectStyle" data-pf-pills="projectStyle"></div>
+                  <select id="dbs-pref-project-style" data-dbs-pref="projectStyle" hidden></select>
                 </div>
-                <div class="dbs-setting-field">
-                  <label for="dbs-pref-language" data-i18n="preferredLanguage">Langue préférée</label>
-                  <select id="dbs-pref-language" data-dbs-pref="preferredLanguage"></select>
-                  <small data-i18n="preferredLanguageHint">Par défaut, l'assistant répond dans la langue de ton message. Force une langue si besoin.</small>
+                <div class="pf-choice">
+                  <h2 id="pf-label-favoriteFormat" data-i18n="favoriteFormat">Format favori</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-favoriteFormat" data-pf-pills="favoriteFormat"></div>
+                  <select id="dbs-pref-favorite-format" data-dbs-pref="favoriteFormat" hidden></select>
                 </div>
-                <div class="dbs-setting-field">
-                  <label for="dbs-pref-tone" data-i18n="assistantTone">Ton de l'assistant</label>
-                  <select id="dbs-pref-tone" data-dbs-pref="tone"></select>
-                  <small data-i18n="assistantToneHint">Registre de communication : pédagogique, direct, expert, créatif ou stratégique.</small>
+                <div class="pf-choice">
+                  <h2 id="pf-label-detailLevel" data-i18n="detailLevel">Niveau de détail</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-detailLevel" data-pf-pills="detailLevel"></div>
+                  <select id="dbs-pref-detail-level" data-dbs-pref="detailLevel" hidden></select>
                 </div>
-                <div class="dbs-profile-form-footer">
-                  <button type="submit" class="dbs-profile-save" data-i18n="savePreferences">Enregistrer les préférences</button>
-                  <p class="dbs-profile-saved" data-dbs-preferences-saved role="status" hidden data-i18n="preferencesSaved">Préférences enregistrées.</p>
+                <div class="pf-choice">
+                  <h2 id="pf-label-preferredLanguage" data-i18n="preferredLanguage">Langue préférée</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-preferredLanguage" data-pf-pills="preferredLanguage"></div>
+                  <select id="dbs-pref-language" data-dbs-pref="preferredLanguage" hidden></select>
+                </div>
+                <div class="pf-choice">
+                  <h2 id="pf-label-tone" data-i18n="assistantTone">Ton de l'assistant</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-tone" data-pf-pills="tone"></div>
+                  <select id="dbs-pref-tone" data-dbs-pref="tone" hidden></select>
+                </div>
+                <button type="submit" hidden></button>
+              </form>
+              <p class="pf-saved" data-dbs-preferences-saved role="status" hidden data-i18n="preferencesSaved">Préférences enregistrées.</p>
+            </section>
+
+            <section class="pf-panel" id="dbs-panel-ai-settings" aria-labelledby="pf-title-ai-settings" data-dbs-profile-panel="ai-settings" hidden>
+              <h1 id="pf-title-ai-settings" data-i18n="tabAiSettings">Voix et affichage</h1>
+              <p class="pf-lead" data-i18n="aiSettingsDesc">Les réglages propres à un projet restent dans le projet.</p>
+              <form id="dbs-ai-settings-form" data-dbs-ai-settings-form>
+                <div class="pf-card">
+                  <h2 data-i18n="aiSettingsGroupVoice">Voix et audio</h2>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-sound"/></svg>
+                    <div><strong><span id="dbs-ai-voice-label" data-i18n="assistantVoice">Voix de l'assistant</span></strong><p class="pf-hint" data-i18n="voicesHint">Les voix disponibles dépendent du navigateur et du système.</p></div>
+                    <select id="dbs-ai-voice" data-dbs-ai-pref="aiVoice" aria-labelledby="dbs-ai-voice-label">
+                      <option value="auto" data-i18n="autoVoice">Voix auto</option>
+                    </select>
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-globe"/></svg>
+                    <div><strong><span id="dbs-ai-voice-language-label" data-i18n="voiceLanguage">Langue vocale</span></strong><p class="pf-hint" data-i18n="voiceLanguageHint">Langue utilisée pour la lecture audio, indépendamment de la langue de l'interface.</p></div>
+                    <select id="dbs-ai-voice-language" data-dbs-ai-pref="voiceLanguage" aria-labelledby="dbs-ai-voice-language-label">
+                      <option value="auto" data-i18n="automatic">Automatique</option>
+                      <option value="fr" data-i18n="french">Français</option>
+                      <option value="en" data-i18n="english">Anglais</option>
+                    </select>
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-redo"/></svg>
+                    <div><strong><span id="dbs-ai-voice-auto-label" data-i18n="autoVoiceMode">Mode voix automatique</span></strong><p class="pf-hint" data-i18n="autoVoiceModeHint">Voix auto activée lorsque disponible.</p></div>
+                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="voiceAuto" aria-labelledby="dbs-ai-voice-auto-label" />
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-sound"/></svg>
+                    <div><strong><span id="dbs-ai-read-aloud-label" data-i18n="readResponsesAloud">Lecture vocale des réponses</span></strong><p class="pf-hint" data-i18n="readResponsesAloudHint">Lire automatiquement à voix haute chaque nouvelle réponse de l'assistant.</p></div>
+                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="readResponsesAloud" aria-labelledby="dbs-ai-read-aloud-label" />
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-mic"/></svg>
+                    <div><strong><span id="dbs-ai-mic-label" data-i18n="micInteraction">Micro / interaction vocale</span></strong><p class="pf-hint" data-i18n="micInteractionHint">Afficher le bouton micro dans la barre de saisie du chat.</p></div>
+                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="showMicrophone" aria-labelledby="dbs-ai-mic-label" />
+                  </div>
+                </div>
+                <div class="pf-card">
+                  <h2 data-i18n="aiSettingsGroupDisplay">Affichage</h2>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-rows"/></svg>
+                    <div><strong><span id="dbs-ai-density-label" data-i18n="chatDensity">Densité du chat</span></strong><p class="pf-hint" data-i18n="chatDensityHint">Compacte resserre l'espacement entre les bulles et les paragraphes.</p></div>
+                    <select id="dbs-ai-chat-density" data-dbs-ai-pref="chatDensity" aria-labelledby="dbs-ai-density-label">
+                      <option value="comfortable" data-i18n="comfortable">Confortable</option>
+                      <option value="compact" data-i18n="compact">Compacte</option>
+                    </select>
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-bulb"/></svg>
+                    <div><strong><span id="dbs-ai-suggestions-label" data-i18n="suggestions">Suggestions</span></strong><p class="pf-hint" data-i18n="suggestionsHint">Proposer 2-3 questions de suivi cliquables après chaque réponse.</p></div>
+                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="showSuggestions" aria-labelledby="dbs-ai-suggestions-label" />
+                  </div>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-clip"/></svg>
+                    <div><strong><span id="dbs-ai-sources-label" data-i18n="availableSources">Sources disponibles</span></strong><p class="pf-hint" data-i18n="availableSourcesHint">Afficher le bloc « Sources utilisées » (documents projet et résultats web) sous les réponses.</p></div>
+                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="showSourcesWhenAvailable" aria-labelledby="dbs-ai-sources-label" />
+                  </div>
+                  <button type="submit" hidden></button>
                 </div>
               </form>
+              <p class="pf-saved" data-dbs-ai-settings-saved role="status" hidden data-i18n="aiSettingsSaved">Paramètres enregistrés.</p>
+              <!-- Réglage local au navigateur, enregistré au clic : hors du formulaire et sans data-dbs-ai-pref, pour ne jamais partir en base. -->
+              <div class="pf-card">
+                <h2 data-i18n="aiSettingsGroupAdvanced">Avancé</h2>
+                  <div class="pf-row">
+                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-compare"/></svg>
+                    <div><strong><span id="dbs-ai-compare-models-label" data-i18n="compareModels">Comparer deux modèles</span><span class="pf-tag" data-i18n="doubleCost">coût × 2</span></strong><p class="pf-hint" data-i18n="compareModelsHint">Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.</p></div>
+                    <input type="checkbox" class="pf-switch" id="dbs-ai-compare-models" data-dbs-compare-models-toggle aria-labelledby="dbs-ai-compare-models-label" />
+                  </div>
+              </div>
             </section>
 
-            <section class="dbs-profile-panel" id="dbs-panel-ai-settings" role="tabpanel" aria-labelledby="dbs-tab-ai-settings" data-dbs-profile-panel="ai-settings" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabAiSettings">Paramètres IA</h2>
-                <p data-i18n="aiSettingsDesc">Gérez les réglages persistants de l'assistant, notamment la voix, l'audio et les préférences d'interaction.</p>
+            <section class="pf-panel" id="dbs-panel-usage" aria-labelledby="pf-title-usage" data-dbs-profile-panel="usage" hidden>
+              <h1 id="pf-title-usage" data-i18n="tabUsage">Utilisation</h1>
+              <p class="pf-lead" data-i18n="usageDesc">Quotas et dernière activité, journalisés côté serveur.</p>
+              <p class="pf-note" data-dbs-usage-message hidden></p>
+              <div class="pf-card">
+                <h2 data-i18n="messagesThisHour">Messages cette heure</h2>
+                <p class="pf-big" data-dbs-usage-this-hour data-i18n="loading">Chargement…</p>
+                <div class="pf-gauge"><span data-dbs-usage-bar-fill></span></div>
+                <p class="pf-hint"><span data-i18n="quotaResetsAt">Réinitialisation du quota :</span> <span data-dbs-usage-reset data-i18n="loading">Chargement…</span></p>
               </div>
-              <p class="dbs-profile-note" data-i18n="aiSettingsNote">Ces paramètres s'appliquent à votre expérience globale. Les réglages RAG propres à chaque projet restent dans les paramètres du projet. Les réglages techniques avancés sont disponibles dans Digital Blue Skye Studio.</p>
-              <form class="dbs-profile-settings-form" id="dbs-ai-settings-form" data-dbs-ai-settings-form>
-                <div class="dbs-settings-group">
-                  <h3 class="dbs-settings-group-title" data-i18n="aiSettingsGroupVoice">Voix &amp; audio</h3>
-                  <div class="dbs-settings-card">
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🗣️</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-voice-label" data-i18n="assistantVoice">Voix de l'assistant</span>
-                        <small data-i18n="voicesHint">Les voix disponibles dépendent du navigateur et du système.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <select id="dbs-ai-voice" data-dbs-ai-pref="aiVoice" aria-labelledby="dbs-ai-voice-label">
-                          <option value="auto" data-i18n="autoVoice">Voix auto</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🌐</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-voice-language-label" data-i18n="voiceLanguage">Langue vocale</span>
-                        <small data-i18n="voiceLanguageHint">Langue utilisée pour la lecture audio, indépendamment de la langue de l'interface.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <select id="dbs-ai-voice-language" data-dbs-ai-pref="voiceLanguage" aria-labelledby="dbs-ai-voice-language-label">
-                          <option value="auto" data-i18n="automatic">Automatique</option>
-                          <option value="fr" data-i18n="french">Français</option>
-                          <option value="en" data-i18n="english">Anglais</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🔁</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-voice-auto-label" data-i18n="autoVoiceMode">Mode voix automatique</span>
-                        <small data-i18n="autoVoiceModeHint">Voix auto activée lorsque disponible.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <label class="dbs-toggle-switch">
-                          <input type="checkbox" data-dbs-ai-pref="voiceAuto" aria-labelledby="dbs-ai-voice-auto-label" />
-                          <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                        </label>
-                      </div>
-                    </div>
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🔊</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-read-aloud-label" data-i18n="readResponsesAloud">Lecture vocale des réponses</span>
-                        <small data-i18n="readResponsesAloudHint">Lire automatiquement à voix haute chaque nouvelle réponse de l'assistant.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <label class="dbs-toggle-switch">
-                          <input type="checkbox" data-dbs-ai-pref="readResponsesAloud" aria-labelledby="dbs-ai-read-aloud-label" />
-                          <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                        </label>
-                      </div>
-                    </div>
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🎙️</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-mic-label" data-i18n="micInteraction">Micro / interaction vocale</span>
-                        <small data-i18n="micInteractionHint">Afficher le bouton micro dans la barre de saisie du chat.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <label class="dbs-toggle-switch">
-                          <input type="checkbox" data-dbs-ai-pref="showMicrophone" aria-labelledby="dbs-ai-mic-label" />
-                          <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                        </label>
-                      </div>
-                    </div>
+              <div class="pf-stats">
+                <div class="pf-card"><span class="pf-label" data-i18n="messagesLast24h">Messages (24 h)</span><strong data-dbs-usage-24h data-i18n="loading">Chargement…</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="lastActivity">Dernière activité</span><strong data-dbs-usage-last-activity data-i18n="loading">Chargement…</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="aiModel">Dernier modèle utilisé</span><strong data-dbs-usage-last-model data-i18n="loading">Chargement…</strong></div>
+                <div class="pf-card"><span class="pf-label" data-i18n="currentLimit">Limite actuelle</span><strong data-dbs-usage-limit data-i18n="loading">Chargement…</strong></div>
+              </div>
+              <button type="button" class="pf-btn" data-dbs-usage-refresh data-i18n="refresh">Actualiser</button>
+            </section>
+
+            <section class="pf-panel" id="dbs-panel-appearance" aria-labelledby="pf-title-appearance" data-dbs-profile-panel="appearance" hidden>
+              <h1 id="pf-title-appearance" data-i18n="tabAppearance">Apparence</h1>
+              <p class="pf-lead" data-i18n="appearanceDesc">L'ambiance s'applique à l'assistant et au profil.</p>
+              <div class="pf-card">
+                <h2 id="pf-label-ambiance" data-i18n="ambiance">Ambiance</h2>
+                <div class="pf-moods" role="group" aria-labelledby="pf-label-ambiance">
+                  <button type="button" class="pf-mood" data-pf-ambiance="calme" aria-pressed="false"><span class="pf-mood-preview is-calme"></span><strong data-i18n="moodCalm">Calme</strong><small data-i18n="moodCalmDesc">Sobre, sans décor.</small></button>
+                  <button type="button" class="pf-mood" data-pf-ambiance="ciel" aria-pressed="false"><span class="pf-mood-preview is-ciel"></span><strong data-i18n="moodSky">Ciel</strong><small data-i18n="moodSkyDesc">Nuit étoilée et constellations.</small></button>
+                  <button type="button" class="pf-mood" data-pf-ambiance="aurore" aria-pressed="false"><span class="pf-mood-preview is-aurore"></span><strong data-i18n="moodAurora">Aurore</strong><small data-i18n="moodAuroraDesc">Halos violets et roses.</small></button>
+                </div>
+              </div>
+              <div class="pf-card">
+                <div class="pf-choice">
+                  <h2 id="pf-label-theme" data-i18n="theme">Thème</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-theme">
+                    <button type="button" class="pf-pill" data-pf-theme="dark" data-i18n="themeDark">Sombre</button>
+                    <button type="button" class="pf-pill" data-pf-theme="light" data-i18n="themeLight">Clair</button>
+                    <button type="button" class="pf-pill" data-pf-theme="system" data-i18n="themeSystem">Système</button>
                   </div>
                 </div>
-
-                <div class="dbs-settings-group">
-                  <h3 class="dbs-settings-group-title" data-i18n="aiSettingsGroupDisplay">Affichage &amp; confort</h3>
-                  <div class="dbs-settings-card">
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">🧩</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-density-label" data-i18n="chatDensity">Densité du chat</span>
-                        <small data-i18n="chatDensityHint">Compacte resserre l'espacement entre les bulles et les paragraphes.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <select id="dbs-ai-chat-density" data-dbs-ai-pref="chatDensity" aria-labelledby="dbs-ai-density-label">
-                          <option value="comfortable" data-i18n="comfortable">Confortable</option>
-                          <option value="compact" data-i18n="compact">Compacte</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">💡</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-suggestions-label" data-i18n="suggestions">Suggestions</span>
-                        <small data-i18n="suggestionsHint">Proposer 2-3 questions de suivi cliquables après chaque réponse.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <label class="dbs-toggle-switch">
-                          <input type="checkbox" data-dbs-ai-pref="showSuggestions" aria-labelledby="dbs-ai-suggestions-label" />
-                          <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="dbs-settings-group">
-                  <h3 class="dbs-settings-group-title" data-i18n="aiSettingsGroupSources">Sources</h3>
-                  <div class="dbs-settings-card">
-                    <div class="dbs-settings-row">
-                      <span class="dbs-settings-row-icon" aria-hidden="true">📎</span>
-                      <div class="dbs-settings-row-text">
-                        <span class="dbs-settings-row-label" id="dbs-ai-sources-label" data-i18n="availableSources">Sources disponibles</span>
-                        <small data-i18n="availableSourcesHint">Afficher le bloc « Sources utilisées » (documents projet et résultats web) sous les réponses.</small>
-                      </div>
-                      <div class="dbs-settings-row-control">
-                        <label class="dbs-toggle-switch">
-                          <input type="checkbox" data-dbs-ai-pref="showSourcesWhenAvailable" aria-labelledby="dbs-ai-sources-label" />
-                          <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-              </form>
-
-              <!--
-                Comparaison multi-modele : reglage LOCAL au navigateur
-                uniquement (localStorage, jamais synchronise en base D1),
-                donc volontairement HORS du <form> ci-dessus et sans
-                attribut data-dbs-ai-pref (qui le ferait passer par
-                DBSAuth.saveAssistantPreferences()/D1). Sauvegarde
-                immediate au clic, pas besoin du bouton "Enregistrer".
-                Voir le script dedie plus bas (data-dbs-compare-models-toggle).
-              -->
-              <div class="dbs-settings-group">
-                <h3 class="dbs-settings-group-title" data-i18n="aiSettingsGroupAdvanced">Avancé</h3>
-                <div class="dbs-settings-card">
-                  <div class="dbs-settings-row">
-                    <span class="dbs-settings-row-icon" aria-hidden="true">🔄</span>
-                    <div class="dbs-settings-row-text">
-                      <span class="dbs-settings-row-label" id="dbs-ai-compare-models-label" data-i18n="compareModels">Comparer deux modèles</span>
-                      <small data-i18n="compareModelsHint">Pour chaque message, demande aussi l'avis d'un second modèle et affiche les deux réponses. Double le coût de chaque message — réglage local à cet appareil, désactivé par défaut.</small>
-                    </div>
-                    <div class="dbs-settings-row-control">
-                      <label class="dbs-toggle-switch">
-                        <input type="checkbox" id="dbs-ai-compare-models" data-dbs-compare-models-toggle aria-labelledby="dbs-ai-compare-models-label" />
-                        <span class="dbs-toggle-switch-track" aria-hidden="true"></span>
-                      </label>
-                    </div>
+                <div class="pf-choice">
+                  <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
+                  <div class="pf-pills" role="group" aria-labelledby="pf-label-language">
+                    <button type="button" class="pf-pill" data-pf-language="fr" lang="fr">Français</button>
+                    <button type="button" class="pf-pill" data-pf-language="en" lang="en">English</button>
                   </div>
                 </div>
               </div>
-
-              <!-- Bouton "Enregistrer" place APRES le bloc "Avance" (demande
-                   explicite) : reste associe au <form> ci-dessus via
-                   l'attribut form="dbs-ai-settings-form" bien qu'il en soit
-                   maintenant un frere DOM, pas un descendant — le submit
-                   fonctionne a l'identique (evenement 'submit' du formulaire
-                   cible, cf. wireForms()). Ne soumet jamais le toggle
-                   "Comparer deux modeles" : ce dernier n'a pas l'attribut
-                   data-dbs-ai-pref attendu par collectProfilePreferencesFromForm(). -->
-              <div class="dbs-profile-form-footer">
-                <button type="submit" form="dbs-ai-settings-form" class="dbs-profile-save" data-i18n="saveAiSettings">Enregistrer les paramètres IA</button>
-                <p class="dbs-profile-saved" data-dbs-ai-settings-saved role="status" hidden data-i18n="aiSettingsSaved">Paramètres IA enregistrés.</p>
-              </div>
             </section>
 
-            <section class="dbs-profile-panel" id="dbs-panel-companion" role="tabpanel" aria-labelledby="dbs-tab-companion" data-dbs-profile-panel="companion" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabCompanion">Compagnon IA</h2>
-                <p data-i18n="companionDesc">Choisissez le mode de travail qui guidera Digital Blue Skye AI. Le compagnon actif influence réellement les réponses de l'assistant, à chaque message envoyé dans le chat.</p>
+            <section class="pf-panel" id="dbs-panel-local-data" aria-labelledby="pf-title-local-data" data-dbs-profile-panel="local-data" hidden>
+              <h1 id="pf-title-local-data" data-i18n="tabLocalData">Données locales</h1>
+              <p class="pf-lead" data-i18n="localDataDesc">Ces actions ne concernent que ce navigateur, jamais votre compte serveur.</p>
+              <div class="pf-card">
+                <h2 data-i18n="localDataWhatTitle">Ce qui est stocké ici, et pourquoi</h2>
+                <p class="pf-hint" data-i18n="localDataWhatDesc">Le serveur reste la seule source de vérité (session, préférences enregistrées). Ce navigateur garde une copie locale de certaines données pour que l'interface s'affiche instantanément sans attendre le réseau, et pour fonctionner brièvement hors-ligne.</p>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sliders"/></svg><div><strong data-i18n="localPreferencesCache">Cache préférences IA</strong><p class="pf-hint" data-i18n="localPreferencesCacheDesc">Copie locale de vos préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.</p></div></div>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-user"/></svg><div><strong data-i18n="localAvatarCache">Photo de profil personnalisée</strong><p class="pf-hint" data-i18n="localAvatarCacheDesc">Stockée uniquement dans ce navigateur — jamais envoyée au serveur (aucun endpoint d'upload n'existe encore).</p></div></div>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><div><strong data-i18n="legacyCaches">Anciens caches (v1)</strong><p class="pf-hint" data-i18n="legacyCachesDesc">Résidus d'une ancienne version de l'authentification, conservés uniquement en cas de retour arrière.</p></div></div>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-shield"/></svg><div><strong data-i18n="serverSession">Session serveur</strong><p class="pf-hint" data-i18n="keptUnlessLogout">Non concernée par ces actions : reste active tant que vous ne vous déconnectez pas explicitement.</p></div></div>
               </div>
-              <p class="dbs-companion-active-summary" data-dbs-companion-summary>Compagnon actif : Skye</p>
-              <div class="dbs-companion-grid" data-dbs-companion-grid></div>
-              <p class="dbs-profile-saved" data-dbs-companion-saved role="status" hidden data-i18n="companionUpdated">Compagnon IA mis à jour.</p>
-            </section>
-
-            <section class="dbs-profile-panel" id="dbs-panel-usage" role="tabpanel" aria-labelledby="dbs-tab-usage" data-dbs-profile-panel="usage" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabUsage">Utilisation IA</h2>
-                <p data-i18n="usageDesc">Suivi des quotas et de la dernière activité IA, journalisés côté serveur.</p>
-              </div>
-              <div class="dbs-info-grid" data-dbs-usage-grid>
-                <article class="dbs-usage-card"><span data-i18n="currentLimit">Limite actuelle</span><strong data-dbs-usage-limit data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="messagesThisHour">Messages cette heure</span><strong data-dbs-usage-this-hour data-i18n="loading">Chargement…</strong>
-                  <div class="dbs-usage-bar"><span data-dbs-usage-bar-fill></span></div>
-                </article>
-                <article class="dbs-usage-card"><span data-i18n="messagesLast24h">Messages (24 h)</span><strong data-dbs-usage-24h data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="lastActivity">Dernière activité</span><strong data-dbs-usage-last-activity data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="aiModel">Dernier modèle utilisé</span><strong data-dbs-usage-last-model data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="quotaResetsAt">Réinitialisation du quota</span><strong data-dbs-usage-reset data-i18n="loading">Chargement…</strong></article>
-              </div>
-              <p class="dbs-profile-note" data-dbs-usage-message hidden></p>
-              <div class="dbs-profile-actions-row">
-                <button type="button" class="dbs-profile-secondary-action" data-dbs-usage-refresh data-i18n="refresh">Actualiser</button>
-              </div>
-            </section>
-
-            <section class="dbs-profile-panel" id="dbs-panel-history" role="tabpanel" aria-labelledby="dbs-tab-history" data-dbs-profile-panel="history" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabHistory">Historique de connexion</h2>
-                <p data-i18n="historyDesc">Sessions serveur associées à votre compte, les plus récentes en premier.</p>
-              </div>
-              <div class="dbs-info-grid dbs-info-grid-pair">
-                <article class="dbs-usage-card"><span data-i18n="lastLogin">Dernière connexion</span><strong data-dbs-last-login data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="providerUsed">Fournisseur utilisé</span><strong data-dbs-history-provider data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="activeSessions">Sessions actives</span><strong data-dbs-history-active-count data-i18n="loading">Chargement…</strong></article>
-                <article class="dbs-usage-card"><span data-i18n="accountCreated">Compte créé le</span><strong data-dbs-history-created data-i18n="loading">Chargement…</strong></article>
-              </div>
-              <p class="dbs-profile-note" data-dbs-history-message hidden></p>
-              <ul class="dbs-session-list" data-dbs-session-list></ul>
-              <div class="dbs-profile-actions-row">
-                <button type="button" class="dbs-profile-secondary-action" data-dbs-history-refresh data-i18n="refresh">Actualiser</button>
-              </div>
-            </section>
-
-            <section class="dbs-profile-panel" id="dbs-panel-local-data" role="tabpanel" aria-labelledby="dbs-tab-local-data" data-dbs-profile-panel="local-data" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabLocalData">Données locales</h2>
-                <p data-i18n="localDataDesc">Ces actions suppriment uniquement les données stockées dans ce navigateur. Elles ne suppriment pas votre compte serveur.</p>
-              </div>
-
-              <div class="dbs-local-data-card">
-                <h3 data-i18n="localDataWhatTitle">Ce qui est stocké ici, et pourquoi</h3>
-                <p class="dbs-profile-note" data-i18n="localDataWhatDesc">Le serveur reste la seule source de vérité (session, préférences enregistrées). Ce navigateur garde une copie locale de certaines données pour que l'interface s'affiche instantanément sans attendre le réseau, et pour fonctionner brièvement hors-ligne.</p>
-                <dl>
-                  <div><dt data-i18n="localPreferencesCache">Cache préférences IA</dt><dd data-i18n="localPreferencesCacheDesc">Copie locale de vos préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.</dd></div>
-                  <div><dt data-i18n="localAvatarCache">Photo de profil personnalisée</dt><dd data-i18n="localAvatarCacheDesc">Stockée uniquement dans ce navigateur — jamais envoyée au serveur (aucun endpoint d'upload n'existe encore).</dd></div>
-                  <div><dt data-i18n="legacyCaches">Anciens caches (v1)</dt><dd data-i18n="legacyCachesDesc">Résidus d'une ancienne version de l'authentification, conservés uniquement en cas de retour arrière.</dd></div>
-                  <div><dt data-i18n="serverSession">Session serveur</dt><dd data-i18n="keptUnlessLogout">Non concernée par ces actions : reste active tant que vous ne vous déconnectez pas explicitement.</dd></div>
-                </dl>
-              </div>
-
-              <div class="dbs-local-data-card">
-                <h3 data-i18n="clearLocalPreferences">Supprimer les préférences locales</h3>
-                <p class="dbs-profile-note" data-i18n="clearLocalPreferencesDesc">Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.</p>
-                <div class="dbs-profile-actions-row">
-                  <button type="button" class="dbs-profile-secondary-action" data-dbs-clear-preferences data-i18n="clearLocalPreferences">Supprimer les préférences locales</button>
+              <div class="pf-card">
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="clearLocalPreferences">Supprimer les préférences locales</strong><p class="pf-hint" data-i18n="clearLocalPreferencesDesc">Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.</p></div>
+                  <button type="button" class="pf-btn" data-dbs-clear-preferences data-i18n="remove">Supprimer</button>
+                </div>
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="resetProfileExperience">Réinitialiser l'expérience profil</strong><p class="pf-hint" data-i18n="resetProfileExperienceDesc">Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.</p></div>
+                  <button type="button" class="pf-btn pf-btn-danger" data-dbs-reset-experience data-i18n="reset">Réinitialiser</button>
                 </div>
               </div>
-
-              <div class="dbs-local-data-card">
-                <h3 data-i18n="resetProfileExperience">Réinitialiser l'expérience profil</h3>
-                <p class="dbs-profile-note" data-i18n="resetProfileExperienceDesc">Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.</p>
-                <div class="dbs-profile-actions-row">
-                  <button type="button" class="dbs-profile-secondary-action dbs-profile-secondary-action-warning" data-dbs-reset-experience data-i18n="resetProfileExperience">Réinitialiser l'expérience profil</button>
-                </div>
-              </div>
-
-              <p class="dbs-profile-saved" data-dbs-local-saved role="status" hidden data-i18n="localDataCleared">Données locales supprimées.</p>
+              <p class="pf-saved" data-dbs-local-saved role="status" hidden data-i18n="localDataCleared">Préférences locales supprimées.</p>
             </section>
 
-            <section class="dbs-profile-panel" id="dbs-panel-security" role="tabpanel" aria-labelledby="dbs-tab-security" data-dbs-profile-panel="security" hidden>
-              <div class="dbs-profile-panel-heading">
-                <h2 data-i18n="tabSecurity">Sécurité du compte</h2>
-                <p data-i18n="securityDesc">Votre session est gérée côté serveur. Aucune clé API n'est exposée dans le navigateur.</p>
-              </div>
-              <div class="dbs-info-grid dbs-info-grid-pair">
-                <article class="dbs-security-card"><span data-i18n="connectedProvider">Fournisseur connecté</span><strong data-dbs-security-provider>OAuth</strong></article>
-                <article class="dbs-security-card"><span data-i18n="session">Session</span><strong class="dbs-status-positive"><span class="dbs-status-dot" aria-hidden="true"></span><span data-i18n="active">Active</span></strong></article>
-                <article class="dbs-security-card"><span data-i18n="sessionType">Type de session</span><strong data-i18n="secureCookie">Cookie sécurisé HttpOnly</strong></article>
-                <article class="dbs-security-card"><span data-i18n="account">Compte</span><strong class="dbs-status-positive"><span class="dbs-status-dot" aria-hidden="true"></span><span data-i18n="secured">Sécurisé</span></strong></article>
-              </div>
-              <div class="dbs-profile-actions-row">
-                <button type="button" class="dbs-profile-secondary-action dbs-profile-secondary-action-warning" data-dbs-revoke-others data-i18n="revokeOtherSessions">Terminer les autres sessions</button>
-                <button type="button" class="dbs-profile-secondary-action" data-dbs-clear-local data-i18n="clearLocalData">Supprimer les données locales de ce navigateur</button>
-              </div>
-              <p class="dbs-profile-saved" data-dbs-security-saved role="status" hidden></p>
-            </section>
+            </div>
+          </div>
+          <div class="pf-save" data-pf-save hidden>
+            <span class="pf-save-label" data-i18n="unsaved">Modifications non enregistrées</span>
+            <button type="button" class="pf-btn" data-pf-discard data-i18n="cancel">Annuler</button>
+            <button type="button" class="pf-btn pf-btn-main" data-pf-submit data-i18n="save">Enregistrer</button>
           </div>
         </div>
-      </section>
+      </div>
     </main>
 
     <!-- Agrandissement de la photo de profil au clic (voir data-dbs-avatar-enlarge). -->
@@ -447,7 +378,7 @@
       connecte. L'etat par defaut visible (avant tout script) est la carte
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
-    <script src="/scripts/dbs-auth.js?v=20260729-original-file-sync"></script>
+    <script src="/scripts/dbs-auth.js?v=ciel-4"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -470,26 +401,19 @@
           emailAddress: ['Adresse email', 'Email address'],
           emailLinkSent: ['Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.', 'Check your inbox: a sign-in link has just been sent to you.'],
           receiveLoginLink: ['Recevoir le lien de connexion', 'Receive sign-in link'],
-          myProfile: ['Mon profil', 'My profile'],
-          shellSubtitle: ["Gérez votre identité, vos préférences IA, votre sécurité et votre expérience assistant.", 'Manage your identity, AI preferences, security and assistant experience.'],
           accountConnected: ['Compte connecté', 'Account connected'],
-          accountConnectedHint: ["Affiché uniquement lorsqu'une session authentifiée est confirmée.", 'Shown only once an authenticated session is confirmed.'],
-          accountConnectedAria: ['Compte connecté confirmé', 'Account connection confirmed'],
-          sessionActive: ['Session active', 'Session active'],
-          sessionActiveHint: ['Session serveur active pour ce navigateur.', 'Active server session for this browser.'],
           profileSectionsAria: ['Sections du profil', 'Profile sections'],
           tabIdentity: ['Identité', 'Identity'],
-          tabPreferences: ['Préférences IA', 'AI preferences'],
-          tabAiSettings: ['Paramètres IA', 'AI settings'],
-          tabCompanion: ['Compagnon IA', 'AI companion'],
-          tabSecurity: ['Sécurité', 'Security'],
-          tabUsage: ['Utilisation IA', 'AI usage'],
-          tabHistory: ['Historique', 'History'],
+          tabPreferences: ['Réponses', 'Answers'],
+          tabAiSettings: ['Voix et affichage', 'Voice and display'],
+          tabCompanion: ['Compagnon', 'Companion'],
+          tabSecurity: ['Sécurité et connexions', 'Security and sign-ins'],
+          tabUsage: ['Utilisation', 'Usage'],
           tabLocalData: ['Données locales', 'Local data'],
-          identityDesc: ["Informations du compte connecté et nom affiché dans l'expérience IA.", 'Connected account information and display name used in the AI experience.'],
+          identityDesc: ["Votre compte et le nom affiché par l'assistant.", 'Your account and the name the assistant shows.'],
           profilePhoto: ['Photo de profil', 'Profile photo'],
           enlargePhoto: ['Agrandir la photo', 'Enlarge photo'],
-          changePhoto: ['Changer la photo de profil', 'Change profile photo'],
+          changePhoto: ['Changer la photo', 'Change photo'],
           photoUpdated: ['Photo de profil mise à jour.', 'Profile photo updated.'],
           signOut: ['Se déconnecter', 'Sign out'],
           displayName: ["Nom d'affichage", 'Display name'],
@@ -498,27 +422,19 @@
           save: ['Enregistrer', 'Save'],
           changesSaved: ['Modifications enregistrées.', 'Changes saved.'],
           saveFailed: ["Échec de l'enregistrement.", 'Save failed.'],
-          preferencesDesc: ["Ces réglages influencent réellement les réponses de l'assistant à chaque message : angle métier, format par défaut, niveau de détail, langue et ton.", "These settings genuinely influence the assistant's replies on every message: professional angle, default format, detail level, language and tone."],
+          preferencesDesc: ["Ces réglages s'appliquent à chaque message.", 'These settings apply to every message.'],
           projectStyle: ['Style de projet', 'Project style'],
-          projectStyleHint: ["Oriente l'angle métier des réponses (technique, produit, marketing, veille, portfolio...).", 'Orients the professional angle of replies (technical, product, marketing, watch, portfolio...).'],
           favoriteFormat: ['Format favori', 'Favorite format'],
-          favoriteFormatHint: ['Format utilisé par défaut quand ta question ne précise pas de format particulier.', 'Format used by default when your question does not specify a particular format.'],
           detailLevel: ['Niveau de détail', 'Detail level'],
-          detailLevelHint: ['Longueur et profondeur des réponses : court, équilibré, approfondi ou expert.', 'Length and depth of replies: concise, balanced, detailed or expert.'],
           preferredLanguage: ['Langue préférée', 'Preferred language'],
-          preferredLanguageHint: ["Par défaut, l'assistant répond dans la langue de ton message. Force une langue si besoin.", 'By default, the assistant replies in the language of your message. Force a language if needed.'],
           assistantTone: ["Ton de l'assistant", 'Assistant tone'],
-          assistantToneHint: ['Registre de communication : pédagogique, direct, expert, créatif ou stratégique.', 'Communication register: educational, direct, expert, creative or strategic.'],
-          savePreferences: ['Enregistrer les préférences', 'Save preferences'],
           preferencesSaved: ['Préférences enregistrées.', 'Preferences saved.'],
-          aiSettingsDesc: ["Gérez les réglages persistants de l'assistant, notamment la voix, l'audio et les préférences d'interaction.", "Manage the assistant's persistent settings, including voice, audio and interaction preferences."],
-          aiSettingsNote: ["Ces paramètres s'appliquent à votre expérience globale. Les réglages RAG propres à chaque projet restent dans les paramètres du projet. Les réglages techniques avancés sont disponibles dans Digital Blue Skye Studio.", 'These settings apply to your global experience. Project-specific RAG settings stay in the project settings. Advanced technical settings are available in Digital Blue Skye Studio.'],
-          aiSettingsGroupVoice: ['Voix & audio', 'Voice & audio'],
-          aiSettingsGroupDisplay: ['Affichage & confort', 'Display & comfort'],
-          aiSettingsGroupSources: ['Sources', 'Sources'],
+          aiSettingsDesc: ['Les réglages propres à un projet restent dans le projet.', 'Project-specific settings stay in the project.'],
+          aiSettingsGroupVoice: ['Voix et audio', 'Voice and audio'],
+          aiSettingsGroupDisplay: ['Affichage', 'Display'],
           aiSettingsGroupAdvanced: ['Avancé', 'Advanced'],
           compareModels: ['Comparer deux modèles', 'Compare two models'],
-          compareModelsHint: ["Pour chaque message, demande aussi l'avis d'un second modèle et affiche les deux réponses. Double le coût de chaque message — réglage local à cet appareil, désactivé par défaut.", 'For each message, also asks a second model for its answer and shows both replies. Doubles the cost of every message — a setting local to this device, disabled by default.'],
+          compareModelsHint: ['Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.', 'Shows a second opinion for every message. Local to this browser, off by default.'],
           assistantVoice: ["Voix de l'assistant", 'Assistant voice'],
           autoVoice: ['Voix auto', 'Auto voice'],
           voicesHint: ['Les voix disponibles dépendent du navigateur et du système.', 'Available voices depend on the browser and system.'],
@@ -541,25 +457,19 @@
           suggestionsHint: ['Proposer 2-3 questions de suivi cliquables après chaque réponse.', 'Offer 2-3 clickable follow-up questions after each response.'],
           availableSources: ['Sources disponibles', 'Available sources'],
           availableSourcesHint: ['Afficher le bloc « Sources utilisées » (documents projet et résultats web) sous les réponses.', 'Show the "Sources used" block (project documents and web results) under responses.'],
-          saveAiSettings: ['Enregistrer les paramètres IA', 'Save AI settings'],
-          aiSettingsSaved: ['Paramètres IA enregistrés.', 'AI settings saved.'],
-          companionDesc: ["Choisissez le mode de travail qui guidera Digital Blue Skye AI. Le compagnon actif influence réellement les réponses de l'assistant, à chaque message envoyé dans le chat.", "Choose the working mode that will guide Digital Blue Skye AI. The active companion genuinely influences the assistant's replies, on every message sent in the chat."],
-          tryInChat: ['Tester dans le chat', 'Try in chat'],
-          companionUpdated: ['Compagnon IA mis à jour.', 'AI companion updated.'],
-          activeCompanionPrefix: ['Compagnon actif : ', 'Active companion: '],
-          securityDesc: ["Votre session est gérée côté serveur. Aucune clé API n'est exposée dans le navigateur.", 'Your session is managed server-side. No API key is ever exposed in the browser.'],
+          aiSettingsSaved: ['Paramètres enregistrés.', 'Settings saved.'],
+          companionDesc: ['Le mode de travail actif guide chaque réponse.', 'The active working mode guides every reply.'],
+          companionUpdated: ['Compagnon mis à jour.', 'Companion updated.'],
+          securityDesc: ["Session gérée côté serveur. Aucune clé API n'est exposée dans le navigateur.", 'Server-side session. No API key is ever exposed in the browser.'],
           connectedProvider: ['Fournisseur connecté', 'Connected provider'],
           session: ['Session', 'Session'],
-          active: ['Active', 'Active'],
-          sessionType: ['Type de session', 'Session type'],
           secureCookie: ['Cookie sécurisé HttpOnly', 'Secure HttpOnly cookie'],
           account: ['Compte', 'Account'],
           secured: ['Sécurisé', 'Secured'],
-          clearLocalData: ['Supprimer les données locales de ce navigateur', 'Clear local data for this browser'],
-          usageDesc: ['Suivi préparé pour les quotas et la journalisation serveur.', 'Tracking prepared for server-side quotas and logging.'],
+          usageDesc: ['Quotas et dernière activité, journalisés côté serveur.', 'Quotas and last activity, logged server-side.'],
           currentLimit: ['Limite actuelle', 'Current limit'],
           currentLimitValue: ['50 messages / heure par utilisateur connecté', '50 messages / hour per signed-in user'],
-          quotaResetsAt: ['Réinitialisation du quota', 'Quota resets'],
+          quotaResetsAt: ['Réinitialisation du quota :', 'Quota resets:'],
           status: ['Statut', 'Status'],
           secureAiAccess: ['Accès IA sécurisé via le Worker API', 'Secure AI access via the Worker API'],
           directCallsNote: ['Les appels directs au Worker IA seront progressivement désactivés.', 'Direct calls to the AI Worker will be progressively disabled.'],
@@ -567,14 +477,12 @@
           messagesLast24h: ['Messages (24 h)', 'Messages (24h)'],
           comingSoon: ['Bientôt disponible', 'Coming soon'],
           lastActivity: ['Dernière activité', 'Last activity'],
-          aiModel: ['Modèle IA', 'AI model'],
+          aiModel: ['Dernier modèle utilisé', 'Last model used'],
           managedByWorker: ['Géré côté Worker', 'Managed by the Worker'],
           logging: ['Journalisation', 'Logging'],
           plannedInEvents: ['Prévue dans ai_usage_events', 'Planned in ai_usage_events'],
-          historyDesc: ['Sessions serveur associées à votre compte, les plus récentes en premier.', 'Server sessions linked to your account, most recent first.'],
           lastLogin: ['Dernière connexion', 'Last login'],
           availableSoon: ['Disponible prochainement', 'Available soon'],
-          providerUsed: ['Fournisseur utilisé', 'Provider used'],
           activeSessions: ['Sessions actives', 'Active sessions'],
           accountCreated: ['Compte créé le', 'Account created on'],
           detailedManagementSoon: ['Gestion détaillée bientôt disponible', 'Detailed management coming soon'],
@@ -597,7 +505,7 @@
           noSessions: ['Aucune session enregistrée.', 'No recorded sessions.'],
           unknownDevice: ['Appareil inconnu', 'Unknown device'],
           neverConnected: ['Jamais', 'Never'],
-          localDataDesc: ['Ces actions suppriment uniquement les données stockées dans ce navigateur. Elles ne suppriment pas votre compte serveur.', 'These actions only remove data stored in this browser. They do not delete your server account.'],
+          localDataDesc: ['Ces actions ne concernent que ce navigateur, jamais votre compte serveur.', 'These actions only affect this browser, never your server account.'],
           localDataWhatTitle: ['Ce qui est stocké ici, et pourquoi', "What's stored here, and why"],
           localDataWhatDesc: ["Le serveur reste la seule source de vérité (session, préférences enregistrées). Ce navigateur garde une copie locale de certaines données pour que l'interface s'affiche instantanément sans attendre le réseau, et pour fonctionner brièvement hors-ligne.", "The server remains the single source of truth (session, saved preferences). This browser keeps a local copy of some data so the interface renders instantly without waiting on the network, and to work briefly offline."],
           localPreferencesCache: ['Cache préférences IA', 'AI preferences cache'],
@@ -611,13 +519,42 @@
           clearLocalPreferences: ['Supprimer les préférences locales', 'Clear local preferences'],
           clearLocalPreferencesDesc: ["Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.", 'Clears only the AI preferences cache to restore defaults on this device. Your profile photo and theme stay unchanged. Useful if your preferences seem stuck on old values.'],
           resetProfileExperience: ["Réinitialiser l'expérience profil", 'Reset profile experience'],
-          resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen theme and language. Your account, your real server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
+          resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen mood, theme and language. Your account, your server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
           localDataCleared: ['Préférences locales supprimées.', 'Local preferences cleared.'],
           profileExperienceReset: ["Expérience profil réinitialisée sur cet appareil.", 'Profile experience reset on this device.'],
           close: ['Fermer', 'Close'],
           enlargedProfilePhoto: ['Photo de profil agrandie', 'Enlarged profile photo'],
           invalidEmail: ['Merci de saisir une adresse email valide.', 'Please enter a valid email address.'],
           emailLoginError: ['Une erreur est survenue. Réessayez.', 'Something went wrong. Please try again.'],
+          tabAppearance: ['Apparence', 'Appearance'],
+          displayNameHint: ['Utilisé dans vos discussions.', 'Used in your conversations.'],
+          sessionsTitle: ['Sessions', 'Sessions'],
+          companionActive: ['Actif', 'Active'],
+          tryWith: ['Essayer avec ', 'Try with '],
+          askQuestion: ['Poser la question', 'Ask the question'],
+          doubleCost: ['coût × 2', 'cost × 2'],
+          appearanceDesc: ["L'ambiance s'applique à l'assistant et au profil.", 'The mood applies to the assistant and your profile.'],
+          ambiance: ['Ambiance', 'Mood'],
+          moodCalm: ['Calme', 'Calm'],
+          moodCalmDesc: ['Sobre, sans décor.', 'Plain, no decoration.'],
+          moodSky: ['Ciel', 'Sky'],
+          moodSkyDesc: ['Nuit étoilée et constellations.', 'Starry night and constellations.'],
+          moodAurora: ['Aurore', 'Aurora'],
+          moodAuroraDesc: ['Halos violets et roses.', 'Violet and pink glows.'],
+          theme: ['Thème', 'Theme'],
+          themeDark: ['Sombre', 'Dark'],
+          themeLight: ['Clair', 'Light'],
+          themeSystem: ['Système', 'System'],
+          interfaceLanguage: ["Langue de l'interface", 'Interface language'],
+          remove: ['Supprimer', 'Clear'],
+          reset: ['Réinitialiser', 'Reset'],
+          unsaved: ['Modifications non enregistrées', 'Unsaved changes'],
+          cancel: ['Annuler', 'Cancel'],
+          groupAccount: ['Compte', 'Account'],
+          groupAssistant: ['Assistant', 'Assistant'],
+          groupApp: ['Application', 'Application'],
+          backToAssistant: ["Retour à l'assistant", 'Back to the assistant'],
+          openMenu: ['Ouvrir le menu', 'Open menu'],
           connectedViaPrefix: ['Connecté via ', 'Signed in via ']
         };
 
@@ -649,8 +586,6 @@
             const value = t(el.getAttribute('data-i18n-alt'));
             if (value) el.setAttribute('alt', value);
           });
-          const companionSummary = document.querySelector('[data-dbs-companion-summary]');
-          if (companionSummary) companionSummary.textContent = `${t('activeCompanionPrefix')}Skye`;
         }
 
         const PROVIDERS = { google: 'Google', github: 'GitHub' };
@@ -658,7 +593,7 @@
           google: '/assets/images/ui/icons8-google-50.png',
           github: '/assets/images/ui/icons8-github-96.png'
         };
-        const VALID_TABS = ['identity', 'companion', 'preferences', 'usage', 'ai-settings', 'history', 'local-data', 'security'];
+        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'local-data'];
         const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';
         // 256px suffisait pour le petit avatar circulaire, mais le rendait flou
         // une fois agrandi dans le lightbox (600px+). 768px reste largement
@@ -768,16 +703,21 @@
           { key: 'guardian', name: 'Guardian', icon: '🛡️', desc: 'Mode sécurité : authentification, conformité, résilience, bonnes pratiques.', tags: ['Sécurité', 'Conformité', 'Bonnes pratiques'], example: 'Audite mon authentification OAuth et signale les risques de sécurité.' }
         ];
 
+        const COMPANION_ICONS = { skye: 'compass', pilot: 'folder', builder: 'tool', scout: 'search', muse: 'pen', guardian: 'shield' };
+
         // ---------------------------------------------------------------
         // Onglets pilotes par le hash (#identity, #preferences, ...). Ne
         // touche jamais a la visibilite de la coquille connecte/deconnecte.
         // ---------------------------------------------------------------
         function activateTab(tabName, updateHash) {
-          const name = VALID_TABS.includes(tabName) ? tabName : 'identity';
+          // #history : ancienne adresse de l'historique, réuni avec la sécurité.
+          const requested = tabName === 'history' ? 'security' : tabName;
+          const name = VALID_TABS.includes(requested) ? requested : 'identity';
           document.querySelectorAll('[data-dbs-profile-tab]').forEach((btn) => {
             const isActive = btn.dataset.dbsProfileTab === name;
             btn.classList.toggle('is-active', isActive);
-            btn.setAttribute('aria-selected', String(isActive));
+            if (isActive) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
           });
           document.querySelectorAll('[data-dbs-profile-panel]').forEach((panel) => {
             const isActive = panel.dataset.dbsProfilePanel === name;
@@ -787,8 +727,12 @@
           if (updateHash !== false) {
             try { history.replaceState(null, '', `#${name}`); } catch (_) { /* no-op */ }
           }
+          setDrawer(false);
+          const scroller = document.querySelector('[data-pf-scroll]');
+          if (scroller) scroller.scrollTop = 0;
+          updateSaveBar();
           if (name === 'usage') loadUsageTab(false);
-          if (name === 'history') loadHistoryTab(false);
+          if (name === 'security') loadHistoryTab(false);
         }
 
         function wireTabs() {
@@ -830,9 +774,33 @@
 
         function fillPreferenceOptions() {
           document.querySelectorAll('[data-dbs-pref]').forEach((select) => {
-            const key = select.dataset.dbsPref;
-            select.innerHTML = (PREF_OPTIONS[key] || []).map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+            const options = PREF_OPTIONS[select.dataset.dbsPref] || [];
+            select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+            const group = document.querySelector(`[data-pf-pills="${select.dataset.dbsPref}"]`);
+            if (group) group.innerHTML = options.map(([value, label]) => `<button type="button" class="pf-pill" data-value="${value}">${escapeHtml(label)}</button>`).join('');
           });
+          syncPills();
+        }
+
+        function syncPills() {
+          document.querySelectorAll('[data-pf-pills]').forEach((group) => {
+            const value = document.querySelector(`[data-dbs-pref="${group.dataset.pfPills}"]`)?.value;
+            group.querySelectorAll('[data-value]').forEach((pill) => pill.setAttribute('aria-pressed', String(pill.dataset.value === value)));
+          });
+          renderPreview();
+        }
+
+        function renderPreview() {
+          const target = document.querySelector('[data-pf-preview]');
+          if (!target) return;
+          const pick = (key) => {
+            const label = document.querySelector(`[data-dbs-pref="${key}"]`)?.selectedOptions?.[0]?.textContent || '';
+            const keepCase = EN && key === 'preferredLanguage';
+            return `<b>${escapeHtml(keepCase ? label : label.charAt(0).toLowerCase() + label.slice(1))}</b>`;
+          };
+          target.innerHTML = EN
+            ? `The assistant will reply in ${pick('preferredLanguage')}. Format: ${pick('favoriteFormat')}, detail: ${pick('detailLevel')}, tone: ${pick('tone')}, angle: ${pick('projectStyle')}.`
+            : `L’assistant répondra en ${pick('preferredLanguage')}, au format ${pick('favoriteFormat')}, avec un niveau de détail ${pick('detailLevel')}, un ton ${pick('tone')} et un angle ${pick('projectStyle')}.`;
         }
 
         function escapeHtml(value) {
@@ -893,23 +861,39 @@
           });
         }
 
+        const dirtyForms = new Set();
         let profilePreferencesHydrated = false;
-        let profilePreferencesDirty = false;
         let profilePreferencesUserId = '';
+
+        const identityForm = () => document.querySelector('[data-dbs-identity-form]');
+        const preferencesForm = () => document.querySelector('[data-dbs-preferences-form]');
+        const aiSettingsForm = () => document.querySelector('[data-dbs-ai-settings-form]');
+        const activeForm = () => document.querySelector('[data-dbs-profile-panel].is-active form');
+
+        function updateSaveBar() {
+          const bar = document.querySelector('[data-pf-save]');
+          if (bar) bar.hidden = !dirtyForms.has(activeForm());
+        }
+
+        function setDirty(form, dirty) {
+          if (!form) return;
+          if (dirty) dirtyForms.add(form);
+          else dirtyForms.delete(form);
+          updateSaveBar();
+        }
 
         function applyPreferencesToForm(preferences) {
           const prefs = { ...DEFAULT_AI_SETTINGS, ...(preferences || {}) };
-          Object.keys(PREF_OPTIONS).forEach((key) => {
-            const select = document.querySelector(`[data-dbs-pref="${key}"]`);
-            if (select && prefs[key]) select.value = prefs[key];
-          });
-          renderCompanionGrid(prefs.companion || 'skye');
-          renderAiSettings(prefs);
-          const summary = document.querySelector('[data-dbs-companion-summary]');
-          if (summary) {
-            const active = COMPANIONS.find((c) => c.key === (prefs.companion || 'skye'));
-            summary.textContent = `${t('activeCompanionPrefix')}${active ? `${active.icon} ${active.name}` : 'Skye'}`;
+          // Un formulaire modifié et pas encore enregistré n'est jamais écrasé.
+          if (!dirtyForms.has(preferencesForm())) {
+            Object.keys(PREF_OPTIONS).forEach((key) => {
+              const select = document.querySelector(`[data-dbs-pref="${key}"]`);
+              if (select && prefs[key]) select.value = prefs[key];
+            });
+            syncPills();
           }
+          renderCompanionGrid(prefs.companion || 'skye');
+          if (!dirtyForms.has(aiSettingsForm())) renderAiSettings(prefs);
         }
 
         function collectProfilePreferencesFromForm(scope = document) {
@@ -926,18 +910,18 @@
         function renderCompanionGrid(activeCompanion) {
           const grid = document.querySelector('[data-dbs-companion-grid]');
           if (!grid) return;
-          grid.innerHTML = COMPANIONS.map((c) => {
-            const isActive = c.key === activeCompanion;
-            return `
-            <div class="dbs-companion-option ${isActive ? 'is-active' : ''}" data-companion="${c.key}" role="button" tabindex="0">
-              ${isActive ? '<span class="dbs-companion-check" aria-hidden="true">✓</span>' : ''}
-              <span class="dbs-companion-icon" aria-hidden="true">${c.icon}</span>
-              <strong>${escapeHtml(c.name)}</strong>
-              <span class="dbs-companion-desc">${escapeHtml(c.desc)}</span>
-              <span class="dbs-companion-tags">${c.tags.map((tag) => `<span class="dbs-companion-tag">${escapeHtml(tag)}</span>`).join('')}</span>
-              <button type="button" class="dbs-companion-try" data-companion-try="${c.key}">${escapeHtml(t('tryInChat'))}</button>
-            </div>`;
-          }).join('');
+          const active = COMPANIONS.find((c) => c.key === activeCompanion) || COMPANIONS[0];
+          const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.companion : '';
+          grid.innerHTML = COMPANIONS.map((c) => `
+            <button type="button" class="pf-companion" data-companion="${c.key}" aria-pressed="${c === active}">
+              <span class="pf-companion-head"><span class="pf-companion-icon"><svg class="pf-ico" aria-hidden="true"><use href="#pf-${COMPANION_ICONS[c.key]}"></use></svg></span>${escapeHtml(c.name)}<em aria-hidden="true">${escapeHtml(t('companionActive'))}</em></span>
+              <span class="pf-companion-desc">${escapeHtml(c.desc)}</span>
+            </button>`).join('');
+          if (focused) grid.querySelector(`[data-companion="${focused}"]`)?.focus();
+          const tryButton = document.querySelector('[data-pf-try]');
+          if (tryButton) tryButton.dataset.pfTry = active.key;
+          setText('[data-pf-try-title]', `${t('tryWith')}${active.name}`);
+          setText('[data-pf-try-example]', EN ? `“${active.example}”` : `« ${active.example} »`);
         }
 
         function setStatus(selector, visible) {
@@ -1003,7 +987,7 @@
             setText('[data-dbs-usage-reset]', formatDateTime(new Date(nextResetAt).toISOString()));
             const ratio = usage.limit > 0 ? usage.messagesThisHour / usage.limit : 0;
             const bar = document.querySelector('[data-dbs-usage-bar-fill]');
-            const barWrap = bar?.closest('.dbs-usage-bar');
+            const barWrap = bar?.closest('.pf-gauge');
             if (bar) bar.style.width = `${Math.min(100, Math.round(ratio * 100))}%`;
             if (barWrap) {
               barWrap.classList.toggle('is-warning', ratio >= 0.7 && ratio < 0.9);
@@ -1060,7 +1044,6 @@
               return;
             }
             setText('[data-dbs-last-login]', formatDateTime(result.lastLoginAt));
-            setProviderHtml('[data-dbs-history-provider]', result.provider, PROVIDERS[result.provider] || result.provider || 'OAuth');
             setText('[data-dbs-history-created]', formatDateTime(result.accountCreatedAt));
             const activeCount = result.sessions.filter((s) => s.active).length;
             setText('[data-dbs-history-active-count]', String(activeCount));
@@ -1072,7 +1055,7 @@
         }
 
         function renderHistoryPlaceholder(message) {
-          ['[data-dbs-last-login]', '[data-dbs-history-provider]', '[data-dbs-history-created]', '[data-dbs-history-active-count]'].forEach((sel) => setText(sel, '—'));
+          ['[data-dbs-last-login]', '[data-dbs-history-created]', '[data-dbs-history-active-count]'].forEach((sel) => setText(sel, '—'));
           const list = document.querySelector('[data-dbs-session-list]');
           if (list) list.innerHTML = '';
           const messageEl = document.querySelector('[data-dbs-history-message]');
@@ -1083,21 +1066,20 @@
           const list = document.querySelector('[data-dbs-session-list]');
           if (!list) return;
           if (!sessions.length) {
-            list.innerHTML = `<li class="dbs-session-item"><span class="dbs-session-item-meta">${escapeHtml(t('noSessions'))}</span></li>`;
+            list.innerHTML = `<li class="pf-session"><span class="pf-hint">${escapeHtml(t('noSessions'))}</span></li>`;
             return;
           }
           list.innerHTML = sessions.map((session) => {
-            const statusClass = session.current ? 'is-current' : (session.active ? '' : 'is-revoked');
-            const badge = session.current
-              ? `<span class="dbs-session-item-badge">${escapeHtml(t('currentSession'))}</span>`
-              : (!session.active ? `<span class="dbs-session-item-badge">${escapeHtml(t('sessionRevoked'))}</span>` : '');
+            const revoked = !session.current && !session.active;
+            const label = session.current ? t('currentSession') : (revoked ? t('sessionRevoked') : '');
+            const badge = label ? `<span class="pf-badge">${escapeHtml(label)}</span>` : '';
             const revokeBtn = (!session.current && session.active)
-              ? `<button type="button" class="dbs-session-item-revoke" data-dbs-revoke-session="${escapeHtml(session.id)}">${escapeHtml(t('revokeSession'))}</button>`
+              ? `<button type="button" class="pf-btn" data-dbs-revoke-session="${escapeHtml(session.id)}">${escapeHtml(t('revokeSession'))}</button>`
               : '';
-            return `<li class="dbs-session-item ${statusClass}">
-              <div class="dbs-session-item-info">
-                <span class="dbs-session-item-device">${escapeHtml(deviceLabelFromUA(session.userAgent))}</span>
-                <span class="dbs-session-item-meta">${escapeHtml(formatDateTime(session.createdAt))}</span>
+            return `<li class="pf-session${revoked ? ' is-revoked' : ''}">
+              <div>
+                <strong>${escapeHtml(deviceLabelFromUA(session.userAgent))}</strong>
+                <span class="pf-hint">${escapeHtml(formatDateTime(session.createdAt))}</span>
               </div>
               ${badge}
               ${revokeBtn}
@@ -1122,7 +1104,7 @@
 
           if (!user) {
             profilePreferencesHydrated = false;
-            profilePreferencesDirty = false;
+            dirtyForms.clear();
             profilePreferencesUserId = '';
             if (signedOutCard) signedOutCard.hidden = false;
             if (shell) shell.hidden = true;
@@ -1132,7 +1114,7 @@
 
           if (profilePreferencesUserId !== user.id) {
             profilePreferencesHydrated = false;
-            profilePreferencesDirty = false;
+            dirtyForms.clear();
             profilePreferencesUserId = user.id || '';
             usageLoaded = false;
             historyLoaded = false;
@@ -1147,80 +1129,81 @@
           if (avatarSrc) {
             document.querySelectorAll('[data-dbs-profile-avatar]').forEach((img) => { img.src = avatarSrc; });
           }
-          const displayLabel = document.querySelector('[data-dbs-profile-display-label]');
-          if (displayLabel) displayLabel.textContent = user.displayName || user.email || 'Digitalblueskye';
+          document.querySelectorAll('[data-dbs-profile-display-label]').forEach((el) => {
+            el.textContent = user.displayName || user.email || 'Digitalblueskye';
+          });
           const providerName = PROVIDERS[user.provider] || user.provider || 'OAuth';
           document.querySelectorAll('[data-dbs-profile-provider]').forEach((el) => {
             el.innerHTML = `${providerIconTag(user.provider)}${escapeHtml(`${t('connectedViaPrefix')}${providerName}`)}`;
           });
-          document.querySelectorAll('[data-dbs-security-provider], [data-dbs-history-provider]').forEach((el) => {
-            el.innerHTML = `${providerIconTag(user.provider)}${escapeHtml(providerName)}`;
-          });
+          setProviderHtml('[data-dbs-security-provider]', user.provider, providerName);
 
           const emailInput = document.getElementById('dbs-profile-email');
           if (emailInput) emailInput.value = user.email || '';
           const nameInput = document.getElementById('dbs-profile-name');
-          if (nameInput) nameInput.value = user.displayName || '';
+          if (nameInput && !dirtyForms.has(identityForm())) nameInput.value = user.displayName || '';
 
           try {
             let prefs = window.DBSAuth?.getAssistantPreferences?.() || {};
-            if (!profilePreferencesHydrated && !profilePreferencesDirty) {
+            if (!profilePreferencesHydrated) {
               try {
                 const remote = await window.DBSAuth?.fetchAssistantPreferences?.();
                 if (remote?.preferences) prefs = remote.preferences;
               } catch (_) { /* fallback cache local */ }
               profilePreferencesHydrated = true;
             }
-            if (!profilePreferencesDirty) applyPreferencesToForm(prefs);
+            applyPreferencesToForm(prefs);
           } catch (error) {
             console.warn('[profile] preferences render failed', error);
           }
 
+          updateSaveBar();
           const activeTab = document.querySelector('[data-dbs-profile-tab].is-active')?.dataset.dbsProfileTab;
           if (activeTab === 'usage') loadUsageTab(false);
-          if (activeTab === 'history') loadHistoryTab(false);
+          if (activeTab === 'security') loadHistoryTab(false);
         }
 
         function wireForms() {
-          document.querySelector('[data-dbs-identity-form]')?.addEventListener('submit', async (event) => {
+          const forms = [
+            [identityForm(), '[data-dbs-identity-saved]'],
+            [preferencesForm(), '[data-dbs-preferences-saved]'],
+            [aiSettingsForm(), '[data-dbs-ai-settings-saved]']
+          ];
+          forms.forEach(([form, saved]) => {
+            const markDirty = () => { setStatus(saved, false); setDirty(form, true); };
+            form?.addEventListener('input', markDirty);
+            form?.addEventListener('change', markDirty);
+          });
+
+          identityForm()?.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const form = event.currentTarget;
             const displayName = document.getElementById('dbs-profile-name').value.trim();
             try {
               const result = await window.DBSAuth.updateProfile({ displayName });
+              const ok = Boolean(result && result.ok !== false);
+              if (ok) setDirty(form, false);
+              setText('[data-dbs-identity-saved]', ok ? t('changesSaved') : t('saveFailed'));
               setStatus('[data-dbs-identity-saved]', true);
-              const el = document.querySelector('[data-dbs-identity-saved]');
-              if (el) el.textContent = result && result.ok !== false ? t('changesSaved') : t('saveFailed');
             } catch (error) {
               console.warn('[profile] identity save failed', error);
             }
           });
 
-          document.querySelector('[data-dbs-ai-settings-form]')?.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const patch = collectProfilePreferencesFromForm(event.currentTarget);
-            try {
-              const result = await window.DBSAuth.saveAssistantPreferences(patch);
-              profilePreferencesDirty = false;
-              profilePreferencesHydrated = true;
-              applyPreferencesToForm(result?.preferences || window.DBSAuth?.getAssistantPreferences?.() || patch);
-              setStatus('[data-dbs-ai-settings-saved]', true);
-            } catch (error) {
-              console.warn('[profile] ai settings save failed', error);
-            }
-          });
-
-          document.querySelector('[data-dbs-preferences-form]')?.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const patch = collectProfilePreferencesFromForm(event.currentTarget);
-            try {
-              const result = await window.DBSAuth.saveAssistantPreferences(patch);
-              profilePreferencesDirty = false;
-              profilePreferencesHydrated = true;
-              applyPreferencesToForm(result?.preferences || window.DBSAuth?.getAssistantPreferences?.() || patch);
-              setStatus('[data-dbs-preferences-saved]', true);
-            } catch (error) {
-              console.warn('[profile] preferences save failed', error);
-            }
+          forms.slice(1).forEach(([form, saved]) => {
+            form?.addEventListener('submit', async (event) => {
+              event.preventDefault();
+              const patch = collectProfilePreferencesFromForm(form);
+              try {
+                const result = await window.DBSAuth.saveAssistantPreferences(patch);
+                setDirty(form, false);
+                profilePreferencesHydrated = true;
+                applyPreferencesToForm(result?.preferences || window.DBSAuth?.getAssistantPreferences?.() || patch);
+                setStatus(saved, true);
+              } catch (error) {
+                console.warn('[profile] preferences save failed', error);
+              }
+            });
           });
 
           document.querySelector('[data-dbs-profile-email-form]')?.addEventListener('submit', async (event) => {
@@ -1262,7 +1245,6 @@
           async function selectCompanion(companionKey) {
             try {
               const result = await window.DBSAuth.saveAssistantPreferences({ companion: companionKey });
-              profilePreferencesDirty = false;
               profilePreferencesHydrated = true;
               applyPreferencesToForm(result?.preferences || window.DBSAuth?.getAssistantPreferences?.() || { companion: companionKey });
               setStatus('[data-dbs-companion-saved]', true);
@@ -1271,32 +1253,17 @@
             }
           }
 
-          document.querySelector('[data-dbs-companion-grid]')?.addEventListener('click', async (event) => {
-            const tryBtn = event.target.closest('[data-companion-try]');
-            if (tryBtn) {
-              const key = tryBtn.dataset.companionTry;
-              const companion = COMPANIONS.find((c) => c.key === key);
-              await selectCompanion(key);
-              try { localStorage.setItem('dbs_pending_chat_prompt', companion?.example || ''); } catch (_) { /* no-op */ }
-              window.location.href = '/chat.html';
-              return;
-            }
+          document.querySelector('[data-dbs-companion-grid]')?.addEventListener('click', (event) => {
             const card = event.target.closest('[data-companion]');
-            if (!card) return;
-            selectCompanion(card.dataset.companion);
+            if (card) selectCompanion(card.dataset.companion);
           });
 
-          document.querySelector('[data-dbs-companion-grid]')?.addEventListener('keydown', (event) => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            const card = event.target.closest('[data-companion]');
-            if (!card) return;
-            event.preventDefault();
-            selectCompanion(card.dataset.companion);
-          });
-
-          document.querySelectorAll('[data-dbs-preferences-form], [data-dbs-ai-settings-form]').forEach((form) => {
-            form.addEventListener('input', () => { profilePreferencesDirty = true; });
-            form.addEventListener('change', () => { profilePreferencesDirty = true; });
+          document.querySelector('[data-pf-try]')?.addEventListener('click', async (event) => {
+            const companion = COMPANIONS.find((c) => c.key === event.currentTarget.dataset.pfTry);
+            if (!companion) return;
+            await selectCompanion(companion.key);
+            try { localStorage.setItem('dbs_pending_chat_prompt', companion.example); } catch (_) { /* no-op */ }
+            window.location.href = '/chat.html';
           });
 
           document.querySelector('[data-dbs-usage-refresh]')?.addEventListener('click', () => loadUsageTab(true));
@@ -1344,24 +1311,9 @@
           });
 
 
-          document.querySelectorAll('[data-dbs-clear-local]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              try {
-                window.DBSAuth?.clearLocalProfileData?.();
-                // Le message de confirmation doit apparaitre dans le panneau
-                // ou se trouve le bouton clique (Securite ou Donnees locales
-                // partagent ce meme data-attribute), jamais dans un panneau
-                // masque appartenant a un autre onglet.
-                const el = btn.closest('.dbs-profile-panel')?.querySelector('.dbs-profile-saved');
-                if (el) { el.textContent = t('localDataCleared'); el.hidden = false; }
-              } catch (error) {
-                console.warn('[profile] clear local data failed', error);
-              }
-            });
-          });
-
           document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', () => {
             try {
+              dirtyForms.clear();
               window.DBSAuth?.clearLocalProfileData?.();
               fillPreferenceOptions();
               render();
@@ -1454,11 +1406,70 @@
           });
         }
 
+        function setDrawer(open) {
+          document.querySelector('.pf-app')?.classList.toggle('is-drawer', open);
+        }
+
+        function wireShell() {
+          document.querySelector('[data-pf-menu]')?.addEventListener('click', () => setDrawer(true));
+          document.querySelector('[data-pf-scrim]')?.addEventListener('click', () => setDrawer(false));
+          document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setDrawer(false); });
+          document.querySelector('[data-pf-photo]')?.addEventListener('click', () => document.querySelector('[data-dbs-avatar-input]')?.click());
+          document.querySelector('[data-pf-submit]')?.addEventListener('click', () => activeForm()?.requestSubmit());
+          document.querySelector('[data-pf-discard]')?.addEventListener('click', () => {
+            const form = activeForm();
+            setDirty(form, false);
+            if (form === identityForm()) document.getElementById('dbs-profile-name').value = window.DBSAuth?.getCachedUser?.()?.displayName || '';
+            else applyPreferencesToForm(window.DBSAuth?.getAssistantPreferences?.());
+          });
+          document.querySelectorAll('[data-pf-pills]').forEach((group) => {
+            group.addEventListener('click', (event) => {
+              const pill = event.target.closest('[data-value]');
+              const select = document.querySelector(`[data-dbs-pref="${group.dataset.pfPills}"]`);
+              if (!pill || !select || select.value === pill.dataset.value) return;
+              select.value = pill.dataset.value;
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+              syncPills();
+            });
+          });
+        }
+
+        function syncAppearance() {
+          const press = (selector, key, value) => document.querySelectorAll(selector)
+            .forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset[key] === value)));
+          press('[data-pf-ambiance]', 'pfAmbiance', window.DBSAmbiance?.ambiance() || 'ciel');
+          press('[data-pf-theme]', 'pfTheme', window.DBSAmbiance?.themeMode() || 'dark');
+          press('[data-pf-language]', 'pfLanguage', EN ? 'en' : 'fr');
+        }
+
+        function wireAppearance() {
+          document.querySelectorAll('[data-pf-ambiance]').forEach((btn) => btn.addEventListener('click', () => {
+            window.DBSAmbiance?.setAmbiance(btn.dataset.pfAmbiance);
+            syncAppearance();
+          }));
+          document.querySelectorAll('[data-pf-theme]').forEach((btn) => btn.addEventListener('click', () => {
+            window.DBSAmbiance?.setThemeMode(btn.dataset.pfTheme);
+            syncAppearance();
+          }));
+          // La page ne se traduit qu'au chargement : changer de langue la recharge.
+          document.querySelectorAll('[data-pf-language]').forEach((btn) => btn.addEventListener('click', () => {
+            const next = btn.dataset.pfLanguage;
+            if (next === (EN ? 'en' : 'fr')) return;
+            try { localStorage.setItem('language', next); } catch (_) { /* no-op */ }
+            document.cookie = `language=${next}; max-age=${180 * 24 * 60 * 60}; path=/; samesite=lax`;
+            window.location.reload();
+          }));
+          new MutationObserver(syncAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          syncAppearance();
+        }
+
         try {
           applyStaticTranslations();
           fillPreferenceOptions();
           fillAiVoiceOptions('auto');
-          try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => renderAiSettings(window.DBSAuth?.getAssistantPreferences?.())); } catch (_) { /* no-op */ }
+          try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (!dirtyForms.has(aiSettingsForm())) renderAiSettings(window.DBSAuth?.getAssistantPreferences?.()); }); } catch (_) { /* no-op */ }
+          wireShell();
+          wireAppearance();
           wireTabs();
           activateTab(initialTabFromHash(), false);
           wireForms();
@@ -1475,5 +1486,6 @@
       })();
     </script>
     <script src="/scripts/scroll-to-top.js"></script>
+    <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>
 </html>

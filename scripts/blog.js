@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Référence aux éléments de recherche et filtrage
   const searchInput = document.getElementById('blog-search');
   const categorySelect = document.getElementById('category-select');
+  const yearSelect = document.getElementById('year-select');
   const articlesGrid = document.querySelector('.articles-grid');
   const articleCards = document.querySelectorAll('.blog-card');
   const paginationContainer = document.querySelector('.blog-pagination');
@@ -56,6 +57,58 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   
+  // Année d'une carte, lue dans sa date (ex. « Prospective • Décembre 2026 »)
+  function getCardYear(card) {
+    const dateElement = card.querySelector('.blog-card-date');
+    const match = dateElement ? dateElement.textContent.match(/\b(20\d{2})\b/) : null;
+    return match ? match[1] : '';
+  }
+
+  // Remplit le filtre par année avec les années présentes dans les cartes (la plus récente d'abord)
+  function populateYearFilter() {
+    if (!yearSelect) {
+      return;
+    }
+    const counts = {};
+    articleCards.forEach((card) => {
+      const year = getCardYear(card);
+      if (year) {
+        counts[year] = (counts[year] || 0) + 1;
+      }
+    });
+    Object.keys(counts).sort((a, b) => b - a).forEach((year) => {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = `${year} (${counts[year]})`;
+      yearSelect.appendChild(option);
+    });
+  }
+
+  populateYearFilter();
+
+  // Année gardée dans l'adresse (?annee=2025) : la page filtrée peut être partagée ou rechargée
+  function setYearInUrl(year) {
+    if (!history.replaceState) {
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (year && year !== 'all') {
+      url.searchParams.set('annee', year);
+    } else {
+      url.searchParams.delete('annee');
+    }
+    history.replaceState(null, '', url);
+  }
+
+  if (yearSelect) {
+    const yearFromUrl = new URLSearchParams(window.location.search).get('annee');
+    if (yearFromUrl && Array.from(yearSelect.options).some((option) => option.value === yearFromUrl)) {
+      yearSelect.value = yearFromUrl;
+    } else if (yearFromUrl !== null) {
+      setYearInUrl('all'); // année inconnue : on nettoie l'adresse
+    }
+  }
+
   // Variables pour suivre l'état
   let articlesContent = {}; // Contenu complet des articles (chargé depuis JSON)
   let currentPage = 1;      // Suivre la page de pagination actuelle
@@ -147,8 +200,9 @@ document.addEventListener('DOMContentLoaded', function() {
           // Mettre à jour l'UI pour montrer la page active
           updatePaginationUI(currentPage);
           
-          // Réappliquer le filtre si une recherche est en cours
-          if (searchInput && searchInput.value.trim() !== '') {
+          // Réappliquer le filtre si une recherche ou une année est en cours
+          if ((searchInput && searchInput.value.trim() !== '') ||
+              (yearSelect && yearSelect.value !== 'all')) {
             filterArticles();
           }
         } else {
@@ -196,6 +250,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // Fonction de filtre par catégorie
   if (categorySelect) {
     categorySelect.addEventListener('change', filterArticles);
+  }
+
+  // Fonction de filtre par année
+  if (yearSelect) {
+    yearSelect.addEventListener('change', function() {
+      setYearInUrl(yearSelect.value);
+      filterArticles();
+    });
   }
   
   // Pagination fonctionnelle
@@ -292,9 +354,10 @@ document.addEventListener('DOMContentLoaded', function() {
   function filterArticles() {
     const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
     const selectedCategory = categorySelect ? categorySelect.value : 'all';
+    const selectedYear = yearSelect ? yearSelect.value : 'all';
     const currentLang = document.documentElement.lang || 'fr';
     const categoryTexts = categoryMap[selectedCategory] || [''];
-    const isSearching = searchTerm !== '' || selectedCategory !== 'all';
+    const isSearching = searchTerm !== '' || selectedCategory !== 'all' || selectedYear !== 'all';
     
     console.log(`Recherche du terme "${searchTerm}" dans la langue "${currentLang}"`);
     
@@ -344,9 +407,13 @@ document.addEventListener('DOMContentLoaded', function() {
         // - toutes catégories sélectionnées, OU
         // - la catégorie correspond à l'une des traductions possibles
         const matchesCategory = selectedCategory === 'all' || categoryTexts.includes(category);
+
+        // Un article correspond à l'année si toutes les années sont sélectionnées
+        // ou si l'année de sa date est celle choisie
+        const matchesYear = selectedYear === 'all' || getCardYear(card) === selectedYear;
         
         // Afficher ou masquer l'article
-        if (matchesSearch && matchesCategory) {
+        if (matchesSearch && matchesCategory && matchesYear) {
           card.hidden = false;
           hasVisibleArticles = true;
           console.log(`Article "${title}" affiché`);
@@ -385,7 +452,8 @@ document.addEventListener('DOMContentLoaded', function() {
   function showArticlesForPage(pageNumber) {
     const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
     const selectedCategory = categorySelect ? categorySelect.value : 'all';
-    const isSearching = searchTerm !== '' || selectedCategory !== 'all';
+    const selectedYear = yearSelect ? yearSelect.value : 'all';
+    const isSearching = searchTerm !== '' || selectedCategory !== 'all' || selectedYear !== 'all';
     
     if (isSearching) {
       // En mode recherche, ne pas paginer
@@ -484,4 +552,9 @@ document.addEventListener('DOMContentLoaded', function() {
   showArticlesForPage(currentPage);
   updatePaginationUI(currentPage);
   loadArticlesContent(currentPage);
+
+  // Arrivée avec une année dans l'adresse : appliquer le filtre tout de suite
+  if (yearSelect && yearSelect.value !== 'all') {
+    filterArticles();
+  }
 });

@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS rag_chunks (
   chunk_index INTEGER NOT NULL,
   locator TEXT,
   text TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  owner_id TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_rag_chunks_document ON rag_chunks (document_id);
@@ -71,6 +72,13 @@ CREATE TABLE IF NOT EXISTS article_comments (
 CREATE INDEX IF NOT EXISTS idx_article_slug ON article_comments (article_slug);
 CREATE INDEX IF NOT EXISTS idx_status_created ON article_comments (status, created_at);
 CREATE INDEX IF NOT EXISTS idx_parent_created ON article_comments (parent_id, created_at);
+
+CREATE TABLE IF NOT EXISTS comment_emoji_reactions (
+  comment_id INTEGER NOT NULL,
+  emoji TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (comment_id, emoji)
+);
 
 CREATE TABLE IF NOT EXISTS contact_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

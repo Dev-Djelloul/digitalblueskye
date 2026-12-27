@@ -11,6 +11,18 @@ if (window.location.hostname === 'deploy-preview-1--digitalblueskye.netlify.app'
   }
 }
 
+// Langue d’arrivée : anglais tant que le visiteur n’a pas choisi le français. Posée dès maintenant,
+// avant que les autres scripts (bandeau cookies, assistant, agenda) ne la lisent.
+(function () {
+  const cookie = document.cookie.match(/(?:^|; )language=(\w+)/);
+  let language = cookie ? cookie[1] : '';
+  try {
+    language = language || localStorage.getItem('language') || 'en';
+    localStorage.setItem('language', language);
+  } catch (error) { /* stockage indisponible */ }
+  document.documentElement.lang = language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
   console.log("Translator script initialized");
 
@@ -92,8 +104,8 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   
   // Configuration de la langue
-  let currentLanguage = getCookie('language') || localStorage.getItem('language') || 'fr';
-  currentLanguage = normalizeLanguage(currentLanguage) || 'fr';
+  let currentLanguage = getCookie('language') || localStorage.getItem('language') || 'en';
+  currentLanguage = normalizeLanguage(currentLanguage) || 'en';
   let translations = {};
 
   // Éléments DOM pour les boutons de langue
@@ -120,6 +132,60 @@ document.addEventListener('DOMContentLoaded', function() {
     return path.split('.').reduce((prev, curr) => {
       return prev && prev[curr] ? prev[curr] : null;
     }, obj);
+  }
+
+  // Infobulles (title) et libellés d'accessibilité (aria-label) écrits en dur dans le HTML ou dans un script.
+  // translations.tooltips associe le texte d'origine à sa version dans la langue courante ;
+  // un texte absent du dictionnaire reste tel quel. Les boutons de langue sont volontairement
+  // écrits dans la langue de destination (« Switch to English », « Passer en français »).
+  const tooltipState = new WeakMap();
+
+  function translateTooltipsIn(root) {
+    const dictionary = translations.tooltips || {};
+    const nodes = Array.from(root.querySelectorAll('[title], [aria-label]'));
+    if (root.matches && root.matches('[title], [aria-label]')) nodes.push(root);
+    nodes.forEach(element => {
+      if (element.classList.contains('lang-button')) return;
+      const state = tooltipState.get(element) || {};
+      ['title', 'aria-label'].forEach(attr => {
+        const current = element.getAttribute(attr);
+        if (!current) return;
+        const known = state[attr];
+        // Si un autre script a réécrit l'attribut depuis, sa valeur devient la nouvelle origine.
+        const origin = known && known.applied === current ? known.origin : current;
+        const target = Object.prototype.hasOwnProperty.call(dictionary, origin) ? dictionary[origin] : origin;
+        if (target !== current) element.setAttribute(attr, target);
+        state[attr] = { origin, applied: target };
+      });
+      tooltipState.set(element, state);
+    });
+  }
+
+  function translateTooltips() {
+    translateTooltipsIn(document);
+    if (translateTooltips.observer || !document.body) return;
+    // Les panneaux (assistant, menu mobile, lecteur…) sont créés après coup : on traduit aussi leurs ajouts.
+    const queue = new Set();
+    let timer = null;
+    translateTooltips.observer = new MutationObserver(mutations => {
+      mutations.forEach(mutation => {
+        if (mutation.type === 'attributes') queue.add(mutation.target);
+        else mutation.addedNodes.forEach(node => { if (node.nodeType === 1) queue.add(node); });
+      });
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        const roots = Array.from(queue);
+        queue.clear();
+        roots.forEach(root => { if (root.isConnected) translateTooltipsIn(root); });
+      }, 80);
+    });
+    translateTooltips.observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['title', 'aria-label']
+    });
   }
 
   // Fonction de traduction
@@ -227,6 +293,8 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
     
+    translateTooltips();
+
     // --- Traitement spécial pour skills-title (si nécessaire) ---
     const skillsTitle = document.getElementById('skills-title');
     if (skillsTitle && skillsTitle.hasAttribute('data-i18n')) { // S'assurer qu'il a l'attribut

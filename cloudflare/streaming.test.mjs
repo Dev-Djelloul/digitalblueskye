@@ -4,6 +4,13 @@
 import { routeChatCompletionStream } from './modelRouter.js';
 import { createOpenRouterSseRelay } from './worker-openrouter.js';
 
+// console.assert ne change pas le code de sortie : un echec doit faire echouer le test.
+console.assert = (condition, message) => {
+  if (condition) return;
+  console.error(`Assertion failed: ${message}`);
+  process.exitCode = 1;
+};
+
 const baseEnv = { OPENROUTER_API_KEY: 'test-key' };
 const events = [];
 const onEvent = (type, payload) => events.push({ type, payload });
@@ -68,7 +75,7 @@ async function scenarioStreamFallbackModel() {
   events.length = 0;
   const fetchImpl = async (url, opts) => {
     const model = JSON.parse(opts.body).model;
-    if (model === 'anthropic/claude-haiku-4.5' || model === 'google/gemini-2.5-flash-lite') {
+    if (model === 'anthropic/claude-haiku-5.5' || model === 'openai/gpt-6-luna') {
       return fakeErrorResponse(429, { error: { message: 'rate limit' } });
     }
     return fakeStreamResponse(['data: {"choices":[{"delta":{"content":"ok"}}]}\n\n']);
@@ -117,12 +124,12 @@ async function scenarioRelayTransform() {
   ]);
   const { readable } = createOpenRouterSseRelay({
     upstreamBody,
-    metaPayload: { model: 'anthropic/claude-haiku-4.5', web_search_performed: false },
+    metaPayload: { model: 'anthropic/claude-haiku-5.5', web_search_performed: false },
     onComplete: (info) => { completed = info; }
   });
   const relayEvents = await readAllRelayEvents(readable);
   console.assert(relayEvents[0]?.type === 'meta', 'relay: premier evenement = meta');
-  console.assert(relayEvents[0]?.model === 'anthropic/claude-haiku-4.5', 'relay: meta porte le modele');
+  console.assert(relayEvents[0]?.model === 'anthropic/claude-haiku-5.5', 'relay: meta porte le modele');
   const deltas = relayEvents.filter((e) => e.type === 'delta').map((e) => e.text).join('');
   console.assert(deltas === 'Bonjour le monde', `relay: texte accumule correct (recu: "${deltas}")`);
   const done = relayEvents.find((e) => e.type === 'done');

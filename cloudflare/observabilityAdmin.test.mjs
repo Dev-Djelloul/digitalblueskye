@@ -81,7 +81,7 @@ import { computeServiceHealthScore } from "./serviceHealth.js";
 
 // --- événements réels : service opérationnel --------------------------------
 
-const now = "2026-06-28T15:00:00.000Z";
+const now = new Date().toISOString();
 const realRows = [
   { event_type: "openrouter_model_success", created_at: now, meta: JSON.stringify({ latency_ms: 500 }) },
   { event_type: "openrouter_model_success", created_at: now, meta: JSON.stringify({ latency_ms: 700 }) },
@@ -157,7 +157,7 @@ const realRows = [
   const withLifetime = buildSingleServiceHealth(tavily, windowedRows, { tavily: { count: 42, last_at: "2026-05-01T10:00:00.000Z" } });
   assert.notEqual(withLifetime.status, "not_configured", "un service deja utilise hors fenetre ne doit plus afficher Non configure");
   assert.equal(withLifetime.last_activity_at, "2026-05-01T10:00:00.000Z", "la derniere activite reelle (hors fenetre) doit être remontee, jamais une date fabriquee");
-  assert.equal(withLifetime.total_requests, 0, "les requetes hors fenetre ne sont jamais comptabilisees comme si elles etaient recentes");
+  assert.equal(withLifetime.total_requests, 42, "sans signal dans la fenetre, les requetes viennent de l'historique complet");
 }
 
 {

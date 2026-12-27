@@ -13,7 +13,7 @@
         // document.documentElement.lang restait fige sur "fr" apres un
         // changement de langue depuis la pop-up compte (isEnglish() dans
         // dbs-auth.js ne lit que cet attribut, pas localStorage directement).
-        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+        const savedLanguage = (localStorage.getItem('language') || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
         document.documentElement.lang = savedLanguage;
 
         // Route le chat via le proxy IA authentifie (session + rate limit +
@@ -44,8 +44,11 @@
         }
       })();
     </script>
+    <script src="/scripts/ambiance.js?v=ciel-3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&family=Indie+Flower&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles/style.css?v=20260729-rag-overflow-fix" />
+    <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
+    <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
+    <link rel="stylesheet" href="/styles/assistant.css?v=ciel-5" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -82,8 +85,10 @@
       doit ouvrir + maximizer le panneau automatiquement (au lieu du mode
       bulle flottante) une fois la session confirmee. Voir docs/CHATBOT_AUTH_SECURITY.md.
     -->
-    <script src="/scripts/dbs-auth.js?v=20260729-original-file-sync"></script>
-    <script src="/scripts/ai-assistant.js?v=20260729-original-file-sync"></script>
+    <script src="/scripts/assistant-demo.js"></script>
+    <script src="/scripts/dbs-auth.js?v=ciel-4"></script>
+    <script src="/scripts/ai-assistant.js?v=ciel-4"></script>
+    <script src="/scripts/assistant-ui.js?v=ciel-1"></script>
     <script>
       (function () {
         const gate = document.querySelector('[data-chat-gate]');
@@ -105,6 +110,12 @@
               : 'Connectez-vous pour accéder à votre assistant IA.';
           }
           if (signInBtn) signInBtn.textContent = en ? 'Sign in' : 'Se connecter';
+          const homeLogo = document.querySelector('.profile-floating-logo');
+          if (homeLogo) {
+            const homeLabel = en ? 'Back to home' : "Retour à l'accueil";
+            homeLogo.title = homeLabel;
+            homeLogo.setAttribute('aria-label', homeLabel);
+          }
           const gateTitle = document.querySelector('[data-chat-gate] h1');
           if (gateTitle) gateTitle.textContent = en ? 'AI Assistant Digital Blue Skye' : 'Assistant IA Digital Blue Skye';
           const logoutTitle = document.querySelector('[data-chat-logout-title]');
@@ -154,6 +165,6 @@
       })();
     </script>
     <script src="/scripts/scroll-to-top.js"></script>
-    <script src="/scripts/chat-bg-constellation.js"></script>
+    <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>
 </html>

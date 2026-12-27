@@ -66,6 +66,8 @@ DigitalBlueSkye intègre une fenêtre de chatbot IA connectée à un backend Clo
 
 L’architecture permet de faire transiter les requêtes de l’utilisateur par un Worker serverless avant d’interroger un fournisseur de modèle IA, notamment via OpenRouter.
 
+Modèles utilisés via OpenRouter : Claude Haiku 5.5 en principal, puis GPT-6 Luna et Mistral Small (2603) en repli. La réflexion des deux premiers est coupée pour garder des réponses rapides et peu coûteuses (`samplingParams` dans `cloudflare/modelRouter.js`).
+
 L’objectif est d’expérimenter progressivement un assistant capable de :
 
 * répondre aux visiteurs ;
@@ -250,6 +252,62 @@ DigitalBlueSkye
 
 ⸻
 
+🪪 Héro de l’accueil
+
+À gauche : le titre signature, la promesse (le segment en dégradé est balisé `hero-accent`) et deux boutons (vers les produits et la page Contact). À droite : une carte avec l’avatar, la disponibilité, le nom, le rôle et les liens vers les trois fiches produit (une seule colonne sur mobile). Les textes sont dans la clé `home` de `translations/fr.json` et `en.json` ; la disponibilité (« janvier 2027 ») est à mettre à jour à la main. Le ciel de constellations dépasse le premier écran. Le titre et la promesse arrivent mot par mot (`scripts/hero-words.js`), sans animation si le visiteur a réduit les mouvements.
+
+⸻
+
+⭐ Produits en vedette
+
+IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web », en tête de l’accueil et de la page Projets ; le reste est présenté sous « Mes projets personnels ». Sur la page Projets, la grille masque les trois produits tant qu’aucun filtre n’est actif ; dès qu’on filtre (ou via un lien partagé filtré), la section produits est masquée et la grille les inclut sous « Tous mes projets ». Ils ne sont pas dans la galerie défilante de l’accueil.
+
+* chaque capture défile en continu (aller-retour) ; elle se met en pause au survol ou avec le bouton ⏸ ; avec « réduire les animations », elle se fait défiler à la main. La durée se règle par `--scroll-duration` sur l’image ;
+* captures en 1200 px de large : `iaevolution-tour.webp` (boussole, assistant, parcours, explorateur, tableau de bord, comparateur de modèles et veille ; refaite le 27/12/2026 depuis le site actualisé, avec son nouveau logo et son en-tête en quatre rubriques), `velocity-launch-page.webp` (page d’accueil en pleine hauteur, refaite le 26/12/2026 depuis la version « en quelques clics ») et `almageste-tour.webp` (six écrans empilés) ;
+* les textes sont dans la clé `products` de `translations/fr.json` et `en.json` ; le bloc HTML existe dans `index.html` et `pages/projects.html` (modifier les deux). Dans la grille, les produits portent l’attribut `data-featured`.
+
+⸻
+
+🎓 Parcours et certifications
+
+Sur l’accueil, la section « Parcours & Certifications » affiche deux cartes séparées (OpenClassrooms, Studi), côte à côte puis empilées sous 768 px. Chaque carte montre son visuel net en fond (`assets/images/backgrounds/`, balise `<img>` chargée en différé) et, en bas à gauche, le titre (logo + nom) dans une pastille vitrée ; toute la carte est un lien vers la formation. Le détail des diplômes et des compétences n’est plus affiché sur l’accueil : il reste dans `trust.cert1Desc` et `trust.cert2Desc` des fichiers de traduction. Pour changer un visuel : remplacer le fichier ou modifier la source de l’`<img>` dans `index.html` (classes `trust-school-card`, `trust-school-bg`, `trust-school-title`).
+
+⸻
+
+🤖 Bouton de l’assistant déplaçable
+
+Le bouton robot se déplace n’importe où sur la page, sur ordinateur, tablette et mobile : on le fait glisser (au-delà de 8 px de mouvement), la fiche (poignée) disparaît alors et il ne reste qu’un petit bouton rond. Un simple appui ouvre toujours l’assistant, un glissement ne l’ouvre pas. Déposé à moins de 48 px du bord gauche ou droit (un halo s’allume sur ce bord pendant le geste), il redevient la fiche d’origine collée à ce bord, à la hauteur choisie ; à gauche, la fiche est inversée (coins arrondis et flèche). Elle se range au-dessus ou en dessous de l’onglet de la carte de visite s’il occupe déjà ce bord. **Aucune position n’est conservée** : à chaque chargement ou changement de page, sur un écran de 1024 px ou plus, la fiche arrive dépliée au bord droit (à la hauteur du titre sur l’accueil, à mi-hauteur ailleurs). Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js` ; la position passe par les variables CSS `--ai-fab-left`, `--ai-fab-top` et `--ai-dock-top`, et le bord par l’attribut `data-ai-edge` de `<html>`.
+
+⸻
+
+🪪 Carte « Construisons ensemble » réductible en onglet ou en bulle
+
+La carte « Construisons ensemble » de l’accueil (`#hero-card`, ex-« carte de visite ») se réduit de deux façons. Le bouton « réduire » (rond, en haut à droite de la carte) la range dans un **onglet vertical** collé au bord gauche ou droit de l’écran (à gauche et, tant que rien n’a été déplacé, à la hauteur du titre) : la colonne de texte du héro se recentre en douceur, et un clic sur l’onglet fait glisser la carte à côté de lui, comme un tiroir (fermé par un clic à l’extérieur, par Échap ou en recliquant sur l’onglet). On peut aussi faire glisser la carte (souris, ou doigt depuis l’avatar, au-delà de 8 px) ou l’onglet : ils deviennent une **bulle avatar** déplaçable partout dans la page, et un clic sur la bulle ouvre la carte en fiche flottante. Déposée à moins de 48 px d’un bord (un halo s’allume sur ce bord pendant le geste), la bulle redevient un onglet collé à ce bord, à la hauteur choisie ; il se range au-dessus ou en dessous de la fiche de l’assistant si elle occupe déjà ce bord. Le bouton rond en haut à droite de la carte réduite la remet dans le héro (son libellé n’apparaît qu’en infobulle). Au clavier : Entrée ouvre la carte ; sur l’onglet, haut et bas le font glisser le long du bord et gauche et droite le changent de bord ; sur la bulle, les flèches la déplacent (Maj pour aller plus vite). **Aucun état n’est conservé** : à chaque chargement, à partir de 1024 px, la carte repart en onglet au bord gauche, centré sur le bloc « titre + promesse » (variable CSS `--hero-anchor-y`), face à la fiche de l’assistant ; sous 1024 px, elle reste dans le héro. Sur l’accueil, à partir de 1024 px, la section « Mes produits » garde une marge latérale d’au moins 70 px (variable `--home-side-gap` de `body.home-page`) pour ne frôler ni l’onglet, ni la fiche de l’assistant, ni le bouton « retour en haut ». Le bouton « Prendre rendez-vous » (`.hero-card-booking`, libellés `home.booking` et `home.bookingHint`, logo `assets/images/logo/google-calendar-logo.svg`) ouvre, dans un nouvel onglet, la page de réservation Google Agenda (lien de partage public, dans le `href` de `index.html`) ; aucun script tiers n’est chargé. La page Contact affiche cette page de réservation ouverte dès l’arrivée (iframe réduite à 85 %, dans la langue du site via `scripts/contact-booking.js`), à côté du formulaire et de son visuel (affiché en entier) ; les deux s’empilent sous 1024 px. Google peut donc déposer des cookies sur cette page sans clic préalable. La disponibilité affichée est la clé `home.availability`. Le code est dans `scripts/hero-card.js` (chargé par `index.html` seulement), les styles dans le bloc « CARTE DE VISITE RÉDUCTIBLE » en fin de `styles/style.css` (la hauteur de l’onglet est la variable `--hc-tab-h`, lue aussi par le script) et les libellés dans `home.cardCollapse`, `home.cardBubble`, `home.cardTab` (nom de l’onglet : « Construisons ensemble » / « Let's build together », avec une apostrophe droite : l’apostrophe typographique laisse un trou dans le texte vertical) et `home.cardDock`. La bulle, l’onglet et la carte réduite sont rattachés au `body`, car le héro crée son propre empilement et les sections suivantes passeraient par-dessus.
+
+Les titres principaux partagent la même hauteur sous le header, la même taille et le même espace avant le sous-titre (variables `--page-title-offset`, `--page-title-size` et `--page-subtitle-size` de `styles/style.css`). Font exception les pages où une image précède ou accompagne le titre (fiches projets, carnets détaillés, À propos) : seule la taille y est commune.
+
+⸻
+
+⬆️ Bouton « retour en haut »
+
+Le bouton `.scroll-to-top` (créé par `scripts/scroll-to-top.js` si la page ne le contient pas) est centré sur l’axe de l’onglet de la carte (`right: calc((var(--hc-tab-w) - 40px) / 2)`), donc dans la même colonne que lui. Sur les 220 derniers pixels de défilement, le script règle les variables `--stt-t` (0 à 1) et `--stt-target` : le bouton descend alors sous le filet du pied de page et se centre sur la hauteur du badge Flow Music (`.footer-flow`). Sans badge, il garde sa position habituelle.
+
+⸻
+
+🏷️ Infobulles et libellés d’accessibilité
+
+Le site s’affiche en **anglais** à la première visite ; le drapeau passe en français, et ce choix est mémorisé (`language`). La valeur par défaut est posée au chargement de `scripts/translator.js` (et dans `chat.html` et `profile.html`, qui ne le chargent pas).
+
+Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont traduits par `scripts/translator.js` grâce à la clé `tooltips` de `translations/en.json` (texte français d’origine → anglais) et de `translations/fr.json` (texte anglais d’origine → français). Un texte absent du dictionnaire reste inchangé, et les boutons de langue (`.lang-button`) sont volontairement écrits dans la langue de destination. Pour un nouveau libellé : l’ajouter dans `tooltips`, ou utiliser `data-i18n-title` / `data-i18n-aria-label` avec une clé. `chat.html`, `profile.html` et `admin/` ne chargent pas le traducteur : leurs libellés y sont gérés à la main.
+
+⸻
+
+🔤 Typographie
+
+Les titres utilisent Inter (`--font-title`, dont la promesse de l’accueil) et les textes Google Sans (`--font-body`). Les noms des trois produits web s’affichent avec leur wordmark (`.wordmark`, images dans `assets/images/projects/logos/`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil utilise Changa One (`--font-signature`).
+
+⸻
+
 🔗 Partage de sélections de projets
 
 La page des projets (`pages/projects.html`) permet de partager une sélection filtrée :
@@ -319,6 +377,53 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
+### Assistant IA et profil : habillage « Ciel »
+
+`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. `profile.html` reprend le même langage avec `styles/profile.css` : barre latérale, huit sections et barre d'enregistrement. L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
+
+Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparence et valent pour l'assistant et le profil. Leurs couleurs sont dans `styles/ambiance.css` ; `scripts/ambiance.js` mémorise le choix (`dbs_ambiance`, Ciel par défaut) et gère le thème « Système ». Les autres pages ne chargent pas ces fichiers.
+
+Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
+
+### Tests
+
+`npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.
+
+### Déploiement automatique des workers
+
+Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne.
+
+### Contrôle des liens et des images
+
+`npm run check:links` (ou `node scripts/check-links.mjs --verbose`) parcourt les pages HTML, le CSS, les textes des traductions et les aperçus de liens, sans réseau. Il signale : un fichier absent, une casse ou des accents différents du nom réel (sensible sur Netlify et Cloudflare, pas sur macOS), et un lien de navigation écrit avec l’adresse du site en ligne (il quitte le serveur local). Code de sortie 1 s’il reste une erreur. Les pages `share/` et la signature gardent volontairement l’adresse complète.
+
+### Filtres du Coin Digital
+
+La page `blog/digital/blogArticles.html` combine la recherche, le filtre par catégorie et le filtre par année (`#year-select`). Les années proposées, avec leur nombre d’articles, sont lues dans la date de chaque carte par `scripts/blog.js` : un nouvel article d’une nouvelle année ajoute son option sans autre modification. L’année choisie est gardée dans l’adresse (`?annee=2025`, éventuellement suivie de `#filtres`), ce qui permet de partager ou de recharger la page filtrée ; une année inconnue est ignorée. Dès qu’un filtre est actif, les résultats s’affichent sans pagination ; en revenant à « Toutes les années », la pagination par 6 reprend.
+
+### Articles du Coin Digital : police Cormorant Garamond
+
+- Le texte des articles (paragraphes, listes, citations, tableaux), la ligne « Publié en … » ainsi que les sous-titres (`h2`) et sous-sous-titres (`h3`) sont en Cormorant Garamond. Le titre principal (`h1`) reste en Inter et les cartes d’aperçu en Google Sans.
+- Elle est chargée avec les autres polices dans l’`@import` de `styles/style.css`. Les tailles sont majorées (elle paraît petite) et réduites sous 768 px et 576 px.
+- Le titre principal, les réactions, les commentaires et les boutons Précédent / Retour / Suivant sont aussi en Cormorant Garamond (chiffres alignés, emojis inchangés). Une espace insécable précède « ? », « : » et « ! » dans les titres pour éviter un signe seul en fin de ligne.
+- Sur l’article du cône d’apprentissage, les deux images sont réduites (hauteur maximale) mais restent entières, et la source citée sous le schéma a sa carte.
+- Les cartes d’aperçu ont un fond noir derrière l’image, qui s’affiche en entier dans une vignette de 200 px (120 px sur mobile).
+- Les sites qui refusent la lecture automatique (UNESCO) ont une description écrite à la main dans `HOST_NOTES` de `scripts/build-link-previews.mjs`, en français et en anglais.
+
+### Articles du Coin Digital et carnets : cartes d’aperçu des liens
+
+Sous chaque paragraphe (ou liste de sources) d’un article qui contient un lien, une carte permanente s’affiche : image, titre et résumé pour un lien vers un autre article du blog ; domaine, titre et description pour un lien externe.
+
+* `scripts/link-previews.js` (chargé sur chaque `blog/digital/article-*.html`) lit `data/link-previews.json` et insère les cartes, en français ou en anglais selon la langue de la page. Aucune requête n’est faite vers un site tiers depuis le navigateur du visiteur, et aucune image externe n’est reprise.
+* `data/link-previews.json` est généré par `scripts/build-link-previews.mjs` : `node scripts/build-link-previews.mjs` relit les liens externes (titre et description, une seule fois, avec une pause entre deux requêtes) ; `--offline` ne recalcule que les liens entre articles. Un lien qui échoue (HTTP 403, 500…) garde son entrée précédente ou n’a pas de carte.
+* Dans le texte, les liens deviennent des mentions non soulignées et non cliquables (bleu ciel en thème sombre, rose en thème clair) : la carte porte le lien. Une liste qui ne contient que des liens (« Sources utiles ») est masquée, seules les cartes restent. Un lien dont la page source refuse la lecture reçoit une carte simplifiée (domaine et texte du lien).
+* Les cartes ont des angles presque droits (`border-radius: 2px`) et leur titre reprend la même couleur que les mentions.
+* À relancer après avoir ajouté un article, un lien ou une source. Les liens vers Unsplash et Flow Music sont ignorés.
+* Pour un lien vers un autre article, la carte affiche l’image en entier (empilée au-dessus du texte, hauteur maximale 340 px).
+* Dans les carnets d’inspirations (`blog/inspirations/`), les boutons Wikipedia, UNESCO… restent cliquables et les cartes forment une bande sous le héro. `scripts/link-previews.js` est chargé sur les pages qui ont un lien externe (hors Flow Music).
+* `node scripts/build-link-previews.mjs --missing` ne relit que les liens sans aperçu. Quelques sites (UNESCO, Gartner, AllTrails, Fortune Business Insights) refusent la lecture automatique (HTTP 403) : leur carte est simplifiée (domaine et texte du lien).
+* `TITLE_OVERRIDES`, dans le script, corrige à la main un titre erroné sur le site source.
+
 ### Carnets d'inspirations : filtres
 
 Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations » mène à l’accueil) :
@@ -328,6 +433,10 @@ Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations �
 * `carnet-sonore.html` : la playlist et les morceaux (`data-category="musique chanson"` ou `"musique instrumental"`, plus `videos` pour un clip).
 
 Les deux carnets affichent 12 fiches par page (`?page=2`, filtres appliqués à tout le carnet). Chaque fiche affiche son numéro (« 12 / 28 ») calculé par `scripts/detail-number.js` d’après l’ordre des cartes : garder les liens « Précédent » / « Suivant » dans ce même ordre et charger ce script sur toute nouvelle fiche.
+
+Le bouton « Écouter à part » du carnet sonore ouvre `pages/lecteur.html` dans une petite fenêtre (un onglet sur mobile) au même morceau et au même instant, pour continuer à naviguer en musique ; la liste des morceaux, les pochettes et les pays y sont lus dans `carnet-sonore.html` (une nouvelle carte et son entrée `data-tracks` suffisent). La pochette apparaît aussi dans les commandes multimédia du système.
+
+Réactions : chaque fiche des carnets et chaque article a une pastille 💜 qui ouvre un sélecteur (`scripts/reaction-picker.js`) : tous les emojis (bibliothèque [emoji-picker-element](https://github.com/nolanlawson/emoji-picker-element), chargée depuis jsDelivr à la première ouverture ; seuls les emojis que l’appareil sait afficher apparaissent), des emojis animés ([Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/), CC BY 4.0) et des symboles. Un onglet « GIF » ([KLIPY](https://klipy.com)) apparaît quand la clé est configurée sur l’API (secret `KLIPY_APP_KEY`, voir `cloudflare/README-api.md`). Les publicités KLIPY (activées sur la clé, diffusées sur mobile) ne sont demandées que si le visiteur accepte « Marketing et publicité » ; elles s’affichent dans un cadre isolé. Ces réactions restent dans le navigateur du visiteur (`localStorage`). Les vignettes des listes n’en ont pas, la fiche du mémorial d’Auschwitz non plus. Sous les commentaires, la même fenêtre propose les neuf réactions enregistrées par l’API, puis tout le sélecteur dès que l’API annonce `free_reactions` (voir `cloudflare/README-api.md`).
 
 Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille de pays correspondante dans cette page. Les mentions « les carnets » ci-dessous désignent ces deux pages.
 
