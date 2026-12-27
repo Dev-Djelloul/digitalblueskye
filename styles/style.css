@@ -25540,7 +25540,7 @@ a.link-preview:focus-visible {
   object-fit: contain;
   display: block;
   margin: 20px auto;
-  max-height: min(26vh, 230px);
+  max-height: min(42vh, 380px);
   max-width: 100%;
   width: auto;
 }

@@ -122,6 +122,7 @@
       if (!groups.has(host)) groups.set(host, []);
       groups.get(host).push(info);
     });
+    body.querySelectorAll('figure .link-preview-ref').forEach((ref) => ref.parentElement.classList.add('link-preview-source-list'));
     lists.forEach((list) => {
       const onlyLinks = [...list.querySelectorAll(':scope > li')].every((li) => li.querySelector('.link-preview-ref'));
       list.classList.toggle('link-preview-source-list', onlyLinks);
