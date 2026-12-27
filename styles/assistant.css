@@ -444,6 +444,170 @@ body.chat-page #ai-assistant-form .ai-assistant-send-btn {
   width: 38px;
 }
 
+/* Bibliothèque, projets et paramètres */
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-inner, .ai-assistant-project-view-inner, .ai-assistant-settings-view-inner) {
+  margin: 0 auto;
+  max-width: 880px;
+  padding: 4px 20px 32px;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-head, .ai-assistant-settings-head, .ai-assistant-settings-section h4) {
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel :is(#ai-assistant-library-view-title, .ai-assistant-settings-view-inner > .ai-assistant-settings-head h3, #ai-assistant-project-title) {
+  color: var(--sky-text);
+  font: 700 22px / 1.3 var(--font-title);
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+/* Surfaces communes */
+body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-section, .ai-assistant-stats-hero) {
+  background: var(--sky-surface) !important;
+  border: 1px solid var(--sky-line) !important;
+  border-radius: 18px;
+  box-shadow: none !important;
+  color: var(--sky-text);
+  margin: 0 0 14px;
+  padding: 18px;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-section)::before,
+body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-section)::after {
+  display: none;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-settings .ai-assistant-settings-section :is(.ai-assistant-project-rag-settings, .ai-assistant-settings-row) {
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-rag-doc-row, .ai-assistant-media-card) {
+  background: var(--sky-soft) !important;
+  border: 1px solid var(--sky-line) !important;
+  border-radius: 14px;
+  box-shadow: none !important;
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-media-card):hover {
+  background: var(--sky-hover) !important;
+  border-color: var(--sky-strong) !important;
+}
+
+/* Paramètres */
+body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head {
+  margin-bottom: 14px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section > :is(h4, p) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-link {
+  align-items: flex-start;
+  margin: 0;
+  padding: 11px 14px;
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-data-row {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Projets */
+body.chat-page #ai-assistant-panel .ai-assistant-project-hero {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel #ai-assistant-project-tabs {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sky-line) !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding: 0 0 8px;
+}
+
+body.chat-page #ai-assistant-panel #ai-assistant-project-tabs button {
+  border-radius: 99px;
+  color: var(--sky-muted);
+  flex: none;
+  padding: 7px 14px;
+}
+
+body.chat-page #ai-assistant-panel #ai-assistant-project-tabs button:is(.is-active, [aria-selected="true"]) {
+  background: var(--sky-chip);
+  color: var(--sky-accent);
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-empty {
+  color: var(--sky-muted);
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-memory {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 14px;
+  color: var(--sky-text);
+}
+
+/* Bibliothèque */
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-layout-toggle, .ai-assistant-library-import) {
+  background: var(--sky-surface);
+  border-color: var(--sky-line);
+  box-shadow: none;
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-library-layout-toggle button.is-active {
+  background: var(--sky-chip);
+  color: var(--sky-accent);
+}
+
+body.chat-page #ai-assistant-panel #ai-assistant-library-grid:empty + #ai-assistant-library-empty:not([hidden]) {
+  border: 1px dashed var(--sky-strong);
+  border-radius: 18px;
+  color: var(--sky-muted);
+  padding: 44px 20px;
+  text-align: center;
+}
+
+/* Fenêtres de saisie et de confirmation */
+body.chat-page #ai-assistant-panel :is(.ai-assistant-input-dialog, .ai-assistant-search-dialog, .ai-assistant-project-delete-panel) {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-strong);
+  border-radius: 20px;
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-input-modal-btn-primary {
+  background: var(--sky-grad);
+  border-color: transparent;
+  color: #fff;
+}
+
 /* Accueil */
 body.chat-page .sky-hero,
 body.chat-page .sky-suggestions {
@@ -606,4 +770,48 @@ body.chat-page #ai-assistant-panel:not(.has-history-open) #ai-assistant-scroll-b
 [data-theme="light"] body.chat-page #ai-assistant-messages :is(.ai-assistant-code-block, .ai-assistant-code-block pre, .ai-assistant-code-block pre code) {
   background: #17142a !important;
   color: #f5f0ff;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-hero p {
+  color: var(--sky-muted);
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head p {
+  color: var(--sky-muted);
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-section .ai-assistant-project-empty {
+  color: var(--sky-muted);
+  text-align: left;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-settings-link strong {
+  color: var(--sky-text);
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-new-conversation, .ai-assistant-library-import) img {
+  display: none;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-new-conversation, .ai-assistant-library-import)::before {
+  color: var(--sky-accent);
+  content: "+";
+  font-size: 18px;
+  line-height: 1;
+}
+
+[data-theme="light"] body.chat-page #ai-assistant-panel :is(.ai-assistant-project-item-icon, #ai-assistant-project-icon, .ai-assistant-identity-photo-content) {
+  color: var(--sky-accent);
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-context-menu, .ai-assistant-library-card-menu, .ai-assistant-project-sources-submenu, .ai-assistant-project-export-submenu) {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-strong);
+  border-radius: 14px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-media-card-body {
+  padding: 4px 10px 8px;
 }

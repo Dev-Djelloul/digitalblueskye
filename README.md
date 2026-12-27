@@ -377,7 +377,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Assistant IA : habillage « Ciel »
 
-`chat.html` a son propre habillage : `styles/assistant.css` (couleurs et mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Les autres pages ne les chargent pas.
+`chat.html` a son propre habillage : `styles/assistant.css` (couleurs et mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. Les autres pages ne les chargent pas.
 
 Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
 

@@ -557,7 +557,7 @@
         <div class="ai-assistant-settings-view-inner">
           <div class="ai-assistant-settings-head">
             <h3>Paramètres</h3>
-            <p>Profil, IA, recherche web, documents, apparence et donnees.</p>
+            <p>Profil, IA, recherche web, documents, apparence et données.</p>
           </div>
           <div id="ai-assistant-settings-sections" class="ai-assistant-settings-sections"></div>
         </div>
@@ -569,9 +569,9 @@
     return `
       <div id="ai-assistant-project-delete-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
         <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-project-delete-title">
-          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer definitivement ce projet ?'}</h3>
+          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?'}</h3>
           <p id="ai-assistant-project-delete-summary"></p>
-          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliotheque globale.'}</p>
+          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.'}</p>
           <div class="ai-assistant-project-delete-actions">
             <button id="ai-assistant-project-delete-cancel" type="button">${en ? 'Cancel' : 'Annuler'}</button>
             <button id="ai-assistant-project-delete-confirm" type="button">${en ? 'Delete' : 'Supprimer'}</button>
@@ -5276,8 +5276,8 @@
     // au demarrage avec le texte fige dans la langue d'alors).
     const deleteTitle = document.getElementById('ai-assistant-project-delete-title');
     const deleteNote = document.querySelector('.ai-assistant-project-delete-note');
-    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer definitivement ce projet ?';
-    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliotheque globale.';
+    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?';
+    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.';
     if (projectDeleteCancelButton) projectDeleteCancelButton.textContent = currentLanguage === 'en' ? 'Cancel' : 'Annuler';
     if (projectDeleteConfirmButton) projectDeleteConfirmButton.textContent = currentLanguage === 'en' ? 'Delete' : 'Supprimer';
   }
@@ -6232,7 +6232,7 @@
     const sessions = (sessionsState.sessions || [])
       .filter((session) => getSessionProjectId(session) === project.id)
       .sort((a, b) => b.updatedAt - a.updatedAt);
-    if (!sessions.length) { appendEmptyProjectState(container, currentLanguage === 'en' ? 'No conversation linked to this project yet.' : 'Aucune conversation rattachee a ce projet.'); return; }
+    if (!sessions.length) { appendEmptyProjectState(container, currentLanguage === 'en' ? 'No conversation linked to this project yet.' : 'Aucune conversation rattachée à ce projet.'); return; }
     const list = document.createElement('div');
     list.className = 'ai-assistant-project-list';
     sessions.forEach((session) => {
@@ -6982,7 +6982,7 @@
         ]
       },
       {
-        title: en ? 'Local data' : 'Donnees',
+        title: en ? 'Local data' : 'Données',
         note: en
           ? 'Personal local data is in your profile. Exports and backups stay here temporarily before moving to Studio.'
           : 'Les données locales personnelles sont dans Mon profil. Les exports et sauvegardes restent ici temporairement, avant leur déplacement vers le Studio.'
@@ -6995,7 +6995,7 @@
       const heading = document.createElement('h4');
       heading.textContent = config.title;
       section.appendChild(heading);
-      if (config.title === 'Donnees' || config.title === 'Local data') {
+      if (config.title === 'Données' || config.title === 'Local data') {
         renderSettingsRedirectSection(section, [{ label: en ? 'Open local data' : 'Ouvrir Données locales', detail: 'profile.html#local-data', href: '/profile.html#local-data' }], config.note);
         renderDataSettingsSection(section);
         settingsSections.appendChild(section);
