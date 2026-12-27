@@ -40,7 +40,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, tools, callModel, limits = {}, onStep = () => {}, now = Date.now }) {
+export async function runAgent({ objective, tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -54,7 +54,7 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
     { role: 'user', content: String(objective || '').trim() }
   ];
 
-  const record = (step) => { steps.push(step); onStep(step); };
+  const record = (step) => { const entry = { ...step, costUsd: totals.costUsd }; steps.push(entry); onStep(entry); };
 
   const finish = (status, answer) => {
     const known = new Set(sources.map((source) => source.id));
@@ -77,7 +77,7 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
       const results = await tool.run(args);
       return {
         results: results.map((result) => {
-          const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name };
+          const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name, excerpt: String(result.text || '').slice(0, 220) };
           sources.push(source);
           return { source: source.id, title: source.title, text: String(result.text || '').slice(0, max.maxResultChars) };
         })
@@ -90,13 +90,15 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
   const definitions = tools.map(({ name, description, parameters }) => ({ name, description, parameters }));
 
   for (let step = 1; step <= max.maxSteps; step += 1) {
+    if (signal?.aborted) return finish('stopped', '');
     if (now() - startedAt > max.timeoutMs) return finish('timeout', '');
     // Au dernier tour, plus d'outils : le modèle doit conclure.
     const lastStep = step === max.maxSteps || totals.costUsd >= max.maxCostUsd;
     let reply;
     try {
-      reply = await callModel({ messages, tools: definitions, allowTools: !lastStep });
+      reply = await callModel({ messages, tools: definitions, allowTools: !lastStep, signal });
     } catch (error) {
+      if (signal?.aborted) return finish('stopped', '');
       record({ step, type: 'error', detail: String(error?.message || error).slice(0, 200) });
       return finish('model_error', '');
     }
@@ -111,6 +113,9 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
     if (lastStep) return finish('step_limit', '');
     messages.push({ role: 'assistant', content: reply.content || '', toolCalls });
     for (const call of toolCalls) {
+      if (signal?.aborted) return finish('stopped', '');
+      const started = parseArguments(call.arguments)?.query;
+      onStart({ step, tool: call.name, ...(typeof started === 'string' ? { query: started.slice(0, max.maxQueryChars) } : {}) });
       const output = await runTool(call);
       const query = parseArguments(call.arguments)?.query;
       record({

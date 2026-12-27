@@ -21,10 +21,47 @@
     '```'
   ].join('\n');
 
+  // Mission factice : les étapes arrivent une à une, et l'arrêt coupe le flux.
+  const agentReply = (signal) => {
+    const query = 'règles fusion master';
+    const events = [
+      { type: 'step_start', step: 1, tool: 'read_project_memory' },
+      { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 Mémoire du projet'], costUsd: 0.0002 },
+      { type: 'step_start', step: 2, tool: 'search_documents', query },
+      { type: 'step', kind: 'tool', step: 2, ok: true, found: ['S2 AGENTS.md › Git', 'S3 AGENTS.md › Déploiement'], costUsd: 0.0006 },
+      { type: 'step', kind: 'answer', step: 3, costUsd: 0.001 },
+      {
+        type: 'result', ok: true, status: 'done',
+        answer: 'Réponse **factice** de l’agent.\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
+        sources: [
+          { id: 'S1', title: 'Mémoire du projet', excerpt: 'Extrait factice.' },
+          { id: 'S2', title: 'AGENTS.md › Git', excerpt: 'Extrait factice sur la fusion.' },
+          { id: 'S3', title: 'AGENTS.md › Déploiement', excerpt: 'Extrait factice sur le coût.' }
+        ]
+      }
+    ];
+    const encoder = new TextEncoder();
+    let timer;
+    const stream = new ReadableStream({
+      start(controller) {
+        const next = () => {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(events.shift())}\n\n`));
+          if (events.length) timer = setTimeout(next, 900);
+          else controller.close();
+        };
+        timer = setTimeout(next, 300);
+        signal?.addEventListener('abort', () => { clearTimeout(timer); controller.error(new DOMException('Aborted', 'AbortError')); });
+      }
+    });
+    return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+  };
+
   window.fetch = (resource, options) => {
     const url = new URL(resource instanceof Request ? resource.url : resource, window.location.href);
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
     if (!isServer) return realFetch(resource, options);
+
+    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal));
 
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {

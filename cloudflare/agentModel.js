@@ -27,11 +27,12 @@ function toApiMessage(message) {
 }
 
 export function createOpenRouterModel({ apiKey, model = AGENT_MODEL, maxTokens = 3000, timeoutMs = 30000, fetchImpl = fetch }) {
-  return async function callModel({ messages, tools, allowTools = true }) {
+  return async function callModel({ messages, tools, allowTools = true, signal }) {
+    const timeout = AbortSignal.timeout(timeoutMs);
     const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       body: JSON.stringify({
         model,
         messages: messages.map(toApiMessage),

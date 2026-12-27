@@ -13356,6 +13356,35 @@
     input.style.height = `${Math.max(34, nextHeight)}px`;
   }
 
+  window.DBSAssistantProject = () => getProjectById(getActiveSession()?.projectId) || null;
+
+  // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
+  async function askAgent(objective) {
+    const session = getActiveSession();
+    const project = window.DBSAssistantProject();
+    const controller = new AbortController();
+    activeAssistantRequestController = controller;
+    setAssistantRequestRunning(true);
+    try {
+      const outcome = project
+        ? await window.DBSAgent.run({ objective, project, controller })
+        : { error: currentLanguage === 'en' ? 'Open a chat inside a project: the agent reads its documents.' : 'Ouvre une discussion dans un projet : l’agent lit ses documents.' };
+      const entry = { role: 'assistant', content: outcome.error || outcome.answer };
+      if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
+      if (getActiveSession()?.id === session?.id) {
+        addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources });
+        chatHistory.push(entry);
+        persistActiveConversation();
+      } else if (session) {
+        session.history = normalizeHistory([...session.history, entry]);
+        saveSessionsState();
+      }
+    } finally {
+      if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
+      setAssistantRequestRunning(false);
+    }
+  }
+
   document.getElementById('ai-assistant-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (activeAssistantRequestController) return;
@@ -13388,7 +13417,8 @@
     pendingVisionAttachments = [];
     renderPendingAttachmentPreviews();
     if (fileInput) fileInput.value = '';
-    askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    if (window.DBSAgent?.isActive()) askAgent(submission.promptText);
+    else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
   });
 
   if (input) {

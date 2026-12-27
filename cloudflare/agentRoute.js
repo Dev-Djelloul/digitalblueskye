@@ -26,6 +26,35 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, f
     projectMemory: String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS),
     searchDocuments
   });
-  const result = await runAgent({ objective, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }) });
-  return { status: 200, body: { ok: ['done', 'truncated'].includes(result.status), ...result } };
+  const run = async (hooks) => {
+    const result = await runAgent({ objective, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
+    return { ok: ['done', 'truncated'].includes(result.status), ...result };
+  };
+  if (body?.stream) return { status: 200, stream: streamRun(run) };
+  return { status: 200, body: await run() };
+}
+
+// Flux SSE : une ligne par étape, puis le résultat. Fermer le flux arrête l'agent.
+function streamRun(run) {
+  const encoder = new TextEncoder();
+  const controller = new AbortController();
+  return new ReadableStream({
+    async start(stream) {
+      const send = (event) => {
+        if (!controller.signal.aborted) stream.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      };
+      try {
+        const result = await run({
+          signal: controller.signal,
+          onStart: (step) => send({ type: 'step_start', ...step }),
+          onStep: (step) => send({ ...step, type: 'step', kind: step.type })
+        });
+        send({ type: 'result', ...result });
+      } catch (_) {
+        send({ type: 'result', ok: false, status: 'error', answer: '' });
+      }
+      if (!controller.signal.aborted) stream.close();
+    },
+    cancel() { controller.abort(); }
+  });
 }

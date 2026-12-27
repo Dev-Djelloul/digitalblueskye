@@ -2560,7 +2560,8 @@ export default {
     }
 
     if (mode === 'agent') {
-      const { status, body: result } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      if (stream) return new Response(stream, { status, headers: { ...corsHeaders, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
       return jsonResponse(result, status, corsHeaders);
     }
 

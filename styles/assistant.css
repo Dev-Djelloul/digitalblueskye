@@ -865,3 +865,121 @@ body.chat-page :is(.ai-source-number-badge, .ai-citation-badge) {
     z-index: 32;
   }
 }
+
+/* Mode Agent */
+body.chat-page #ai-assistant-form .sky-agent-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes {
+  background: var(--sky-chip);
+  border-radius: 10px;
+  display: inline-flex;
+  padding: 3px;
+}
+
+body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes button {
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--sky-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 4px 12px;
+}
+
+body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes button[aria-pressed="true"] {
+  background: var(--sky-surface);
+  color: var(--sky-accent);
+  font-weight: 600;
+}
+
+body.chat-page .sky-agent-chip {
+  color: var(--sky-muted);
+  font-size: 0.8rem;
+}
+
+body.chat-page .sky-run {
+  background: var(--sky-surface) !important;
+  border: 1px solid var(--sky-strong) !important;
+  border-radius: 14px !important;
+  color: var(--sky-text);
+  padding: 12px 16px !important;
+}
+
+body.chat-page .sky-run summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+body.chat-page .sky-run ol {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+body.chat-page .sky-run li {
+  border-left: 2px solid var(--sky-strong);
+  margin: 0;
+  padding: 0 0 10px 14px;
+}
+
+body.chat-page .sky-run li.is-running {
+  animation: sky-run-pulse 1s ease-in-out infinite alternate;
+  border-left-color: var(--sky-accent);
+}
+
+body.chat-page .sky-run em {
+  color: var(--sky-accent);
+  font-style: normal;
+}
+
+body.chat-page .sky-run-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+body.chat-page .sky-run-found span {
+  background: var(--sky-chip);
+  border-radius: 8px;
+  font-size: 0.76rem;
+  padding: 3px 8px;
+}
+
+body.chat-page .sky-run-budget {
+  color: var(--sky-muted);
+  font-size: 0.78rem;
+  margin: 4px 0 0;
+}
+
+body.chat-page .sky-run-stop {
+  background: none;
+  border: 1px solid var(--sky-strong);
+  border-radius: 99px;
+  color: var(--sky-text);
+  cursor: pointer;
+  margin-top: 10px;
+  padding: 6px 14px;
+}
+
+@keyframes sky-run-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.chat-page .sky-run li.is-running {
+    animation: none;
+  }
+}
+
+body.chat-page .ai-assistant-message-bot.sky-run::before {
+  display: none !important;
+}

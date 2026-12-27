@@ -1459,6 +1459,7 @@ export async function handleAiAgent(request, env) {
     objective: payload?.objective,
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
+    stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true }
   });
 
@@ -1471,6 +1472,13 @@ export async function handleAiAgent(request, env) {
     }));
   } catch (error) {
     return authJson(request, env, { ok: false, error: 'ai_fetch_failed' }, 502);
+  }
+  // Le flux d'etapes est relaye sans tampon ; fermer la connexion arrete l'agent.
+  if ((aiResponse.headers.get('Content-Type') || '').includes('text/event-stream')) {
+    return new Response(aiResponse.body, {
+      status: aiResponse.status,
+      headers: { ...authCorsHeaders(request, env, 'text/event-stream; charset=utf-8'), 'Cache-Control': 'no-cache' }
+    });
   }
   return new Response(await aiResponse.text(), {
     status: aiResponse.status,

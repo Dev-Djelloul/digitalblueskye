@@ -81,3 +81,34 @@ test('l’API exige session et jeton admin, et impose l’identité transmise à
   assert.equal(forwarded[0].mode, 'agent');
   assert.equal(forwarded[0].user.userId, 'moi');
 });
+
+const readEvents = async (stream) => (await new Response(stream).text()).split('\n\n').filter(Boolean).map((line) => JSON.parse(line.slice(6)));
+
+test('le flux annonce chaque étape puis le résultat', async () => {
+  const fetchImpl = fakeModel(
+    { tool_calls: [{ id: 'a', function: { name: 'search_documents', arguments: '{"query":"règles"}' } }] },
+    { content: 'Plan [S1].' }
+  );
+  const searchDocuments = async () => ({ ok: true, selected: [{ documentName: 'AGENTS.md', text: 'règles' }] });
+  const { stream } = await handleAgentRequest({ ...mission, stream: true }, admin, { apiKey: 'sk-or-test', fetchImpl, searchDocuments });
+  const events = await readEvents(stream);
+  assert.deepEqual(events.map((event) => event.type), ['step_start', 'step', 'step', 'result']);
+  assert.equal(events.at(-1).sources[0].excerpt, 'règles');
+});
+
+test('fermer le flux arrête l’agent avant l’appel suivant au modèle', async () => {
+  let calls = 0;
+  let release;
+  const fetchImpl = async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ choices: [{ message: { tool_calls: [{ id: 'a', function: { name: 'search_documents', arguments: '{"query":"x"}' } }] } }] }));
+  };
+  const searchDocuments = () => new Promise((resolve) => { release = () => resolve({ ok: true, selected: [] }); });
+  const { stream } = await handleAgentRequest({ ...mission, stream: true }, admin, { apiKey: 'sk-or-test', fetchImpl, searchDocuments });
+  const reader = stream.getReader();
+  await reader.read();
+  await reader.cancel();
+  release();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(calls, 1);
+});
