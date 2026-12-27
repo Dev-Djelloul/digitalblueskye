@@ -24548,58 +24548,128 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 /* stylelint-enable no-descending-specificity */
 
-/* stylelint-disable no-descending-specificity */
-
-/* PARCOURS : chaque colonne (OpenClassrooms, Studi) a son visuel en fond, sous un voile qui garde le texte lisible. */
-.trust-card-variant-merged .trust-card-merged-col {
-  border-radius: 16px;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 22px 22px 24px;
-  position: relative;
+/* PARCOURS : deux cartes séparées, image nette en fond, titre (logo + nom) dans une pastille vitrée en bas. */
+.trust-cards-grid.trust-schools {
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.trust-card-variant-merged .trust-card-merged-col::before {
-  background:
-    linear-gradient(180deg, rgb(7 9 22 / 56%), rgb(7 9 22 / 88%)),
-    var(--col-bg) var(--col-bg-pos, center) / cover no-repeat;
-  content: "";
-  filter: blur(2.5px);
-  inset: -8px;
+.trust-school-card {
+  align-items: flex-end;
+  aspect-ratio: 2 / 1;
+  border: 1px solid rgb(165 150 255 / 32%);
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgb(5 5 20 / 40%);
+  display: flex;
+  isolation: isolate;
+  justify-content: flex-start;
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.trust-school-card:hover {
+  box-shadow: 0 18px 44px rgb(123 86 255 / 38%);
+  transform: translateY(-3px);
+}
+
+.trust-school-bg {
+  object-fit: cover;
+  height: 100%;
+  inset: 0;
   position: absolute;
+  transition: transform 0.6s ease;
+  width: 100%;
   z-index: -1;
 }
 
-.trust-card-col-openclassrooms {
-  --col-bg: url("/assets/images/backgrounds/jupdlc-the-source-openclassrooms-operation.webp");
-  --col-bg-pos: 30% center;
+.trust-school-card:hover .trust-school-bg {
+  transform: scale(1.04);
 }
 
-.trust-card-col-studi {
-  --col-bg: url("/assets/images/backgrounds/studi-digital-education.webp");
-  --col-bg-pos: 75% center;
+/* Neutralise le dégradé de texte appliqué aux h3 et aux liens de la section. */
+.trust-section .trust-school-title {
+  background: none;
+  color: #fff;
+  margin: 0;
+  padding: 0 16px 16px;
+  -webkit-text-fill-color: #fff;
 }
 
-/* Thème clair : voile blanc, pour que le texte foncé reste lisible. */
-[data-theme="light"] .trust-card-variant-merged .trust-card-merged-col::before {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 92%)),
-    var(--col-bg) var(--col-bg-pos, center) / cover no-repeat;
+.trust-section .trust-school-link {
+  align-items: center;
+  backdrop-filter: blur(10px) saturate(140%);
+  background: rgb(8 10 24 / 66%);
+  background-clip: border-box;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 600;
+  gap: 10px;
+  padding: 7px 16px 7px 8px;
+  text-decoration: none;
+  -webkit-text-fill-color: #fff;
 }
 
-/* Mobile : colonnes étroites, on cadre la partie photo plutôt que les mots du visuel. */
+/* Le lien couvre toute la carte : l'image entière est cliquable. */
+.trust-school-link::after {
+  border-radius: 18px;
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.trust-school-link:focus-visible {
+  outline: none;
+}
+
+.trust-school-link:focus-visible::after {
+  outline: 2px solid #9ee8ff;
+  outline-offset: -4px;
+}
+
+.trust-school-logo {
+  object-fit: contain;
+  border-radius: 5px;
+  display: block;
+  height: 26px;
+  width: auto;
+}
+
+[data-theme="light"] .trust-school-card {
+  border-color: rgb(93 93 255 / 35%);
+  box-shadow: 0 10px 24px rgb(93 93 255 / 16%);
+}
+
 @media (width <= 768px) {
-  .home-page .trust-card-variant-merged .trust-card-merged-col {
-    border-radius: 14px;
-    padding: 14px 6px 16px;
+  .trust-cards-grid.trust-schools {
+    gap: 16px;
+    grid-template-columns: 1fr;
   }
 
-  .trust-card-col-openclassrooms {
-    --col-bg-pos: 88% center;
+  .trust-section .trust-school-title {
+    padding: 0 12px 12px;
   }
 
-  .trust-card-col-studi {
-    --col-bg-pos: 4% center;
+  .trust-section .trust-school-link {
+    padding: 6px 14px 6px 8px;
+  }
+
+  .trust-school-logo {
+    height: 24px;
   }
 }
-/* stylelint-enable no-descending-specificity */
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-school-card,
+  .trust-school-bg {
+    transition: none;
+  }
+
+  .trust-school-card:hover,
+  .trust-school-card:hover .trust-school-bg {
+    transform: none;
+  }
+}

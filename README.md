@@ -268,7 +268,7 @@ IAeVolution, VelocityLaunch et Almageste forment la section « Mes produits Web 
 
 🎓 Parcours et certifications
 
-Sur l’accueil, chaque colonne de la carte (OpenClassrooms, Studi) a son visuel en fond, rangé dans `assets/images/backgrounds/`. Il est défini par les variables `--col-bg` (image) et `--col-bg-pos` (cadrage) des classes `trust-card-col-openclassrooms` et `trust-card-col-studi`, sous un voile sombre (blanc en thème clair) et un léger flou qui gardent le texte lisible ; sur mobile, le cadrage se recentre sur la photo. Pour changer un visuel : remplacer le fichier ou modifier ces deux variables.
+Sur l’accueil, la section « Parcours & Certifications » affiche deux cartes séparées (OpenClassrooms, Studi), côte à côte puis empilées sous 768 px. Chaque carte montre son visuel net en fond (`assets/images/backgrounds/`, balise `<img>` chargée en différé) et, en bas à gauche, le titre (logo + nom) dans une pastille vitrée ; toute la carte est un lien vers la formation. Le détail des diplômes et des compétences n’est plus affiché sur l’accueil : il reste dans `trust.cert1Desc` et `trust.cert2Desc` des fichiers de traduction. Pour changer un visuel : remplacer le fichier ou modifier la source de l’`<img>` dans `index.html` (classes `trust-school-card`, `trust-school-bg`, `trust-school-link`).
 
 ⸻
 
