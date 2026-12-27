@@ -765,13 +765,6 @@ section#skills {
   max-width: 46ch;
 }
 
-.dbs-profile-panel-heading p {
-  color: rgb(235 240 255 / 68%);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  margin: 0 0 16px;
-}
-
 .ai-assistant-sidebar-empty-state p {
   color: rgb(235 240 255 / 58%);
   font-family: var(--font-body);
@@ -1637,11 +1630,6 @@ header.site-header {
   width: 85px;
 }
 
-.dbs-profile-logout-icon img {
-  height: 24px;
-  width: 24px;
-}
-
 .ai-assistant-search-result-new img {
   object-fit: contain;
   height: 18px;
@@ -2130,16 +2118,6 @@ header .social-media {
   text-decoration: none;
   transition: transform 0.3s;
   transition: all 0.3s ease;
-}
-
-.dbs-profile-field label {
-  color: rgb(246 247 255 / 88%);
-  font-size: 0.78rem;
-}
-
-.dbs-setting-field label {
-  color: rgb(246 247 255 / 88%);
-  font-size: 0.78rem;
 }
 
 .ai-assistant-project-settings label,
@@ -3401,12 +3379,6 @@ h1.main-title-animated .title-icon {
   margin-bottom: 15px;
 }
 
-.dbs-local-data-card h3 {
-  color: rgb(121 230 255 / 92%);
-  font-size: 0.92rem;
-  margin: 0 0 8px;
-}
-
 .ai-assistant-project-hero h3,
 .ai-assistant-settings-head h3 {
   color: rgb(246 247 255 / 94%);
@@ -4171,36 +4143,6 @@ h1.main-title-animated .title-icon {
   top: 50%;
   transform: translateY(-50%);
   width: 0;
-}
-
-.dbs-identity-card span {
-  color: rgb(235 240 255 / 68%);
-  font-size: 0.78rem;
-}
-
-.dbs-toggle-field > span {
-  color: rgb(246 247 255 / 88%);
-  font-size: 0.78rem;
-}
-
-.dbs-companion-option span {
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.dbs-security-card span,
-.dbs-usage-card span {
-  color: rgb(235 240 255 / 62%);
-  font-size: 0.74rem;
-}
-
-.dbs-usage-bar span {
-  background: linear-gradient(90deg, rgb(121 230 255), rgb(93 93 255));
-  border-radius: 999px;
-  display: block;
-  height: 100%;
-  transition: width 0.25s ease;
-  width: 0%;
 }
 
 .ai-assistant-project-item-body span {
@@ -6032,27 +5974,6 @@ h1.main-title-animated .title-icon {
   width: 10px;
 }
 
-.dbs-profile-field input,
-.dbs-profile-field select {
-  background: rgb(14 17 40 / 95%);
-  border: 1px solid rgb(93 93 255 / 30%);
-  border-radius: 10px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  padding: 8px 10px;
-}
-
-.dbs-toggle-switch input {
-  cursor: pointer;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  position: absolute;
-  width: 100%;
-  z-index: 1;
-}
-
 .ai-assistant-project-memory,
 .ai-assistant-project-settings input,
 .ai-assistant-project-settings textarea,
@@ -6253,23 +6174,6 @@ body.body-menu-open main {
   position: absolute;
   top: 10px;
   width: 8px;
-}
-
-.dbs-identity-card strong {
-  color: #fff;
-  display: block;
-  font-size: 0.94rem;
-}
-
-.dbs-companion-option strong {
-  color: #fff;
-  font-size: 0.9rem;
-}
-
-.dbs-security-card strong,
-.dbs-usage-card strong {
-  color: #fff;
-  font-size: 0.9rem;
 }
 
 .ai-assistant-project-item-body strong {
@@ -10097,12 +10001,6 @@ html.has-filter-dialog {
   padding: 10px 11px;
 }
 
-.dbs-local-data-card dl > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
 .ai-assistant-sidebar-empty-state {
   border: 1px dashed rgb(255 255 255 / 14%);
   border-radius: 10px;
@@ -11053,12 +10951,6 @@ body.chat-page {
   margin: 0 0 14px;
 }
 
-.dbs-user-status {
-  color: rgb(121 230 255 / 92%);
-  font-size: 0.8rem;
-  margin: 0 0 16px;
-}
-
 .dbs-auth-form {
   display: flex;
   flex-direction: column;
@@ -11195,14 +11087,6 @@ body.chat-page {
   margin: 10px 0 0;
 }
 
-/* Bloc identite (avatar + provider) sur profile.html. */
-.dbs-profile-identity {
-  align-items: center;
-  display: flex;
-  gap: 10px;
-  margin: 0 0 14px;
-}
-
 /* L'attribut hidden doit toujours l'emporter sur les display:flex/grid des
    blocs profil (identite, actions, formulaire, boutons OAuth). */
 body.profile-page [hidden] {
@@ -11218,27 +11102,6 @@ body.profile-page [hidden] {
   margin-right: 6px;
   vertical-align: -3px;
   width: 16px;
-}
-
-.dbs-profile-identity-avatar {
-  object-fit: cover;
-  border: 2px solid rgb(121 230 255 / 40%);
-  border-radius: 50%;
-  cursor: zoom-in;
-  height: 72px;
-  transition: border-color 0.16s ease;
-  width: 72px;
-}
-
-.dbs-profile-identity-avatar:hover,
-.dbs-profile-identity-avatar:focus-visible {
-  border-color: rgb(121 230 255 / 80%);
-  outline: none;
-}
-
-.dbs-profile-identity-provider {
-  color: rgb(235 240 255 / 78%);
-  font-size: 0.84rem;
 }
 
 body.profile-page {
@@ -11310,18 +11173,6 @@ body.profile-page .profile-main {
   margin: 0 0 12px;
 }
 
-.dbs-profile-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 12px;
-}
-
-.dbs-profile-field input[disabled] {
-  color: rgb(235 240 255 / 60%);
-  cursor: not-allowed;
-}
-
 .dbs-profile-save {
   background: var(--accent-color);
   border: none;
@@ -11334,301 +11185,11 @@ body.profile-page .profile-main {
   padding: 9px 14px;
 }
 
-.dbs-profile-saved {
-  color: rgb(121 230 255 / 92%);
-  font-size: 0.8rem;
-  margin: 10px 0 0;
-}
-
 .dbs-profile-signed-out-text {
   color: rgb(235 240 255 / 82%);
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0 0 16px;
-}
-
-.dbs-profile-actions {
-  border-top: 1px solid rgb(93 93 255 / 18%);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-}
-
-/* L'attribut hidden doit l'emporter sur display:flex ci-dessus. */
-.dbs-profile-actions[hidden] {
-  display: none;
-}
-
-.dbs-logout-button {
-  background: transparent;
-  border: 1px solid rgb(255 138 138 / 50%);
-  border-radius: 10px;
-  color: #ff8a8a;
-  cursor: pointer;
-  font-family: var(--font-body);
-  font-weight: 600;
-  padding: 8px 14px;
-  width: 100%;
-}
-
-.dbs-logout-button:hover {
-  background: rgb(255 138 138 / 10%);
-}
-
-/* ---------------------------------------------------------------------
-   profile.html — coquille "Mon profil" a onglets (identite, preferences,
-   compagnon, securite, usage, historique, donnees locales). Scope sur
-   body.profile-page uniquement ; aucune regle ne touche body/main globaux. */
-.dbs-profile-shell {
-  background:
-    linear-gradient(180deg, rgb(29 28 61 / 92%), rgb(14 13 34 / 96%)),
-    var(--card-bg);
-  border: 1px solid rgb(93 93 255 / 26%);
-  border-radius: 20px;
-  box-shadow: 0 18px 44px rgb(0 0 0 / 30%);
-  box-sizing: border-box;
-  margin: 0 auto;
-  max-width: 1520px;
-  padding: clamp(18px, 2.8vw, 32px);
-  width: 90%;
-}
-
-.dbs-profile-identity-block {
-  align-items: flex-start;
-  display: flex;
-  gap: 18px;
-  grid-column: 1;
-  justify-self: start;
-  min-width: 0;
-  text-align: left;
-}
-
-.dbs-profile-logout-icon {
-  align-items: center;
-  backdrop-filter: blur(10px);
-  background: rgb(14 17 40 / 55%);
-  border: 1px solid rgb(93 93 255 / 30%);
-  border-radius: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  height: 40px;
-  justify-content: center;
-  padding: 0;
-  transition: border-color 0.16s ease;
-  width: 40px;
-}
-
-.dbs-profile-logout-icon:hover,
-.dbs-profile-logout-icon:focus-visible {
-  border-color: rgb(121 230 255 / 55%);
-  outline: none;
-}
-
-.dbs-profile-avatar-upload {
-  flex: 0 0 auto;
-  position: relative;
-}
-
-.dbs-avatar-upload-btn {
-  align-items: center;
-  background: var(--accent-color);
-  border: 2px solid rgb(14 13 34 / 90%);
-  border-radius: 50%;
-  bottom: -2px;
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  height: 26px;
-  justify-content: center;
-  position: absolute;
-  right: -2px;
-  transition: filter 0.16s ease;
-  width: 26px;
-}
-
-.dbs-avatar-upload-btn:hover,
-.dbs-avatar-upload-btn:focus-visible {
-  filter: brightness(1.15);
-  outline: none;
-}
-
-/* Grille 3 colonnes a fr egaux de part et d'autre (1fr / auto / 1fr) : le
-   logo robot (colonne du milieu) est ainsi TOUJOURS exactement centre dans
-   l'encadre, quelle que soit la largeur de l'identite (gauche) ou des badges
-   (droite). */
-.dbs-profile-shell-header {
-  align-items: center;
-  border-bottom: 1px solid rgb(93 93 255 / 18%);
-  display: grid;
-  gap: 32px 90px;
-  grid-template-columns: 1fr auto 1fr;
-  margin-bottom: 40px;
-  padding-bottom: 16px;
-}
-
-.dbs-profile-shell-logo-block {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  grid-column: 2;
-  justify-self: center;
-}
-
-.dbs-profile-shell-logo {
-  object-fit: contain;
-  height: clamp(96px, 9vw, 148px);
-  width: auto;
-}
-
-.dbs-profile-status-block {
-  align-items: flex-end;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  grid-column: 3;
-  justify-self: end;
-}
-
-.dbs-profile-status-row {
-  align-items: flex-end;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dbs-profile-kicker {
-  color: rgb(121 230 255 / 82%);
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  margin: 0 0 4px;
-  text-transform: uppercase;
-}
-
-.dbs-profile-kicker-center {
-  margin: 0;
-  text-align: center;
-}
-
-.dbs-profile-shell-header h1 {
-  background: linear-gradient(90deg, #4fd1ff 0%, #7c5cff 45%, #ff5f6d 100%);
-  background-clip: text;
-  color: transparent;
-  font-family: var(--font-body);
-  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-  font-weight: 700;
-  margin: 0 0 6px;
-  -webkit-text-fill-color: transparent;
-}
-
-.dbs-profile-shell-subtitle {
-  color: rgb(235 240 255 / 74%);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 52ch;
-}
-
-.dbs-status-badge {
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid rgb(121 230 255 / 30%);
-  border-radius: 999px;
-  color: rgb(235 240 255 / 85%);
-  font-size: 0.72rem;
-  padding: 5px 12px;
-  white-space: nowrap;
-}
-
-.dbs-status-badge.is-secure {
-  border-color: rgb(121 230 255 / 55%);
-  color: rgb(121 230 255 / 95%);
-}
-
-.dbs-profile-layout {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 200px 1fr;
-}
-
-.dbs-profile-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  justify-content: center;
-}
-
-.dbs-profile-tab {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  color: #0288d1;
-  cursor: pointer;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  padding: 9px 12px;
-  text-align: left;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.dbs-profile-tab:hover {
-  background: rgb(255 255 255 / 6%);
-  color: #fff;
-}
-
-.dbs-profile-tab.is-active {
-  background: rgb(121 230 255 / 14%);
-  border-color: rgb(121 230 255 / 38%);
-  color: #fff;
-}
-
-.dbs-profile-tab:focus-visible {
-  outline: 2px solid rgb(121 230 255 / 60%);
-  outline-offset: 2px;
-}
-
-.dbs-profile-content {
-  min-width: 0;
-}
-
-.dbs-profile-panel {
-  display: none;
-}
-
-.dbs-profile-panel.is-active {
-  display: block;
-}
-
-.dbs-profile-panel-heading h2 {
-  background: linear-gradient(90deg, #7ce6ff 0%, #b48bff 100%);
-  background-clip: text;
-  color: transparent;
-  font-family: var(--font-title);
-  font-size: clamp(1.9rem, 3.2vw, 2rem);
-  font-weight: 700;
-  margin: 0 0 6px;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Carte d'identité principale : avatar centré + infos en dessous, fond légèrement
-   contrasté, padding plus généreux. */
-.dbs-identity-card {
-  align-items: center;
-  background: linear-gradient(135deg, rgb(93 93 255 / 8%), rgb(121 230 255 / 5%));
-  border: 1px solid rgb(93 93 255 / 22%);
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
-  padding: 18px;
-  text-align: center;
-}
-
-.dbs-identity-card-badge {
-  flex: 0 0 auto;
-  margin-left: auto;
 }
 
 /* Agrandissement de la photo de profil au clic : image non recadree (pas de
@@ -11680,188 +11241,6 @@ body.profile-page .profile-main {
 .dbs-avatar-lightbox-close:focus-visible {
   border-color: rgb(121 230 255 / 55%);
   outline: none;
-}
-
-.dbs-profile-grid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-/* Panels Identité et Sécurité : centrer le contenu max-width pour ne pas
-   étirer les petits écrans ni faire des lignes trop longues en grand écran. */
-#dbs-panel-security,
-#dbs-panel-identity .dbs-profile-grid {
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 600px;
-}
-
-/* Regroupement visuel de profile.html#ai-settings (Parametres IA) : plusieurs
-   .dbs-profile-grid, chacun precede d'un intitule de sous-section, au lieu
-   d'une seule grille plate melangeant voix, affichage et sources. */
-.dbs-profile-settings-form {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-
-  /* Le bouton "Enregistrer les paramètres IA" et le bloc "Avancé" (toggle
-     multi-modele local, hors D1) sont maintenant des freres DOM APRES ce
-     formulaire, plus des descendants — .dbs-profile-panel n'est pas flex
-     (display: block), donc pas de gap automatique entre eux : marge dediee. */
-  margin-bottom: 22px;
-}
-
-.dbs-settings-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.dbs-settings-group-title {
-  color: rgb(246 247 255 / 92%);
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  margin: 0;
-  text-transform: uppercase;
-}
-
-/* profile.html#ai-settings (Parametres IA) : chaque groupe est une carte de
-   lignes "reglage systeme" (icone + libelle/description a gauche, controle a
-   droite) plutot qu'une grille plate melangeant selects et cases a cocher —
-   bien plus scannable des que le nombre de reglages grandit. */
-.dbs-settings-card {
-  background: rgb(255 255 255 / 3%);
-  border: 1px solid rgb(93 93 255 / 20%);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.dbs-settings-row {
-  align-items: center;
-  display: flex;
-  gap: 14px;
-  padding: 14px 16px;
-}
-
-.dbs-settings-row + .dbs-settings-row {
-  border-top: 1px solid rgb(93 93 255 / 14%);
-}
-
-.dbs-settings-row-icon {
-  flex: 0 0 auto;
-  font-size: 1.05rem;
-  line-height: 1;
-  width: 22px;
-}
-
-.dbs-settings-row-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.dbs-settings-row-label {
-  color: rgb(246 247 255 / 92%);
-  font-size: 0.84rem;
-  font-weight: 650;
-}
-
-.dbs-settings-row-text small {
-  color: rgb(235 240 255 / 55%);
-  font-size: 0.74rem;
-  line-height: 1.4;
-}
-
-.dbs-settings-row-control {
-  flex: 0 0 auto;
-}
-
-.dbs-settings-row-control select {
-  background: rgb(14 17 40 / 95%);
-  border: 1px solid rgb(93 93 255 / 30%);
-  border-radius: 10px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  min-width: 152px;
-  padding: 7px 9px;
-}
-
-/* Interrupteur pilule (remplace la case a cocher native, peu lisible et
-   incoherente d'un navigateur a l'autre) : l'input reste un vrai checkbox —
-   seule son apparence est masquee — donc la logique JS existante
-   ([data-dbs-ai-pref], .checked) continue de fonctionner sans changement. */
-.dbs-toggle-switch {
-  cursor: pointer;
-  display: inline-flex;
-  flex: 0 0 auto;
-  height: 24px;
-  position: relative;
-  width: 42px;
-}
-
-.dbs-toggle-switch-track {
-  background: rgb(255 255 255 / 14%);
-  border: 1px solid rgb(93 93 255 / 35%);
-  border-radius: 999px;
-  display: block;
-  height: 100%;
-  position: relative;
-  transition: background 0.18s ease, border-color 0.18s ease;
-  width: 100%;
-}
-
-.dbs-toggle-switch-track::after {
-  background: #fff;
-  border-radius: 50%;
-  content: "";
-  height: 16px;
-  left: 2px;
-  position: absolute;
-  top: 2px;
-  transition: transform 0.18s ease;
-  width: 16px;
-}
-
-[data-theme="light"] .dbs-toggle-switch-track {
-  background: rgb(93 93 255 / 10%);
-  border-color: rgb(93 93 255 / 32%);
-}
-
-.dbs-toggle-switch input:checked + .dbs-toggle-switch-track {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-}
-
-.dbs-toggle-switch input:checked + .dbs-toggle-switch-track::after {
-  transform: translateX(18px);
-}
-
-.dbs-toggle-switch input:focus-visible + .dbs-toggle-switch-track {
-  outline: 2px solid rgb(121 230 255 / 60%);
-  outline-offset: 2px;
-}
-
-.dbs-setting-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.dbs-setting-field input,
-.dbs-setting-field select {
-  background: rgb(14 17 40 / 95%);
-  border: 1px solid rgb(93 93 255 / 30%);
-  border-radius: 10px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  padding: 8px 10px;
 }
 
 .contact-form textarea,
@@ -11932,385 +11311,6 @@ body.profile-page .profile-main {
 [data-theme="light"] .ai-assistant-form textarea {
   background: transparent;
   color: #2f2b5f;
-}
-
-.dbs-setting-field input[disabled] {
-  color: rgb(235 240 255 / 60%);
-  cursor: not-allowed;
-}
-
-.dbs-toggle-field input[type="checkbox"] {
-  accent-color: var(--accent-color);
-  min-height: 18px;
-  width: 18px;
-}
-
-.dbs-profile-note {
-  background: rgb(79 209 255 / 8%);
-  border: 1px solid rgb(79 209 255 / 18%);
-  border-radius: 10px;
-  color: rgb(235 240 255 / 72%);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  margin: 0 0 16px;
-  padding: 10px 12px;
-}
-
-.dbs-setting-field small {
-  color: rgb(235 240 255 / 55%);
-  font-size: 0.72rem;
-}
-
-/* Rangée d'actions (boutons) : centrer en bloc sur une ou deux colonnes selon
-   l'écran, avec gap généreux. */
-.dbs-profile-actions-row {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-.dbs-profile-form-footer {
-  grid-column: 1 / -1;
-}
-
-/* Scope specifique a l'onglet Parametres IA : .dbs-profile-form-footer est
-   reutilisee dans d'autres onglets (Identite, Preferences) ou elle reste un
-   enfant de grille (grid-column ci-dessus) — un margin-top generique sur la
-   classe partagee y aurait ajoute un espacement non demande. Ici, le bouton
-   "Enregistrer" est desormais un frere DOM du bloc "Avancé" qui le precede
-   (parent .dbs-profile-panel non-flex, display: block), d'ou cette marge
-   dediee au lieu d'un gap automatique. */
-#dbs-panel-ai-settings > .dbs-profile-form-footer {
-  margin-top: 22px;
-}
-
-/* Boutons secondaires : style subtil avec hover animé. */
-.dbs-profile-secondary-action {
-  background: rgb(93 93 255 / 8%);
-  border: 1px solid rgb(93 93 255 / 28%);
-  border-radius: 10px;
-  color: rgb(235 240 255 / 85%);
-  cursor: pointer;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 8px 16px;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.dbs-profile-secondary-action:hover {
-  background: rgb(121 230 255 / 14%);
-  border-color: rgb(121 230 255 / 50%);
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-.dbs-profile-secondary-action-warning {
-  border-color: rgb(255 176 87 / 40%);
-  color: rgb(255 200 140 / 92%);
-}
-
-.dbs-profile-secondary-action-warning:hover {
-  background: rgb(255 176 87 / 10%);
-  border-color: rgb(255 176 87 / 70%);
-  color: #ffd8ab;
-}
-
-.dbs-status-positive {
-  align-items: center;
-  color: rgb(110 231 168) !important;
-  display: inline-flex;
-  gap: 6px;
-  justify-content: center;
-}
-
-.dbs-status-dot {
-  background: rgb(110 231 168);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px rgb(110 231 168 / 18%);
-  display: inline-block;
-  height: 8px;
-  width: 8px;
-}
-
-.dbs-profile-home-link {
-  color: rgb(121 230 255 / 88%);
-  font-size: 0.84rem;
-  text-decoration: none;
-}
-
-.dbs-profile-home-link:hover {
-  text-decoration: underline;
-}
-
-.dbs-companion-active-summary {
-  color: rgb(121 230 255 / 90%);
-  font-size: 0.84rem;
-  margin: 0 0 12px;
-}
-
-.dbs-companion-grid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-
-.dbs-companion-option {
-  background: transparent;
-  border: 1px solid rgb(93 93 255 / 22%);
-  border-radius: 12px;
-  color: rgb(235 240 255 / 80%);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-body);
-  gap: 4px;
-  padding: 12px;
-  position: relative;
-  text-align: left;
-}
-
-.dbs-companion-option:hover {
-  border-color: rgb(121 230 255 / 45%);
-}
-
-.dbs-companion-option:focus-visible {
-  outline: 2px solid rgb(121 230 255 / 60%);
-  outline-offset: 2px;
-}
-
-.dbs-companion-option.is-active {
-  background: rgb(121 230 255 / 10%);
-  border-color: rgb(121 230 255 / 55%);
-  color: #fff;
-}
-
-.dbs-companion-icon {
-  font-size: 1.3rem;
-  line-height: 1;
-  margin-bottom: 2px;
-}
-
-.dbs-companion-check {
-  align-items: center;
-  background: rgb(110 231 168);
-  border-radius: 50%;
-  color: #06281a;
-  display: flex;
-  font-size: 0.68rem;
-  font-weight: 700;
-  height: 18px;
-  justify-content: center;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 18px;
-}
-
-.dbs-companion-desc {
-  min-height: 2.8em;
-}
-
-.dbs-companion-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 2px;
-}
-
-.dbs-companion-tag {
-  background: rgb(93 93 255 / 14%);
-  border-radius: 999px;
-  color: rgb(235 240 255 / 75%);
-  font-size: 0.68rem;
-  padding: 2px 8px;
-}
-
-[data-theme="light"] .dbs-companion-tag {
-  background: rgb(93 93 255 / 8%);
-  color: rgb(30 32 55 / 70%);
-}
-
-.dbs-companion-option.is-active .dbs-companion-tag {
-  background: rgb(121 230 255 / 16%);
-  color: rgb(121 230 255 / 95%);
-}
-
-.dbs-companion-try {
-  align-self: flex-start;
-  background: transparent;
-  border: 1px solid rgb(93 93 255 / 30%);
-  border-radius: 8px;
-  color: rgb(235 240 255 / 85%);
-  cursor: pointer;
-  font-family: var(--font-body);
-  font-size: 0.74rem;
-  margin-top: 8px;
-  padding: 6px 10px;
-}
-
-.dbs-companion-try:hover {
-  background: rgb(121 230 255 / 10%);
-  border-color: rgb(121 230 255 / 55%);
-  color: #fff;
-}
-
-/* Grilles d'infos : centrer dans un conteneur avec max-width pour les grands écrans. */
-.dbs-info-grid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 600px;
-}
-
-/* Grilles a effectif pair (ex. Securite : 4 cartes) : 2 colonnes fixes pour
-   eviter le motif "3 puis 1 tout seul" de auto-fill sur les grands ecrans. */
-.dbs-info-grid-pair {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-/* Cartes de sécurité/utilisation : gradient de fond, border subtle, padding
-   généreux pour une apparence plus spacieuse. Transition au survol. */
-.dbs-security-card,
-.dbs-usage-card {
-  background: linear-gradient(135deg, rgb(93 93 255 / 6%), rgb(121 230 255 / 3%));
-  border: 1px solid rgb(93 93 255 / 22%);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.dbs-security-card:hover,
-.dbs-usage-card:hover {
-  background: linear-gradient(135deg, rgb(93 93 255 / 10%), rgb(121 230 255 / 6%));
-  border-color: rgb(93 93 255 / 35%);
-}
-
-.dbs-usage-card small {
-  color: rgb(235 240 255 / 55%);
-  font-size: 0.72rem;
-}
-
-.dbs-usage-bar {
-  background: rgb(93 93 255 / 18%);
-  border-radius: 999px;
-  height: 6px;
-  margin-top: 6px;
-  overflow: hidden;
-  width: 100%;
-}
-
-.dbs-session-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-}
-
-.dbs-session-item {
-  align-items: center;
-  border: 1px solid rgb(93 93 255 / 20%);
-  border-radius: 12px;
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 12px 14px;
-}
-
-.dbs-session-item.is-current {
-  border-color: rgb(121 230 255 / 45%);
-}
-
-.dbs-session-item.is-revoked {
-  opacity: 0.55;
-}
-
-.dbs-session-item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.dbs-session-item-device {
-  color: #fff;
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.dbs-session-item-meta {
-  color: rgb(235 240 255 / 60%);
-  font-size: 0.74rem;
-}
-
-.dbs-session-item-badge {
-  background: rgb(121 230 255 / 15%);
-  border-radius: 999px;
-  color: rgb(121 230 255);
-  font-size: 0.68rem;
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-
-.dbs-session-item-revoke {
-  background: transparent;
-  border: 1px solid rgb(255 92 122 / 35%);
-  border-radius: 8px;
-  color: rgb(255 150 165);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-family: var(--font-body);
-  font-size: 0.74rem;
-  padding: 6px 10px;
-}
-
-.dbs-session-item-revoke:hover {
-  background: rgb(255 92 122 / 12%);
-}
-
-.dbs-local-data-card {
-  border: 1px solid rgb(93 93 255 / 20%);
-  border-radius: 12px;
-  padding: 14px;
-  text-align: left;
-}
-
-.dbs-local-data-card + .dbs-local-data-card {
-  margin-top: 14px;
-}
-
-.dbs-local-data-card > .dbs-profile-note {
-  margin-bottom: 0;
-}
-
-.dbs-local-data-card dl {
-  display: grid;
-  gap: 12px;
-  margin: 12px 0 0;
-}
-
-.dbs-local-data-card dt {
-  color: #fff;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.dbs-local-data-card dd {
-  color: rgb(235 240 255 / 72%);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  margin: 0;
-  text-align: left;
 }
 
 /* Avatar de profil ancre tout en bas du panneau lateral deplie (facon ChatGPT),
@@ -16124,14 +15124,6 @@ header .social-media a {
   border-color: transparent transparent transparent #2f2b5f;
 }
 
-.dbs-usage-bar.is-warning span {
-  background: linear-gradient(90deg, #ffcf6a, #ff8a5c);
-}
-
-.dbs-usage-bar.is-critical span {
-  background: linear-gradient(90deg, #ff8a5c, #ff5c7a);
-}
-
 .ai-assistant-segmented-option:hover span {
   color: rgb(246 247 255 / 90%);
 }
@@ -18253,8 +17245,7 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 
 [data-theme="light"] .dbs-auth-panel-title,
 [data-theme="light"] .dbs-account-popover-name,
-[data-theme="light"] .dbs-profile-page h1,
-[data-theme="light"] .dbs-identity-card strong {
+[data-theme="light"] .dbs-profile-page h1 {
   color: rgb(20 22 40 / 94%);
 }
 
@@ -18508,7 +17499,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 [data-theme="light"] .dbs-profile-page,
-[data-theme="light"] .dbs-profile-shell,
 [data-theme="light"] .dbs-auth-panel {
   background:
     linear-gradient(180deg, rgb(255 255 255 / 97%), rgb(244 246 255 / 97%)),
@@ -18518,27 +17508,9 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 [data-theme="light"] .dbs-auth-panel-desc,
-[data-theme="light"] .dbs-user-status,
 [data-theme="light"] .dbs-auth-label,
 [data-theme="light"] .dbs-profile-signed-out-text,
-[data-theme="light"] .dbs-profile-identity-provider,
-[data-theme="light"] .dbs-profile-shell-subtitle,
-[data-theme="light"] .dbs-settings-group-title,
-[data-theme="light"] .dbs-profile-note,
-[data-theme="light"] .dbs-companion-desc,
-[data-theme="light"] .dbs-session-item-meta,
-[data-theme="light"] .dbs-auth-sep,
-[data-theme="light"] .dbs-profile-field label,
-[data-theme="light"] .dbs-profile-panel-heading p,
-[data-theme="light"] .dbs-identity-card span,
-[data-theme="light"] .dbs-setting-field label,
-[data-theme="light"] .dbs-toggle-field > span,
-[data-theme="light"] .dbs-setting-field small,
-[data-theme="light"] .dbs-security-card span,
-[data-theme="light"] .dbs-usage-card span,
-[data-theme="light"] .dbs-usage-card small,
-[data-theme="light"] .dbs-companion-option span,
-[data-theme="light"] .dbs-local-data-card dd {
+[data-theme="light"] .dbs-auth-sep {
   color: rgb(30 32 55 / 74%);
 }
 
@@ -18578,11 +17550,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   white-space: normal;
 }
 
-[data-theme="light"] .dbs-security-card strong,
-[data-theme="light"] .dbs-usage-card strong,
-[data-theme="light"] .dbs-companion-option strong,
-[data-theme="light"] .dbs-local-data-card dt,
-[data-theme="light"] .dbs-local-data-card h3,
 [data-theme="light"] .dbs-account-popover-header strong {
   color: rgb(20 22 40 / 90%);
 }
@@ -20108,82 +19075,6 @@ body.body-menu-open #footer {
   }
 }
 
-@media (width <= 720px) {
-  .dbs-profile-shell-header {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-
-  /* Reinitialise le placement explicite (grid-column: 1/2/3) du layout
-     desktop : sans ca, la grille cree des colonnes implicites pour honorer
-     ces placements et le fond a une seule colonne (mobile) ne s'applique
-     jamais vraiment. */
-  .dbs-profile-shell-logo-block,
-  .dbs-profile-identity-block,
-  .dbs-profile-status-block {
-    grid-column: 1;
-  }
-
-  .dbs-profile-shell-logo {
-    height: clamp(84px, 22vw, 110px);
-  }
-
-  .dbs-profile-identity-block {
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
-    justify-self: center;
-    text-align: center;
-  }
-
-  .dbs-profile-status-block {
-    align-items: center;
-    justify-self: center;
-  }
-
-  .dbs-profile-status-row {
-    align-items: center;
-  }
-}
-
-@media (width <= 640px) {
-  .dbs-settings-row {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .dbs-settings-row-control {
-    margin-left: 36px;
-  }
-
-  .dbs-settings-row-control select {
-    min-width: 0;
-    width: 100%;
-  }
-}
-
-@media (width <= 640px) {
-  .dbs-info-grid-pair {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (width <= 760px) {
-  .dbs-profile-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dbs-profile-nav {
-    flex-flow: row wrap;
-    overflow-x: auto;
-  }
-
-  .dbs-profile-tab {
-    white-space: nowrap;
-  }
-}
-
 @keyframes web-search-spin {
   from {
     transform: rotate(0deg);
@@ -20678,12 +19569,6 @@ body.body-menu-open #footer {
     height: 124px;
   }
 
-  body.profile-page .profile-header {
-    height: auto;
-    min-height: 0;
-    padding: 0.9rem 1rem;
-  }
-
   .header-social-strip {
     flex-basis: 42px;
     height: 42px;
@@ -20777,10 +19662,6 @@ body.body-menu-open #footer {
   }
 }
 
-[data-theme="light"] .dbs-session-item-device {
-  color: rgb(20 22 40 / 90%);
-}
-
 .page-about .process-meta strong:first-of-type {
   color: #79e6ff;
 }
@@ -20797,11 +19678,7 @@ body.body-menu-open #footer {
   color: #0f7ea8;
 }
 
-[data-theme="light"] .dbs-auth-input,
-[data-theme="light"] .dbs-profile-field input,
-[data-theme="light"] .dbs-profile-field select,
-[data-theme="light"] .dbs-setting-field input,
-[data-theme="light"] .dbs-setting-field select {
+[data-theme="light"] .dbs-auth-input {
   background: rgb(93 93 255 / 6%);
   border-color: rgb(93 93 255 / 26%);
   color: rgb(20 22 40 / 92%);
@@ -20847,144 +19724,14 @@ body.body-menu-open #footer {
   -webkit-text-fill-color: var(--text-color);
 }
 
-[data-theme="light"] .dbs-profile-field input[disabled],
-[data-theme="light"] .dbs-setting-field input[disabled] {
-  color: rgb(30 32 55 / 55%);
-}
-
-[data-theme="light"] .dbs-settings-card {
-  background: rgb(93 93 255 / 3%);
-  border-color: rgb(93 93 255 / 18%);
-}
-
-[data-theme="light"] .dbs-settings-row + .dbs-settings-row {
-  border-top-color: rgb(93 93 255 / 12%);
-}
-
-[data-theme="light"] .dbs-settings-row-label {
-  color: rgb(20 22 40 / 92%);
-}
-
-[data-theme="light"] .dbs-settings-row-text small {
-  color: rgb(30 32 55 / 62%);
-}
-
-[data-theme="light"] .dbs-settings-row-control select {
-  background: rgb(93 93 255 / 6%);
-  border-color: rgb(93 93 255 / 26%);
-  color: rgb(20 22 40 / 92%);
-}
-
 [data-theme="light"] .dbs-oauth-btn:hover:not([disabled]) {
   background: rgb(93 93 255 / 8%);
-}
-
-[data-theme="light"] .dbs-profile-tab {
-  color: rgb(30 32 55 / 68%);
-}
-
-[data-theme="light"] .dbs-profile-tab:hover {
-  background: rgb(93 93 255 / 8%);
-  color: rgb(20 22 40 / 92%);
-}
-
-[data-theme="light"] .dbs-profile-tab.is-active {
-  background: rgb(93 93 255 / 12%);
-  border-color: rgb(93 93 255 / 40%);
-  color: rgb(20 22 40 / 94%);
-}
-
-[data-theme="light"] .dbs-status-badge {
-  background: rgb(93 93 255 / 6%);
-  border-color: rgb(93 93 255 / 30%);
-  color: rgb(30 32 55 / 80%);
-}
-
-[data-theme="light"] .dbs-status-badge.is-secure {
-  border-color: rgb(93 93 255 / 55%);
-  color: rgb(93 60 220 / 95%);
-}
-
-[data-theme="light"] .dbs-profile-kicker {
-  color: rgb(93 60 220 / 90%);
-}
-
-[data-theme="light"] .dbs-usage-bar {
-  background: rgb(93 93 255 / 12%);
-}
-
-[data-theme="light"] .dbs-identity-card,
-[data-theme="light"] .dbs-security-card,
-[data-theme="light"] .dbs-usage-card,
-[data-theme="light"] .dbs-local-data-card,
-[data-theme="light"] .dbs-session-item,
-[data-theme="light"] .dbs-companion-option {
-  background: linear-gradient(135deg, rgb(93 93 255 / 4%), rgb(200 100 255 / 2%));
-  border-color: rgb(93 93 255 / 18%);
-}
-
-[data-theme="light"] .dbs-security-card:hover,
-[data-theme="light"] .dbs-usage-card:hover {
-  background: linear-gradient(135deg, rgb(93 93 255 / 8%), rgb(200 100 255 / 4%));
-  border-color: rgb(93 93 255 / 32%);
-}
-
-[data-theme="light"] .dbs-companion-option.is-active {
-  background: rgb(93 93 255 / 8%);
-  border-color: rgb(93 93 255 / 45%);
-}
-
-[data-theme="light"] .dbs-companion-option.is-active .dbs-companion-tag {
-  background: rgb(93 60 220 / 12%);
-  color: rgb(93 60 220 / 95%);
-}
-
-[data-theme="light"] .dbs-companion-try,
-[data-theme="light"] .dbs-profile-secondary-action {
-  background: rgb(93 93 255 / 6%);
-  border-color: rgb(93 93 255 / 28%);
-  color: rgb(30 32 55 / 82%);
-}
-
-[data-theme="light"] .dbs-companion-try:hover,
-[data-theme="light"] .dbs-profile-secondary-action:hover {
-  background: rgb(93 93 255 / 12%);
-  border-color: rgb(93 93 255 / 45%);
-  color: rgb(20 22 40 / 94%);
-}
-
-[data-theme="light"] .dbs-profile-secondary-action-warning {
-  border-color: rgb(200 120 20 / 45%);
-  color: rgb(160 90 10 / 92%);
-}
-
-[data-theme="light"] .dbs-profile-secondary-action-warning:hover {
-  background: rgb(200 120 20 / 10%);
-  color: rgb(140 75 5 / 96%);
-}
-
-[data-theme="light"] .dbs-session-item-badge {
-  background: rgb(93 60 220 / 10%);
-  color: rgb(93 60 220 / 95%);
-}
-
-[data-theme="light"] .dbs-session-item-revoke {
-  border-color: rgb(210 60 90 / 40%);
-  color: rgb(170 40 65 / 90%);
-}
-
-[data-theme="light"] .dbs-session-item-revoke:hover {
-  background: rgb(210 60 90 / 8%);
 }
 
 [data-theme="light"] .dbs-avatar-lightbox-close {
   background: rgb(255 255 255 / 90%);
   border-color: rgb(93 93 255 / 30%);
   color: rgb(20 22 40 / 90%);
-}
-
-[data-theme="light"] .dbs-profile-home-link {
-  color: rgb(93 60 220 / 90%);
 }
 
 /* Media query pour les cartes sources en mobile */
