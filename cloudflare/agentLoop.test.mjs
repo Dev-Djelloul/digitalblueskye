@@ -171,3 +171,16 @@ test('le code cherche d’abord les mots de la demande, et un passage relu garde
   assert.equal(result.sources.length, 1);
   assert.deepEqual(JSON.parse(model.seen[1].messages.at(-1).content).results, [{ source: 'S1', title: 'README.md', deja_lu: true }]);
 });
+
+test('le web n’est annoncé que si l’outil est fourni, et un passage de 2 500 caractères arrive entier', async () => {
+  const long = `${'a'.repeat(2500)} mobile`;
+  const prompts = [];
+  for (const searchWeb of [undefined, async () => ({ results: [] })]) {
+    const model = scriptedModel([say('Fini.')]);
+    await runAgent({ objective: 'Plan', tools: makeTools({ searchWeb, searchDocuments: async () => ({ ok: true, selected: [{ documentName: 'README.md', text: long }] }) }), callModel: model.callModel });
+    prompts.push(model.seen[0].messages[0].content);
+    assert.match(model.seen[0].messages.at(-1).content, /a mobile/);
+  }
+  assert.doesNotMatch(prompts[0], /web/i);
+  assert.match(prompts[1], /web/i);
+});
