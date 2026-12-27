@@ -1019,6 +1019,21 @@ body.chat-page .sky-run-stop {
   }
 }
 
+body.chat-page .sky-run.sky-mission {
+  margin: 0 0 10px;
+  max-width: none;
+  text-align: left;
+  width: 100%;
+}
+
+body.chat-page .sky-mission summary span {
+  color: var(--sky-muted);
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
 body.chat-page .ai-assistant-message-bot.sky-run::before {
   display: none !important;
 }

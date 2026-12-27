@@ -540,6 +540,7 @@
           </div>
           <div id="ai-assistant-project-tabs" class="ai-assistant-project-tabs" role="tablist" aria-label="${en ? 'Project sections' : 'Sections projet'}">
             <button type="button" data-project-tab="conversations">${en ? 'Conversations' : 'Conversations'}</button>
+            ${window.DBSMissions ? '<button type="button" data-project-tab="missions">Missions</button>' : ''}
             <button type="button" data-project-tab="sources">${en ? 'Sources' : 'Sources'}</button>
             <button type="button" data-project-tab="memory">${en ? 'Memory' : 'Mémoire'}</button>
             <button type="button" data-project-tab="rag">RAG</button>
@@ -3088,6 +3089,26 @@
     };
   }
 
+  // Trace d'une mission de l'agent : elle suit la conversation (synchronisation, sauvegarde, suppression).
+  function normalizeAgentRun(value) {
+    if (!value?.objective || !Array.isArray(value.steps)) return null;
+    return {
+      objective: String(value.objective).slice(0, 2000),
+      answer: String(value.answer || '').slice(0, 1000),
+      status: String(value.status || '').slice(0, 20),
+      at: Number(value.at) || Date.now(),
+      seconds: Number(value.seconds) || 0,
+      costUsd: Number(value.costUsd) || 0,
+      steps: value.steps.slice(0, 12).map((step) => ({
+        tool: String(step?.tool || '').slice(0, 40),
+        query: String(step?.query || '').slice(0, 200),
+        ok: step?.ok !== false,
+        detail: String(step?.detail || '').slice(0, 60),
+        found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
+      }))
+    };
+  }
+
   function normalizeHistory(history) {
     if (!Array.isArray(history)) return [];
     return history
@@ -3102,6 +3123,8 @@
           if (webSourcesUsed.length) normalized.webSourcesUsed = webSourcesUsed;
           const agentQuestion = normalizeAgentQuestion(entry?.agentQuestion);
           if (agentQuestion) normalized.agentQuestion = agentQuestion;
+          const agentRun = normalizeAgentRun(entry?.agentRun);
+          if (agentRun) normalized.agentRun = agentRun;
         }
         return normalized;
       })
@@ -6231,6 +6254,7 @@
     projectContent.innerHTML = '';
     if (activeProjectTab === 'documents') activeProjectTab = 'sources';
     if (activeProjectTab === 'conversations') renderProjectConversations(project, projectContent);
+    else if (activeProjectTab === 'missions' && window.DBSMissions) window.DBSMissions.renderTab(projectContent, getProjectMissions(project.id));
     else if (activeProjectTab === 'sources') renderProjectSources(project, projectContent);
     else if (activeProjectTab === 'memory') renderProjectMemory(project, projectContent);
     else if (activeProjectTab === 'rag') renderProjectRag(project, projectContent);
@@ -6244,6 +6268,15 @@
     empty.className = 'ai-assistant-project-empty';
     empty.textContent = text;
     container.appendChild(empty);
+  }
+
+  function getProjectMissions(projectId) {
+    return (sessionsState.sessions || [])
+      .filter((session) => getSessionProjectId(session) === projectId)
+      .flatMap((session) => normalizeHistory(session.history)
+        .filter((entry) => entry.agentRun)
+        .map((entry) => ({ run: entry.agentRun, sessionId: session.id })))
+      .sort((a, b) => b.run.at - a.run.at);
   }
 
   function renderProjectConversations(project, container) {
@@ -7114,6 +7147,7 @@
     chatHistory = active?.history ? [...active.history] : [];
     if (!chatHistory.length) { addMessage('bot', i18n.greeting); return; }
     for (const msg of chatHistory) {
+      if (msg.agentRun && window.DBSMissions) messagesContainer.append(window.DBSMissions.card(normalizeAgentRun(msg.agentRun)));
       const restoredBubble = addMessage(msg.role === 'assistant' ? 'bot' : 'user', msg.content, { ragSourcesUsed: msg.ragSourcesUsed, webSourcesUsed: msg.webSourcesUsed });
       // Seules les vraies entrées assistant de l'historique sont
       // régénérables (jamais le message d'accueil ni les notices, qui ne
@@ -13410,6 +13444,7 @@
       // Mission interrompue après la réponse : la question reste ouverte pour réessayer.
       const question = outcome.question || (outcome.error ? pending : null);
       if (question) entry.agentQuestion = question;
+      if (outcome.run) entry.agentRun = outcome.run;
       if (getActiveSession()?.id === session?.id) {
         addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
         chatHistory.push(entry);

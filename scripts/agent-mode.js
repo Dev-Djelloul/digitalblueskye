@@ -6,7 +6,8 @@
   }
   const form = document.getElementById('ai-assistant-form');
   const messages = document.getElementById('ai-assistant-messages');
-  if (!form || !messages) return;
+  const missions = window.DBSMissions;
+  if (!form || !messages || !missions) return;
 
   const demo = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     && new URLSearchParams(window.location.search).has('demo');
@@ -17,7 +18,6 @@
   const en = document.documentElement.lang.startsWith('en');
   const t = (fr, english) => (en ? english : fr);
   const endpoint = (String(window.DBS_AI_ENDPOINT || '').trim() || 'https://api.digitalblueskye.com/ai/chat').replace(/chat$/, 'agent');
-  const plural = (count) => `${t('appel', 'call')}${count > 1 ? 's' : ''}`;
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -90,12 +90,6 @@
     step_limit: t('Mission interrompue : nombre d’étapes dépassé.', 'Mission interrupted: step limit reached.'),
     unavailable: t('L’agent est indisponible pour le moment.', 'The agent is unavailable right now.')
   };
-  const toolLabels = {
-    search_documents: t('Recherche dans les documents', 'Searching documents'),
-    read_project_memory: t('Lecture de la mémoire du projet', 'Reading project memory'),
-    search_web: t('Recherche sur le web', 'Searching the web')
-  };
-
   async function readEvents(response, onEvent) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -110,7 +104,7 @@
     }
   }
 
-  // Renvoie { answer, sources } ou { error } ; la carte des étapes reste dans la discussion.
+  // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
   async function run({ objective, clarification, project, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
@@ -127,43 +121,29 @@
     card.scrollIntoView({ block: 'end' });
 
     const startedAt = Date.now();
-    let current = null;
+    const record = { objective, answer: clarification?.answer || '', status: 'unavailable', at: startedAt, seconds: 0, costUsd: 0, steps: [] };
     let result = null;
-    let calls = 0;
-    let passages = 0;
-    let cost = 0;
     let step = 0;
-    const money = () => `${cost.toFixed(4).replace('.', en ? '.' : ',')} $`;
 
     const onEvent = (event) => {
       if (event.type === 'result') { result = event; return; }
       step = event.step || step;
       if (event.type === 'step_start') {
-        calls += 1;
-        current = element('li', 'is-running', toolLabels[event.tool] || event.tool);
-        if (event.query) current.append(element('em', '', ` « ${event.query} »`));
-        list.append(current);
+        record.steps.push({ tool: event.tool, query: event.query || '', found: [], ok: true, detail: '', running: true });
       } else {
-        cost = event.costUsd || cost;
-        if (event.kind === 'tool' && current) {
-          current.classList.remove('is-running');
-          const found = element('div', 'sky-run-found');
-          (event.found || []).forEach((label) => found.append(element('span', '', label)));
-          if (!event.ok) {
-            found.append(element('span', '', event.detail === 'requete_web_bloquee'
-              ? t('Requête bloquée : elle n’a pas été envoyée', 'Blocked: the query was not sent')
-              : t('Aucun résultat', 'No result')));
-          }
-          passages += (event.found || []).length;
-          current.append(found);
-          current = null;
+        record.costUsd = event.costUsd || record.costUsd;
+        const current = record.steps.at(-1);
+        if (event.kind === 'tool' && current?.running) {
+          Object.assign(current, { running: false, ok: event.ok !== false, detail: event.detail || '', found: event.found || [] });
         }
       }
-      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 6 · ${calls} ${plural(calls)} ${t('sur', 'of')} 8 · ${money()} ${t('sur', 'of')} 0,03 $`;
+      list.replaceChildren(...missions.stepList(record.steps).children);
+      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 6 · ${missions.calls(record.steps.length)} ${t('sur', 'of')} 8 · ${missions.money(record.costUsd)} ${t('sur', 'of')} 0,03 $`;
       card.scrollIntoView({ block: 'end' });
     };
 
     let error = '';
+    let started = false;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -175,22 +155,27 @@
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {
+        started = true;
         await readEvents(response, onEvent);
+        record.status = result?.status || 'unavailable';
         if (!result?.answer) error = failures[result?.status] || failures.unavailable;
       }
     } catch (_) {
-      error = controller.signal.aborted ? failures.stopped : failures.unavailable;
+      record.status = controller.signal.aborted ? 'stopped' : 'unavailable';
+      error = failures[record.status];
     }
 
-    stop.remove();
-    current?.classList.remove('is-running');
-    details.open = Boolean(error);
-    const seconds = Math.round((Date.now() - startedAt) / 1000);
-    summary.textContent = error
-      ? t('Mission non terminée', 'Mission not completed')
-      : `${result.question ? t('En pause, une question · ', 'Paused, one question · ') : ''}${calls} ${plural(calls)} · ${passages} ${t('passages lus', 'passages read')} · ${seconds} s · ${money()}`;
-    budget.hidden = !list.children.length;
-    if (error) return { error };
+    record.steps.forEach((entry) => { if (entry.running) Object.assign(entry, { running: false, ok: false }); });
+    record.seconds = Math.round((Date.now() - startedAt) / 1000);
+    // Refusée par le serveur (connexion, droits, limite) : aucune mission à garder.
+    if (!started && record.status !== 'stopped') {
+      card.remove();
+      return { error };
+    }
+    const finished = missions.card(record);
+    finished.querySelector('details').open = Boolean(error);
+    card.replaceWith(finished);
+    if (error) return { error, run: record };
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
     // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.
     const webSources = (result.sources || []).filter((source) => source.url)
@@ -198,6 +183,7 @@
     const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
     return {
       answer: `${answer}${truncated}`,
+      run: record,
       question: result.question ? { objective, ...result.question } : null,
       webSources: webSources.map(({ id, ...source }) => source),
       sources: (result.sources || []).filter((source) => !source.url).map((source) => ({
