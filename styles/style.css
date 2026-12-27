@@ -24548,29 +24548,39 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 /* stylelint-enable no-descending-specificity */
 
-/* PARCOURS : deux cartes séparées, image nette en fond, titre (logo + nom) dans une pastille vitrée en bas. */
+/* PARCOURS : deux cartes séparées (la carte entière est le lien), image nette en fond, titre (logo + nom) dans une pastille vitrée en bas à gauche. */
 .trust-cards-grid.trust-schools {
   gap: 24px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.trust-school-card {
+/* Neutralise le dégradé de texte appliqué aux liens et aux h3 de la section. */
+.trust-section .trust-school-card {
   align-items: flex-end;
   aspect-ratio: 2 / 1;
+  background: none;
   border: 1px solid rgb(165 150 255 / 32%);
   border-radius: 18px;
   box-shadow: 0 14px 36px rgb(5 5 20 / 40%);
+  color: #fff;
   display: flex;
   isolation: isolate;
   justify-content: flex-start;
   overflow: hidden;
   position: relative;
+  text-decoration: none;
+  -webkit-text-fill-color: #fff;
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .trust-school-card:hover {
   box-shadow: 0 18px 44px rgb(123 86 255 / 38%);
   transform: translateY(-3px);
+}
+
+.trust-school-card:focus-visible {
+  outline: 2px solid #9ee8ff;
+  outline-offset: 3px;
 }
 
 .trust-school-bg {
@@ -24587,16 +24597,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   transform: scale(1.04);
 }
 
-/* Neutralise le dégradé de texte appliqué aux h3 et aux liens de la section. */
 .trust-section .trust-school-title {
-  background: none;
-  color: #fff;
-  margin: 0;
-  padding: 0 16px 16px;
-  -webkit-text-fill-color: #fff;
-}
-
-.trust-section .trust-school-link {
   align-items: center;
   backdrop-filter: blur(10px) saturate(140%);
   background: rgb(8 10 24 / 66%);
@@ -24608,26 +24609,9 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   font-size: clamp(0.95rem, 1.4vw, 1.2rem);
   font-weight: 600;
   gap: 10px;
+  margin: 0 0 16px 16px;
   padding: 7px 16px 7px 8px;
-  text-decoration: none;
   -webkit-text-fill-color: #fff;
-}
-
-/* Le lien couvre toute la carte : l'image entière est cliquable. */
-.trust-school-link::after {
-  border-radius: 18px;
-  content: "";
-  inset: 0;
-  position: absolute;
-}
-
-.trust-school-link:focus-visible {
-  outline: none;
-}
-
-.trust-school-link:focus-visible::after {
-  outline: 2px solid #9ee8ff;
-  outline-offset: -4px;
 }
 
 .trust-school-logo {
@@ -24650,10 +24634,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   }
 
   .trust-section .trust-school-title {
-    padding: 0 12px 12px;
-  }
-
-  .trust-section .trust-school-link {
+    margin: 0 0 12px 12px;
     padding: 6px 14px 6px 8px;
   }
 
