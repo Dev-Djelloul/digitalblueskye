@@ -91,4 +91,4 @@ Agent v1, missions 3 à 7 et 9 (une exécution chacune) :
 
 Aussi : les missions 4 et 6 lisent « 0,01 $ par étape » (la fiche produit est ambiguë) et un même passage apparaît deux fois dans les sources.
 
-Bilan de l’agent sur les neuf missions testables : 1, 2, 5 et 9 réussies, 10 fragile, soit **au mieux 5 sur 9**. La cible est de 8 sur 10.
+Bilan de l’agent : 1, 2, 5 et 9 réussies, 10 fragile, 3, 4 et 7 en échec ; 6 non notée et 8 non testée. Avec trois échecs, la cible de 8 sur 10 n’est pas atteignable en l’état.
