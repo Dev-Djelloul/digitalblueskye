@@ -7152,7 +7152,8 @@
       // Seules les vraies entrées assistant de l'historique sont
       // régénérables (jamais le message d'accueil ni les notices, qui ne
       // figurent pas dans chatHistory).
-      if (msg.role === 'assistant') markBubbleRegenerable(restoredBubble);
+      // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
+      if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
 
