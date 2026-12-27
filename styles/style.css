@@ -24915,3 +24915,29 @@ body.hero-dragging {
   }
 }
 /* stylelint-enable no-descending-specificity */
+
+/* Page Contact : réservation Google Agenda, chargée à la demande. */
+.contact-booking {
+  margin: 48px auto 0;
+  max-width: 1000px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+#booking-load {
+  background: linear-gradient(135deg, #5d5dff, #c822ff);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  padding: 12px 28px;
+}
+
+#booking-frame iframe {
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  height: 680px;
+  width: 100%;
+}

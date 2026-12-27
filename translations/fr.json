@@ -461,6 +461,10 @@
     "nextArrow": "Projet suivant"
   },
   "contact": {
+    "bookingTitle": "PRENDRE RENDEZ-VOUS",
+    "bookingNotice": "La page de réservation est fournie par Google Agenda : en l’affichant, vous chargez un contenu Google qui peut déposer des cookies.",
+    "bookingShow": "Afficher les créneaux",
+    "bookingOpen": "Ouvrir dans un nouvel onglet",
     "name": "Nom",
     "firstName": "Prénom",
     "lastName": "Nom",

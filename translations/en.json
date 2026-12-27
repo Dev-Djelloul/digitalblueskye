@@ -462,6 +462,10 @@
     "nextArrow": "Next project"
   },
   "contact": {
+    "bookingTitle": "BOOK A MEETING",
+    "bookingNotice": "The booking page is provided by Google Calendar: showing it loads Google content that may set cookies.",
+    "bookingShow": "Show available times",
+    "bookingOpen": "Open in a new tab",
     "name": "Name",
     "firstName": "First name",
     "lastName": "Last name",
