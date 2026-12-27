@@ -24916,11 +24916,11 @@ body.hero-dragging {
 }
 /* stylelint-enable no-descending-specificity */
 
-/* Page Contact : la réservation d’abord (agenda ouvert, en grand), le formulaire ensuite. */
+/* Page Contact : agenda ouvert et formulaire côte à côte (empilés sous 1024 px). */
 section#contact {
   margin: 0 auto;
-  max-width: 1120px;
-  padding: 28px 24px 56px;
+  max-width: 1228px;
+  padding: 70px 24px 56px;
 }
 
 #contact .contact-hero {
@@ -24928,13 +24928,8 @@ section#contact {
   text-align: center;
 }
 
-#contact .contact-hero h1 {
-  background: linear-gradient(90deg, #7b7bff, #c822ff, #ff72b6);
-  background-clip: text;
-  color: transparent;
-  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
-  line-height: 1.1;
-  margin: 0 0 8px;
+#contact .contact-hero .title-banner {
+  margin-bottom: 0;
 }
 
 #contact .contact-hero p:last-child {
@@ -24952,6 +24947,8 @@ section#contact {
 }
 
 #contact .booking-card {
+  display: flex;
+  flex-direction: column;
   padding: 12px;
 }
 
@@ -24970,26 +24967,53 @@ section#contact {
   text-align: center;
 }
 
-#booking-frame {
+#contact .booking-frame-wrap {
   background: #fff;
-  border: 0;
   border-radius: 14px;
-  display: block;
-  height: 780px;
-  width: 100%;
+  flex: 1;
+  min-height: 600px;
+  overflow: hidden;
+  position: relative;
+}
+
+#booking-frame {
+  border: 0;
+  height: calc(100% / 0.85);
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform: scale(0.85);
+  transform-origin: 0 0;
+  width: calc(100% / 0.85);
+}
+
+#contact .contact-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+#contact .write-photo {
+  object-fit: cover;
+  height: 200px;
+  margin: 0 -24px;
+  max-width: none;
+  object-position: center 68%;
+  width: calc(100% + 48px);
 }
 
 #contact .write-card {
-  display: grid;
-  gap: 32px;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  margin-top: 32px;
-  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  padding: 0 24px 24px;
   text-align: left;
 }
 
 #contact .write-text {
   color: var(--text-color);
+  margin: 8px 0 0;
   opacity: 0.85;
 }
 
@@ -25010,7 +25034,7 @@ section#contact {
 }
 
 #contact .contact-form form {
-  gap: 14px;
+  gap: 12px;
 }
 
 #contact .form-row {
@@ -25079,21 +25103,33 @@ section#contact {
   box-shadow: 0 20px 50px rgb(93 93 255 / 14%);
 }
 
+@media (width < 1024px) {
+  #contact .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #contact .booking-frame-wrap {
+    flex: none;
+    height: 780px;
+  }
+
+  #booking-frame {
+    height: 100%;
+    transform: none;
+    width: 100%;
+  }
+}
+
 @media (width <= 768px) {
   section#contact {
     padding: 24px 12px 40px;
-  }
-
-  #contact .write-card {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px;
   }
 
   #contact .form-row {
     grid-template-columns: 1fr;
   }
 
-  #booking-frame {
+  #contact .booking-frame-wrap {
     height: 1000px;
   }
 }

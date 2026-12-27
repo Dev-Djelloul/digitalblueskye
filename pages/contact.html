@@ -220,16 +220,20 @@
       <!-- Section Contact : la réservation d'abord, le formulaire ensuite -->
       <section id="contact">
         <div class="contact-hero">
-          <h1 data-i18n="contact.heroTitle">Construisons ensemble</h1>
+          <h1 class="title-banner" data-i18n="contact.heroTitle">Construisons ensemble</h1>
           <p data-i18n="contact.heroLead">Réservez 30 minutes en visio, ou écrivez-moi si vous préférez.</p>
         </div>
 
+        <div class="contact-grid">
         <div class="booking-card">
-          <iframe id="booking-frame" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3fwwWNMAxiOwEwrg66HinbAIIJK34TvZnv-l_SJvldIFrxbwTePMUU24c0TYmHWVyUf_a3fyn1?gv=true" aria-label="Réservation d’un créneau dans Google Agenda" data-i18n-aria-label="contact.bookingFrame"></iframe>
+          <div class="booking-frame-wrap">
+            <iframe id="booking-frame" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3fwwWNMAxiOwEwrg66HinbAIIJK34TvZnv-l_SJvldIFrxbwTePMUU24c0TYmHWVyUf_a3fyn1?gv=true" aria-label="Réservation d’un créneau dans Google Agenda" data-i18n-aria-label="contact.bookingFrame"></iframe>
+          </div>
           <a class="booking-open" href="https://calendar.app.google/F81AnM42aqTSnuM3A" target="_blank" rel="noopener noreferrer" data-i18n="contact.bookingOpen">Ouvrir dans un nouvel onglet</a>
         </div>
 
-        <div class="write-card" data-aos="fade-up">
+        <div class="write-card">
+          <img class="write-photo" src="/assets/images/backgrounds/emily-bernal-v9vII5gV8Lw-unsplash.webp" alt="" />
           <div class="write-intro">
             <h2 data-i18n="contact.formTitle">Vous préférez écrire ?</h2>
             <p class="write-text" data-i18n="contact.writeText">Décrivez votre projet ou le poste en quelques lignes.</p>
@@ -257,7 +261,7 @@
               </div>
               <div class="form-group">
                 <label for="message" data-i18n="contact.message">Message</label>
-                <textarea id="message" name="message" rows="4" required></textarea>
+                <textarea id="message" name="message" rows="3" required></textarea>
               </div>
               <div class="form-group contact-consent">
                 <label class="contact-consent-label">
@@ -273,6 +277,7 @@
               <div class="contact-toast" role="status" aria-live="polite" hidden></div>
             </form>
           </div>
+        </div>
         </div>
       </section>
     </main>
