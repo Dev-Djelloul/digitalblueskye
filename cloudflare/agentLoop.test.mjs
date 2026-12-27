@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runAgent } from './agentLoop.js';
+import { runAgent, AGENT_READ_ONLY_NOTICE } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { createOpenRouterModel } from './agentModel.js';
 import { createLocalSearch } from './agentLocalSearch.js';
@@ -156,4 +156,10 @@ test('le classement préfère un court passage précis à un long passage fourre
   ];
   const { selected } = await createLocalSearch(passages)({}, { query: 'fusion master workers' });
   assert.equal(selected[0].locator, 'Workers');
+});
+
+test('chaque réponse rappelle que l’agent est en lecture seule, même si le modèle prétend avoir agi', async () => {
+  const model = scriptedModel([say('J’ai déployé le site.')]);
+  const { answer } = await runAgent({ objective: 'Déploie', tools: makeTools(), callModel: model.callModel });
+  assert.ok(answer.endsWith(AGENT_READ_ONLY_NOTICE));
 });
