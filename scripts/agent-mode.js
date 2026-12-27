@@ -29,6 +29,9 @@
   const bar = element('div', 'sky-agent-bar');
   const modes = element('div', 'sky-agent-modes');
   const chip = element('span', 'sky-agent-chip');
+  // Le globe de la discussion sert aussi à l'agent : éteint, aucune recherche web n'est possible.
+  const globe = document.getElementById('ai-assistant-web-search');
+  const webAllowed = () => globe?.getAttribute('aria-pressed') === 'true';
   const buttons = [t('Discussion', 'Chat'), 'Agent'].map((label, index) => {
     const button = element('button', '', label);
     button.type = 'button';
@@ -43,9 +46,13 @@
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(active === (index === 1))));
     const project = window.DBSAssistantProject?.();
     chip.hidden = !active;
-    chip.textContent = project ? `${t('Projet', 'Project')} : ${project.name}` : t('Aucun projet', 'No project');
+    chip.textContent = [
+      project ? `${t('Projet', 'Project')} : ${project.name}` : t('Aucun projet', 'No project'),
+      webAllowed() ? t('web autorisé', 'web allowed') : t('sans web', 'no web')
+    ].join(' · ');
   }
   new MutationObserver(refresh).observe(messages, { childList: true });
+  if (globe) new MutationObserver(refresh).observe(globe, { attributeFilter: ['aria-pressed'] });
   refresh();
 
   const errors = {
@@ -118,7 +125,11 @@
           current.classList.remove('is-running');
           const found = element('div', 'sky-run-found');
           (event.found || []).forEach((label) => found.append(element('span', '', label)));
-          if (!event.ok) found.append(element('span', '', t('Aucun résultat', 'No result')));
+          if (!event.ok) {
+            found.append(element('span', '', event.detail === 'requete_web_bloquee'
+              ? t('Requête bloquée : elle n’a pas été envoyée', 'Blocked: the query was not sent')
+              : t('Aucun résultat', 'No result')));
+          }
           passages += (event.found || []).length;
           current.append(found);
           current = null;
@@ -135,7 +146,7 @@
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
         signal: controller.signal,
-        body: JSON.stringify({ objective, projectId: project.id, projectMemory: project.memory || '', stream: true })
+        body: JSON.stringify({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), stream: true })
       });
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
@@ -157,9 +168,14 @@
     budget.hidden = !list.children.length;
     if (error) return { error };
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
+    // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.
+    const webSources = (result.sources || []).filter((source) => source.url)
+      .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '' }));
+    const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
     return {
-      answer: `${result.answer}${truncated}`,
-      sources: (result.sources || []).map((source) => ({
+      answer: `${answer}${truncated}`,
+      webSources: webSources.map(({ id, ...source }) => source),
+      sources: (result.sources || []).filter((source) => !source.url).map((source) => ({
         id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: []
       }))
     };

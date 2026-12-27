@@ -28,7 +28,7 @@ Tes outils sont en lecture seule : tu ne peux rien modifier, supprimer, envoyer 
 Si on te demande d'agir, dis d'abord que tu ne peux pas le faire, puis donne le plan pour que l'utilisateur le fasse. Ne propose jamais de le faire toi-même, ni maintenant ni après une confirmation.`;
 
 // Le web n'est annoncé au modèle que s'il en a vraiment l'outil.
-const WEB_PROMPT = 'Le web ne sert qu’à compléter une information absente des documents.';
+const WEB_PROMPT = 'Sers-toi du web seulement si la demande l’exige ou si une information publique manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
 
 // Ajoutée par le code, pas par le modèle : la mention doit figurer dans chaque réponse.
 export const AGENT_READ_ONLY_NOTICE = 'Agent en lecture seule : rien n’a été modifié, supprimé ni déployé.';
@@ -92,7 +92,7 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSta
         })
       };
     } catch (error) {
-      return { error: 'outil_en_echec', detail: String(error?.message || error).slice(0, 200) };
+      return { error: error?.agentError || 'outil_en_echec', detail: String(error?.message || error).slice(0, 200) };
     }
   }
 

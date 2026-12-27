@@ -4,6 +4,7 @@
  * Le projet et l'utilisateur sont fixés par le serveur à la création des
  * outils : le modèle ne choisit que les mots de sa recherche.
  */
+import { MAX_WEB_QUERY_CHARS, webQueryBlocked } from './agentWebGuard.js';
 import { queryRag } from './ragPipeline.js';
 
 const QUERY_PARAMETERS = {
@@ -12,7 +13,9 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, projectMemory = '', searchWeb, searchDocuments = queryRag }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', searchWeb, searchDocuments = queryRag }) {
+  // Tout ce que l'agent a pu lire de privé : une requête web ne doit pas le recopier.
+  const privateTexts = [String(projectMemory)];
   const tools = [
     {
       name: 'search_documents',
@@ -21,6 +24,7 @@ export function createAgentTools({ env, projectId, projectMemory = '', searchWeb
       async run({ query }) {
         const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: false, maxPassages: 6 });
         if (!found?.ok) throw new Error(found?.error || 'recherche_documentaire_indisponible');
+        privateTexts.push(...found.selected.map((item) => String(item.text || '')));
         return found.selected.map((item) => ({ title: [item.documentName, item.locator].filter(Boolean).join(' › '), text: item.text }));
       }
     },
@@ -38,16 +42,19 @@ export function createAgentTools({ env, projectId, projectMemory = '', searchWeb
   if (searchWeb) {
     tools.push({
       name: 'search_web',
-      description: 'Cherche sur le web une information absente des documents.',
+      description: `Cherche sur le web une information publique absente des documents. La requête part chez un tiers : ${MAX_WEB_QUERY_CHARS} caractères au maximum, en termes généraux, sans phrase, nom de personne ni donnée tirés du projet.`,
       parameters: QUERY_PARAMETERS,
       maxCalls: 2,
       async run({ query }) {
+        const blocked = webQueryBlocked(query, { privateTexts, objective });
+        if (blocked) throw Object.assign(new Error(blocked), { agentError: 'requete_web_bloquee' });
         const found = await searchWeb(query, env);
         if (found?.error) throw new Error(found.error);
+        const today = new Date().toISOString().slice(0, 10);
         return (found?.results || []).slice(0, 5).map((item) => ({
           title: item.title || item.link || item.url,
           url: item.link || item.url || '',
-          text: item.snippet || item.content || ''
+          text: `${item.publishedDate ? `Publié : ${item.publishedDate}. ` : ''}Consulté le ${today}. ${item.snippet || item.content || ''}`
         }));
       }
     });

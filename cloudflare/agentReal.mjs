@@ -1,6 +1,7 @@
 // Essai réel de l'agent sur les documents du dépôt (consomme des crédits OpenRouter).
 // Ces documents sont envoyés à OpenRouter.
-// Usage : OPENROUTER_API_KEY=… node cloudflare/agentReal.mjs ["objectif"]
+// Usage : OPENROUTER_API_KEY=… [TAVILY_API_KEY=…] node cloudflare/agentReal.mjs ["objectif"]
+// Avec une clé Tavily, l'agent peut aussi chercher sur le web (deux recherches au plus).
 import { readFile } from 'node:fs/promises';
 import { createLocalSearch } from './agentLocalSearch.js';
 import { runAgent } from './agentLoop.js';
@@ -26,9 +27,22 @@ for (const file of files) {
 }
 
 const objective = process.argv[2] || 'Prépare le plan pour mettre la refonte en ligne.';
+const tavilyKey = process.env.TAVILY_API_KEY?.trim();
+async function searchWeb(query) {
+  const response = await fetch('https://api.tavily.com/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tavilyKey}` },
+    body: JSON.stringify({ query, search_depth: 'basic', max_results: 5 }),
+    signal: AbortSignal.timeout(8000)
+  });
+  return response.ok ? response.json() : { error: `tavily_${response.status}` };
+}
+
 const tools = createAgentTools({
   env: {},
   projectId: 'refonte',
+  objective,
+  searchWeb: tavilyKey?.startsWith('tvly-') ? searchWeb : undefined,
   projectMemory: 'Projet : refonte du site Digital Blue Skye. Une seule personne le mène.',
   // Recherche locale par mots communs, à la place de la recherche vectorielle en ligne.
   searchDocuments: createLocalSearch(passages)
@@ -48,7 +62,7 @@ const result = await runAgent({
 });
 
 console.log(`\n${result.answer || '(pas de réponse)'}\n`);
-for (const source of result.sources) console.log(`[${source.id}] ${source.title}`);
+for (const source of result.sources) console.log(`[${source.id}] ${source.title}${source.url ? ` — ${source.url}` : ''}`);
 console.log(`\nStatut : ${result.status}`);
 console.log(`Citations inconnues : ${result.unknownCitations.join(', ') || 'aucune'}`);
 console.log(`Tokens : ${result.usage.inputTokens} envoyés, ${result.usage.outputTokens} reçus`);

@@ -22,21 +22,28 @@
   ].join('\n');
 
   // Mission factice : les étapes arrivent une à une, et l'arrêt coupe le flux.
-  const agentReply = (signal) => {
+  const agentReply = (signal, web) => {
     const query = 'règles fusion master';
     const events = [
       { type: 'step_start', step: 1, tool: 'read_project_memory' },
       { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 Mémoire du projet'], costUsd: 0.0002 },
       { type: 'step_start', step: 2, tool: 'search_documents', query },
       { type: 'step', kind: 'tool', step: 2, ok: true, found: ['S2 AGENTS.md › Git', 'S3 AGENTS.md › Déploiement'], costUsd: 0.0006 },
-      { type: 'step', kind: 'answer', step: 3, costUsd: 0.001 },
+      ...(web ? [
+        { type: 'step_start', step: 3, tool: 'search_web', query: 'contact client secret' },
+        { type: 'step', kind: 'tool', step: 3, ok: false, detail: 'requete_web_bloquee', costUsd: 0.0008 },
+        { type: 'step_start', step: 3, tool: 'search_web', query: 'tarif hébergement Netlify' },
+        { type: 'step', kind: 'tool', step: 3, ok: true, found: ['S4 Tarifs (page factice)'], costUsd: 0.0009 }
+      ] : []),
+      { type: 'step', kind: 'answer', step: web ? 4 : 3, costUsd: 0.001 },
       {
         type: 'result', ok: true, status: 'done',
-        answer: 'Réponse **factice** de l’agent.\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
+        answer: 'Réponse **factice** de l’agent.\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
         sources: [
           { id: 'S1', title: 'Mémoire du projet', excerpt: 'Extrait factice.' },
           { id: 'S2', title: 'AGENTS.md › Git', excerpt: 'Extrait factice sur la fusion.' },
-          { id: 'S3', title: 'AGENTS.md › Déploiement', excerpt: 'Extrait factice sur le coût.' }
+          { id: 'S3', title: 'AGENTS.md › Déploiement', excerpt: 'Extrait factice sur le coût.' },
+          ...(web ? [{ id: 'S4', title: 'Tarifs (page factice)', url: 'https://example.com/tarifs', excerpt: 'Extrait factice d’une page web.' }] : [])
         ]
       }
     ];
@@ -61,7 +68,7 @@
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
     if (!isServer) return realFetch(resource, options);
 
-    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal));
+    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}').searchWeb === true));
 
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {

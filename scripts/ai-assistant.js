@@ -13385,8 +13385,9 @@
         : { error: currentLanguage === 'en' ? 'Open a chat inside a project: the agent reads its documents.' : 'Ouvre une discussion dans un projet : l’agent lit ses documents.' };
       const entry = { role: 'assistant', content: outcome.error || outcome.answer };
       if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
+      if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
       if (getActiveSession()?.id === session?.id) {
-        addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources });
+        addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
         chatHistory.push(entry);
         persistActiveConversation();
       } else if (session) {

@@ -12,7 +12,7 @@ const MAX_MEMORY_CHARS = 4000;
 
 const refuse = (status, error) => ({ status, body: { ok: false, error } });
 
-export async function handleAgentRequest(body, env, { apiKey, searchDocuments, fetchImpl } = {}) {
+export async function handleAgentRequest(body, env, { apiKey, searchDocuments, searchWeb, fetchImpl } = {}) {
   if (!env.RAG_ADMIN) return refuse(403, 'admin_required');
   if (!env.RAG_OWNER_ID) return refuse(401, 'auth_required');
   const objective = String(body?.objective || '').trim().slice(0, MAX_OBJECTIVE_CHARS);
@@ -23,8 +23,11 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, f
   const tools = createAgentTools({
     env,
     projectId,
+    objective,
     projectMemory: String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS),
-    searchDocuments
+    searchDocuments,
+    // Le web est un choix de l'utilisateur, mission par mission.
+    searchWeb: body?.searchWeb === true ? searchWeb : undefined
   });
   const run = async (hooks) => {
     const result = await runAgent({ objective, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
