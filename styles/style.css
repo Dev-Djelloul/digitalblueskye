@@ -25159,3 +25159,10 @@ section#contact {
   background: #14152e;
   padding: 6px 16px;
 }
+
+/* Accroches de l’accueil coupées après la virgule, sur les écrans assez larges. */
+@media (width <= 768px) {
+  .br-wide {
+    display: none;
+  }
+}

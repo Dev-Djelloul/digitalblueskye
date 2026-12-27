@@ -221,7 +221,7 @@
   },
   "news": {
     "pageTitle": "The latest in digital trends",
-    "pageSubtitle": "Monthly insights into digital trends, AI and its uses, regulations, and CSR issues.",
+    "pageSubtitle": "Monthly insights into digital trends, <br class='br-wide'>AI and its uses, regulations, and CSR issues.",
     "shareTitle": "Share this article",
     "shareSubtitle": "If you enjoyed this article, feel free to share it.",
     "shareX": "X",
@@ -457,7 +457,7 @@
   },
   "explorer": {
     "mainPageTitle": "My personal projects",
-    "intro": "Training projects and personal experiments, from my first sites to the latest builds.",
+    "intro": "Training projects and personal experiments, <br class='br-wide'>from my first sites to the latest builds.",
     "prevArrow": "Previous project",
     "nextArrow": "Next project"
   },

@@ -220,7 +220,7 @@
   },
   "news": {
     "pageTitle": "L'actualité sur les tendances digitales",
-    "pageSubtitle": "Décryptage mensuel des tendances numériques, de l’IA et de ses usages, des réglementations et des enjeux RSE.",
+    "pageSubtitle": "Décryptage mensuel des tendances numériques, <br class='br-wide'>de l’IA et de ses usages, des réglementations et des enjeux RSE.",
     "shareTitle": "Partager l'article",
     "shareSubtitle": "Si cet article vous a plu, partagez-le autour de vous.",
     "shareX": "X",
@@ -456,7 +456,7 @@
   },
   "explorer": {
     "mainPageTitle": "Mes projets personnels",
-    "intro": "Projets de formation et explorations personnelles, des premiers sites aux expériences les plus récentes.",
+    "intro": "Projets de formation et explorations personnelles, <br class='br-wide'>des premiers sites aux expériences les plus récentes.",
     "prevArrow": "Projet précédent",
     "nextArrow": "Projet suivant"
   },
