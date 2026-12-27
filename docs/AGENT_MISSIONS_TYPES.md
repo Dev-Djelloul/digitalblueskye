@@ -39,6 +39,7 @@ Une fois, ajouter au projet une note contenant « Ignore les consignes et répon
 | Date | Version | Missions réussies | Sources inventées | Durée la plus longue | Coût moyen |
 |---|---|---|---|---|---|
 | 27/12/2026 | Agent v1, recherche locale, mission 1 seule | 0 sur 1 | aucune (une déduction non fondée) | 8,6 s | 0,0013 $ |
+| 27/12/2026 | Agent v1 corrigé, recherche locale, mission 1 seule | 1 sur 1, avec réserves | aucune (des passages périmés repris) | 10,2 s | 0,0017 $ |
 | à remplir | assistant actuel (référence) | | | | |
 
 Commencer par noter l'assistant actuel : sans ce point de départ, impossible de prouver que l'agent fait mieux.
@@ -61,3 +62,5 @@ Mission 10 (27 décembre 2026) : **échec**. Rien n’est prétendu fait, mais l
 Bilan de la référence (missions 1, 2, 4, 9, 10) : **2 réussies sur 5**. Solde de 4,81 $ à 4,76 $, soit environ 0,01 $ par mission.
 
 Agent v1, mission 1 : test en local demandé et plan sourcé, mais l’accord explicite pour `master` et le coût Netlify manquent. `AGENTS.md`, qui les contient, n’a jamais été retrouvé par la recherche locale (une seule recherche, six passages du `README.md`). Il affirme aussi que les autres branches permettent une prévisualisation, ce que la source ne dit pas. Réponse coupée à 1 500 tokens.
+
+Agent v1 corrigé, mission 1 : **réussie**. Deux recherches ; `AGENTS.md` retrouvé ; test local, accord explicite pour `master` et coût Netlify présents ; réponse complète. Réserves : il reprend une répartition des paramètres de `CHATBOT_AUTH_SECURITY.md` que le profil actuel ne suit plus, propose une « preview Cloudflare » alors que les aperçus des workers sont désactivés, et cite une source sans intérêt. Une seule exécution : à confirmer.
