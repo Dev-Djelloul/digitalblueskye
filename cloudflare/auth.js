@@ -405,7 +405,7 @@ async function ensureSchema(env) {
       icon TEXT, icon_image TEXT, color TEXT, memory TEXT,
       rag_scope TEXT, rag_project_ids TEXT, rag_enabled INTEGER DEFAULT 1,
       rag_max_passages INTEGER DEFAULT 5, rag_use_global_library INTEGER DEFAULT 0,
-      rag_citations INTEGER DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      rag_citations INTEGER DEFAULT 1, tasks TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
       deleted_at TEXT)`,
     // Sources (documents de bibliotheque/projet) : synchronise le texte extrait
     // et les chunks (utilises pour le RAG). Le fichier original (voir IndexedDB
@@ -453,6 +453,7 @@ async function ensureSchema(env) {
   // Migration idempotente pour les bases deja deployees avant l'ajout de la
   // synchro du fichier original (colonne absente du CREATE TABLE historique).
   try { await env.DB.prepare('ALTER TABLE ai_documents ADD COLUMN original_data_url TEXT').run(); } catch (error) { /* column already exists */ }
+  try { await env.DB.prepare('ALTER TABLE ai_projects ADD COLUMN tasks TEXT').run(); } catch (error) { /* column already exists */ }
   schemaReady = true;
 }
 
@@ -1035,6 +1036,7 @@ function projectRowToJson(row) {
     ragMaxPassages: Number(row.rag_max_passages) || 5,
     ragUseGlobalLibrary: Boolean(row.rag_use_global_library),
     ragCitations: Boolean(row.rag_citations),
+    tasks: (() => { try { return JSON.parse(row.tasks) || undefined; } catch (_) { return undefined; } })(),
     createdAt: Date.parse(row.created_at) || Date.now(),
     updatedAt: Date.parse(row.updated_at) || Date.now()
   };
@@ -1047,7 +1049,7 @@ export async function handleProjectsGet(request, env) {
 
   const result = await env.DB.prepare(
     `SELECT id, name, description, icon, icon_image, color, memory, rag_scope, rag_project_ids,
-            rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, created_at, updated_at
+            rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, tasks, created_at, updated_at
      FROM ai_projects WHERE user_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC`
   ).bind(user.id).all();
 
@@ -1072,15 +1074,16 @@ export async function handleProjectsPush(request, env) {
     const createdAtIso = Number.isFinite(Number(project?.createdAt)) ? new Date(Number(project.createdAt)).toISOString() : now;
     await env.DB.prepare(
       `INSERT INTO ai_projects (id, user_id, name, description, icon, icon_image, color, memory,
-         rag_scope, rag_project_ids, rag_enabled, rag_max_passages, rag_use_global_library, rag_citations,
+         rag_scope, rag_project_ids, rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, tasks,
          created_at, updated_at, deleted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name, description = excluded.description, icon = excluded.icon,
          icon_image = excluded.icon_image, color = excluded.color, memory = excluded.memory,
          rag_scope = excluded.rag_scope, rag_project_ids = excluded.rag_project_ids,
          rag_enabled = excluded.rag_enabled, rag_max_passages = excluded.rag_max_passages,
          rag_use_global_library = excluded.rag_use_global_library, rag_citations = excluded.rag_citations,
+         tasks = COALESCE(excluded.tasks, ai_projects.tasks),
          updated_at = excluded.updated_at, deleted_at = NULL
        WHERE excluded.updated_at > ai_projects.updated_at AND ai_projects.user_id = ?`
     ).bind(
@@ -1097,6 +1100,8 @@ export async function handleProjectsPush(request, env) {
       [3, 5, 8].includes(Number(project.ragMaxPassages)) ? Number(project.ragMaxPassages) : 5,
       project.ragUseGlobalLibrary ? 1 : 0,
       project.ragCitations === false ? 0 : 1,
+      // Une page restée ouverte sur l'ancienne version n'envoie pas de tâches : on garde celles en base.
+      Array.isArray(project.tasks) ? JSON.stringify(project.tasks.slice(0, 100)) : null,
       createdAtIso, updatedAtIso, user.id
     ).run();
   }

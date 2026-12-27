@@ -1019,6 +1019,110 @@ body.chat-page .sky-run-stop {
   }
 }
 
+body.chat-page #ai-assistant-panel .sky-add-tasks {
+  background: var(--sky-chip);
+  border: 1px solid var(--sky-strong);
+  border-radius: 999px;
+  color: var(--sky-accent);
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 6px 14px;
+}
+
+body.chat-page .sky-tasks-progress {
+  accent-color: var(--sky-accent);
+  display: block;
+  margin: 0 0 14px;
+  width: 100%;
+}
+
+body.chat-page .sky-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+body.chat-page .sky-tasks li {
+  align-items: flex-start;
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 14px;
+  color: var(--sky-text);
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+}
+
+body.chat-page .sky-tasks label {
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+}
+
+body.chat-page .sky-tasks input {
+  accent-color: var(--sky-accent);
+  flex: none;
+  height: 18px;
+  margin: 2px 0 0;
+  width: 18px;
+}
+
+body.chat-page .sky-tasks label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.chat-page .sky-tasks small {
+  color: var(--sky-muted);
+  display: block;
+  font-size: 0.82rem;
+  margin-top: 3px;
+}
+
+body.chat-page #ai-assistant-panel .sky-tasks .is-done strong {
+  color: var(--sky-muted);
+  text-decoration: line-through;
+}
+
+body.chat-page .sky-tasks .sky-tasks-remove {
+  background: none;
+  border: 0;
+  color: var(--sky-muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+body.chat-page .sky-tasks-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+body.chat-page .sky-tasks-add input {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 12px;
+  color: var(--sky-text);
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+}
+
+body.chat-page .sky-tasks-add .sky-tasks-submit {
+  background: var(--sky-chip);
+  border: 1px solid var(--sky-strong);
+  border-radius: 12px;
+  color: var(--sky-accent);
+  cursor: pointer;
+  padding: 10px 16px;
+}
+
 body.chat-page .sky-run.sky-mission {
   margin: 0 0 10px;
   max-width: none;

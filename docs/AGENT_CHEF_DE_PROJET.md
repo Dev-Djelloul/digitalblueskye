@@ -29,7 +29,8 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 1. Je choisis un projet et j'écris mon objectif.
 2. L'agent affiche ses étapes en direct (« je lis le cahier des charges… »).
 3. S'il lui manque une information essentielle, il me pose une seule question, puis reprend avec ma réponse.
-4. Il livre le plan ; je le corrige ou je l'exporte.
+4. Il livre le plan ; je l'exporte, ou j'ajoute ses actions aux tâches du projet pour les cocher.
+5. Je retrouve chaque mission, ses étapes et son coût dans l'onglet « Missions » du projet.
 
 ## Outils de la première version
 
@@ -39,7 +40,7 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 | Lire la mémoire du projet | Rappelle le contexte et les décisions | Oui |
 | Chercher sur le web | Complète une information manquante | Oui (Tavily) |
 
-Les trois sont en **lecture seule**. L'export reste un bouton que tu actionnes.
+Les trois sont en **lecture seule**. L'export et l'ajout aux tâches restent des boutons que tu actionnes.
 
 ## Limites et garde-fous (à valider)
 
@@ -68,10 +69,8 @@ Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 - réponse complète en moins de 60 secondes ;
 - moins de 0,03 $ par mission.
 
-## Décision prise
+## Décisions prises
 
 - L'agent se lance dans la discussion, avec l'interrupteur « Discussion / Agent ».
+- L'historique des étapes de chaque mission est gardé dans sa conversation.
 
-## Question ouverte
-
-- Faut-il garder l'historique des étapes de chaque mission ?

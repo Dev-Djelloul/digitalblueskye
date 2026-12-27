@@ -49,7 +49,7 @@
       { type: 'step', kind: 'answer', step: web ? 4 : 3, costUsd: 0.001 },
       {
         type: 'result', ok: true, status: 'done',
-        answer: 'Réponse **factice** de l’agent.' + (clarification ? ` Ta précision : ${clarification.answer}.` : '') + '\n\n- Fusion sur demande explicite [S2]\n- Déploiement payant [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
+        answer: 'Réponse **factice** de l’agent.' + (clarification ? ` Ta précision : ${clarification.answer}.` : '') + '\n\n**Actions par priorité**\n\n1. **Tester en local** : avant toute fusion [S2]\n2. **Vérifier le solde Netlify** : déploiement payant [S3]\n3. **Demander la fusion** : sur accord explicite [S2]\n\n**Risques**\n\n- Dépense de crédits [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
         sources: [
           { id: 'S1', title: 'Mémoire du projet', excerpt: 'Extrait factice.' },
           { id: 'S2', title: 'AGENTS.md › Git', excerpt: 'Extrait factice sur la fusion.' },

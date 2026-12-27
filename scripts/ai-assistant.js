@@ -541,6 +541,7 @@
           <div id="ai-assistant-project-tabs" class="ai-assistant-project-tabs" role="tablist" aria-label="${en ? 'Project sections' : 'Sections projet'}">
             <button type="button" data-project-tab="conversations">${en ? 'Conversations' : 'Conversations'}</button>
             ${window.DBSMissions ? '<button type="button" data-project-tab="missions">Missions</button>' : ''}
+            ${window.DBSMissions ? `<button type="button" data-project-tab="tasks">${en ? 'Tasks' : 'Tâches'}</button>` : ''}
             <button type="button" data-project-tab="sources">${en ? 'Sources' : 'Sources'}</button>
             <button type="button" data-project-tab="memory">${en ? 'Memory' : 'Mémoire'}</button>
             <button type="button" data-project-tab="rag">RAG</button>
@@ -1581,6 +1582,17 @@
     applySidebarSectionState();
   }
 
+  function normalizeTasks(tasks) {
+    return (Array.isArray(tasks) ? tasks : [])
+      .map((task) => ({
+        title: String(task?.title || '').trim().slice(0, 200),
+        detail: String(task?.detail || '').slice(0, 500),
+        done: Boolean(task?.done)
+      }))
+      .filter((task) => task.title)
+      .slice(0, 100);
+  }
+
   function normalizeProject(project, fallback = {}) {
     const base = { ...fallback, ...(project || {}) };
     const now = Date.now();
@@ -1599,7 +1611,8 @@
       ragEnabled: base.ragEnabled !== false,
       ragMaxPassages: [3, 5, 8].includes(Number(base.ragMaxPassages)) ? Number(base.ragMaxPassages) : 5,
       ragUseGlobalLibrary: Boolean(base.ragUseGlobalLibrary),
-      ragCitations: base.ragCitations !== false
+      ragCitations: base.ragCitations !== false,
+      tasks: normalizeTasks(base.tasks)
     };
   }
 
@@ -5304,6 +5317,7 @@
     const projectTabLabels = {
       conversations: 'Conversations',
       sources: 'Sources',
+      tasks: currentLanguage === 'en' ? 'Tasks' : 'Tâches',
       memory: currentLanguage === 'en' ? 'Memory' : 'Mémoire',
       rag: 'RAG',
       stats: currentLanguage === 'en' ? 'Statistics' : 'Statistiques',
@@ -6255,6 +6269,7 @@
     if (activeProjectTab === 'documents') activeProjectTab = 'sources';
     if (activeProjectTab === 'conversations') renderProjectConversations(project, projectContent);
     else if (activeProjectTab === 'missions' && window.DBSMissions) window.DBSMissions.renderTab(projectContent, getProjectMissions(project.id));
+    else if (activeProjectTab === 'tasks' && window.DBSMissions) window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
     else if (activeProjectTab === 'sources') renderProjectSources(project, projectContent);
     else if (activeProjectTab === 'memory') renderProjectMemory(project, projectContent);
     else if (activeProjectTab === 'rag') renderProjectRag(project, projectContent);
@@ -6268,6 +6283,38 @@
     empty.className = 'ai-assistant-project-empty';
     empty.textContent = text;
     container.appendChild(empty);
+  }
+
+  function saveProjectTasks(projectId, tasks) {
+    const project = getProjectById(projectId);
+    if (!project) return;
+    project.tasks = normalizeTasks(tasks);
+    project.updatedAt = Date.now();
+    saveProjectsState();
+    renderProjectWorkspace();
+  }
+
+  // Relie une réponse à sa mission : export du plan et passage de ses actions en tâches du projet.
+  function attachAgentRun(bubble, run, answer) {
+    if (!bubble || !run) return;
+    Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
+    const projectId = getActiveSession()?.projectId;
+    const tasks = ['done', 'truncated'].includes(run.status) ? window.DBSMissions?.extractTasks(answer) || [] : [];
+    if (!tasks.length || !getProjectById(projectId)) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sky-add-tasks';
+    button.textContent = currentLanguage === 'en' ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`;
+    button.addEventListener('click', () => {
+      const current = getProjectById(projectId)?.tasks || [];
+      const known = new Set(current.map((task) => task.title.toLowerCase()));
+      saveProjectTasks(projectId, [...current, ...tasks.filter((task) => !known.has(task.title.toLowerCase()))]);
+      activeProjectTab = 'tasks';
+      projectsState.activeProjectId = projectId;
+      setWorkspaceView('project');
+      renderProjectWorkspace();
+    });
+    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
   }
 
   function getProjectMissions(projectId) {
@@ -7153,7 +7200,7 @@
       // régénérables (jamais le message d'accueil ni les notices, qui ne
       // figurent pas dans chatHistory).
       // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
-      if (msg.agentRun && restoredBubble) Object.assign(restoredBubble, { _agentRun: normalizeAgentRun(msg.agentRun), _agentAnswer: msg.content });
+      attachAgentRun(restoredBubble, normalizeAgentRun(msg.agentRun), msg.content);
       if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
@@ -13470,7 +13517,7 @@
       if (outcome.run) entry.agentRun = outcome.run;
       if (getActiveSession()?.id === session?.id) {
         const bubble = addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
-        if (bubble && outcome.run) Object.assign(bubble, { _agentRun: outcome.run, _agentAnswer: entry.content });
+        attachAgentRun(bubble, outcome.run, entry.content);
         chatHistory.push(entry);
         persistActiveConversation();
       } else if (session) {

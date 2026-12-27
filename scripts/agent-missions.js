@@ -118,5 +118,92 @@
     ].filter(Boolean).join('\n\n');
   }
 
-  globalThis.DBSMissions = { card, stepList, renderTab, money, calls, exportPlan };
+  const cleanText = (value) => value
+    .replace(/\[S?\d{1,3}\](?!\()/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*|`/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/ +([.,])/g, '$1')
+    .trim();
+
+  // Actions du plan : les points de premier niveau de ses sections « Actions », jamais les risques ni les questions.
+  function extractTasks(answer) {
+    const tasks = [];
+    let inActions = false;
+    let underTask = false;
+    const add = (text) => {
+      const bold = text.match(/^\*\*(.+?)\*\*\s*(.*)$/);
+      const title = cleanText(bold ? bold[1] : text).replace(/[\s:.]+$/, '');
+      const detail = bold ? cleanText(bold[2]).replace(/^[\s:—–.,;-]+/, '') : '';
+      if (title) tasks.push({ title: title.slice(0, 200), detail: detail.slice(0, 500) });
+    };
+    for (const line of String(answer || '').split('\n')) {
+      const heading = line.match(/^#{1,6}\s+(.+)$/)?.[1] || line.match(/^\*\*([^*]+)\*\*\s*:?\s*$/)?.[1];
+      if (heading) {
+        const numbered = heading.match(/^\d+[.)]\s+(.+)$/);
+        if (numbered && inActions) {
+          add(numbered[1]);
+          underTask = true;
+          continue;
+        }
+        underTask = false;
+        if (/risque|décision|question|objectif|source|constat|règle|contrainte|limite|périmètre|éviter|estimation|\brisk|decision|goal|objective|scope/i.test(heading)) inActions = false;
+        else if (/\bactions?\b|\bplan\b|étapes|priorité|^P\d|\bsteps\b|priorit/i.test(heading)) inActions = true;
+        continue;
+      }
+      const item = inActions && !underTask && line.match(/^ ?(?:\d+[.)]|[-*•])\s+(.+)$/);
+      if (item) add(item[1]);
+    }
+    return tasks.slice(0, 30);
+  }
+
+  // onChange reçoit la nouvelle liste ; l'appelant l'enregistre et redessine l'onglet.
+  function renderTasks(container, tasks, onChange) {
+    const done = tasks.filter((task) => task.done).length;
+    container.append(element('p', 'ai-assistant-project-empty', tasks.length
+      ? `${done} ${t('sur', 'of')} ${tasks.length} ${done > 1 ? t('faites', 'done') : t('faite', 'done')}`
+      : t('Aucune tâche. Sous un plan de l’agent, choisis « Ajouter aux tâches », ou écris-en une ici.', 'No task yet. Pick “Add to tasks” under an agent plan, or write one here.')));
+    if (tasks.length) {
+      const progress = element('progress', 'sky-tasks-progress');
+      progress.max = tasks.length;
+      progress.value = done;
+      progress.setAttribute('aria-label', t('Avancement', 'Progress'));
+      container.append(progress);
+    }
+    const list = element('ul', 'sky-tasks');
+    tasks.forEach((task) => {
+      const item = element('li', task.done ? 'is-done' : '');
+      const label = element('label');
+      const box = element('input');
+      box.type = 'checkbox';
+      box.checked = task.done;
+      box.addEventListener('change', () => onChange(tasks.map((other) => (other === task ? { ...task, done: box.checked } : other))));
+      const text = element('span');
+      text.append(element('strong', '', task.title));
+      if (task.detail) text.append(element('small', '', task.detail));
+      label.append(box, text);
+      const remove = element('button', 'sky-tasks-remove', '×');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `${t('Retirer', 'Remove')} : ${task.title}`);
+      remove.addEventListener('click', () => onChange(tasks.filter((other) => other !== task)));
+      item.append(label, remove);
+      list.append(item);
+    });
+    const form = element('form', 'sky-tasks-add');
+    const input = element('input');
+    input.type = 'text';
+    input.maxLength = 200;
+    input.placeholder = t('Nouvelle tâche', 'New task');
+    input.setAttribute('aria-label', input.placeholder);
+    const submit = element('button', 'sky-tasks-submit', t('Ajouter', 'Add'));
+    form.append(input, submit);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = input.value.trim();
+      if (title) onChange([...tasks, { title, detail: '', done: false }]);
+    });
+    container.append(list, form);
+  }
+
+  globalThis.DBSMissions = { card, stepList, renderTab, money, calls, exportPlan, extractTasks, renderTasks };
 })();

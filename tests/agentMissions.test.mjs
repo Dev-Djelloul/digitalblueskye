@@ -3,7 +3,7 @@ import test from 'node:test';
 
 globalThis.document = { documentElement: { lang: 'fr' } };
 await import('../scripts/agent-missions.js');
-const { exportPlan } = globalThis.DBSMissions;
+const { exportPlan, extractTasks } = globalThis.DBSMissions;
 
 const run = { objective: 'Prépare le plan', answer: '', at: Date.UTC(2026, 11, 27, 12), status: 'done', steps: [] };
 
@@ -28,4 +28,21 @@ test('sans source citée, aucun titre « Sources » vide', () => {
 test('un titre en gras devient un vrai titre, pas le gras d’une phrase', () => {
   const text = exportPlan({ run, answer: '**Risques**\n- **Coût** : élevé\n**Important** : tester.' });
   assert.match(text, /## Risques\n+- \*\*Coût\*\* : élevé\n\*\*Important\*\* : tester\./);
+});
+
+test('seules les actions du plan deviennent des tâches', () => {
+  const tasks = extractTasks([
+    '**Objectif reformulé**', '- Un objectif',
+    '### Actions par priorité', '1. **Tester en local** : avant la fusion. [S2]', '   - un détail', '2. Lancer `npm test` [S1]',
+    '**Risques et décisions**', '- Un risque', '**Questions sans réponse**', '1. Laquelle ?'
+  ].join('\n'));
+  assert.deepEqual(tasks, [
+    { title: 'Tester en local', detail: 'avant la fusion.' },
+    { title: 'Lancer npm test', detail: '' }
+  ]);
+});
+
+test('des titres numérotés sont des tâches, leurs points des détails ignorés', () => {
+  const tasks = extractTasks('## Actions\n**1. Rédiger**\n- brouillon\n**2. Valider avec une source**\n- relire\n## Risques\n- aucun');
+  assert.deepEqual(tasks.map((task) => task.title), ['Rédiger', 'Valider avec une source']);
 });
