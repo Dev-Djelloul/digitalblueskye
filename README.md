@@ -298,7 +298,7 @@ Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont trad
 
 🔤 Typographie
 
-Tout le site utilise Inter (`--font-title`, `--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil garde Indie Flower (`--font-signature`).
+Tout le site utilise Inter (`--font-title`, `--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil utilise Changa One (`--font-signature`).
 
 ⸻
 
