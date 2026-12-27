@@ -389,9 +389,13 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.
 
+### Agent « Chef de projet » (en construction)
+
+`cloudflare/agentLoop.js` contient la boucle (le modèle choisit un outil, lit le résultat, puis continue ou répond) et `cloudflare/agentTools.js` ses trois outils en lecture seule. L'agent n'est pas encore branché au worker. Pour le voir tourner avec un modèle simulé, sans réseau ni crédits : `node cloudflare/agentDemo.mjs`.
+
 ### Déploiement automatique des workers
 
-Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne.
+Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne. Cloudflare Workers Builds les déploie aussi à chaque push sur `master`, et publie une version non déployée à chaque push sur une autre branche.
 
 ### Contrôle des liens et des images
 
