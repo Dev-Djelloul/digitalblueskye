@@ -19,7 +19,10 @@ const files = ['README.md', 'AGENTS.md', 'docs/AGENT_CHEF_DE_PROJET.md', 'docs/C
 const passages = [];
 for (const file of files) {
   const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-  for (const part of text.split(/\n(?=#{1,3} )/)) passages.push({ documentName: file, text: part });
+  for (const part of text.split(/\n(?=#{1,3} )/)) {
+    const heading = part.split('\n')[0].replace(/^#+\s*/, '').slice(0, 60);
+    passages.push({ documentName: file, locator: heading, text: part });
+  }
 }
 
 const objective = process.argv[2] || 'Prépare le plan pour mettre la refonte en ligne.';
@@ -37,7 +40,11 @@ const result = await runAgent({
   objective,
   tools,
   callModel: createOpenRouterModel({ apiKey }),
-  onStep: (step) => console.log(`Étape ${step.step} : ${step.type === 'tool' ? step.tool : step.type === 'answer' ? 'rédaction de la réponse' : step.detail}${step.ok === false ? ` (${step.detail})` : ''}`)
+  onStep: (step) => {
+    const label = step.type === 'tool' ? step.tool : step.type === 'answer' ? 'rédaction de la réponse' : step.detail;
+    console.log(`Étape ${step.step} : ${label}${step.query ? ` « ${step.query} »` : ''}${step.ok === false ? ` (${step.detail})` : ''}`);
+    for (const found of step.found || []) console.log(`    ${found}`);
+  }
 });
 
 console.log(`\n${result.answer || '(pas de réponse)'}\n`);

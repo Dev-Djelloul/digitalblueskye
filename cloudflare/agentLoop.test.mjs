@@ -139,3 +139,11 @@ test('recherche locale : un long document n’évince pas les autres', async () 
   const { selected } = await createLocalSearch(passages)({}, { query: 'tester la mise en ligne', maxPassages: 3 });
   assert.deepEqual(selected.map((item) => item.documentName), ['README.md', 'AGENTS.md', 'README.md']);
 });
+
+test('la trace montre ce que l’agent cherche et ce qu’il trouve', async () => {
+  const tools = makeTools({ searchDocuments: async () => ({ ok: true, selected: [{ documentName: 'README.md', locator: 'Tests', text: 'npm test' }] }) });
+  const model = scriptedModel([call('search_documents', { query: 'tests' }), say('Fini.')]);
+  const { steps } = await runAgent({ objective: 'Plan', tools, callModel: model.callModel });
+  assert.equal(steps[0].query, 'tests');
+  assert.deepEqual(steps[0].found, ['S1 README.md › Tests']);
+});

@@ -21,7 +21,7 @@ export function createAgentTools({ env, projectId, projectMemory = '', searchWeb
       async run({ query }) {
         const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: false, maxPassages: 6 });
         if (!found?.ok) throw new Error(found?.error || 'recherche_documentaire_indisponible');
-        return found.selected.map((item) => ({ title: item.documentName, text: item.text }));
+        return found.selected.map((item) => ({ title: [item.documentName, item.locator].filter(Boolean).join(' › '), text: item.text }));
       }
     },
     {

@@ -108,7 +108,12 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
     messages.push({ role: 'assistant', content: reply.content || '', toolCalls });
     for (const call of toolCalls) {
       const output = await runTool(call);
-      record({ step, type: 'tool', tool: call.name, ok: !output.error, ...(output.error ? { detail: output.error } : {}) });
+      const query = parseArguments(call.arguments)?.query;
+      record({
+        step, type: 'tool', tool: call.name, ok: !output.error,
+        ...(typeof query === 'string' ? { query: query.slice(0, max.maxQueryChars) } : {}),
+        ...(output.error ? { detail: output.error } : { found: output.results.map(({ source, title }) => `${source} ${title}`) })
+      });
       messages.push({ role: 'tool', toolCallId: call.id, content: JSON.stringify(output) });
     }
   }
