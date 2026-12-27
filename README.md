@@ -389,6 +389,10 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.
 
+### Déploiement automatique des workers
+
+Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne.
+
 ### Contrôle des liens et des images
 
 `npm run check:links` (ou `node scripts/check-links.mjs --verbose`) parcourt les pages HTML, le CSS, les textes des traductions et les aperçus de liens, sans réseau. Il signale : un fichier absent, une casse ou des accents différents du nom réel (sensible sur Netlify et Cloudflare, pas sur macOS), et un lien de navigation écrit avec l’adresse du site en ligne (il quitte le serveur local). Code de sortie 1 s’il reste une erreur. Les pages `share/` et la signature gardent volontairement l’adresse complète.
