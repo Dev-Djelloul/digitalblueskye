@@ -672,33 +672,11 @@
     }
   }
 
-  function currentTheme() {
-    return document.documentElement.getAttribute('data-theme') || (() => {
-      try { return localStorage.getItem('theme'); } catch (_) { return null; }
-    })() || 'dark';
-  }
-
-  // Libelle statique (ne depend plus du theme courant) : l'action ouvre les
-  // reglages d'apparence/theme, quel que soit l'etat actuel clair/sombre.
-  function themeActionLabel() {
-    return isEnglish() ? 'Appearance' : 'Apparence';
-  }
-
-  function toggleThemeFromAccount() {
-    const themeSwitch = document.getElementById('theme-switch');
-    if (themeSwitch) { themeSwitch.click(); return; }
-    // Fallback si aucun bouton theme n'existe encore sur cette page (TODO :
-    // brancher sur le futur composant theme partage si different).
-    const next = currentTheme() === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (_) { /* no-op */ }
-  }
-
   function languageActionLabel() {
     return isEnglish() ? 'Language' : 'Langue';
   }
 
-  // Meme logique que toggleThemeFromAccount() : reutilise le bouton existant
+  // Reutilise le bouton existant
   // de translator.js quand il est present (index.html), sinon bascule
   // directement la langue et recharge (chat.html/profile.html ne chargent
   // pas translator.js, mais lisent tous deux localStorage 'language').
@@ -751,10 +729,10 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="security">${labels.security}</span>
         </a>
-        <button class="dbs-account-popover-action" type="button" role="menuitem" data-dbs-account-action="theme">
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('appearance')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" aria-hidden="true">
-          <span data-dbs-account-theme-label>${themeActionLabel()}</span>
-        </button>
+          <span data-dbs-account-i18n="appearance">${labels.appearance}</span>
+        </a>
         <button class="dbs-account-popover-action" type="button" role="menuitem" data-dbs-account-action="language">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-language-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-language-label>${languageActionLabel()}</span>
@@ -767,11 +745,6 @@
     popover.addEventListener('click', async (event) => {
       const action = event.target.closest('[data-dbs-account-action]');
       if (!action) return;
-      if (action.dataset.dbsAccountAction === 'theme') {
-        toggleThemeFromAccount();
-        updateAccountPopover(getCachedUser());
-        return;
-      }
       if (action.dataset.dbsAccountAction === 'language') {
         toggleLanguageFromAccount();
         updateAccountPopover(getCachedUser());
@@ -802,8 +775,7 @@
     if (el && el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
 
-  // Libelles statiques de la pop-up (hors theme, deja gere par
-  // themeActionLabel()). La pop-up n'est creee qu'une seule fois (voir
+  // Libelles statiques de la pop-up. La pop-up n'est creee qu'une seule fois (voir
   // ensureAccountPopover) : sans cette re-traduction a chaque ouverture, un
   // changement de langue apres la premiere ouverture laissait ces libelles
   // figes dans l'ancienne langue.
@@ -813,6 +785,7 @@
       preferences: en ? 'Answers' : 'Réponses',
       aiSettings: en ? 'Voice and display' : 'Voix et affichage',
       security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
+      appearance: en ? 'Appearance' : 'Apparence',
       logout: en ? 'Sign out' : 'Se déconnecter'
     };
   }
@@ -823,10 +796,8 @@
     const displayName = user.displayName || user.email || 'Digitalblueskye';
     setAttrIfChanged(popover.querySelector('.dbs-account-popover-avatar'), 'src', avatarSrc(user));
     const nameEl = popover.querySelector('.dbs-account-popover-name');
-    const themeEl = popover.querySelector('[data-dbs-account-theme-label]');
     const languageEl = popover.querySelector('[data-dbs-account-language-label]');
     setTextIfChanged(nameEl, displayName);
-    setTextIfChanged(themeEl, themeActionLabel());
     setTextIfChanged(languageEl, languageActionLabel());
     const labels = accountPopoverI18nLabels(isEnglish());
     popover.querySelectorAll('[data-dbs-account-i18n]').forEach((el) => {
