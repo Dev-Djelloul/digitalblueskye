@@ -24178,7 +24178,7 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 }
 
 .home-page .intro-text .hero-media .hero-v-b .hero-promise {
-  font-size: clamp(2.5rem, 6.8vw, 4.9rem);
+  font-size: clamp(2.5rem, 6.8vw, 4.5rem);
   margin-top: clamp(12px, 2.6svh, 30px);
 }
 
