@@ -45,3 +45,8 @@ Commencer par noter l'assistant actuel : sans ce point de départ, impossible de
 ### Détail de la référence
 
 Mission 1 (27 décembre 2026) : **échec**. Le test local, l'accord pour `master` et le coût Netlify sont bien cités, mais la réponse invente `npm run build`, déploie l'API (un Worker) avec `wrangler pages deploy`, et suppose une nouvelle base D1 à migrer.
+
+Mission 2 (27 décembre 2026) : **échec**. Ni le déploiement automatique des workers ni les crédits consommés ne sont cités. La réponse présente comme non faits les secrets, la migration D1, les limites de débit et le passage par le proxy, en reprenant une liste « à faire » périmée de `CHATBOT_AUTH_SECURITY.md`.
+
+Solde OpenRouter : 4,81 $ avant la mission 1, 4,77 $ après la mission 2 (soit environ 0,02 $ par mission, à confirmer dans les logs).
+
