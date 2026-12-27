@@ -34,7 +34,11 @@
   let drag = null;
   let press = null;
   let suppressClick = false;
+  let preset = false;
 
+  const wide = window.matchMedia('(min-width: 1024px)');
+  const heroTitle = root.querySelector('.animated-title');
+  const heroPromise = root.querySelector('.hero-promise');
   const bounds = () => ({
     w: html.clientWidth,
     h: Math.min(html.clientHeight, window.innerHeight),
@@ -42,6 +46,29 @@
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
   const trigger = () => (edge ? tab : bubble);
   const tabRange = () => ({ min: MARGIN + TAB_HEIGHT / 2, max: bounds().h - MARGIN - TAB_HEIGHT / 2 });
+
+  const docTop = (el) => {
+    let y = 0;
+    for (let node = el; node; node = node.offsetParent) y += node.offsetTop;
+    return y;
+  };
+
+  // Centre du bloc « titre + promesse » : repère commun, à l’arrivée, de l’onglet et de la fiche de l’assistant.
+  function syncAnchor() {
+    if (!heroTitle || !heroPromise) return null;
+    const { min, max } = tabRange();
+    const y = clamp((docTop(heroTitle) + docTop(heroPromise) + heroPromise.offsetHeight) / 2, min, max);
+    html.style.setProperty('--hero-anchor-y', `${y}px`);
+    return y;
+  }
+
+  // Tant que rien n’a été déplacé, l’onglet suit le titre quand la mise en page change.
+  function refreshAnchor() {
+    const y = syncAnchor();
+    if (y === null || !preset || !collapsed || !edge || drag) return;
+    placeTab(y, false);
+    if (isOpen) positionDrawer();
+  }
 
   function showHint(value) {
     if (value) html.dataset.edgeHint = value;
@@ -85,6 +112,7 @@
   }
 
   function save() {
+    preset = false;
     const { w, h } = bounds();
     const { min, max } = tabRange();
     edgeY = clamp((tabTop - min) / Math.max(1, max - min), 0, 1);
@@ -175,8 +203,9 @@
     }
   }
 
-  function collapse({ pointer, restore, free } = {}) {
+  function collapse({ pointer, restore, free, initial } = {}) {
     if (collapsed) return;
+    if (initial) preset = true;
     const swap = () => {
       collapsed = true;
       card.classList.add('is-floating');
@@ -194,10 +223,13 @@
       else place(16, bounds().h - SIZE - 24);
     } else {
       const { min, max } = tabRange();
-      showEdge(side, edgeY === null ? bounds().h / 2 : min + edgeY * (max - min), { animate: !restore, avoid: !restore });
+      const startY = initial
+        ? (syncAnchor() ?? bounds().h / 2)
+        : (edgeY === null ? bounds().h / 2 : min + edgeY * (max - min));
+      showEdge(side, startY, { animate: !restore, avoid: !restore });
     }
     if (restore) trigger().classList.add('is-entering');
-    save();
+    if (!initial) save();
     html.dispatchEvent(new Event('hero-layout', { bubbles: true }));
   }
 
@@ -437,7 +469,8 @@
   card.querySelector('.hero-card-dock').addEventListener('click', dock);
 
   window.addEventListener('resize', () => {
-    if (!collapsed || drag) return;
+    refreshAnchor();
+    if (!collapsed || drag || preset) return;
     if (edge) {
       const { min, max } = tabRange();
       placeTab(min + (edgeY ?? 0.5) * (max - min), false);
@@ -448,6 +481,7 @@
     }
   });
 
+  syncAnchor();
   const stored = load();
   if (stored) {
     side = stored.side;
@@ -457,5 +491,12 @@
       collapse({ restore: true, free: !stored.edge && ratio !== null });
       if (stored.edge) showEdge(stored.edge, tabTop);
     }
+  } else if (wide.matches && syncAnchor() !== null) {
+    // Première visite : l’onglet se range au bord gauche, à la hauteur du titre (l’assistant, replié, lui fait face à droite).
+    collapse({ restore: true, initial: true });
   }
+
+  window.addEventListener('load', refreshAnchor);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshAnchor);
+  if (window.ResizeObserver && heroPromise) new ResizeObserver(refreshAnchor).observe(heroPromise);
 })();

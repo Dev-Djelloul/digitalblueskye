@@ -13584,10 +13584,22 @@
           { opacity: 1, transform: 'translate(0%, -50%)' }
         ], options);
       };
+      // Arrivée sur l'accueil sans aucun réglage mémorisé : fiche rabattue au bord droit, à la hauteur du titre,
+      // en face de l'onglet de la carte (repère commun --hero-anchor-y, posé par hero-card.js).
+      const presetOnHome = () => {
+        if (!document.body.classList.contains('home-page') || !window.matchMedia('(min-width: 1024px)').matches) return;
+        if (localStorage.getItem('ai-assistant-collapsed') !== null) return;
+        root.dataset.aiEdge = 'right';
+        root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 36%)');
+        applyCollapseState(true);
+      };
       const restore = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (!saved) return;
+          if (!saved) {
+            presetOnHome();
+            return;
+          }
           if ((saved.edge === 'left' || saved.edge === 'right') && Number.isFinite(saved.y)) {
             const { min, max } = edgeRange();
             applyEdge(saved.edge, min + clamp(saved.y, 0, 1) * (max - min));
