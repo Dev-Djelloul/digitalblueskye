@@ -137,6 +137,7 @@ body.project-page {
 
 body.home-page {
   --home-block-gap: clamp(64px, 7vw, 96px);
+  --home-side-gap: 46px;
 
   padding-top: 0;
 }
@@ -23278,6 +23279,13 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 .home-page .products-section {
   padding-top: var(--home-block-gap);
+}
+
+/* Marge latérale de l’accueil : le texte ne frôle ni l’onglet de la carte ni la fiche de l’assistant, repliés aux bords. */
+@media (width >= 1024px) {
+  .home-page .products-section {
+    width: min(100% - 2 * var(--home-side-gap), 1240px);
+  }
 }
 
 #projects .products-section:not([hidden]) + .page-intro {
