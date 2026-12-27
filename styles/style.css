@@ -729,12 +729,6 @@ section#skills {
   -webkit-text-fill-color: transparent;
 }
 
-.trust-card p {
-  color: var(--text-color);
-  font-size: 1.05rem;
-  line-height: 1.6;
-}
-
 .methodology-item p {
   color: var(--text-color);
   font-size: 0.9rem;
@@ -1597,14 +1591,6 @@ header.site-header {
   display: block;
   height: 23px;
   width: 23px;
-}
-
-.trust-cert-toggle img {
-  display: block;
-  height: 16px;
-  transform: rotate(0deg);
-  transition: transform 0.2s ease;
-  width: 16px;
 }
 
 .ai-assistant-history-toggle img {
@@ -6217,12 +6203,6 @@ body.body-menu-open main {
   width: 68px;
 }
 
-@media (width >= 769px) {
-  :where(.home-page) [class~="trust-card-variant-merged"] .trust-cert-header h3 {
-    font-size: 1.45rem;
-  }
-}
-
 .contact-container h3.title-banner {
   font-size: 2.3rem;
 }
@@ -9988,11 +9968,6 @@ html.has-filter-dialog {
   width: 22px;
 }
 
-.trust-card-variant-merged.is-open .trust-cert-toggle-merged img,
-.trust-card-merged-col.is-open .trust-cert-toggle img {
-  transform: rotate(180deg);
-}
-
 .ai-assistant-media-card-thumb.has-preview:not(.ai-assistant-media-card-thumb-image) img {
   object-fit: contain;
   filter: none;
@@ -10310,65 +10285,15 @@ html.has-filter-dialog {
   width: 100%;
 }
 
-.trust-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 25px;
-  transition: all 0.3s ease;
-}
-
 .trust-card-cert {
   background: linear-gradient(135deg, var(--secondary-bg), var(--card-bg));
   border-color: rgb(var(--accent-rgb), 0.4);
-}
-
-[data-theme="light"] .trust-card {
-  background-color: #fff;
 }
 
 [data-theme="light"] .trust-card-cert {
   background-color: #fff;
   border-color: rgb(93 93 255 / 45%);
   box-shadow: 0 10px 24px rgb(93 93 255 / 12%);
-}
-
-.trust-card:hover {
-  border-color: var(--accent-color);
-  box-shadow: 0 8px 25px rgb(var(--accent-rgb), 0.15);
-  transform: translateY(-3px);
-}
-
-:root:not([data-theme="light"]) .home-page .trust-card {
-  background-color: rgb(16 18 26 / 80%);
-  border-color: rgb(43 16 82 / 35%);
-  box-shadow: 0 18px 35px rgb(0 0 0 / 30%);
-}
-
-.trust-card-variant-merged {
-  display: grid;
-  gap: 28px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 28px 34px;
-  position: relative;
-}
-
-.trust-card-variant-merged .trust-cert-toggle-merged {
-  grid-column: 1 / -1;
-  justify-self: center;
-  margin: 0 auto 4px;
-}
-
-.trust-card-merged-col {
-  padding: 4px 10px;
-}
-
-.trust-card-merged-col + .trust-card-merged-col {
-  border-left: 0;
-}
-
-.trust-cert-content {
-  margin-top: 12px;
 }
 
 .trust-section .section-title,
@@ -10384,25 +10309,6 @@ html.has-filter-dialog {
   color: #fff !important;
   font-family: var(--font-body);
   -webkit-text-fill-color: #fff;
-}
-
-.trust-card-link {
-  color: var(--accent-color);
-  display: inline-flex;
-  font-size: 1rem;
-  font-weight: 600;
-  justify-content: center;
-  margin-top: 12px;
-  text-decoration: none;
-  width: 100%;
-}
-
-.trust-card-link + .trust-card-link {
-  margin-top: 6px;
-}
-
-.trust-card-link:hover {
-  text-decoration: underline;
 }
 
 /* Section méthodologie et compétences */
@@ -16003,79 +15909,6 @@ header .social-media a {
   .home-page .trust-section .section-subtitle {
     margin-bottom: 40px;
   }
-
-  .home-page .trust-card-variant-merged {
-    align-items: stretch;
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 auto;
-    max-width: 100%;
-    overflow: visible;
-    padding: 18px 10px;
-    position: relative;
-    width: 100%;
-  }
-
-  .home-page .trust-card-merged-col {
-    min-width: 0;
-    padding: 0 6px;
-  }
-
-  .home-page .trust-card-merged-col + .trust-card-merged-col {
-    border-left: 0;
-    padding-left: 6px;
-  }
-
-  .trust-card-variant-merged h3 {
-    font-size: 1rem;
-    line-height: 1.25;
-  }
-
-  .trust-card-variant-merged h3 a {
-    display: inline-flex;
-    hyphens: auto;
-    overflow-wrap: anywhere;
-  }
-
-  .trust-cert-header {
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .trust-cert-toggle {
-    height: 30px;
-    margin-left: 4px;
-    width: 30px;
-  }
-
-  .home-page .trust-card-variant-merged p {
-    font-size: 0.9rem;
-    line-height: 1.45;
-  }
-
-  .trust-title-brand {
-    align-items: center;
-    display: inline-flex !important;
-    flex-direction: column;
-    gap: 6px 0;
-    justify-content: center;
-  }
-
-  .trust-title-logo {
-    height: 16px;
-    width: 16px;
-  }
-}
-
-.trust-card h3 {
-  color: var(--accent-color);
-  font-size: 1.3rem;
-  margin-bottom: 12px;
-}
-
-.trust-cert-header h3 {
-  margin-bottom: 0;
 }
 
 .page-about .process-body h3 {
@@ -16297,9 +16130,6 @@ header .social-media a {
   width: 10px;
 }
 
-.trust-section .trust-card h3,
-.trust-section .trust-card p,
-.trust-section .trust-card a,
 .trust-section .methodology-item h3,
 .trust-section .methodology-item p {
   background: linear-gradient(45deg, #5d5dff, #c822ff);
@@ -16308,7 +16138,6 @@ header .social-media a {
   -webkit-text-fill-color: transparent;
 }
 
-.trust-section .trust-card p,
 .trust-section .methodology-item p {
   font-family: var(--font-body);
 }
@@ -18704,7 +18533,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background: linear-gradient(45deg, var(--accent-color), #5d5dff);
 }
 
-[data-theme="dark"] .trust-section .trust-card p,
 [data-theme="dark"] .trust-section .methodology-item p {
   background: none;
   color: #fff !important;
@@ -18727,29 +18555,12 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   outline-offset: 1px;
 }
 
-.trust-section .trust-card .trust-title-brand span {
-  background: none !important;
-  color: var(--text-color) !important;
-  text-decoration: none !important;
-  -webkit-text-fill-color: var(--text-color) !important;
-}
-
 [data-theme="light"] .ai-assistant-collapse-handle.is-collapsed span {
   border-color: transparent #2f2b5f transparent transparent;
 }
 
 .ai-assistant-library-grid.is-list .ai-assistant-media-card-body span {
   white-space: normal;
-}
-
-[data-theme="light"] .trust-section .trust-card .trust-title-brand span {
-  color: #2f2b5f !important;
-  -webkit-text-fill-color: #2f2b5f !important;
-}
-
-[data-theme="dark"] .trust-section .trust-card .trust-title-brand span {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
 }
 
 [data-theme="light"] .dbs-security-card strong,
@@ -19748,49 +19559,6 @@ body.body-menu-open #footer {
   }
 }
 
-.trust-title-brand {
-  align-items: center;
-  display: inline-flex !important;
-  flex-wrap: nowrap;
-  gap: 4px 8px;
-  justify-content: center;
-  white-space: normal;
-}
-
-.trust-title-logo {
-  object-fit: contain;
-  border-radius: 4px;
-  flex: 0 0 auto;
-  height: 50px;
-  opacity: 0.9;
-  width: 50px;
-}
-
-.trust-cert-header {
-  align-items: flex-end;
-  display: flex;
-  flex-flow: column-reverse wrap;
-  gap: 15px;
-  place-content: center space-evenly;
-}
-
-.trust-cert-toggle {
-  align-items: center;
-  background: rgb(var(--accent-rgb), 0.12);
-  border: 1px solid rgb(var(--accent-rgb), 0.35);
-  border-radius: 999px;
-  cursor: pointer;
-  display: inline-flex;
-  flex: 0 0 auto;
-  height: 34px;
-  justify-content: center;
-  margin-left: 10px;
-  padding: 0;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-  width: 34px;
-}
-
-[data-theme="dark"] .trust-section .trust-card p a,
 [data-theme="dark"] .trust-section .methodology-item p a {
   color: #fff;
   -webkit-text-fill-color: #fff;
@@ -19878,10 +19646,6 @@ body.body-menu-open #footer {
     gap: 20px;
     grid-template-columns: 1fr;
     padding: 20px;
-  }
-
-  .trust-card h3 {
-    font-size: 1.2rem;
   }
 
   .methodology-item h3 {
@@ -20772,20 +20536,12 @@ body.body-menu-open #footer {
     width: 100%;
   }
 
-  .home-page .trust-card-variant-merged,
-  .home-page .trust-methodology .methodology-item-combined {
-    margin-inline: 0;
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .home-page .trust-card-variant-merged {
-    padding: 20px 14px;
-  }
-
   .home-page .trust-methodology .methodology-item-combined {
     height: 360px;
+    margin-inline: 0;
+    max-width: 100%;
     padding: 0;
+    width: 100%;
   }
 
   .home-page .all-news-list {
@@ -21004,24 +20760,6 @@ body.body-menu-open #footer {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* Titre des cartes certification sans surlignage/soulignement */
-.trust-section .trust-card .trust-title-brand {
-  background: none !important;
-  color: var(--text-color) !important;
-  text-decoration: none !important;
-  -webkit-text-fill-color: var(--text-color) !important;
-}
-
-[data-theme="light"] .trust-section .trust-card .trust-title-brand {
-  color: #2f2b5f !important;
-  -webkit-text-fill-color: #2f2b5f !important;
-}
-
-[data-theme="dark"] .trust-section .trust-card .trust-title-brand {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
 }
 
 [data-theme="light"] .dbs-session-item-device {
