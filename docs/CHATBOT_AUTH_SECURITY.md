@@ -59,6 +59,7 @@ session : il ne peut pas appeler l'IA. Pour tester sans compte, `chat.html?demo`
 | `/auth/sessions/revoke` | POST | `{ sessionId }` → révoque une session précise (jamais la session courante) |
 | `/auth/sessions/revoke-others` | POST | Révoque toutes les sessions sauf la session courante |
 | `/ai/chat` | POST | Proxy IA protégé (401 `AUTH_REQUIRED` si non connecté) |
+| `/ai/agent` | POST | Agent « Chef de projet » en lecture seule : session et jeton administrateur exigés |
 
 ## 4. Variables & secrets Cloudflare (Worker API)
 
@@ -166,15 +167,14 @@ La fenêtre de conversation doit rester centrée sur les actions immédiates :
 doivent plus être ajoutés dans cette barre ; si un ancien contrôle reste visible
 pour compatibilité, il doit être considéré comme transitoire.
 
-En V1, les paramètres voix/audio/chat sont stockés localement dans
-`dbs_profile_preferences_cache` via `window.DBSAuth.getAssistantPreferences()`
-et `window.DBSAuth.saveAssistantPreferences()`. Ils pourront être migrés plus
-tard vers D1 `user_preferences`.
+Les préférences sont enregistrées dans D1 (`user_preferences`) par
+`/auth/preferences`, avec une copie locale dans `dbs_profile_preferences_cache`.
+Le front y accède par `window.DBSAuth.getAssistantPreferences()` et
+`window.DBSAuth.saveAssistantPreferences()`.
 
 Les badges de profil sont indicatifs côté UX : “Compte connecté” et “Session
-active” ne s'affichent que dans l'état authentifié. Les métriques d'usage,
-l'historique détaillé et certains statuts restent à brancher à la télémétrie
-serveur.
+active” ne s'affichent que dans l'état authentifié. Les quotas viennent de
+`/auth/usage` et l'historique des sessions de `/auth/sessions`.
 
 ## 7ter. Architecture des paramètres Digital Blue Skye AI
 
@@ -203,13 +203,13 @@ options produit sont Google, GitHub et email générique par magic link.
 
 - CORS credentials : `Access-Control-Allow-Origin: <FRONTEND_ORIGIN exact>` +
   `Access-Control-Allow-Credentials: true`, réponse `OPTIONS` dédiée.
-- Cookie de session : `HttpOnly`, `Secure` (prod), `SameSite=None` (front et
-  Worker sur domaines différents), `Path=/`, `Max-Age` = durée de session (7 j).
+- Cookie de session : `HttpOnly`, `Secure` (prod), `SameSite=None` (valeur par
+  défaut), `Path=/`, `Max-Age` = durée de session (7 j).
 - En localhost (http), repli automatique `SameSite=Lax` sans `Secure`.
 
-> **Recommandation** : à terme, un domaine API *same-site*
-> (`api.digitalblueskye.fr`) permettrait `SameSite=Lax` (plus robuste vis-à-vis
-> des navigateurs qui restreignent les cookies tiers).
+> **Recommandation** : l'API est maintenant sur le même site que le front
+> (`api.digitalblueskye.com`). `AUTH_COOKIE_SAMESITE = "Lax"` devient possible,
+> et plus robuste face aux navigateurs qui restreignent les cookies tiers.
 
 ## 9. Rate limiting
 

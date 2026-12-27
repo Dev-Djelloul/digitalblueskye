@@ -332,9 +332,9 @@ Le front-end du site est hébergé sur Netlify :
 
 https://digitalblueskye.com
 
-Le backend API est hébergé sur Cloudflare Workers :
+Le backend est hébergé sur Cloudflare Workers :
 
-digitalblueskye-api
+digitalblueskye-api (API) et digitalblueskye-ai (assistant IA)
 
 La base de données utilisée est Cloudflare D1 :
 
