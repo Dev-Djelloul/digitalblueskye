@@ -1,5 +1,12 @@
 import { routeChatCompletion, samplingParams } from './modelRouter.js';
 
+// console.assert ne change pas le code de sortie : un echec doit faire echouer le test.
+console.assert = (condition, message) => {
+  if (condition) return;
+  console.error(`Assertion failed: ${message}`);
+  process.exitCode = 1;
+};
+
 function fakeResponse(status, body) {
   return {
     ok: status >= 200 && status < 300,
@@ -137,31 +144,28 @@ async function scenarioCloudflareAiUnavailable() {
   console.log('scenario7 (Cloudflare AI indisponible, echec propre):', result.ok, result.errorType);
 }
 
-async function scenarioCloudflareAiModelCascade() {
+// La chaine Cloudflare AI ne compte qu'un modele depuis le retrait du 3.1.
+async function scenarioCloudflareAiModelFailure() {
   const fetchImpl = async () => fakeResponse(429, { error: { message: 'free-models-per-day limit' } });
   const args = commonArgs(fetchImpl);
   let aiCallCount = 0;
   args.env = {
     ...baseEnv,
     AI: {
-      run: async (model) => {
+      run: async () => {
         aiCallCount += 1;
-        if (model === '@cf/meta/llama-3.1-8b-instruct') {
-          const err = new Error('3001: model not found in catalog');
-          err.name = 'AiError';
-          throw err;
-        }
-        return { response: `Reponse de ${model}` };
+        const err = new Error('3001: model not found in catalog');
+        err.name = 'AiError';
+        throw err;
       }
     }
   };
   const result = await routeChatCompletion(args);
-  console.assert(result.ok === true, 'scenario8: should succeed on second Cloudflare AI model');
-  console.assert(result.model === '@cf/meta/llama-3.2-3b-instruct', 'scenario8: should have moved to second model');
-  console.assert(aiCallCount === 2, 'scenario8: should have tried exactly 2 models');
-  const failedFirst = events.find((e) => e.type === 'cloudflare_ai_failed');
-  console.assert(failedFirst?.payload?.error_detail?.name === 'AiError', 'scenario8: should capture error name in error_detail');
-  console.log('scenario8 (cascade modeles Cloudflare AI):', result.ok, result.model, 'error_detail.name=', failedFirst?.payload?.error_detail?.name);
+  console.assert(result.ok === false, 'scenario8: should fail when the only Cloudflare AI model fails');
+  console.assert(aiCallCount === 1, 'scenario8: should have tried the single Cloudflare AI model once');
+  const failed = events.find((e) => e.type === 'cloudflare_ai_failed');
+  console.assert(failed?.payload?.error_detail?.name === 'AiError', 'scenario8: should capture error name in error_detail');
+  console.log('scenario8 (echec Cloudflare AI):', result.ok, 'error_detail.name=', failed?.payload?.error_detail?.name);
 }
 
 async function scenarioInvalidModelExcluded() {
@@ -303,7 +307,7 @@ async function run() {
   await scenarioCloudflareAiFallback();
   await scenarioLowOpenRouterCreditShortCircuitsToCloudflareAi();
   await scenarioCloudflareAiUnavailable();
-  await scenarioCloudflareAiModelCascade();
+  await scenarioCloudflareAiModelFailure();
   await scenarioInvalidModelExcluded();
   await scenarioCompletionGuardContinues();
   await scenarioCompletionGuardClosesWhenExhausted();

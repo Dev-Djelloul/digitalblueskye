@@ -4,6 +4,13 @@
 import { routeChatCompletionStream } from './modelRouter.js';
 import { createOpenRouterSseRelay } from './worker-openrouter.js';
 
+// console.assert ne change pas le code de sortie : un echec doit faire echouer le test.
+console.assert = (condition, message) => {
+  if (condition) return;
+  console.error(`Assertion failed: ${message}`);
+  process.exitCode = 1;
+};
+
 const baseEnv = { OPENROUTER_API_KEY: 'test-key' };
 const events = [];
 const onEvent = (type, payload) => events.push({ type, payload });
