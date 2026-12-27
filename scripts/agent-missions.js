@@ -91,5 +91,32 @@
     });
   }
 
-  window.DBSMissions = { card, stepList, renderTab, money, calls };
+  // Plan prêt à transmettre : titre, contexte, réponse, puis les seules sources citées, numérotées dans l'ordre.
+  function exportPlan({ run, answer, ragSources = [], webSources = [], projectName }) {
+    const numbers = new Map();
+    const cited = [];
+    const body = String(answer || '').trim().replace(/\[(S?)(\d{1,3})\](?!\()/g, (match, isDocument, id) => {
+      const source = isDocument
+        ? ragSources.find((item) => String(item.id) === id)
+        : webSources.find((item) => String(item.index) === id);
+      if (!source) return match;
+      if (!numbers.has(match)) {
+        cited.push(isDocument ? source.documentName : `${source.title} : ${source.link}`);
+        numbers.set(match, cited.length);
+      }
+      return `[${numbers.get(match)}]`;
+    })
+      // L'agent écrit souvent ses titres en gras : ils deviennent de vrais titres dans le document.
+      .replace(/^\*\*([^*\n]+)\*\*[ \t]*:?[ \t]*$/gm, '\n## $1\n').trim();
+    const date = new Date(run.at).toLocaleDateString(english() ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
+    return [
+      `# ${run.objective.replace(/\s+/g, ' ')}`,
+      [projectName && `${t('Projet', 'Project')} : ${projectName}`, date, t('préparé par l’agent Digital Blue Skye', 'prepared by the Digital Blue Skye agent')].filter(Boolean).join(' · '),
+      run.answer && `${t('Précision donnée', 'Clarification')} : ${run.answer}`,
+      body,
+      cited.length && `## Sources\n\n${cited.map((title, index) => `- [${index + 1}] ${title}`).join('\n')}`
+    ].filter(Boolean).join('\n\n');
+  }
+
+  globalThis.DBSMissions = { card, stepList, renderTab, money, calls, exportPlan };
 })();

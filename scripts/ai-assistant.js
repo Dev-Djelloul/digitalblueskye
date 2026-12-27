@@ -7153,6 +7153,7 @@
       // régénérables (jamais le message d'accueil ni les notices, qui ne
       // figurent pas dans chatHistory).
       // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
+      if (msg.agentRun && restoredBubble) Object.assign(restoredBubble, { _agentRun: normalizeAgentRun(msg.agentRun), _agentAnswer: msg.content });
       if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
@@ -10794,6 +10795,12 @@
 
   function cleanPdfText(value) {
     return String(value || '')
+      // Absents de la police du PDF : un seul de ces signes déforme toute sa ligne.
+      .replace(/[→⇒➜]/g, '>')
+      .replace(/←/g, '<')
+      .replace(/≥/g, '>=')
+      .replace(/≤/g, '<=')
+      .replace(/[\p{Extended_Pictographic}\u{fe0f}\u{200d}]/gu, (sign) => (/[©®™]/.test(sign) ? sign : ''))
       .replace(/\u202f|\u00a0/g, ' ')
       .replace(/[“”]/g, '"')
       .replace(/[‘’]/g, "'")
@@ -10804,7 +10811,7 @@
   function normalizeLetterSpacedLineForExport(line) {
     const source = String(line || '');
     const compactSingleCharacterRuns = (value) => String(value || '').replace(
-      /(^|[^\p{L}\p{N}])((?:[\p{L}\p{N}]\s+){1,}[\p{L}\p{N}])(?=$|[^\p{L}\p{N}])/gu,
+      /(^|[^\p{L}\p{N}])((?:[\p{L}\p{N}]\s+){3,}[\p{L}\p{N}])(?=$|[^\p{L}\p{N}])/gu,
       (match, prefix, sequence) => {
         const tokens = sequence.trim().split(/\s+/).filter(Boolean);
         if (tokens.length < 2 || !tokens.every((token) => /^[\p{L}\p{N}]$/u.test(token))) return match;
@@ -10938,12 +10945,14 @@
   function drawPdfHeadingBlock(doc, level, text, ctx) {
     const { state, margin, contentWidth } = ctx;
     const lvl = Math.min(level, 3);
+    const indent = lvl > 1 ? 3.5 : 0;
     if (lvl > 1) {
+      state.y += 3;
       doc.setDrawColor('#5d5dff');
       doc.setLineWidth(0.8);
-      doc.line(margin, state.y - 2.4, margin, state.y + 4.8);
+      doc.line(margin, state.y - 3.8, margin, state.y + 1);
     }
-    state.y = drawPdfWrappedText(doc, text, margin, state.y, contentWidth, {
+    state.y = drawPdfWrappedText(doc, text, margin + indent, state.y, contentWidth - indent, {
       bold: true,
       color: lvl === 1 ? '#2929d8' : '#4c4cff',
       fontSize: lvl === 1 ? 15.4 : lvl === 2 ? 12.4 : 10.8,
@@ -11714,11 +11723,23 @@
     enhanceTables(content);
     const rawText = String(bubble._assistantRawText || content.innerText || '').trim();
     const getLiveExportText = () => String(bubble._assistantRawText || rawText || content.innerText || '').trim();
+    // Plan de l'agent : le document exporté a un titre, un contexte et ses sources numérotées.
+    const getAgentPlan = () => (['done', 'truncated'].includes(bubble._agentRun?.status)
+      ? window.DBSMissions?.exportPlan({
+        run: bubble._agentRun,
+        // Le texte de la bulle porte déjà une liste de sources : on part de la réponse d'origine.
+        answer: bubble._agentAnswer,
+        ...bubble._sourcesPayload,
+        projectName: getProjectById(getActiveSession()?.projectId)?.name
+      })
+      : '');
+    const getExportText = () => getAgentPlan() || getLiveExportText();
+    const getExportSources = () => (getAgentPlan() ? null : bubble._sourcesPayload);
     if (rawText.length > 80) {
       const exportActions = document.createElement('div');
       exportActions.className = 'ai-assistant-export-actions';
       exportActions.setAttribute('aria-label', i18n.exportDocument);
-      const baseName = slugifyDocumentTitle(rawText);
+      const getBaseName = () => slugifyDocumentTitle(getAgentPlan() ? bubble._agentRun.objective : rawText);
       const exports = [
         {
           label: 'MD',
@@ -11726,7 +11747,7 @@
           title: i18n.downloadMd,
           // Phase 3 : Markdown re-serialise depuis l'AST (texte normalise),
           // repli automatique sur le texte brut dans buildMarkdownExportText.
-          action: () => downloadBlob(new Blob([buildMarkdownExportText(getLiveExportText())], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`)
+          action: () => downloadBlob(new Blob([buildMarkdownExportText(getExportText())], { type: 'text/markdown;charset=utf-8' }), `${getBaseName()}.md`)
         },
         {
           label: 'HTML',
@@ -11736,8 +11757,9 @@
           // reappliquees), repli automatique sur le DOM live dans
           // buildExportHtmlBody.
           action: () => {
-            const { html, alreadyClean } = buildExportHtmlBody(bubble, content);
-            downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+            const plan = getAgentPlan();
+            const { html, alreadyClean } = buildExportHtmlBody(plan ? { _assistantRawText: plan } : bubble, content);
+            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
           }
         },
         {
@@ -11747,7 +11769,7 @@
           // Phase 4 : PDF construit depuis l'AST partage, citations numerotees
           // comme le chat via bubble._sourcesPayload ; repli automatique sur
           // l'ancien export PDF dans downloadPdfDocument.
-          action: () => downloadPdfDocument(getLiveExportText(), baseName, bubble._sourcesPayload)
+          action: () => downloadPdfDocument(getExportText(), getBaseName(), getExportSources())
         },
         {
           label: 'DOCX',
@@ -11755,7 +11777,7 @@
           title: i18n.downloadDocx,
           // Phase 4 : DOCX construit depuis l'AST partage (memes citations) ;
           // repli automatique sur l'ancien export DOCX dans buildDocxDocumentXml.
-          action: () => downloadBlob(buildDocxBlob(getLiveExportText(), bubble._sourcesPayload), `${baseName}.docx`)
+          action: () => downloadBlob(buildDocxBlob(getExportText(), getExportSources()), `${getBaseName()}.docx`)
         }
       ];
       exports.forEach((item) => {
@@ -13447,7 +13469,8 @@
       if (question) entry.agentQuestion = question;
       if (outcome.run) entry.agentRun = outcome.run;
       if (getActiveSession()?.id === session?.id) {
-        addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
+        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
+        if (bubble && outcome.run) Object.assign(bubble, { _agentRun: outcome.run, _agentAnswer: entry.content });
         chatHistory.push(entry);
         persistActiveConversation();
       } else if (session) {
