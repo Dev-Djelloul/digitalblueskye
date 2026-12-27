@@ -8,7 +8,6 @@
 
   const left = root.querySelector('.hero-left');
   const html = document.documentElement;
-  const STORAGE_KEY = 'hero-card-state';
   const SIZE = 60;
   const TAB_HEIGHT = parseFloat(getComputedStyle(html).getPropertyValue('--hc-tab-h')) || 260;
   const MARGIN = 8;
@@ -111,53 +110,16 @@
     tab.style.setProperty('--hc-tab-top', `${tabTop}px`);
   }
 
+  // Rien n’est conservé d’une page à l’autre : la position ne vaut que jusqu’au prochain chargement.
   function save() {
     preset = false;
     const { w, h } = bounds();
     const { min, max } = tabRange();
     edgeY = clamp((tabTop - min) / Math.max(1, max - min), 0, 1);
-    if (position.left !== MARGIN || position.top !== MARGIN || ratio) {
-      ratio = {
-        x: clamp((position.left - MARGIN) / Math.max(1, w - SIZE - 2 * MARGIN), 0, 1),
-        y: clamp((position.top - MARGIN) / Math.max(1, h - SIZE - 2 * MARGIN), 0, 1),
-      };
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ collapsed, edge, side, ey: edgeY, ...ratio }));
-    } catch (_) {
-      /* stockage indisponible : la position ne sera pas retenue */
-    }
-  }
-
-  // Arrivée mémorisée : même état qu’à la première visite. Tant qu’on n’y touche pas, l’onglet continue de suivre
-  // le titre, à toute largeur d’écran ; la hauteur enregistrée n’est qu’un repli.
-  function saveArrival() {
-    const { min, max } = tabRange();
-    edgeY = clamp((tabTop - min) / Math.max(1, max - min), 0, 1);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ collapsed: true, edge, side, ey: edgeY, arrival: true }));
-    } catch (_) {
-      /* stockage indisponible : l’arrivée sera recalculée à chaque visite */
-    }
-  }
-
-  function load() {
-    try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!data || typeof data !== 'object') return null;
-      const unit = (value) => (Number.isFinite(value) ? clamp(value, 0, 1) : null);
-      return {
-        collapsed: data.collapsed === true,
-        edge: data.edge === 'left' || data.edge === 'right' ? data.edge : null,
-        side: data.side === 'right' ? 'right' : 'left',
-        arrival: data.arrival === true && data.collapsed === true && data.edge === 'left',
-        ey: unit(data.ey),
-        x: unit(data.x),
-        y: unit(data.y),
-      };
-    } catch (_) {
-      return null;
-    }
+    ratio = {
+      x: clamp((position.left - MARGIN) / Math.max(1, w - SIZE - 2 * MARGIN), 0, 1),
+      y: clamp((position.top - MARGIN) / Math.max(1, h - SIZE - 2 * MARGIN), 0, 1),
+    };
   }
 
   // Anime un élément depuis son ancienne position, quand un changement de mise en page le déplace.
@@ -494,30 +456,16 @@
     }
   });
 
-  syncAnchor();
-  const stored = load();
-  if (stored) {
-    side = stored.side;
-    edgeY = stored.ey;
-    if (stored.x !== null && stored.y !== null) ratio = { x: stored.x, y: stored.y };
-    if (stored.arrival && syncAnchor() !== null) {
-      collapse({ restore: true, initial: true });
-    } else if (stored.collapsed) {
-      collapse({ restore: true, free: !stored.edge && ratio !== null });
-      if (stored.edge) showEdge(stored.edge, tabTop);
-    }
-  } else if (wide.matches && syncAnchor() !== null) {
-    // Première visite : l’onglet se range au bord gauche, à la hauteur du titre (l’assistant, replié, lui fait face à droite).
-    collapse({ restore: true, initial: true });
-    saveArrival();
+  try {
+    localStorage.removeItem('hero-card-state');
+  } catch (_) {
+    /* stockage indisponible */
   }
+  // À chaque chargement : l’onglet au bord gauche, à la hauteur du titre (l’assistant, replié, lui fait face à droite).
+  if (wide.matches && syncAnchor() !== null) collapse({ restore: true, initial: true });
+  else syncAnchor();
 
-  function settle() {
-    refreshAnchor();
-    if (preset && collapsed && edge) saveArrival();
-  }
-
-  window.addEventListener('load', settle);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+  window.addEventListener('load', refreshAnchor);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshAnchor);
   if (window.ResizeObserver && heroPromise) new ResizeObserver(refreshAnchor).observe(heroPromise);
 })();

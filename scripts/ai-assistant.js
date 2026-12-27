@@ -13481,25 +13481,18 @@
       collapseHandle.setAttribute('aria-pressed', String(collapsed));
     };
 
-    // Défini plus bas : l'arrivée mémorisée cesse de suivre le titre dès que le visiteur touche à la fiche.
-    let settleArrival = () => {};
-
     collapseHandle.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
       const collapsed = !launcherButton.classList.contains('is-collapsed');
       applyCollapseState(collapsed);
-      localStorage.setItem('ai-assistant-collapsed', String(collapsed));
-      settleArrival();
     });
 
-    applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
 
     // Le bouton se déplace n'importe où sur la page : on le fait glisser, la fiche (poignée) disparaît et il ne
     // reste qu'un petit bouton rond. Déposé contre le bord gauche ou droit, il redevient une fiche collée à ce
-    // bord. Un simple appui l'ouvre toujours. La position est mémorisée en proportion de l'écran.
+    // bord. Un simple appui l'ouvre toujours. La position n'est pas conservée : à chaque chargement, la fiche revient à sa place d'arrivée.
     (function setupLauncherDrag() {
-      const STORAGE_KEY = 'ai-assistant-launcher-position';
       const SIZE = 56;
       const MARGIN = 8;
       const THRESHOLD = 8;
@@ -13535,18 +13528,11 @@
         if (!launcherButton.classList.contains('is-free')) {
           // Devenu libre, le bouton ne doit plus rester « rabattu » sur le côté.
           applyCollapseState(false);
-          try { localStorage.setItem('ai-assistant-collapsed', 'false'); } catch (error) { /* stockage indisponible */ }
           delete root.dataset.aiEdge;
           launcherButton.classList.add('is-free');
           collapseHandle.classList.add('is-free');
         }
         return { x, y };
-      };
-      const save = (x, y) => {
-        const b = bounds();
-        const ratioX = (x - b.minLeft) / Math.max(1, b.maxLeft - b.minLeft);
-        const ratioY = (y - b.minTop) / Math.max(1, b.maxTop - b.minTop);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: ratioX, y: ratioY })); } catch (error) { /* stockage indisponible */ }
       };
       // Évite de se superposer à l'onglet de la carte de visite quand il est collé au même bord.
       const clearOfOtherTab = (side, centerY) => {
@@ -13573,9 +13559,6 @@
       const dockTo = (side, centerY, from) => {
         const y = applyEdge(side, clearOfOtherTab(side, centerY));
         applyCollapseState(false);
-        try { localStorage.setItem('ai-assistant-collapsed', 'false'); } catch (error) { /* stockage indisponible */ }
-        const { min, max } = edgeRange();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: side, y: (y - min) / Math.max(1, max - min) })); } catch (error) { /* stockage indisponible */ }
         if (!from || reduceMotion.matches || !launcherButton.animate) return;
         const to = launcherButton.getBoundingClientRect();
         const options = { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
@@ -13588,55 +13571,23 @@
           { opacity: 1, transform: 'translate(0%, -50%)' }
         ], options);
       };
-      const onHome = () => document.body.classList.contains('home-page');
-      const onWideHome = () => onHome() && window.matchMedia('(min-width: 1024px)').matches;
-      // Fiche rabattue au bord droit, à la hauteur du titre, en face de l'onglet de la carte
-      // (repère commun --hero-anchor-y, posé par hero-card.js).
-      const followTitle = () => {
+      // Arrivée, à chaque chargement (écran de 1024 px ou plus) : fiche rabattue au bord droit, à la hauteur du titre
+      // sur l'accueil (repère --hero-anchor-y, posé par hero-card.js), à mi-hauteur ailleurs.
+      const arrive = () => {
+        try {
+          localStorage.removeItem('ai-assistant-collapsed');
+          localStorage.removeItem('ai-assistant-launcher-position');
+        } catch (error) { /* stockage indisponible */ }
+        if (!window.matchMedia('(min-width: 1024px)').matches) return;
         root.dataset.aiEdge = 'right';
-        root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 36%)');
+        root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 50%)');
         applyCollapseState(true);
       };
-      // Arrivée sur l'accueil sans aucun réglage mémorisé : on l'applique et on la mémorise (marqueur `arrival`).
-      // Sur l'accueil, elle suit le titre à toute largeur ; ailleurs, la fiche reste au bord droit à mi-hauteur.
-      const presetOnHome = () => {
-        if (!onWideHome() || localStorage.getItem('ai-assistant-collapsed') !== null) return;
-        followTitle();
-        try {
-          localStorage.setItem('ai-assistant-collapsed', 'true');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: 'right', y: 0.5, arrival: true }));
-        } catch (error) { /* stockage indisponible : l'arrivée sera recalculée à chaque visite */ }
-      };
-      // Dès que le visiteur touche à la fiche, on retire le marqueur et on garde la hauteur affichée.
-      settleArrival = () => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (!saved || !saved.arrival) return;
-          const { min, max } = edgeRange();
-          const rect = launcherButton.getBoundingClientRect();
-          const y = clamp((rect.top + rect.height / 2 - min) / Math.max(1, max - min), 0, 1);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: saved.edge, y }));
-        } catch (error) { /* stockage indisponible */ }
-      };
-      const restore = () => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (!saved) {
-            presetOnHome();
-            return;
-          }
-          if (saved.arrival && onHome()) {
-            followTitle();
-            return;
-          }
-          if ((saved.edge === 'left' || saved.edge === 'right') && Number.isFinite(saved.y)) {
-            const { min, max } = edgeRange();
-            applyEdge(saved.edge, min + clamp(saved.y, 0, 1) * (max - min));
-          } else if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-            const b = bounds();
-            place(b.minLeft + saved.x * (b.maxLeft - b.minLeft), b.minTop + saved.y * (b.maxTop - b.minTop));
-          }
-        } catch (error) { /* position illisible : on garde l'ancrage d'origine */ }
+      // Au redimensionnement, un bouton déplacé pendant la visite reste dans l'écran.
+      const keepVisible = () => {
+        if (!launcherButton.classList.contains('is-free')) return;
+        const rect = launcherButton.getBoundingClientRect();
+        place(rect.left, rect.top);
       };
 
       const onMove = (event) => {
@@ -13659,7 +13610,6 @@
         if (drag.moving) {
           showHint(null);
           if (drag.last && drag.edge) dockTo(drag.edge, drag.last.y + SIZE / 2, launcherButton.getBoundingClientRect());
-          else if (drag.last) save(drag.last.x, drag.last.y);
           suppressClick = true;
           setTimeout(() => { suppressClick = false; }, 400);
         }
@@ -13692,9 +13642,10 @@
         event.stopPropagation();
         suppressClick = false;
       }, true);
-      window.addEventListener('resize', restore);
-      window.addEventListener('orientationchange', restore);
-      restore();
+      window.addEventListener('resize', keepVisible);
+      // Retour arrière : la page restaurée depuis le cache repart elle aussi de l'arrivée.
+      window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
+      arrive();
     })();
   }
 
