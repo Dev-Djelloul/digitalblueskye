@@ -13491,36 +13491,37 @@
 
     applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
 
-    // Sur mobile, le bouton (robot + poignée) se déplace n'importe où sur l'écran : on le fait glisser,
-    // un simple appui l'ouvre toujours. La position est mémorisée en proportion de l'écran.
+    // Le bouton se déplace n'importe où sur la page, à gauche comme à droite : on le fait glisser, la
+    // fiche (poignée) disparaît et il ne reste qu'un petit bouton rond. Un simple appui l'ouvre toujours.
+    // La position est mémorisée en proportion de l'écran.
     (function setupLauncherDrag() {
-      const mobileQuery = window.matchMedia('(max-width: 768px)');
       const STORAGE_KEY = 'ai-assistant-launcher-position';
       const SIZE = 56;
       const MARGIN = 8;
-      const OVERHANG = 16; // la poignée dépasse de 16 px à gauche du robot
       const THRESHOLD = 8;
       const root = document.documentElement;
       let drag = null;
       let suppressClick = false;
       const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
       const bounds = () => ({
-        minLeft: MARGIN + OVERHANG,
-        maxLeft: window.innerWidth - SIZE - MARGIN,
+        minLeft: MARGIN,
+        maxLeft: root.clientWidth - SIZE - MARGIN,
         minTop: MARGIN,
-        maxTop: window.innerHeight - SIZE - MARGIN
+        maxTop: root.clientHeight - SIZE - MARGIN
       });
-      const setFree = (free) => {
-        launcherButton.classList.toggle('is-free', free);
-        collapseHandle.classList.toggle('is-free', free);
-      };
       const place = (left, top) => {
         const b = bounds();
         const x = clamp(left, b.minLeft, b.maxLeft);
         const y = clamp(top, b.minTop, b.maxTop);
         root.style.setProperty('--ai-fab-left', `${x}px`);
         root.style.setProperty('--ai-fab-top', `${y}px`);
-        setFree(true);
+        if (!launcherButton.classList.contains('is-free')) {
+          // Devenu libre, le bouton ne doit plus rester « rabattu » sur le côté.
+          applyCollapseState(false);
+          try { localStorage.setItem('ai-assistant-collapsed', 'false'); } catch (error) { /* stockage indisponible */ }
+          launcherButton.classList.add('is-free');
+          collapseHandle.classList.add('is-free');
+        }
         return { x, y };
       };
       const save = (x, y) => {
@@ -13530,54 +13531,57 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: ratioX, y: ratioY })); } catch (error) { /* stockage indisponible */ }
       };
       const restore = () => {
-        if (!mobileQuery.matches) { setFree(false); return; }
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
           if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
             const b = bounds();
             place(b.minLeft + saved.x * (b.maxLeft - b.minLeft), b.minTop + saved.y * (b.maxTop - b.minTop));
-            return;
           }
         } catch (error) { /* position illisible : on garde l'ancrage d'origine */ }
-        setFree(false);
       };
 
-      const onDown = (event) => {
-        if (!mobileQuery.matches || (event.pointerType === 'mouse' && event.button !== 0)) return;
-        const rect = launcherButton.getBoundingClientRect();
-        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, moving: false };
-      };
       const onMove = (event) => {
         if (!drag || event.pointerId !== drag.id) return;
         if (!drag.moving) {
           if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < THRESHOLD) return;
           drag.moving = true;
           launcherButton.classList.add('is-dragging');
-          collapseHandle.classList.add('is-dragging');
-          try { event.target.setPointerCapture(event.pointerId); } catch (error) { /* capture non disponible */ }
         }
         event.preventDefault();
-        const position = place(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
-        drag.last = position;
+        drag.last = place(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
       };
       const onEnd = (event) => {
         if (!drag || event.pointerId !== drag.id) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
         if (drag.moving) {
           if (drag.last) save(drag.last.x, drag.last.y);
           suppressClick = true;
           setTimeout(() => { suppressClick = false; }, 400);
         }
         launcherButton.classList.remove('is-dragging');
-        collapseHandle.classList.remove('is-dragging');
         drag = null;
       };
+      const onDown = (event) => {
+        if (drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const rect = launcherButton.getBoundingClientRect();
+        drag = {
+          id: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          offsetX: clamp(event.clientX - rect.left, 0, SIZE),
+          offsetY: clamp(event.clientY - rect.top, 0, SIZE),
+          moving: false
+        };
+        // Écoute sur la fenêtre : le suivi continue même quand la poignée disparaît pendant le glissement.
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      };
 
-      [launcherButton, collapseHandle].forEach((element) => {
-        element.addEventListener('pointerdown', onDown);
-        element.addEventListener('pointermove', onMove);
-        element.addEventListener('pointerup', onEnd);
-        element.addEventListener('pointercancel', onEnd);
-      });
+      launcherButton.addEventListener('pointerdown', onDown);
+      collapseHandle.addEventListener('pointerdown', onDown);
       // Un glissement ne doit ni ouvrir l'assistant ni le rabattre.
       document.addEventListener('click', (event) => {
         if (!suppressClick || !(launcherButton.contains(event.target) || collapseHandle.contains(event.target))) return;
@@ -13587,7 +13591,6 @@
       }, true);
       window.addEventListener('resize', restore);
       window.addEventListener('orientationchange', restore);
-      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', restore);
       restore();
     })();
   }

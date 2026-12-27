@@ -272,9 +272,9 @@ Sur l’accueil, la section « Parcours & Certifications » affiche deux cartes 
 
 ⸻
 
-🤖 Bouton de l’assistant sur mobile
+🤖 Bouton de l’assistant déplaçable
 
-Sur écran ≤ 768 px, le bouton robot et sa poignée se déplacent n’importe où : on les fait glisser (au-delà de 8 px de mouvement), un simple appui ouvre toujours l’assistant. La position est mémorisée en proportion de l’écran (`localStorage`, clé `ai-assistant-launcher-position`) et recalée à chaque rotation ; sur ordinateur, le bouton reste ancré au bord droit. Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js`, la position passe par les variables CSS `--ai-fab-left` et `--ai-fab-top`.
+Le bouton robot se déplace n’importe où sur la page, à gauche comme à droite, sur ordinateur comme sur mobile : on le fait glisser (au-delà de 8 px de mouvement), la fiche (poignée) disparaît alors et il ne reste qu’un petit bouton rond. Un simple appui ouvre toujours l’assistant, un glissement ne l’ouvre pas. La position est mémorisée en proportion de l’écran (`localStorage`, clé `ai-assistant-launcher-position`), recalée au redimensionnement, et le bouton reste toujours entièrement visible. Pour retrouver la fiche d’origine collée au bord droit : supprimer cette clé. Le code est dans `setupLauncherDrag` de `scripts/ai-assistant.js` ; la position passe par les variables CSS `--ai-fab-left` et `--ai-fab-top`.
 
 ⸻
 

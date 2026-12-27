@@ -10472,6 +10472,7 @@ html.has-filter-dialog {
   object-fit: contain;
   display: block;
   height: 40px;
+  pointer-events: none;
   width: 40px;
 }
 
@@ -24510,41 +24511,49 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   }
 }
 
-@media (width <= 768px) {
-  .ai-assistant-launcher,
-  .ai-assistant-collapse-handle {
-    touch-action: none;
-    user-select: none;
-  }
+/* Bouton de l'assistant déplaçable partout (position en variables CSS, voir ai-assistant.js) :
+   une fois déplacé, la fiche (poignée) disparaît et il ne reste qu'un petit bouton rond. */
+.ai-assistant-launcher,
+.ai-assistant-collapse-handle {
+  touch-action: none;
+  user-select: none;
+}
 
-  .ai-assistant-launcher.is-free,
-  .ai-assistant-collapse-handle.is-free {
-    top: var(--ai-fab-top);
-    transform: none;
-  }
+.ai-assistant-collapse-handle.is-free {
+  display: none;
+}
 
-  .ai-assistant-launcher.is-free {
-    left: var(--ai-fab-left);
-    right: auto;
-  }
+.ai-assistant-launcher.is-free {
+  background: linear-gradient(135deg, rgb(93 93 255 / 92%), rgb(43 16 82 / 92%));
+  border: 1px solid rgb(var(--accent-rgb), 0.45);
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgb(8 8 24 / 40%), 0 0 0 1px rgb(93 93 255 / 30%);
+  cursor: grab;
+  left: var(--ai-fab-left);
+  right: auto;
+  top: var(--ai-fab-top);
+  transform: none;
+}
 
-  .ai-assistant-collapse-handle.is-free:not(.is-collapsed) {
-    left: calc(var(--ai-fab-left) - 16px);
-    right: auto;
-  }
+.ai-assistant-launcher.is-free:hover {
+  transform: none;
+}
 
-  .ai-assistant-launcher.is-free:hover {
-    transform: none;
-  }
+.ai-assistant-launcher.is-free.is-collapsed {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-  .ai-assistant-launcher.is-dragging,
-  .ai-assistant-collapse-handle.is-dragging {
-    transition: none;
-  }
+.ai-assistant-launcher.is-dragging {
+  cursor: grabbing;
+  filter: brightness(1.15) drop-shadow(0 6px 14px rgb(8 8 24 / 55%));
+  transition: none;
+}
 
-  .ai-assistant-launcher.is-dragging {
-    filter: brightness(1.15) drop-shadow(0 6px 14px rgb(8 8 24 / 55%));
-  }
+[data-theme="light"] .ai-assistant-launcher.is-free {
+  background: rgb(255 255 255 / 96%);
+  border-color: rgb(200 34 255 / 45%);
+  box-shadow: 0 8px 24px rgb(88 74 136 / 18%), 0 0 0 1px rgb(200 34 255 / 22%);
 }
 /* stylelint-enable no-descending-specificity */
 
