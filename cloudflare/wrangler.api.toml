@@ -1,6 +1,8 @@
 name = "digitalblueskye-api"
 main = "worker-api.js"
 compatibility_date = "2026-03-02"
+# Les aperçus exposeraient d'anciennes versions reliées aux données de production.
+preview_urls = false
 workers_dev = true
 
 [[d1_databases]]
