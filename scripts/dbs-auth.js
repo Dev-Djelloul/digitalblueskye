@@ -217,6 +217,10 @@
       localStorage.removeItem(AVATAR_OVERRIDE_KEY);
       localStorage.removeItem('theme');
       localStorage.removeItem('language');
+      localStorage.removeItem('dbs_ambiance');
+      localStorage.removeItem('dbs_theme_system');
+      document.cookie = 'theme=; max-age=0; path=/';
+      document.cookie = 'language=; max-age=0; path=/';
     } catch (_) { /* no-op */ }
     dispatchChanged();
     return { ok: true };
@@ -806,9 +810,9 @@
   function accountPopoverI18nLabels(en) {
     return {
       profile: en ? 'My profile' : 'Mon profil',
-      preferences: en ? 'AI preferences' : 'Préférences IA',
-      aiSettings: en ? 'AI settings' : 'Paramètres IA',
-      security: en ? 'Account security' : 'Sécurité du compte',
+      preferences: en ? 'Answers' : 'Réponses',
+      aiSettings: en ? 'Voice and display' : 'Voix et affichage',
+      security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
       logout: en ? 'Sign out' : 'Se déconnecter'
     };
   }

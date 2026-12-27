@@ -1,39 +1,9 @@
-/* Habillage « Ciel » de l'assistant IA (chat.html uniquement). */
+/* Habillage de l'assistant IA (chat.html uniquement). Les couleurs viennent de styles/ambiance.css. */
 
 body.chat-page {
-  --sky-bg: linear-gradient(180deg, #0b284c 0%, #241049 40%, #17122c 72%, #0c0b12 100%);
-  --sky-side: rgb(10 14 36 / 72%);
-  --sky-surface: rgb(24 28 58 / 90%);
-  --sky-soft: rgb(255 255 255 / 5%);
-  --sky-bubble: rgb(93 93 255 / 30%);
-  --sky-text: #f5f0ff;
-  --sky-muted: #c0b8dd;
-  --sky-line: rgb(121 230 255 / 14%);
-  --sky-strong: rgb(121 230 255 / 28%);
-  --sky-accent: #79e6ff;
-  --sky-chip: rgb(121 230 255 / 13%);
-  --sky-hover: rgb(255 255 255 / 9%);
-  --sky-glow: rgb(121 230 255 / 42%);
-  --sky-grad: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
   --sky-side-w: 260px;
 
   background: var(--sky-bg) fixed;
-}
-
-[data-theme="light"] body.chat-page {
-  --sky-bg: linear-gradient(180deg, #e4efff 0%, #efe8ff 45%, #fbfaff 100%);
-  --sky-side: rgb(255 255 255 / 74%);
-  --sky-surface: rgb(255 255 255 / 94%);
-  --sky-soft: rgb(255 255 255 / 66%);
-  --sky-bubble: rgb(91 69 214 / 13%);
-  --sky-text: #17142a;
-  --sky-muted: #50476f;
-  --sky-line: rgb(70 55 130 / 13%);
-  --sky-strong: rgb(70 55 130 / 24%);
-  --sky-accent: #5b45d6;
-  --sky-chip: rgb(91 69 214 / 11%);
-  --sky-hover: rgb(91 69 214 / 9%);
-  --sky-glow: rgb(91 69 214 / 28%);
 }
 
 body.chat-page::before,

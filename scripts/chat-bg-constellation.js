@@ -1,5 +1,5 @@
 /**
- * Fond animé « constellation neuronale » pour chat.html.
+ * Fond animé « constellation neuronale » de chat.html et profile.html (ambiance Ciel).
  *
  * Des nœuds lumineux dérivent lentement et se relient par des lignes fines
  * quand ils se rapprochent — évoquant à la fois un réseau de neurones (IA) et
@@ -11,7 +11,7 @@
  * prefers-reduced-motion, couleurs adaptées aux thèmes clair et sombre.
  */
 (function () {
-  if (!document.body || !document.body.classList.contains('chat-page')) return;
+  if (!document.body || !document.body.matches('.chat-page, .profile-page')) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -81,6 +81,7 @@
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    if ((document.documentElement.getAttribute('data-ambiance') || 'ciel') !== 'ciel') return;
     const light = isLightTheme();
     // Sur fond clair, on assombrit les traits/nœuds pour rester lisible.
     const lineBase = light ? [90, 70, 205] : [150, 195, 255];
@@ -157,11 +158,11 @@
     }, 180);
   });
 
-  // Redessiner une fois au changement de thème (couleurs adaptées).
+  // Redessiner une fois au changement de thème ou d'ambiance.
   const themeObserver = new MutationObserver(() => {
     draw();
   });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-ambiance'] });
 
   resize();
   start();

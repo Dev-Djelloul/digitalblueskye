@@ -6954,8 +6954,8 @@
           ? 'Personal preferences stay in your profile: voice, audio, language, microphone, density, suggestions, visible sources, companion and writing preferences.'
           : 'Les préférences personnelles restent dans Mon profil : voix, audio, langue, micro, densité, suggestions, sources visibles, compagnon et préférences rédactionnelles.',
         links: [
-          { label: en ? 'Open AI settings' : 'Ouvrir Paramètres IA', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
-          { label: en ? 'Open AI preferences' : 'Ouvrir Préférences IA', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
+          { label: en ? 'Open voice and display' : 'Ouvrir Voix et affichage', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
+          { label: en ? 'Open answer settings' : 'Ouvrir les réglages des réponses', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
         ]
       },
       {

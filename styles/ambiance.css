@@ -1,0 +1,113 @@
+/* Couleurs des ambiances de l'assistant et du profil. Ciel est l'ambiance par défaut.
+   Les fonds sont tous des dégradés : style.css force le background-color du body. */
+
+body.chat-page,
+body.profile-page {
+  --sky-bg: linear-gradient(180deg, #0b284c 0%, #241049 40%, #17122c 72%, #0c0b12 100%);
+  --sky-side: rgb(10 14 36 / 72%);
+  --sky-surface: rgb(24 28 58 / 90%);
+  --sky-soft: rgb(255 255 255 / 5%);
+  --sky-bubble: rgb(93 93 255 / 30%);
+  --sky-text: #f5f0ff;
+  --sky-muted: #c0b8dd;
+  --sky-line: rgb(121 230 255 / 14%);
+  --sky-strong: rgb(121 230 255 / 28%);
+  --sky-accent: #79e6ff;
+  --sky-chip: rgb(121 230 255 / 13%);
+  --sky-hover: rgb(255 255 255 / 9%);
+  --sky-glow: rgb(121 230 255 / 42%);
+  --sky-grad: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
+}
+
+[data-theme="light"] body.chat-page,
+[data-theme="light"] body.profile-page {
+  --sky-bg: linear-gradient(180deg, #e4efff 0%, #efe8ff 45%, #fbfaff 100%);
+  --sky-side: rgb(255 255 255 / 74%);
+  --sky-surface: rgb(255 255 255 / 94%);
+  --sky-soft: rgb(255 255 255 / 66%);
+  --sky-bubble: rgb(91 69 214 / 13%);
+  --sky-text: #17142a;
+  --sky-muted: #50476f;
+  --sky-line: rgb(70 55 130 / 13%);
+  --sky-strong: rgb(70 55 130 / 24%);
+  --sky-accent: #5b45d6;
+  --sky-chip: rgb(91 69 214 / 11%);
+  --sky-hover: rgb(91 69 214 / 9%);
+  --sky-glow: rgb(91 69 214 / 28%);
+}
+
+[data-ambiance="calme"] body.chat-page,
+[data-ambiance="calme"] body.profile-page {
+  --sky-bg: linear-gradient(#12131f, #12131f);
+  --sky-side: #171827;
+  --sky-surface: #1b1c2e;
+  --sky-soft: rgb(255 255 255 / 4%);
+  --sky-bubble: #272944;
+  --sky-text: #ecebf5;
+  --sky-muted: #a5a3c2;
+  --sky-line: rgb(255 255 255 / 8%);
+  --sky-strong: rgb(255 255 255 / 14%);
+  --sky-accent: #a3a3ff;
+  --sky-chip: rgb(124 124 255 / 18%);
+  --sky-hover: rgb(255 255 255 / 7%);
+  --sky-glow: rgb(124 124 255 / 25%);
+}
+
+[data-ambiance="aurore"] body.chat-page,
+[data-ambiance="aurore"] body.profile-page {
+  --sky-bg:
+    radial-gradient(60% 55% at 82% 0%, rgb(227 95 208 / 30%), transparent 70%),
+    radial-gradient(60% 60% at 28% 0%, rgb(93 93 255 / 36%), transparent 70%),
+    radial-gradient(55% 45% at 60% 105%, rgb(34 211 238 / 20%), transparent 70%),
+    linear-gradient(#100e22, #100e22);
+  --sky-side: rgb(16 12 36 / 72%);
+  --sky-surface: rgb(36 27 70 / 86%);
+  --sky-soft: rgb(255 255 255 / 5%);
+  --sky-bubble: rgb(155 92 246 / 30%);
+  --sky-text: #f7f2ff;
+  --sky-muted: #c6bbe0;
+  --sky-line: rgb(216 180 254 / 15%);
+  --sky-strong: rgb(216 180 254 / 28%);
+  --sky-accent: #c89bff;
+  --sky-chip: rgb(200 155 255 / 17%);
+  --sky-hover: rgb(255 255 255 / 9%);
+  --sky-glow: rgb(200 155 255 / 45%);
+}
+
+[data-theme="light"][data-ambiance="calme"] body.chat-page,
+[data-theme="light"][data-ambiance="calme"] body.profile-page {
+  --sky-bg: linear-gradient(#fafafd, #fafafd);
+  --sky-side: #f1f1f7;
+  --sky-surface: #fff;
+  --sky-soft: rgb(23 20 42 / 2%);
+  --sky-bubble: #ebeafc;
+  --sky-text: #17142a;
+  --sky-muted: #5b5775;
+  --sky-line: rgb(23 20 42 / 9%);
+  --sky-strong: rgb(23 20 42 / 16%);
+  --sky-accent: #4338ca;
+  --sky-chip: rgb(81 70 229 / 10%);
+  --sky-hover: rgb(23 20 42 / 6%);
+  --sky-glow: rgb(81 70 229 / 18%);
+}
+
+[data-theme="light"][data-ambiance="aurore"] body.chat-page,
+[data-theme="light"][data-ambiance="aurore"] body.profile-page {
+  --sky-bg:
+    radial-gradient(60% 55% at 82% 0%, rgb(227 95 208 / 20%), transparent 70%),
+    radial-gradient(60% 60% at 28% 0%, rgb(93 123 255 / 22%), transparent 70%),
+    radial-gradient(55% 45% at 60% 105%, rgb(34 211 238 / 18%), transparent 70%),
+    linear-gradient(#fdfbff, #fdfbff);
+  --sky-side: rgb(255 255 255 / 70%);
+  --sky-surface: rgb(255 255 255 / 92%);
+  --sky-soft: rgb(255 255 255 / 60%);
+  --sky-bubble: rgb(155 92 246 / 13%);
+  --sky-text: #1d1430;
+  --sky-muted: #594b72;
+  --sky-line: rgb(110 60 160 / 13%);
+  --sky-strong: rgb(110 60 160 / 24%);
+  --sky-accent: #7e3fd0;
+  --sky-chip: rgb(126 63 208 / 11%);
+  --sky-hover: rgb(126 63 208 / 9%);
+  --sky-glow: rgb(155 92 246 / 30%);
+}

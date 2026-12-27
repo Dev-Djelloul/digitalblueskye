@@ -375,9 +375,11 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
-### Assistant IA : habillage « Ciel »
+### Assistant IA et profil : habillage « Ciel »
 
-`chat.html` a son propre habillage : `styles/assistant.css` (couleurs et mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. Les autres pages ne les chargent pas.
+`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. `profile.html` reprend le même langage avec `styles/profile.css` : barre latérale, huit sections et barre d'enregistrement. L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
+
+Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparence et valent pour l'assistant et le profil. Leurs couleurs sont dans `styles/ambiance.css` ; `scripts/ambiance.js` mémorise le choix (`dbs_ambiance`, Ciel par défaut) et gère le thème « Système ». Les autres pages ne chargent pas ces fichiers.
 
 Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
 
