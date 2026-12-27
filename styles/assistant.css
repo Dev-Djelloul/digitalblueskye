@@ -673,14 +673,6 @@ body.chat-page .sky-card small {
   line-height: 1.35;
 }
 
-body.chat-page #ai-assistant-scroll-bottom {
-  left: calc(50% + var(--sky-side-w) / 2);
-}
-
-body.chat-page #ai-assistant-panel:not(.has-history-open) #ai-assistant-scroll-bottom {
-  left: 50%;
-}
-
 @media (width >= 1100px) {
   body.chat-page #ai-assistant-panel.has-sources-open {
     padding-right: 320px;
@@ -833,6 +825,26 @@ body.chat-page #ai-assistant-sources-panel .ai-sources-panel-body {
 body.chat-page #ai-assistant-sources-panel .ai-source-card {
   background: var(--sky-soft);
   border-color: var(--sky-line);
+  border-radius: 14px;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-badge {
+  background: var(--sky-chip);
+  color: var(--sky-accent);
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-open-indicator {
+  display: none;
+}
+
+body.chat-page #ai-assistant-sources-panel :is(.ai-source-card-openable, a.ai-source-card) .ai-source-card-head::after {
+  color: var(--sky-muted);
+  content: "↗";
+  margin-left: auto;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-source-title-centered {
+  text-align: left;
 }
 
 body.chat-page #ai-assistant-sources-panel :is(a.ai-source-card, .ai-source-card-openable):hover {
@@ -982,4 +994,20 @@ body.chat-page .sky-run-stop {
 
 body.chat-page .ai-assistant-message-bot.sky-run::before {
   display: none !important;
+}
+
+/* Ancré au bas des messages : il reste au-dessus de la saisie, quelle que soit sa hauteur. */
+body.chat-page #ai-assistant-panel > #ai-assistant-scroll-bottom {
+  align-self: end;
+  background: var(--sky-surface);
+  border-color: var(--sky-strong);
+  bottom: 10px;
+  box-shadow: 0 8px 22px rgb(3 5 20 / 24%);
+  grid-column: 2 / 3;
+  grid-row: 3 / 4;
+  left: 50%;
+}
+
+body.chat-page #ai-assistant-scroll-bottom span {
+  border-color: var(--sky-accent);
 }

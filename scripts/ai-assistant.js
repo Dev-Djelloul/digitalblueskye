@@ -12299,10 +12299,14 @@
     const isGlobal = source.sourceScope === 'global';
     const doc = getKnowledgeDocumentById(source.documentId);
     const card = document.createElement('article');
-    card.className = `ai-source-card ai-source-card-openable ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
+    // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
+    const openable = Boolean(source.documentId);
+    card.className = `ai-source-card ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
+    if (openable) {
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
+    }
 
     // Conteneur gauche pour le contenu textuel
     const contentWrapper = document.createElement('div');
@@ -12336,6 +12340,13 @@
     meta.textContent = (source.locators || []).join(', ');
     contentWrapper.appendChild(meta);
 
+    if (source.excerpt) {
+      const snippet = document.createElement('p');
+      snippet.className = 'ai-source-snippet';
+      snippet.textContent = source.excerpt;
+      contentWrapper.appendChild(snippet);
+    }
+
     // Date et heure d'ajout (tracabilite) depuis l'import du document.
     const added = Number(doc?.importedAt) || 0;
     if (added) {
@@ -12362,8 +12373,10 @@
     // Conteneur droit pour la vignette
     const thumbWrapper = document.createElement('div');
     thumbWrapper.className = 'ai-source-card-thumb-wrapper';
-    thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
-    card.appendChild(thumbWrapper);
+    if (doc) {
+      thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
+      card.appendChild(thumbWrapper);
+    }
 
     // Clic / Entrée -> ouvre le document local dans un nouvel onglet (fichier
     // original si disponible, sinon apercu). Cf. openRagSourceDocument,
@@ -12394,6 +12407,7 @@
       const opened = await openRagCitationTarget(source);
       if (!opened) showUnavailableFeedback();
     };
+    if (!openable) return card;
     card.addEventListener('click', openDocument);
     card.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDocument(); }
