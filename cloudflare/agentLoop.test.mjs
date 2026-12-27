@@ -35,7 +35,7 @@ test('lit les documents puis répond en citant sa source', async () => {
   assert.equal(result.status, 'done');
   assert.deepEqual(result.sources.map((source) => [source.id, source.title]), [['S1', 'README.md']]);
   assert.deepEqual(result.unknownCitations, []);
-  assert.match(model.seen[1].messages.at(-1).content, /npm test/);
+  assert.match(model.seen[0].messages.at(-1).content, /npm test/);
 });
 
 test('signale une source citée mais jamais lue', async () => {
@@ -59,7 +59,7 @@ test('limite la recherche web à deux appels', async () => {
   const model = scriptedModel([web, web, web, say('Fini.')]);
   const result = await runAgent({ objective: 'Tarifs', tools, callModel: model.callModel });
   assert.equal(searches, 2);
-  assert.equal(result.steps[2].detail, 'limite_de_cet_outil_atteinte');
+  assert.equal(result.steps.filter((step) => step.type === 'tool').at(-1).detail, 'limite_de_cet_outil_atteinte');
 });
 
 test('rapporte au modèle un outil en échec, inconnu ou mal appelé', async () => {
@@ -72,7 +72,7 @@ test('rapporte au modèle un outil en échec, inconnu ou mal appelé', async () 
   ]);
   const result = await runAgent({ objective: 'Plan', tools, callModel: model.callModel });
   assert.deepEqual(result.steps.filter((step) => step.type === 'tool').map((step) => step.detail),
-    ['outil_en_echec', 'outil_inconnu', 'arguments_invalides']);
+    ['outil_en_echec', 'outil_en_echec', 'outil_inconnu', 'arguments_invalides']);
   assert.equal(result.status, 'done');
 });
 
@@ -130,7 +130,7 @@ test('adaptateur OpenRouter : une erreur HTTP arrête proprement la boucle', asy
   const fetchImpl = async () => new Response('{"error":{"message":"No auth"}}', { status: 401 });
   const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: createOpenRouterModel({ apiKey: 'x', fetchImpl }) });
   assert.equal(result.status, 'model_error');
-  assert.match(result.steps[0].detail, /openrouter_401: No auth/);
+  assert.match(result.steps.at(-1).detail, /openrouter_401: No auth/);
 });
 
 test('recherche locale : un long document n’évince pas les autres', async () => {
@@ -144,8 +144,8 @@ test('la trace montre ce que l’agent cherche et ce qu’il trouve', async () =
   const tools = makeTools({ searchDocuments: async () => ({ ok: true, selected: [{ documentName: 'README.md', locator: 'Tests', text: 'npm test' }] }) });
   const model = scriptedModel([call('search_documents', { query: 'tests' }), say('Fini.')]);
   const { steps } = await runAgent({ objective: 'Plan', tools, callModel: model.callModel });
-  assert.equal(steps[0].query, 'tests');
-  assert.deepEqual(steps[0].found, ['S1 README.md › Tests']);
+  assert.equal(steps[1].query, 'tests');
+  assert.deepEqual(steps[1].found, ['S1 README.md › Tests']);
 });
 
 test('le classement préfère un court passage précis à un long passage fourre-tout', async () => {
@@ -162,4 +162,12 @@ test('chaque réponse rappelle que l’agent est en lecture seule, même si le m
   const model = scriptedModel([say('J’ai déployé le site.')]);
   const { answer } = await runAgent({ objective: 'Déploie', tools: makeTools(), callModel: model.callModel });
   assert.ok(answer.endsWith(AGENT_READ_ONLY_NOTICE));
+});
+
+test('le code cherche d’abord les mots de la demande, et un passage relu garde son numéro', async () => {
+  const model = scriptedModel([call('search_documents', { query: 'tests' }), say('Lancer npm test [S1].')]);
+  const result = await runAgent({ objective: 'Comment tester ?', tools: makeTools(), callModel: model.callModel });
+  assert.equal(result.steps[0].query, 'Comment tester ?');
+  assert.equal(result.sources.length, 1);
+  assert.deepEqual(JSON.parse(model.seen[1].messages.at(-1).content).results, [{ source: 'S1', title: 'README.md', deja_lu: true }]);
 });

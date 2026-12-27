@@ -13,7 +13,7 @@ const tools = createAgentTools({
 const replies = [
   { toolCalls: [{ id: '1', name: 'read_project_memory', arguments: '{}' }] },
   { toolCalls: [{ id: '2', name: 'search_documents', arguments: '{"query":"tests"}' }] },
-  { content: 'Plan : 1. lancer npm test [S2] ; 2. demander l’accord avant de fusionner [S1].', toolCalls: [] }
+  { content: 'Plan : 1. lancer npm test [S1] ; 2. demander l’accord avant de fusionner [S2].', toolCalls: [] }
 ];
 
 const result = await runAgent({

@@ -92,11 +92,11 @@ test('le flux annonce chaque étape puis le résultat', async () => {
   const searchDocuments = async () => ({ ok: true, selected: [{ documentName: 'AGENTS.md', text: 'règles' }] });
   const { stream } = await handleAgentRequest({ ...mission, stream: true }, admin, { apiKey: 'sk-or-test', fetchImpl, searchDocuments });
   const events = await readEvents(stream);
-  assert.deepEqual(events.map((event) => event.type), ['step_start', 'step', 'step', 'result']);
+  assert.deepEqual(events.map((event) => event.type), ['step_start', 'step', 'step_start', 'step', 'step', 'result']);
   assert.equal(events.at(-1).sources[0].excerpt, 'règles');
 });
 
-test('fermer le flux arrête l’agent avant l’appel suivant au modèle', async () => {
+test('fermer le flux arrête l’agent avant tout appel au modèle', async () => {
   let calls = 0;
   let release;
   const fetchImpl = async () => {
@@ -110,5 +110,5 @@ test('fermer le flux arrête l’agent avant l’appel suivant au modèle', asyn
   await reader.cancel();
   release();
   await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(calls, 1);
+  assert.equal(calls, 0);
 });
