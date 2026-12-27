@@ -379,6 +379,10 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 `npm run check:links` (ou `node scripts/check-links.mjs --verbose`) parcourt les pages HTML, le CSS, les textes des traductions et les aperçus de liens, sans réseau. Il signale : un fichier absent, une casse ou des accents différents du nom réel (sensible sur Netlify et Cloudflare, pas sur macOS), et un lien de navigation écrit avec l’adresse du site en ligne (il quitte le serveur local). Code de sortie 1 s’il reste une erreur. Les pages `share/` et la signature gardent volontairement l’adresse complète.
 
+### Filtres du Coin Digital
+
+La page `blog/digital/blogArticles.html` combine la recherche, le filtre par catégorie et le filtre par année (`#year-select`). Les années proposées, avec leur nombre d’articles, sont lues dans la date de chaque carte par `scripts/blog.js` : un nouvel article d’une nouvelle année ajoute son option sans autre modification. Dès qu’un filtre est actif, les résultats s’affichent sans pagination ; en revenant à « Toutes les années », la pagination par 6 reprend.
+
 ### Articles du Coin Digital : police Cormorant Garamond
 
 - Le texte des articles (paragraphes, listes, citations, tableaux), la ligne « Publié en … » ainsi que les sous-titres (`h2`) et sous-sous-titres (`h3`) sont en Cormorant Garamond. Le titre principal (`h1`) reste en Inter et les cartes d’aperçu en Google Sans.

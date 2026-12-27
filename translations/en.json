@@ -945,6 +945,8 @@
     "search": "Search for an article...",
     "filterBy": "Filter by",
     "allCategories": "All categories",
+    "allYears": "All years",
+    "filterByYear": "Filter by year",
     "categoryTech": "Technology",
     "categoryReg": "Regulation",
     "categoryCsr": "CSR & Impact",

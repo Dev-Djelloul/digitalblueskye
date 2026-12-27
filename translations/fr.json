@@ -943,6 +943,8 @@
     "search": "Rechercher un article...",
     "filterBy": "Filtrer par",
     "allCategories": "Toutes les catégories",
+    "allYears": "Toutes les années",
+    "filterByYear": "Filtrer par année",
     "categoryTech": "Technologie",
     "categoryReg": "Réglementation",
     "categoryCsr": "RSE & Impact",
