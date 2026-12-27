@@ -5,13 +5,15 @@
  * La boucle ne connaît ni le réseau ni le fournisseur : `callModel` et les
  * outils lui sont fournis, ce qui permet de la tester sans crédits.
  *
- * callModel({ messages, tools }) -> { content, toolCalls: [{ id, name, arguments }] }
+ * callModel({ messages, tools, allowTools })
+ *   -> { content, toolCalls: [{ id, name, arguments }], usage?, truncated? }
  */
 
 export const AGENT_LIMITS = {
   maxSteps: 6,
   maxToolCalls: 8,
   timeoutMs: 60000,
+  maxCostUsd: 0.03,
   maxResultChars: 1500,
   maxQueryChars: 200
 };
@@ -41,6 +43,7 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
   const sources = [];
   const steps = [];
   let toolCallCount = 0;
+  const totals = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
   const messages = [
     { role: 'system', content: AGENT_SYSTEM_PROMPT },
     { role: 'user', content: String(objective || '').trim() }
@@ -51,7 +54,7 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
   const finish = (status, answer) => {
     const known = new Set(sources.map((source) => source.id));
     const cited = [...new Set([...String(answer).matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
-    return { status, answer, sources, steps, unknownCitations: cited.filter((id) => !known.has(id)) };
+    return { status, answer, sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 
   async function runTool(call) {
@@ -84,20 +87,23 @@ export async function runAgent({ objective, tools, callModel, limits = {}, onSte
   for (let step = 1; step <= max.maxSteps; step += 1) {
     if (now() - startedAt > max.timeoutMs) return finish('timeout', '');
     // Au dernier tour, plus d'outils : le modèle doit conclure.
-    const lastStep = step === max.maxSteps;
+    const lastStep = step === max.maxSteps || totals.costUsd >= max.maxCostUsd;
     let reply;
     try {
-      reply = await callModel({ messages, tools: lastStep ? [] : definitions });
+      reply = await callModel({ messages, tools: definitions, allowTools: !lastStep });
     } catch (error) {
       record({ step, type: 'error', detail: String(error?.message || error).slice(0, 200) });
       return finish('model_error', '');
     }
+    for (const key of Object.keys(totals)) totals[key] += Number(reply?.usage?.[key]) || 0;
     const toolCalls = lastStep ? [] : (reply?.toolCalls || []);
     if (!toolCalls.length) {
       const answer = String(reply?.content || '').trim();
       record({ step, type: 'answer' });
-      return finish(answer ? 'done' : 'empty_answer', answer);
+      if (!answer) return finish('empty_answer', answer);
+      return finish(reply.truncated ? 'truncated' : 'done', answer);
     }
+    if (lastStep) return finish('step_limit', '');
     messages.push({ role: 'assistant', content: reply.content || '', toolCalls });
     for (const call of toolCalls) {
       const output = await runTool(call);

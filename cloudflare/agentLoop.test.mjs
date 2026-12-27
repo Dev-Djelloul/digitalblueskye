@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
+import { createOpenRouterModel } from './agentModel.js';
 
 // Modèle simulé : rejoue des réponses écrites à l'avance et garde ce qu'il a reçu.
 function scriptedModel(replies) {
   const seen = [];
-  const callModel = async ({ messages, tools }) => {
-    seen.push({ messages: structuredClone(messages), tools: tools.map((tool) => tool.name) });
+  const callModel = async ({ messages, allowTools }) => {
+    seen.push({ messages: structuredClone(messages), allowTools });
     return replies[Math.min(seen.length - 1, replies.length - 1)];
   };
   return { callModel, seen };
@@ -42,11 +43,11 @@ test('signale une source citée mais jamais lue', async () => {
   assert.deepEqual(result.unknownCitations, ['S4']);
 });
 
-test('s’arrête à la limite d’étapes et retire les outils au dernier tour', async () => {
+test('s’arrête à la limite d’étapes et interdit les outils au dernier tour', async () => {
   const model = scriptedModel([call('read_project_memory')]);
   const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
   assert.equal(model.seen.length, 6);
-  assert.deepEqual(model.seen.at(-1).tools, []);
+  assert.equal(model.seen.at(-1).allowTools, false);
   assert.equal(result.status, 'empty_answer');
 });
 
@@ -92,4 +93,41 @@ test('s’arrête après le délai et survit à une panne du modèle', async () 
   assert.equal(slow.status, 'timeout');
   const broken = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: async () => { throw new Error('503'); } });
   assert.equal(broken.status, 'model_error');
+});
+
+test('s’arrête d’utiliser des outils quand le coût maximal est atteint', async () => {
+  const usage = { inputTokens: 100, outputTokens: 10, costUsd: 0.02 };
+  const model = scriptedModel([{ ...call('read_project_memory'), usage }, { ...call('read_project_memory'), usage }, { ...say('Plan.'), usage }]);
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
+  assert.deepEqual(model.seen.map((turn) => turn.allowTools), [true, true, false]);
+  assert.equal(result.usage.costUsd.toFixed(2), '0.06');
+});
+
+test('adaptateur OpenRouter : traduit les appels d’outils dans les deux sens', async () => {
+  const bodies = [];
+  const replies = [
+    { tool_calls: [{ id: 'c1', type: 'function', function: { name: 'search_documents', arguments: '{"query":"tests"}' } }] },
+    { content: 'Lancer npm test [S1].' }
+  ];
+  const fetchImpl = async (url, options) => {
+    bodies.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({
+      choices: [{ message: replies[bodies.length - 1], finish_reason: 'stop' }],
+      usage: { prompt_tokens: 50, completion_tokens: 5, cost: 0.00001 }
+    }));
+  };
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: createOpenRouterModel({ apiKey: 'test', fetchImpl }) });
+  assert.equal(result.status, 'done');
+  assert.equal(result.usage.inputTokens, 100);
+  assert.equal(bodies[0].tools[0].function.name, 'search_documents');
+  assert.equal(bodies[0].tool_choice, 'auto');
+  assert.deepEqual(bodies[1].messages.slice(-2).map((message) => [message.role, message.tool_calls?.[0].id || message.tool_call_id]),
+    [['assistant', 'c1'], ['tool', 'c1']]);
+});
+
+test('adaptateur OpenRouter : une erreur HTTP arrête proprement la boucle', async () => {
+  const fetchImpl = async () => new Response('{"error":{"message":"No auth"}}', { status: 401 });
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: createOpenRouterModel({ apiKey: 'x', fetchImpl }) });
+  assert.equal(result.status, 'model_error');
+  assert.match(result.steps[0].detail, /openrouter_401: No auth/);
 });

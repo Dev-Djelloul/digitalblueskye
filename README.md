@@ -391,7 +391,7 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 ### Agent « Chef de projet » (en construction)
 
-`cloudflare/agentLoop.js` contient la boucle (le modèle choisit un outil, lit le résultat, puis continue ou répond) et `cloudflare/agentTools.js` ses trois outils en lecture seule. L'agent n'est pas encore branché au worker. Pour le voir tourner avec un modèle simulé, sans réseau ni crédits : `node cloudflare/agentDemo.mjs`.
+`cloudflare/agentLoop.js` contient la boucle (le modèle choisit un outil, lit le résultat, puis continue ou répond) et `cloudflare/agentTools.js` ses trois outils en lecture seule. L'agent n'est pas encore branché au worker. Pour le voir tourner avec un modèle simulé, sans réseau ni crédits : `node cloudflare/agentDemo.mjs`. `cloudflare/agentModel.js` la relie à Claude Haiku 5.5 (OpenRouter), avec un coût plafonné à 0,03 $ par mission. Essai réel sur les documents du dépôt, qui consomme des crédits : `OPENROUTER_API_KEY=… node cloudflare/agentReal.mjs` (ne jamais enregistrer la clé dans le dépôt).
 
 ### Déploiement automatique des workers
 
