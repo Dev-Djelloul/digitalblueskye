@@ -24996,10 +24996,10 @@ section#contact {
 
 #contact .write-photo {
   object-fit: cover;
-  height: 200px;
+  height: 260px;
   margin: 0 -24px;
   max-width: none;
-  object-position: center 68%;
+  object-position: center;
   width: calc(100% + 48px);
 }
 
