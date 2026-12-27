@@ -61,7 +61,7 @@ import {
 
 // --- événements document_* réels -> stats à jour ----------------------------
 
-const now = "2026-06-28T10:00:00.000Z";
+const now = new Date().toISOString();
 const realEvents = [
   { event_type: "document_uploaded", created_at: now, meta: JSON.stringify({ documentId: "doc-1" }) },
   { event_type: "document_indexed", created_at: now, meta: JSON.stringify({ documentId: "doc-1" }) },

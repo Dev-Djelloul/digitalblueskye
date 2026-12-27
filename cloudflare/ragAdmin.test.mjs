@@ -37,7 +37,7 @@ import {
 
 // --- événements rag_query / rag_match réels --------------------------------
 
-const now = "2026-06-27T10:00:00.000Z";
+const now = new Date().toISOString();
 const realEvents = [
   { event_type: "rag_query", created_at: now, meta: JSON.stringify({ vector_search: true, duration_ms: 120, projectName: "voyage-crete" }) },
   { event_type: "rag_match", created_at: now, meta: JSON.stringify({ top_score: 0.91 }) },
