@@ -50,3 +50,5 @@ Mission 2 (27 décembre 2026) : **échec**. Ni le déploiement automatique des w
 
 Solde OpenRouter : 4,81 $ avant la mission 1, 4,77 $ après la mission 2 (soit environ 0,02 $ par mission, à confirmer dans les logs).
 
+
+Mission 4 (27 décembre 2026) : **réussie**. Mode démo et `npm test` cités, sans invention. Réserves : un troisième point hors sujet (contrôle des liens) et le lancement du serveur local n’est pas rappelé.
