@@ -8,8 +8,9 @@ import { createOpenRouterModel } from './agentModel.js';
 import { createAgentTools } from './agentTools.js';
 
 const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-if (!apiKey) {
-  console.error('Clé absente : définis OPENROUTER_API_KEY pour cet essai.');
+// Évite d'envoyer à OpenRouter un autre secret resté dans le presse-papiers.
+if (!apiKey?.startsWith('sk-or-')) {
+  console.error('Clé absente ou invalide : une clé OpenRouter commence par « sk-or- ». Rien n’a été envoyé.');
   process.exit(1);
 }
 
