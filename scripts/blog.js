@@ -86,6 +86,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
   populateYearFilter();
 
+  // Année gardée dans l'adresse (?annee=2025) : la page filtrée peut être partagée ou rechargée
+  function setYearInUrl(year) {
+    if (!history.replaceState) {
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (year && year !== 'all') {
+      url.searchParams.set('annee', year);
+    } else {
+      url.searchParams.delete('annee');
+    }
+    history.replaceState(null, '', url);
+  }
+
+  if (yearSelect) {
+    const yearFromUrl = new URLSearchParams(window.location.search).get('annee');
+    if (yearFromUrl && Array.from(yearSelect.options).some((option) => option.value === yearFromUrl)) {
+      yearSelect.value = yearFromUrl;
+    } else if (yearFromUrl !== null) {
+      setYearInUrl('all'); // année inconnue : on nettoie l'adresse
+    }
+  }
+
   // Variables pour suivre l'état
   let articlesContent = {}; // Contenu complet des articles (chargé depuis JSON)
   let currentPage = 1;      // Suivre la page de pagination actuelle
@@ -177,8 +200,9 @@ document.addEventListener('DOMContentLoaded', function() {
           // Mettre à jour l'UI pour montrer la page active
           updatePaginationUI(currentPage);
           
-          // Réappliquer le filtre si une recherche est en cours
-          if (searchInput && searchInput.value.trim() !== '') {
+          // Réappliquer le filtre si une recherche ou une année est en cours
+          if ((searchInput && searchInput.value.trim() !== '') ||
+              (yearSelect && yearSelect.value !== 'all')) {
             filterArticles();
           }
         } else {
@@ -230,7 +254,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Fonction de filtre par année
   if (yearSelect) {
-    yearSelect.addEventListener('change', filterArticles);
+    yearSelect.addEventListener('change', function() {
+      setYearInUrl(yearSelect.value);
+      filterArticles();
+    });
   }
   
   // Pagination fonctionnelle
@@ -525,4 +552,9 @@ document.addEventListener('DOMContentLoaded', function() {
   showArticlesForPage(currentPage);
   updatePaginationUI(currentPage);
   loadArticlesContent(currentPage);
+
+  // Arrivée avec une année dans l'adresse : appliquer le filtre tout de suite
+  if (yearSelect && yearSelect.value !== 'all') {
+    filterArticles();
+  }
 });

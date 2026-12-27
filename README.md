@@ -381,7 +381,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Filtres du Coin Digital
 
-La page `blog/digital/blogArticles.html` combine la recherche, le filtre par catégorie et le filtre par année (`#year-select`). Les années proposées, avec leur nombre d’articles, sont lues dans la date de chaque carte par `scripts/blog.js` : un nouvel article d’une nouvelle année ajoute son option sans autre modification. Dès qu’un filtre est actif, les résultats s’affichent sans pagination ; en revenant à « Toutes les années », la pagination par 6 reprend.
+La page `blog/digital/blogArticles.html` combine la recherche, le filtre par catégorie et le filtre par année (`#year-select`). Les années proposées, avec leur nombre d’articles, sont lues dans la date de chaque carte par `scripts/blog.js` : un nouvel article d’une nouvelle année ajoute son option sans autre modification. L’année choisie est gardée dans l’adresse (`?annee=2025`, éventuellement suivie de `#filtres`), ce qui permet de partager ou de recharger la page filtrée ; une année inconnue est ignorée. Dès qu’un filtre est actif, les résultats s’affichent sans pagination ; en revenant à « Toutes les années », la pagination par 6 reprend.
 
 ### Articles du Coin Digital : police Cormorant Garamond
 
