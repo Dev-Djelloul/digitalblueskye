@@ -1068,6 +1068,7 @@
   "legal": {
     "lastUpdated": "Dernière mise à jour : 22 décembre 2025",
     "privacy": {
+      "bookingText": "La page Contact charge l’agenda de prise de rendez-vous Google Agenda, qui dépose un cookie Google (_GRECAPTCHA, protection anti-robots) dès l’affichage de la page.",
       "title": "Politique de confidentialité",
       "intro": "1. Introduction",
       "introText": "Chez Digital Blue Skye, nous respectons votre vie privée et nous nous engageons à protéger vos données personnelles. Cette politique explique comment nous collectons, utilisons et protégeons vos informations.",
@@ -1092,7 +1093,7 @@
       "recipients": "6. Destinataires et sous-traitants",
       "recipientsText": "Vos données ne sont pas revendues. Elles peuvent être traitées par des prestataires techniques nécessaires au fonctionnement du site (hébergement, analytics, maintenance), dans le respect du RGPD.",
       "klipyText": "<strong>GIF et publicité (KLIPY) :</strong> l’onglet « GIF » du sélecteur de réactions fait appel au service KLIPY. Votre navigateur lui transmet alors votre adresse IP, ses informations techniques, votre langue, vos recherches et un identifiant anonyme qu’il conserve. Afficher un GIF utilisé comme réaction charge aussi l’image depuis les serveurs de KLIPY, qui reçoivent votre adresse IP. Si vous acceptez « Marketing et publicité » dans le bandeau cookies, des annonces fournies par KLIPY et ses partenaires peuvent s’afficher dans un cadre isolé du reste du site ; elles peuvent nous rapporter un revenu. Vous pouvez retirer ce consentement à tout moment. Voir la <a href=\"https://klipy.com/support/privacy-policy\" target=\"_blank\" rel=\"noopener noreferrer\">politique de confidentialité de KLIPY</a>.",
-      "lastUpdated": "Dernière mise à jour : 24 décembre 2026",
+      "lastUpdated": "Dernière mise à jour : 27 décembre 2026",
       "transfers": "7. Transferts hors UE",
       "transfersText": "Certains outils peuvent impliquer des transferts de données hors de l'Union européenne. Dans ce cas, nous appliquons les garanties requises (clauses contractuelles types ou mécanismes équivalents).",
       "retention": "8. Durées de conservation",
@@ -1144,6 +1145,8 @@
       "contactInfo": "Pour toute question concernant ces conditions, veuillez nous <a href=\"/pages/contact.html\">contacter</a>."
     },
     "cookies": {
+      "bookingText": "La page Contact charge l’agenda de prise de rendez-vous Google Agenda, qui dépose un cookie Google (_GRECAPTCHA, protection anti-robots) dès l’affichage de la page.",
+      "lastUpdated": "Dernière mise à jour : 27 décembre 2026",
       "title": "Gestion des cookies",
       "whatAre": "1. Qu'est-ce qu'un cookie ?",
       "whatAreText": "Les cookies sont de petits fichiers texte stockés sur votre ordinateur ou appareil mobile. Ils permettent aux sites web de mémoriser les informations vous concernant et d'améliorer votre expérience de navigation.",
