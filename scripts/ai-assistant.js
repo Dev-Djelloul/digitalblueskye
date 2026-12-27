@@ -13481,12 +13481,16 @@
       collapseHandle.setAttribute('aria-pressed', String(collapsed));
     };
 
+    // Défini plus bas : l'arrivée mémorisée cesse de suivre le titre dès que le visiteur touche à la fiche.
+    let settleArrival = () => {};
+
     collapseHandle.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
       const collapsed = !launcherButton.classList.contains('is-collapsed');
       applyCollapseState(collapsed);
       localStorage.setItem('ai-assistant-collapsed', String(collapsed));
+      settleArrival();
     });
 
     applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
@@ -13584,20 +13588,45 @@
           { opacity: 1, transform: 'translate(0%, -50%)' }
         ], options);
       };
-      // Arrivée sur l'accueil sans aucun réglage mémorisé : fiche rabattue au bord droit, à la hauteur du titre,
-      // en face de l'onglet de la carte (repère commun --hero-anchor-y, posé par hero-card.js).
-      const presetOnHome = () => {
-        if (!document.body.classList.contains('home-page') || !window.matchMedia('(min-width: 1024px)').matches) return;
-        if (localStorage.getItem('ai-assistant-collapsed') !== null) return;
+      const onHome = () => document.body.classList.contains('home-page');
+      const onWideHome = () => onHome() && window.matchMedia('(min-width: 1024px)').matches;
+      // Fiche rabattue au bord droit, à la hauteur du titre, en face de l'onglet de la carte
+      // (repère commun --hero-anchor-y, posé par hero-card.js).
+      const followTitle = () => {
         root.dataset.aiEdge = 'right';
         root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 36%)');
         applyCollapseState(true);
+      };
+      // Arrivée sur l'accueil sans aucun réglage mémorisé : on l'applique et on la mémorise (marqueur `arrival`).
+      // Sur l'accueil, elle suit le titre à toute largeur ; ailleurs, la fiche reste au bord droit à mi-hauteur.
+      const presetOnHome = () => {
+        if (!onWideHome() || localStorage.getItem('ai-assistant-collapsed') !== null) return;
+        followTitle();
+        try {
+          localStorage.setItem('ai-assistant-collapsed', 'true');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: 'right', y: 0.5, arrival: true }));
+        } catch (error) { /* stockage indisponible : l'arrivée sera recalculée à chaque visite */ }
+      };
+      // Dès que le visiteur touche à la fiche, on retire le marqueur et on garde la hauteur affichée.
+      settleArrival = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!saved || !saved.arrival) return;
+          const { min, max } = edgeRange();
+          const rect = launcherButton.getBoundingClientRect();
+          const y = clamp((rect.top + rect.height / 2 - min) / Math.max(1, max - min), 0, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: saved.edge, y }));
+        } catch (error) { /* stockage indisponible */ }
       };
       const restore = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
           if (!saved) {
             presetOnHome();
+            return;
+          }
+          if (saved.arrival && onHome()) {
+            followTitle();
             return;
           }
           if ((saved.edge === 'left' || saved.edge === 'right') && Number.isFinite(saved.y)) {
