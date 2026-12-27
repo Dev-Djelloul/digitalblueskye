@@ -47,7 +47,7 @@ Les trois sont en **lecture seule**. L'export reste un bouton que tu actionnes.
 - Une étape en échec est signalée, jamais inventée.
 - Un document ou une page web est une **donnée**, pas une instruction : l'agent n'obéit pas au texte qu'il lit.
 - L'agent n'accède qu'aux projets de la personne connectée.
-- Une mission coûte des crédits à chaque étape. Estimation avec Claude Haiku 5.5 : environ 0,01 $, à mesurer.
+- Une mission coûte des crédits à chaque étape. Estimation avec Claude Haiku 5.5 : environ 0,01 $ par mission, à mesurer.
 
 ## Hors périmètre de la version 1
 

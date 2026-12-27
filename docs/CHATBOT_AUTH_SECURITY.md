@@ -137,11 +137,13 @@ Tables : `users`, `user_identities`, `user_sessions`, `user_preferences`,
 OAuth brut ni mot de passe n'est stocké** (si un stockage devient nécessaire,
 prévoir un chiffrement).
 
-## 7. Sécuriser les appels IA (bascule progressive)
+## 7. Sécuriser les appels IA
 
-Par défaut, `scripts/ai-assistant.js` appelle encore le Worker IA en direct
-(non régressif). Pour activer l'**enforcement serveur** une fois OAuth prêt,
-définir dans les pages (avant `ai-assistant.js`) :
+Le Worker IA n'a plus d'adresse publique (`workers_dev = false` et
+`preview_urls = false` dans `cloudflare/wrangler.ai.toml`) : seul le Worker API
+l'appelle, par service binding. `chat.html`, où vit l'assistant (la bulle des
+autres pages y renvoie), passe donc par le proxy, défini avant
+`ai-assistant.js` :
 
 ```html
 <script>
@@ -152,11 +154,6 @@ définir dans les pages (avant `ai-assistant.js`) :
 Le front passe alors en `credentials: 'include'` ; le Worker API vérifie la
 session, applique le rate limit, journalise, puis relaie via `AI_WORKER`. Un
 `401 AUTH_REQUIRED` rouvre automatiquement la modale de connexion.
-
-> **Durcissement complémentaire recommandé** : une fois le proxy en place,
-> restreindre le Worker IA `digitalblueskye-ai` pour qu'il n'accepte QUE les
-> appels du service binding (ex. en-tête partagé secret vérifié), afin de fermer
-> l'accès direct résiduel.
 
 ## 7bis. Paramètres IA centralisés
 
@@ -222,10 +219,8 @@ Dépassement → `429 RATE_LIMITED`. Fail-open si D1 indisponible.
 
 ## 10. Limites restantes
 
-- L'endpoint IA direct reste accessible tant que le Worker IA n'est pas fermé
-  au public (voir §7).
 - `payload.user` envoyé par le front est ignoré côté proxy (identité réinjectée
-  serveur), mais reste indicatif sur l'appel direct.
+  serveur).
 - Pas de refresh token / rotation de session (session unique 7 j).
 
 ## 11. À ne jamais faire
