@@ -25134,3 +25134,28 @@ section#contact {
     height: 1000px;
   }
 }
+
+/* Wordmarks des produits à la place de leur nom (dessinés pour fond sombre : pastille en thème clair). */
+.wordmark {
+  border-radius: 14px;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.wordmark-img {
+  object-fit: contain;
+  height: var(--h);
+  max-width: 100%;
+  width: auto;
+}
+
+/* Le fichier VelocityLaunch a une marge interne à gauche. */
+.wordmark-velocity .wordmark-img {
+  margin-left: calc(var(--h) * -0.18);
+}
+
+[data-theme="light"] .wordmark {
+  background: #14152e;
+  padding: 6px 16px;
+}

@@ -298,7 +298,7 @@ Les attributs `title` et `aria-label` écrits en dur (HTML ou scripts) sont trad
 
 🔤 Typographie
 
-Les titres utilisent Inter (`--font-title`, dont la promesse de l’accueil) et les textes Google Sans (`--font-body`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil utilise Changa One (`--font-signature`).
+Les titres utilisent Inter (`--font-title`, dont la promesse de l’accueil) et les textes Google Sans (`--font-body`). Les noms des trois produits web s’affichent avec leur wordmark (`.wordmark`, images dans `assets/images/projects/logos/`) ; seul le titre signature « Digital Blue Skye AI » de l’accueil utilise Changa One (`--font-signature`).
 
 ⸻
 
