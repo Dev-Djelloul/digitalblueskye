@@ -34,12 +34,12 @@ future.
 - ✅ Migration D1 : `cloudflare/d1/auth-schema.sql` (+ création idempotente au runtime).
 - ✅ Front : `scripts/dbs-auth.js` interroge `/auth/me`, modale OAuth, fallback dev localhost.
 - ✅ `profile.html` : session serveur (avatar, provider, préférences, paramètres IA, logout).
-- ⏳ **À faire par l'exploitant** : créer les apps OAuth, poser les secrets, appliquer la migration, (optionnel) basculer le front sur le proxy `/ai/chat`.
+- ✅ En ligne : apps OAuth, secrets et migration en place ; `chat.html` passe par le proxy
+  `/ai/chat` et le Worker IA n'a plus d'adresse publique (voir §7).
 
-Tant que les secrets OAuth ne sont pas posés, `/auth/providers` renvoie tous les
-providers à `false`, la modale l'indique, et le fallback dev reste utilisable en
-localhost. **Rien n'est cassé** : l'endpoint IA direct historique reste actif par
-défaut (voir §7).
+Si un secret OAuth manque, `/auth/providers` renvoie ce provider à `false` et la
+modale l'indique. En localhost, le fallback dev ouvre l'interface sans vraie
+session : il ne peut pas appeler l'IA. Pour tester sans compte, `chat.html?demo`.
 
 ## 3. Routes backend (Worker API)
 
