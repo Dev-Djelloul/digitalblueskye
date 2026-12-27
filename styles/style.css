@@ -23072,8 +23072,8 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   box-shadow: 0 24px 60px rgb(43 16 82 / 45%);
   color: #1c1c3a;
   font-size: 0.8rem;
-  margin: auto;
-  max-height: min(90vh, 620px);
+  margin: 8.5rem auto auto;
+  max-height: min(calc(100dvh - 9.5rem), 620px);
   max-width: calc(100vw - 1.5rem);
   padding: 0.8rem;
   width: 380px;
