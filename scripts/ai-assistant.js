@@ -1755,21 +1755,30 @@
   function attachDocumentToProject(doc, projectId) {
     const project = getProjectById(projectId);
     if (!doc || !project) return false;
+    const previousProjectId = getDocumentProjectId(doc);
     const ids = new Set(getDocumentProjectIds(doc));
     ids.add(project.id);
     doc.projectIds = Array.from(ids);
     doc.projectId = doc.projectIds[0] || null;
     doc.updatedAt = Date.now();
+    syncDocumentIndexProject(doc, previousProjectId);
     return true;
   }
 
   function detachDocumentFromProject(doc, projectId) {
     if (!doc || !projectId) return false;
+    const previousProjectId = getDocumentProjectId(doc);
     const ids = getDocumentProjectIds(doc).filter((id) => id !== projectId);
     doc.projectIds = ids;
     doc.projectId = ids[0] || null;
     doc.updatedAt = Date.now();
+    syncDocumentIndexProject(doc, previousProjectId);
     return true;
+  }
+
+  // La recherche serveur filtre sur le projet enregistré à l'indexation.
+  function syncDocumentIndexProject(doc, previousProjectId) {
+    if (getDocumentProjectId(doc) !== previousProjectId) indexDocumentRemotely(doc);
   }
 
   function ensureProjectLinks() {
@@ -4767,6 +4776,10 @@
           }
           const doc = createStoredKnowledgeDocument(file, extracted, targetProject?.id || null, documentId);
           doc.hasOriginalFile = await putKnowledgeOriginalFile(doc.id, file);
+          // Un fichier remplacé doit aussi quitter l'index, sinon les deux versions répondent.
+          (knowledgeLibrary.documents || [])
+            .filter((existing) => existing.name === doc.name && existing.id !== doc.id)
+            .forEach((existing) => deleteDocumentRemotely(existing.id));
           knowledgeLibrary.documents = [
             doc,
             ...(knowledgeLibrary.documents || []).filter((existing) => existing.name !== doc.name)
