@@ -462,9 +462,10 @@
     "nextArrow": "Next project"
   },
   "contact": {
-    "bookingTitle": "BOOK A MEETING",
-    "bookingNotice": "The booking page is provided by Google Calendar: showing it loads Google content that may set cookies.",
-    "bookingShow": "Show available times",
+    "writeText": "Tell me about your project or the role in a few lines.",
+    "bookingFrame": "Book a time slot in Google Calendar",
+    "heroLead": "Book a 30-minute video call, or send me a message if you prefer.",
+    "heroTitle": "Let’s build together",
     "bookingOpen": "Open in a new tab",
     "name": "Name",
     "firstName": "First name",
@@ -483,10 +484,10 @@
     "headerTitle": "DIGITALBLUESKYE CONTACT",
     "title": "Contact me",
     "locationTitle": "Contact",
-    "formTitle": "Leave me a message",
+    "formTitle": "Prefer to write?",
     "sendButton": "Send message",
     "consentText": "By submitting this form, I agree that the information provided will be used to respond to my request. I can exercise my rights by consulting the privacy policy.",
-    "alternateContact": "You can also send me an email at",
+    "alternateContact": "You can also email me at",
     "successMessage": "Your message has been sent successfully!",
     "errorMessage": "An error occurred. Please try again."
   },

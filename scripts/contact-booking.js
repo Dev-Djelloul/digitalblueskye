@@ -1,14 +1,11 @@
-/** Page Contact : la page de réservation Google Agenda n’est chargée qu’à la demande (cookies tiers). */
+/** Page Contact : affiche la page de réservation Google Agenda dans la langue du site. */
 (function () {
-  const button = document.getElementById('booking-load');
   const frame = document.getElementById('booking-frame');
-  if (!button || !frame) return;
-  button.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.src = frame.dataset.src;
-    iframe.title = button.textContent.trim();
-    frame.append(iframe);
-    frame.hidden = false;
-    button.closest('.booking-consent').hidden = true;
-  });
+  if (!frame) return;
+  const load = () => {
+    const src = `${frame.dataset.src}&hl=${document.documentElement.lang === 'en' ? 'en' : 'fr'}`;
+    if (frame.src !== src) frame.src = src;
+  };
+  load();
+  new MutationObserver(load).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

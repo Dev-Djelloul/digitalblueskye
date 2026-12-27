@@ -461,9 +461,10 @@
     "nextArrow": "Projet suivant"
   },
   "contact": {
-    "bookingTitle": "PRENDRE RENDEZ-VOUS",
-    "bookingNotice": "La page de réservation est fournie par Google Agenda : en l’affichant, vous chargez un contenu Google qui peut déposer des cookies.",
-    "bookingShow": "Afficher les créneaux",
+    "writeText": "Décrivez votre projet ou le poste en quelques lignes.",
+    "bookingFrame": "Réservation d’un créneau dans Google Agenda",
+    "heroLead": "Réservez 30 minutes en visio, ou écrivez-moi si vous préférez.",
+    "heroTitle": "Construisons ensemble",
     "bookingOpen": "Ouvrir dans un nouvel onglet",
     "name": "Nom",
     "firstName": "Prénom",
@@ -481,10 +482,10 @@
     "pageTitle": "Contact - Portfolio Digitalblueskye",
     "title": "DIGITALBLUESKYE CONTACT",
     "locationTitle": "Contact",
-    "formTitle": "Laissez-moi un message",
+    "formTitle": "Vous préférez écrire ?",
     "sendButton": "Envoyer le message",
     "consentText": "En soumettant ce formulaire, j'accepte que les informations saisies soient utilisées pour répondre à ma demande. Je peux exercer mes droits en consultant la politique de confidentialité.",
-    "alternateContact": "Vous pouvez également m'envoyer un email à",
+    "alternateContact": "Vous pouvez aussi m’écrire à",
     "successMessage": "Votre message a été envoyé avec succès!",
     "errorMessage": "Une erreur est survenue. Veuillez réessayer.",
     "headerTitle": "DIGITALBLUESKYE CONTACT"

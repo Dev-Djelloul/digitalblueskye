@@ -24916,28 +24916,184 @@ body.hero-dragging {
 }
 /* stylelint-enable no-descending-specificity */
 
-/* Page Contact : réservation Google Agenda, chargée à la demande. */
-.contact-booking {
-  margin: 48px auto 0;
-  max-width: 1000px;
-  padding: 0 24px;
+/* Page Contact : la réservation d’abord (agenda ouvert, en grand), le formulaire ensuite. */
+section#contact {
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 28px 24px 56px;
+}
+
+#contact .contact-hero {
+  margin: 0 auto 18px;
   text-align: center;
 }
 
-#booking-load {
+#contact .contact-hero h1 {
+  background: linear-gradient(90deg, #7b7bff, #c822ff, #ff72b6);
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  line-height: 1.1;
+  margin: 0 0 8px;
+}
+
+#contact .contact-hero p:last-child {
+  color: var(--text-color);
+  margin: 0;
+  opacity: 0.8;
+}
+
+#contact .booking-card,
+#contact .write-card {
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(140 140 255 / 24%);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 25%);
+}
+
+#contact .booking-card {
+  padding: 12px;
+}
+
+#contact .write-intro h2 {
+  color: var(--text-color);
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+#contact .booking-open {
+  color: var(--text-color);
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  padding: 10px 0 2px;
+  text-align: center;
+}
+
+#booking-frame {
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  display: block;
+  height: 780px;
+  width: 100%;
+}
+
+#contact .write-card {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  margin-top: 32px;
+  padding: 32px;
+  text-align: left;
+}
+
+#contact .write-text {
+  color: var(--text-color);
+  opacity: 0.85;
+}
+
+#contact .contact-direct-link {
+  color: var(--accent-color);
+  display: block;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#contact .contact-form {
+  background: none;
+  box-shadow: none;
+  margin: 0;
+  max-width: none;
+  padding: 0;
+  transform: none;
+}
+
+#contact .contact-form form {
+  gap: 14px;
+}
+
+#contact .form-row {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+
+#contact .contact-form label {
+  background: none;
+  color: var(--text-color);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+#contact .contact-form input:not([type="checkbox"]),
+#contact .contact-form textarea {
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid rgb(160 160 255 / 35%);
+  padding: 12px 14px;
+}
+
+#contact .contact-form input:not([type="checkbox"]):focus,
+#contact .contact-form textarea:focus {
+  border-color: var(--accent-color);
+}
+
+[data-theme="light"] #contact .contact-form input:not([type="checkbox"]),
+[data-theme="light"] #contact .contact-form textarea {
+  background: #fff;
+  border-color: rgb(93 93 255 / 35%);
+}
+
+#contact .contact-form .contact-consent {
+  margin: 0;
+}
+
+#contact .contact-form .contact-consent-label {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+#contact .contact-form button {
+  align-self: stretch;
   background: linear-gradient(135deg, #5d5dff, #c822ff);
   border: 0;
   border-radius: 999px;
-  color: #fff;
   cursor: pointer;
-  font: inherit;
-  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 13px 24px;
 }
 
-#booking-frame iframe {
-  background: #fff;
-  border: 0;
-  border-radius: 16px;
-  height: 680px;
-  width: 100%;
+#contact .contact-form button .contact-submit-text {
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+[data-theme="light"] #contact .booking-card,
+[data-theme="light"] #contact .write-card {
+  background: rgb(255 255 255 / 86%);
+  box-shadow: 0 20px 50px rgb(93 93 255 / 14%);
+}
+
+@media (width <= 768px) {
+  section#contact {
+    padding: 24px 12px 40px;
+  }
+
+  #contact .write-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  #contact .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  #booking-frame {
+    height: 1000px;
+  }
 }
