@@ -20,6 +20,7 @@
  */
 
 import { handleAgentRequest } from './agentRoute.js';
+import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
@@ -295,13 +296,10 @@ const PREFERRED_LANGUAGE_BLOCKS = {
   }
 };
 
-// Meme liste que les preferences (auth.js) : seuls ces codes entrent dans le prompt.
-const ANSWER_LANGUAGES = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'];
-
 function buildAnswerLanguageBlock(code, lang) {
   if (PREFERRED_LANGUAGE_BLOCKS[lang][code]) return PREFERRED_LANGUAGE_BLOCKS[lang][code];
-  if (code === 'fr' || !ANSWER_LANGUAGES.includes(code)) return '';
-  const name = new Intl.DisplayNames([lang], { type: 'language' }).of(code);
+  if (code === 'fr' || !ANSWER_LANGUAGES.has(code)) return '';
+  const name = answerLanguageName(code, lang);
   return lang === 'en'
     ? `Always reply in ${name}, whatever language the message is written in, unless it explicitly requests otherwise. This overrides the language rule given earlier in this prompt.`
     : `Reponds toujours en ${name}, quelle que soit la langue du message, sauf demande explicite contraire. Ceci prime sur la regle de langue donnee plus haut dans ce prompt.`;

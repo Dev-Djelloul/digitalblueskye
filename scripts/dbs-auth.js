@@ -61,7 +61,6 @@
     projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
     favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
     detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-    preferredLanguage: ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'],
     tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
     companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],
     voiceLanguage: ['auto', 'fr', 'en'],
@@ -102,6 +101,9 @@
       const value = String(fromSource[key] || '').trim();
       if (PREFERENCE_OPTIONS[key].includes(value)) clean[key] = value;
     });
+    // Le serveur valide la liste (scripts/answer-languages.js) : ici, seule la forme du code compte.
+    const language = String(fromSource.preferredLanguage || '').trim();
+    if (/^(?:[a-z]{2,3}|bilingual)$/.test(language)) clean.preferredLanguage = language;
     const aiVoice = String(fromSource.aiVoice || '').trim();
     if (aiVoice && aiVoice.length <= 160) clean.aiVoice = aiVoice;
     BOOLEAN_PREFERENCE_KEYS.forEach((key) => {

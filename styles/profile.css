@@ -1023,6 +1023,7 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   gap: 10px;
   justify-content: center;
   margin: 20px 0;
+  position: relative;
 }
 
 .pf-ribbon-wrap {
@@ -1087,6 +1088,17 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 
   .pf-app button.pf-ribbon-nav {
     display: none;
+  }
+
+  .pf-regions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pf-regions .pf-pill {
+    flex: none;
   }
 }
 

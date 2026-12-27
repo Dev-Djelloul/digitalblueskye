@@ -1,17 +1,29 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { ANSWER_LANGUAGES, answerLanguageName } from '../cloudflare/answerLanguages.js';
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const list = (path, pattern) => read(path).match(pattern)[1].match(/[a-z]+/g);
+const groups = globalThis.DBS_ANSWER_LANGUAGES;
+const entries = groups.flatMap(([, list]) => list);
 
-test('les langues de réponse sont les mêmes partout', () => {
-  const server = list('cloudflare/auth.js', /preferredLanguage: \[([^\]]+)\]/);
-  assert.deepEqual(list('scripts/dbs-auth.js', /preferredLanguage: \[([^\]]+)\]/), server);
-  assert.deepEqual(list('cloudflare/worker-openrouter.js', /ANSWER_LANGUAGES = \[([^\]]+)\]/), server);
-  const groups = read('profile.html').match(/LANGUAGE_GROUPS = \[([\s\S]+?)\n        \];/)[1];
-  const shown = [...groups.matchAll(/', \[([^\]]+)\]/g)].flatMap((match) => match[1].match(/[a-z]+/g));
-  assert.deepEqual([...shown, 'bilingual'].sort(), [...server].sort());
-  const greetings = read('profile.html').match(/const GREETINGS = \{([\s\S]+?)\n        \};/)[1];
-  assert.deepEqual([...greetings.matchAll(/(\w+): '/g)].map((match) => match[1]).sort(), [...server].sort());
+test('chaque langue de réponse a un code unique, un nom et un bonjour', () => {
+  assert.equal(ANSWER_LANGUAGES.size, entries.length);
+  for (const [code, native, greeting] of entries) {
+    // Même forme que celle acceptée par scripts/dbs-auth.js.
+    assert.match(code, /^(?:[a-z]{2,3}|bilingual)$/);
+    assert.ok(native && greeting, code);
+  }
+});
+
+test('le profil propose chaque région de la liste', () => {
+  const html = readFileSync(new URL('../profile.html', import.meta.url), 'utf8');
+  for (const [group] of groups) {
+    assert.ok(html.includes(`data-pf-region="${group}"`), group);
+    assert.ok(html.includes(`${group}: [`), group);
+  }
+});
+
+test('le modèle reçoit un nom lisible, même pour une langue inconnue du moteur', () => {
+  assert.equal(answerLanguageName('es', 'en'), 'Spanish (Español)');
+  assert.equal(answerLanguageName('iu', 'fr'), 'inuktitut (ᐃᓄᒃᑎᑐᑦ)');
 });

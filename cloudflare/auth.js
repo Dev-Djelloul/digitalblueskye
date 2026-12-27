@@ -26,6 +26,8 @@
  * et handleAiChat(). Toute la config vient de env (voir docs/CHATBOT_AUTH_SECURITY.md).
  */
 
+import { ANSWER_LANGUAGES } from './answerLanguages.js';
+
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -83,7 +85,7 @@ const USER_PREFERENCE_OPTIONS = Object.freeze({
   projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
   favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
   detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-  preferredLanguage: ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru', 'zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl', 'tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk', 'bilingual'],
+  preferredLanguage: [...ANSWER_LANGUAGES.keys()],
   tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
   theme: ['system', 'light', 'dark'],
   companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],

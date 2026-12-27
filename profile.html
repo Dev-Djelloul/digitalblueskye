@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=lang-2" />
+    <link rel="stylesheet" href="/styles/profile.css?v=lang-3" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -343,8 +343,12 @@
                 <input type="search" class="pf-lang-search" data-pf-lang-search autocomplete="off" data-i18n-placeholder="searchLanguage" data-i18n-aria-label="searchLanguage" placeholder="Rechercher une langue…" aria-label="Rechercher une langue…" />
                 <div class="pf-regions" role="group" data-i18n-aria-label="regions" aria-label="Régions">
                   <button type="button" class="pf-pill" data-pf-region="europeLanguages" data-i18n="europeLanguages">Europe</button>
+                  <button type="button" class="pf-pill" data-pf-region="slavicLanguages" data-i18n="slavicLanguages">Slaves</button>
                   <button type="button" class="pf-pill" data-pf-region="asiaLanguages" data-i18n="asiaLanguages">Asie</button>
                   <button type="button" class="pf-pill" data-pf-region="eastLanguages" data-i18n="eastLanguages">Moyen-Orient et Asie centrale</button>
+                  <button type="button" class="pf-pill" data-pf-region="africaLanguages" data-i18n="africaLanguages">Afrique</button>
+                  <button type="button" class="pf-pill" data-pf-region="americasLanguages" data-i18n="americasLanguages">Amériques</button>
+                  <button type="button" class="pf-pill" data-pf-region="oceaniaLanguages" data-i18n="oceaniaLanguages">Océanie</button>
                 </div>
                 <div class="pf-ribbon-wrap">
                   <button type="button" class="pf-ribbon-nav" data-pf-scroll-ribbon="-1" data-i18n-aria-label="previousLanguages" aria-label="Langues précédentes">‹</button>
@@ -406,7 +410,8 @@
       connecte. L'etat par defaut visible (avant tout script) est la carte
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
-    <script src="/scripts/dbs-auth.js?v=menu-6"></script>
+    <script src="/scripts/answer-languages.js?v=2"></script>
+    <script src="/scripts/dbs-auth.js?v=lang-2"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -436,6 +441,10 @@
           answerLanguage: ['Langue des réponses', 'Answer language'],
           answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de votre message.", 'The assistant will reply in this language, whatever language you write in.'],
           europeLanguages: ['Europe', 'Europe'],
+          slavicLanguages: ['Slaves', 'Slavic'],
+          africaLanguages: ['Afrique', 'Africa'],
+          americasLanguages: ['Amériques', 'Americas'],
+          oceaniaLanguages: ['Océanie', 'Oceania'],
           searchLanguage: ['Rechercher une langue…', 'Search for a language…'],
           noLanguageFound: ['Aucune langue trouvée.', 'No language found.'],
           regions: ['Régions', 'Regions'],
@@ -644,33 +653,27 @@
         // acceptable pour localStorage (~150-250 Ko en base64) et net a l'agrandissement.
         const AVATAR_MAX_DIMENSION = 768;
 
-        const LANGUAGE_GROUPS = [
-          ['europeLanguages', ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'sv', 'da', 'no', 'fi', 'pl', 'cs', 'ro', 'hu', 'el', 'bg', 'uk', 'ru']],
-          ['asiaLanguages', ['zh', 'ja', 'ko', 'hi', 'bn', 'ta', 'th', 'vi', 'id', 'ms', 'tl']],
-          ['eastLanguages', ['tr', 'ar', 'he', 'fa', 'ur', 'hy', 'ka', 'kk']]
-        ];
-        const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'];
+        const LANGUAGE_GROUPS = window.DBS_ANSWER_LANGUAGES.map(([group, list]) => [group, list.map(([code]) => code)]);
+        // Code → [nom dans la langue, bonjour, mots-clés]
+        const LANGUAGES = new Map(window.DBS_ANSWER_LANGUAGES.flatMap(([, list]) => list.map(([code, ...info]) => [code, info])));
+        const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'ug'];
+        const nativeName = (code) => LANGUAGES.get(code)[0];
 
         function languageName(code, locale = EN ? 'en' : 'fr') {
           if (code === 'bilingual') return EN ? 'Bilingual FR/EN' : 'Bilingue FR/EN';
-          const name = new Intl.DisplayNames([locale], { type: 'language' }).of(code);
+          const name = new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }).of(code)
+            || window.DBS_ANSWER_LANGUAGE_NAMES[code]?.[locale === 'en' ? 1 : 0]
+            || nativeName(code);
           return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
         }
 
         function answerLanguageOptions() {
-          return [...LANGUAGE_GROUPS.flatMap(([, codes]) => codes), 'bilingual'].map((code) => [code, languageName(code)]);
+          return [...LANGUAGES.keys()].map((code) => [code, languageName(code)]);
         }
 
-        const GREETINGS = {
-          fr: 'Bonjour', en: 'Hello', es: 'Hola', de: 'Hallo', it: 'Ciao', pt: 'Olá', nl: 'Hallo', sv: 'Hej', da: 'Hej', no: 'Hei', fi: 'Hei', pl: 'Cześć', cs: 'Ahoj', ro: 'Salut', hu: 'Szia', el: 'Γεια σου', bg: 'Здравейте', uk: 'Привіт', ru: 'Привет',
-          zh: '你好', ja: 'こんにちは', ko: '안녕하세요', hi: 'नमस्ते', bn: 'হ্যালো', ta: 'வணக்கம்', th: 'สวัสดี', vi: 'Xin chào', id: 'Halo', ms: 'Helo', tl: 'Kumusta',
-          tr: 'Merhaba', ar: 'مرحبًا', he: 'שלום', fa: 'سلام', ur: 'سلام', hy: 'Բարև', ka: 'გამარჯობა', kk: 'Сәлем',
-          bilingual: 'Salut · Hi'
-        };
         let shownAnswer = '';
         let answerRegion = 'europeLanguages';
 
-        const nativeName = (code) => (code === 'bilingual' ? 'Français + English' : languageName(code, code));
         const plain = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
         function scriptAttributes(code) {
@@ -682,7 +685,11 @@
           return answerLanguageOptions()
             .map(([code]) => {
               const names = [nativeName(code), languageName(code), code === 'bilingual' ? 'bilingual' : languageName(code, 'en')].map(plain);
-              const rank = code === q ? 0 : names.some((name) => name.startsWith(q)) ? 1 : names.some((name) => name.includes(q)) ? 2 : -1;
+              const keywords = plain(LANGUAGES.get(code)[2] || '').split(' ');
+              const rank = code === q ? 0
+                : names.some((name) => name.startsWith(q)) ? 1
+                  : names.some((name) => name.includes(q)) ? 2
+                    : keywords.some((word) => word && word.startsWith(q)) ? 3 : -1;
               return [code, rank];
             })
             .filter(([, rank]) => rank >= 0)
@@ -694,10 +701,10 @@
           const ribbon = document.querySelector('[data-pf-ribbon]');
           const query = document.querySelector('[data-pf-lang-search]').value.trim();
           const region = LANGUAGE_GROUPS.find(([key]) => key === answerRegion)[1];
-          const codes = query ? findLanguages(query) : [...region, ...(answerRegion === 'europeLanguages' ? ['bilingual'] : [])];
+          const codes = query ? findLanguages(query) : region;
           ribbon.innerHTML = codes.length ? codes.map((code) => `
             <button type="button" class="pf-lang" data-pf-answer="${code}" aria-pressed="${code === shownAnswer}">
-              <span ${scriptAttributes(code)}>${escapeHtml(GREETINGS[code])}</span>
+              <span ${scriptAttributes(code)}>${escapeHtml(LANGUAGES.get(code)[1])}</span>
               <strong>${escapeHtml(nativeName(code))}</strong>
               <small>${escapeHtml(languageName(code))}</small>
             </button>`).join('') : `<p class="pf-hint">${escapeHtml(t('noLanguageFound'))}</p>`;
@@ -709,6 +716,8 @@
           const ribbon = document.querySelector('[data-pf-ribbon]');
           const card = ribbon?.querySelector('[aria-pressed="true"]');
           if (!ribbon) return;
+          const region = document.querySelector('[data-pf-region][aria-pressed="true"]');
+          if (region) region.parentElement.scrollLeft = region.offsetLeft - (region.parentElement.clientWidth - region.offsetWidth) / 2;
           ribbon.scrollLeft = card ? card.offsetLeft - (ribbon.clientWidth - card.offsetWidth) / 2 : 0;
           const overflows = ribbon.scrollWidth > ribbon.clientWidth;
           document.querySelectorAll('[data-pf-scroll-ribbon]').forEach((btn) => { btn.style.visibility = overflows ? '' : 'hidden'; });
@@ -716,10 +725,10 @@
 
         function showAnswerLanguage(code) {
           const hello = document.querySelector('[data-pf-hello]');
-          if (!hello || !GREETINGS[code] || code === shownAnswer) return;
+          if (!hello || !LANGUAGES.has(code) || code === shownAnswer) return;
           shownAnswer = code;
           answerRegion = LANGUAGE_GROUPS.find(([, codes]) => codes.includes(code))?.[0] || 'europeLanguages';
-          hello.textContent = GREETINGS[code];
+          hello.textContent = LANGUAGES.get(code)[1];
           hello.dir = RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr';
           hello.lang = code === 'bilingual' ? '' : code;
           setText('[data-pf-hello-name]', [...new Set([nativeName(code), languageName(code)])].join(' · '));
