@@ -1,7 +1,9 @@
 name = "digitalblueskye-ai"
 main = "worker-openrouter.js"
 compatibility_date = "2026-06-18"
-workers_dev = true
+# Pas d'adresse publique : le worker IA n'est appelé que par l'API (binding AI_WORKER).
+workers_dev = false
+preview_urls = false
 keep_vars = true
 
 [[d1_databases]]
