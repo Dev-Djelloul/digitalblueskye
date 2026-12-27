@@ -379,6 +379,8 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 - Le texte des articles (paragraphes, listes, citations, tableaux), la ligne « Publié en … » ainsi que les sous-titres (`h2`) et sous-sous-titres (`h3`) sont en Cormorant Garamond. Le titre principal (`h1`) reste en Inter et les cartes d’aperçu en Google Sans.
 - Elle est chargée avec les autres polices dans l’`@import` de `styles/style.css`. Les tailles sont majorées (elle paraît petite) et réduites sous 768 px et 576 px.
+- Le titre principal, les réactions, les commentaires et les boutons Précédent / Retour / Suivant sont aussi en Cormorant Garamond (chiffres alignés, emojis inchangés). Une espace insécable précède « ? », « : » et « ! » dans les titres pour éviter un signe seul en fin de ligne.
+- Sur l’article du cône d’apprentissage, les deux images sont réduites (hauteur maximale) mais restent entières, et la source citée sous le schéma a sa carte.
 - Les cartes d’aperçu ont un fond noir derrière l’image, qui s’affiche en entier dans une vignette de 200 px (120 px sur mobile).
 - Les sites qui refusent la lecture automatique (UNESCO) ont une description écrite à la main dans `HOST_NOTES` de `scripts/build-link-previews.mjs`, en français et en anglais.
 

@@ -39,7 +39,7 @@
     if (!/^https?:/.test(raw)) return null;
     try {
       const href = new URL(raw).href;
-      if (SITE.test(href)) return null;
+      if (SITE.test(href) || /(^|\.)unsplash\.com$/.test(new URL(href).hostname)) return null;
       const label = node.textContent.replace(/\s+/g, ' ').trim();
       const fallback = detail ? [label, pageTitle()].filter(Boolean).join(' · ') : label;
       const note = data.hostNotes?.[new URL(href).hostname.replace(/^www\./, '')]?.[lang] || '';
@@ -108,7 +108,7 @@
       const info = lookup(node, lang);
       if (!info) return;
       const inList = node.closest('li');
-      const host = inList ? inList.closest('ul, ol') : node.closest('p');
+      const host = inList ? inList.closest('ul, ol') : node.closest('p, figure');
       if (!host || !body.contains(host)) return;
       if (node.tagName === 'A') {
         const ref = el('span', 'link-preview-ref');

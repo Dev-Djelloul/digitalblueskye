@@ -25463,16 +25463,27 @@ a.link-preview:focus-visible {
   font-family: "Cormorant Garamond", Georgia, serif;
 }
 
+.article-detail-page .article-body {
+  max-width: 880px;
+}
+
 .article-detail-page .article-body h2 {
-  font-size: 2.6rem;
+  font-size: 2.4rem;
   font-weight: 700;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .article-detail-page .article-body h3 {
-  font-size: 1.9rem;
+  font-size: 1.8rem;
   font-weight: 700;
   line-height: 1.25;
+  text-wrap: balance;
+}
+
+.article-detail-page .article-body p,
+.article-detail-page .article-body li {
+  text-wrap: pretty;
 }
 
 .article-detail-page .article-dateline-detailed {
@@ -25521,5 +25532,109 @@ a.link-preview:focus-visible {
   .article-detail-page .article-body td {
     font-size: 1.05rem;
   }
+}
+/* stylelint-enable no-descending-specificity */
+
+/* Schéma du cône d’apprentissage : réduit pour rester entièrement visible. */
+.article-detail-page .article-body img[src*="the-cone"] {
+  object-fit: contain;
+  display: block;
+  margin: 20px auto;
+  max-height: min(26vh, 230px);
+  max-width: 100%;
+  width: auto;
+}
+
+/* stylelint-disable no-descending-specificity */
+
+/* Titre, réactions, commentaires et navigation des articles en Cormorant Garamond (emojis inchangés). */
+.article-detail-page .article-title-main,
+.article-detail-page .article-reactions,
+.article-detail-page .article-reactions button,
+.article-detail-page .article-comments,
+.article-detail-page .article-comments input,
+.article-detail-page .article-comments textarea,
+.article-detail-page .article-comments button,
+.article-detail-page .btn-nav-style {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.article-detail-page .article-title-main {
+  font-size: 4.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.article-detail-page .article-reactions {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.article-detail-page .article-comments .article-section-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 2.3rem;
+  font-weight: 700;
+}
+
+.article-detail-page .article-comments .article-section-subtitle,
+.article-detail-page .comment-message,
+.article-detail-page .comments-status {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.article-detail-page .comment-author,
+.article-detail-page .comment-action-btn,
+.article-detail-page .comment-secondary-btn,
+.article-detail-page .comment-submit,
+.article-detail-page .comment-submit-reply {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.article-detail-page .comment-date,
+.article-detail-page .comment-reaction-trigger-count,
+.article-detail-page .comment-reaction-summary-item {
+  font-size: 1rem;
+}
+
+.article-detail-page .article-comments-form input,
+.article-detail-page .article-comments-form textarea {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.article-detail-page .btn-nav-style {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+@media (width <= 768px) {
+  .article-detail-page .article-title-main {
+    font-size: 3rem;
+  }
+
+  .article-detail-page .article-comments .article-section-title {
+    font-size: 1.9rem;
+  }
+}
+
+@media (width <= 576px) {
+  .article-detail-page .article-title-main {
+    font-size: 2.5rem;
+  }
+
+  .article-detail-page .btn-nav-style {
+    font-size: 1.1rem;
+  }
+}
+
+.article-detail-page .article-reactions,
+.article-detail-page .article-dateline-detailed,
+.article-detail-page .article-comments,
+.article-detail-page .article-body th,
+.article-detail-page .article-body td {
+  font-variant-numeric: lining-nums;
 }
 /* stylelint-enable no-descending-specificity */
