@@ -13491,15 +13491,18 @@
 
     applyCollapseState(localStorage.getItem('ai-assistant-collapsed') === 'true');
 
-    // Le bouton se déplace n'importe où sur la page, à gauche comme à droite : on le fait glisser, la
-    // fiche (poignée) disparaît et il ne reste qu'un petit bouton rond. Un simple appui l'ouvre toujours.
-    // La position est mémorisée en proportion de l'écran.
+    // Le bouton se déplace n'importe où sur la page : on le fait glisser, la fiche (poignée) disparaît et il ne
+    // reste qu'un petit bouton rond. Déposé contre le bord gauche ou droit, il redevient une fiche collée à ce
+    // bord. Un simple appui l'ouvre toujours. La position est mémorisée en proportion de l'écran.
     (function setupLauncherDrag() {
       const STORAGE_KEY = 'ai-assistant-launcher-position';
       const SIZE = 56;
       const MARGIN = 8;
       const THRESHOLD = 8;
+      const SNAP = 48;
+      const GAP = 12;
       const root = document.documentElement;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let drag = null;
       let suppressClick = false;
       const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
@@ -13509,6 +13512,16 @@
         minTop: MARGIN,
         maxTop: root.clientHeight - SIZE - MARGIN
       });
+      // Centre vertical de la fiche collée à un bord : toujours dans l'écran, avec la même marge.
+      const edgeRange = () => ({ min: MARGIN + SIZE / 2, max: root.clientHeight - MARGIN - SIZE / 2 });
+      const nearEdge = (x) => {
+        if (x < SNAP) return 'left';
+        return root.clientWidth - (x + SIZE) < SNAP ? 'right' : null;
+      };
+      const showHint = (side) => {
+        if (side) root.dataset.edgeHint = side;
+        else delete root.dataset.edgeHint;
+      };
       const place = (left, top) => {
         const b = bounds();
         const x = clamp(left, b.minLeft, b.maxLeft);
@@ -13519,6 +13532,7 @@
           // Devenu libre, le bouton ne doit plus rester « rabattu » sur le côté.
           applyCollapseState(false);
           try { localStorage.setItem('ai-assistant-collapsed', 'false'); } catch (error) { /* stockage indisponible */ }
+          delete root.dataset.aiEdge;
           launcherButton.classList.add('is-free');
           collapseHandle.classList.add('is-free');
         }
@@ -13530,10 +13544,54 @@
         const ratioY = (y - b.minTop) / Math.max(1, b.maxTop - b.minTop);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: ratioX, y: ratioY })); } catch (error) { /* stockage indisponible */ }
       };
+      // Évite de se superposer à l'onglet de la carte de visite quand il est collé au même bord.
+      const clearOfOtherTab = (side, centerY) => {
+        const other = document.getElementById('hero-tab');
+        if (!other || other.hidden || other.dataset.edge !== side) return centerY;
+        const rect = other.getBoundingClientRect();
+        const need = SIZE / 2 + GAP;
+        if (centerY <= rect.top - need || centerY >= rect.bottom + need) return centerY;
+        const { min, max } = edgeRange();
+        const free = [rect.top - need, rect.bottom + need].filter((value) => value >= min && value <= max);
+        if (!free.length) return centerY;
+        return free.reduce((a, b) => (Math.abs(a - centerY) <= Math.abs(b - centerY) ? a : b));
+      };
+      const applyEdge = (side, centerY) => {
+        const { min, max } = edgeRange();
+        const y = clamp(centerY, min, max);
+        root.dataset.aiEdge = side;
+        root.style.setProperty('--ai-dock-top', `${y}px`);
+        launcherButton.classList.remove('is-free', 'is-dragging');
+        collapseHandle.classList.remove('is-free');
+        return y;
+      };
+      // Le bouton rond redevient la fiche collée au bord où on l'a déposé, à la même hauteur.
+      const dockTo = (side, centerY, from) => {
+        const y = applyEdge(side, clearOfOtherTab(side, centerY));
+        applyCollapseState(false);
+        try { localStorage.setItem('ai-assistant-collapsed', 'false'); } catch (error) { /* stockage indisponible */ }
+        const { min, max } = edgeRange();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ edge: side, y: (y - min) / Math.max(1, max - min) })); } catch (error) { /* stockage indisponible */ }
+        if (!from || reduceMotion.matches || !launcherButton.animate) return;
+        const to = launcherButton.getBoundingClientRect();
+        const options = { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+        launcherButton.animate([
+          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) translateY(-50%)` },
+          { transform: 'translate(0px, 0px) translateY(-50%)' }
+        ], options);
+        collapseHandle.animate([
+          { opacity: 0, transform: `translate(${side === 'left' ? '-' : ''}70%, -50%)` },
+          { opacity: 1, transform: 'translate(0%, -50%)' }
+        ], options);
+      };
       const restore = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+          if (!saved) return;
+          if ((saved.edge === 'left' || saved.edge === 'right') && Number.isFinite(saved.y)) {
+            const { min, max } = edgeRange();
+            applyEdge(saved.edge, min + clamp(saved.y, 0, 1) * (max - min));
+          } else if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
             const b = bounds();
             place(b.minLeft + saved.x * (b.maxLeft - b.minLeft), b.minTop + saved.y * (b.maxTop - b.minTop));
           }
@@ -13549,6 +13607,8 @@
         }
         event.preventDefault();
         drag.last = place(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+        drag.edge = nearEdge(drag.last.x);
+        showHint(drag.edge);
       };
       const onEnd = (event) => {
         if (!drag || event.pointerId !== drag.id) return;
@@ -13556,7 +13616,9 @@
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
         if (drag.moving) {
-          if (drag.last) save(drag.last.x, drag.last.y);
+          showHint(null);
+          if (drag.last && drag.edge) dockTo(drag.edge, drag.last.y + SIZE / 2, launcherButton.getBoundingClientRect());
+          else if (drag.last) save(drag.last.x, drag.last.y);
           suppressClick = true;
           setTimeout(() => { suppressClick = false; }, 400);
         }

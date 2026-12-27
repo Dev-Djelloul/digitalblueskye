@@ -1,16 +1,21 @@
-/** Carte de visite de l’accueil : réductible en bulle avatar, déplaçable partout dans la page. */
+/** Carte de visite de l’accueil : réductible en onglet collé au bord gauche ou droit, ou en bulle avatar déplaçable partout. */
 (function () {
   const root = document.querySelector('.hero-v');
   const card = document.getElementById('hero-card');
   const bubble = document.getElementById('hero-bubble');
-  if (!root || !card || !bubble) return;
+  const tab = document.getElementById('hero-tab');
+  if (!root || !card || !bubble || !tab) return;
 
   const left = root.querySelector('.hero-left');
+  const html = document.documentElement;
   const STORAGE_KEY = 'hero-card-state';
   const SIZE = 60;
+  const TAB_HEIGHT = parseFloat(getComputedStyle(html).getPropertyValue('--hc-tab-h')) || 260;
   const MARGIN = 8;
   const GAP = 12;
+  const SNAP = 48;
   const THRESHOLD = 8;
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const anchor = document.createComment('hero-card');
   card.before(anchor);
@@ -19,6 +24,10 @@
   });
 
   let collapsed = false;
+  let edge = null;
+  let side = 'left';
+  let tabTop = 0;
+  let edgeY = null;
   let isOpen = false;
   let position = { left: MARGIN, top: MARGIN };
   let ratio = null;
@@ -27,10 +36,22 @@
   let suppressClick = false;
 
   const bounds = () => ({
-    w: document.documentElement.clientWidth,
-    h: Math.min(document.documentElement.clientHeight, window.innerHeight),
+    w: html.clientWidth,
+    h: Math.min(html.clientHeight, window.innerHeight),
   });
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+  const trigger = () => (edge ? tab : bubble);
+  const tabRange = () => ({ min: MARGIN + TAB_HEIGHT / 2, max: bounds().h - MARGIN - TAB_HEIGHT / 2 });
+
+  function showHint(value) {
+    if (value) html.dataset.edgeHint = value;
+    else delete html.dataset.edgeHint;
+  }
+
+  function nearEdge(x) {
+    if (x < SNAP) return 'left';
+    return bounds().w - (x + SIZE) < SNAP ? 'right' : null;
+  }
 
   function place(x, y) {
     const { w, h } = bounds();
@@ -44,14 +65,37 @@
     place(MARGIN + ratio.x * (w - SIZE - 2 * MARGIN), MARGIN + ratio.y * (h - SIZE - 2 * MARGIN));
   }
 
+  // L’onglet de l’assistant, collé au même bord, ne doit pas être recouvert : on se range au-dessus ou en dessous.
+  function clearOfAssistant(centerY) {
+    const other = document.getElementById('ai-assistant-collapse-handle');
+    if (!other || other.classList.contains('is-free') || !other.getClientRects().length) return centerY;
+    if ((html.dataset.aiEdge || 'right') !== side) return centerY;
+    const rect = other.getBoundingClientRect();
+    const need = TAB_HEIGHT / 2 + GAP;
+    if (centerY <= rect.top - need || centerY >= rect.bottom + need) return centerY;
+    const { min, max } = tabRange();
+    const free = [rect.top - need, rect.bottom + need].filter((value) => value >= min && value <= max);
+    return free.length ? free.reduce((a, b) => (Math.abs(a - centerY) <= Math.abs(b - centerY) ? a : b)) : centerY;
+  }
+
+  function placeTab(centerY, avoid) {
+    const { min, max } = tabRange();
+    tabTop = clamp(avoid ? clearOfAssistant(centerY) : centerY, min, max);
+    tab.style.setProperty('--hc-tab-top', `${tabTop}px`);
+  }
+
   function save() {
     const { w, h } = bounds();
-    ratio = {
-      x: clamp((position.left - MARGIN) / Math.max(1, w - SIZE - 2 * MARGIN), 0, 1),
-      y: clamp((position.top - MARGIN) / Math.max(1, h - SIZE - 2 * MARGIN), 0, 1),
-    };
+    const { min, max } = tabRange();
+    edgeY = clamp((tabTop - min) / Math.max(1, max - min), 0, 1);
+    if (position.left !== MARGIN || position.top !== MARGIN || ratio) {
+      ratio = {
+        x: clamp((position.left - MARGIN) / Math.max(1, w - SIZE - 2 * MARGIN), 0, 1),
+        y: clamp((position.top - MARGIN) / Math.max(1, h - SIZE - 2 * MARGIN), 0, 1),
+      };
+    }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ collapsed, ...ratio }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ collapsed, edge, side, ey: edgeY, ...ratio }));
     } catch (_) {
       /* stockage indisponible : la position ne sera pas retenue */
     }
@@ -60,13 +104,19 @@
   function load() {
     try {
       const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (data && Number.isFinite(data.x) && Number.isFinite(data.y)) {
-        return { collapsed: data.collapsed === true, x: clamp(data.x, 0, 1), y: clamp(data.y, 0, 1) };
-      }
+      if (!data || typeof data !== 'object') return null;
+      const unit = (value) => (Number.isFinite(value) ? clamp(value, 0, 1) : null);
+      return {
+        collapsed: data.collapsed === true,
+        edge: data.edge === 'left' || data.edge === 'right' ? data.edge : null,
+        side: data.side === 'right' ? 'right' : 'left',
+        ey: unit(data.ey),
+        x: unit(data.x),
+        y: unit(data.y),
+      };
     } catch (_) {
-      /* valeur absente ou illisible */
+      return null;
     }
-    return null;
   }
 
   // Anime un élément depuis son ancienne position, quand un changement de mise en page le déplace.
@@ -79,48 +129,76 @@
     if (reduceMotion.matches || (!dx && !dy) || !el.animate) return;
     el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
       duration: 520,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      easing: EASE,
     });
   }
 
-  function collapse({ pointer, restore } = {}) {
+  // Bulle libre : visible là où on la dépose, n’importe où dans la page.
+  function showFree(pointer) {
+    edge = null;
+    tab.hidden = true;
+    tab.setAttribute('aria-expanded', 'false');
+    card.classList.remove('is-drawer');
+    delete card.dataset.edge;
+    bubble.hidden = false;
+    if (!pointer) return;
+    place(pointer.x - SIZE / 2, pointer.y - SIZE / 2);
+    window.getSelection()?.removeAllRanges();
+    if (!reduceMotion.matches && bubble.animate) {
+      bubble.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], {
+        duration: 220,
+        easing: EASE,
+      });
+    }
+  }
+
+  // Onglet vertical collé au bord gauche ou droit : la carte s’ouvre à côté, comme un tiroir.
+  function showEdge(nextSide, centerY, { animate, avoid } = {}) {
+    edge = nextSide;
+    side = nextSide;
+    bubble.hidden = true;
+    bubble.setAttribute('aria-expanded', 'false');
+    bubble.classList.remove('is-entering');
+    card.classList.add('is-drawer');
+    card.dataset.edge = nextSide;
+    tab.dataset.edge = nextSide;
+    tab.hidden = false;
+    placeTab(centerY, avoid);
+    if (animate && !reduceMotion.matches && tab.animate) {
+      tab.animate(
+        [
+          { opacity: 0, translate: `${nextSide === 'left' ? '-' : ''}100% 0` },
+          { opacity: 1, translate: '0 0' },
+        ],
+        { duration: 420, easing: EASE },
+      );
+    }
+  }
+
+  function collapse({ pointer, restore, free } = {}) {
     if (collapsed) return;
-    const avatar = card.querySelector('.hero-card-avatar').getBoundingClientRect();
     const swap = () => {
       collapsed = true;
       card.classList.add('is-floating');
       document.body.append(card);
       root.classList.add('hero-card-collapsed');
-      bubble.hidden = false;
     };
     if (restore) swap();
     else flip(left, swap);
 
     if (pointer) {
-      place(pointer.x - SIZE / 2, pointer.y - SIZE / 2);
-      window.getSelection()?.removeAllRanges();
-    } else if (ratio) {
-      placeFromRatio();
+      showFree(pointer);
+    } else if (free) {
+      showFree();
+      if (ratio) placeFromRatio();
+      else place(16, bounds().h - SIZE - 24);
     } else {
-      place(16, bounds().h - SIZE - 24);
+      const { min, max } = tabRange();
+      showEdge(side, edgeY === null ? bounds().h / 2 : min + edgeY * (max - min), { animate: !restore, avoid: !restore });
     }
-
-    if (restore) {
-      bubble.classList.add('is-entering');
-    } else if (!reduceMotion.matches && bubble.animate) {
-      const fromAvatar = !pointer;
-      const dx = avatar.left + avatar.width / 2 - (position.left + SIZE / 2);
-      const dy = avatar.top + avatar.height / 2 - (position.top + SIZE / 2);
-      bubble.animate(
-        [
-          { opacity: fromAvatar ? 0.2 : 0, transform: fromAvatar ? `translate(${dx}px, ${dy}px) scale(${avatar.width / SIZE})` : 'scale(0.4)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: fromAvatar ? 650 : 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-      );
-    }
+    if (restore) trigger().classList.add('is-entering');
     save();
-    document.dispatchEvent(new Event('hero-layout'));
+    html.dispatchEvent(new Event('hero-layout', { bubbles: true }));
   }
 
   function dock() {
@@ -140,14 +218,18 @@
 
   function home() {
     anchor.after(card);
-    card.classList.remove('is-floating', 'is-open');
+    card.classList.remove('is-floating', 'is-open', 'is-drawer');
+    delete card.dataset.edge;
     card.removeAttribute('role');
     card.removeAttribute('aria-label');
     card.removeAttribute('tabindex');
     card.style.setProperty('--d', '0s');
     root.classList.remove('hero-card-collapsed');
+    edge = null;
     bubble.hidden = true;
+    tab.hidden = true;
     bubble.classList.remove('is-entering');
+    tab.classList.remove('is-entering');
   }
 
   function positionPop() {
@@ -171,8 +253,15 @@
     card.style.setProperty('--hc-top', `${clamp(y, MARGIN, h - ph - MARGIN)}px`);
   }
 
+  // Tiroir : la carte est centrée sur l’onglet, sans jamais sortir de l’écran.
+  function positionDrawer() {
+    const { h } = bounds();
+    const ph = card.offsetHeight;
+    card.style.setProperty('--hc-top', `${clamp(tabTop - ph / 2, MARGIN, h - ph - MARGIN)}px`);
+  }
+
   function onOutside(event) {
-    if (!card.contains(event.target) && !bubble.contains(event.target)) closePop(false);
+    if (!card.contains(event.target) && !trigger().contains(event.target)) closePop(false);
   }
 
   function onKey(event) {
@@ -185,9 +274,10 @@
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', bubble.getAttribute('aria-label') || '');
     card.tabIndex = -1;
+    if (edge) positionDrawer();
     card.classList.add('is-open');
-    bubble.setAttribute('aria-expanded', 'true');
-    positionPop();
+    trigger().setAttribute('aria-expanded', 'true');
+    if (!edge) positionPop();
     card.focus({ preventScroll: true });
     document.addEventListener('pointerdown', onOutside, true);
     document.addEventListener('keydown', onKey);
@@ -198,9 +288,10 @@
     isOpen = false;
     card.classList.remove('is-open');
     bubble.setAttribute('aria-expanded', 'false');
+    tab.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onOutside, true);
     document.removeEventListener('keydown', onKey);
-    if (refocus) bubble.focus({ preventScroll: true });
+    if (refocus) trigger().focus({ preventScroll: true });
   }
 
   // Déplacement de la bulle (souris, doigt, stylet) ; un simple appui ouvre ou ferme la fiche.
@@ -218,6 +309,7 @@
       beginMove();
     }
     place(event.clientX - drag.dx, event.clientY - drag.dy);
+    showHint(nearEdge(position.left));
   }
 
   function onEnd(event) {
@@ -228,6 +320,9 @@
     bubble.classList.remove('is-dragging');
     document.body.classList.remove('hero-dragging');
     if (drag.moved) {
+      const target = nearEdge(position.left);
+      showHint(null);
+      if (target) showEdge(target, position.top + SIZE / 2, { animate: true, avoid: true });
       save();
       suppressClick = true;
       setTimeout(() => {
@@ -257,6 +352,7 @@
   });
 
   bubble.addEventListener('click', () => (isOpen ? closePop(false) : openPop()));
+  tab.addEventListener('click', () => (isOpen ? closePop(false) : openPop()));
 
   // Alternative au glisser : les flèches déplacent la bulle (Maj pour aller plus vite).
   bubble.addEventListener('keydown', (event) => {
@@ -269,7 +365,24 @@
     save();
   });
 
-  // Glisser la carte elle-même la réduit en bulle sous le pointeur, sans lâcher le geste.
+  // Onglet : haut et bas le font glisser le long du bord, gauche et droite le changent de bord.
+  tab.addEventListener('keydown', (event) => {
+    const step = event.shiftKey ? 64 : 16;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      closePop(false);
+      placeTab(tabTop + (event.key === 'ArrowUp' ? -step : step), true);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      closePop(false);
+      showEdge(event.key === 'ArrowLeft' ? 'left' : 'right', tabTop, { avoid: true });
+    } else {
+      return;
+    }
+    save();
+  });
+
+  // Glisser la carte ou l’onglet la transforme en bulle sous le pointeur, sans lâcher le geste.
   function endPress() {
     press = null;
     window.removeEventListener('pointermove', onPressMove);
@@ -280,18 +393,33 @@
   function onPressMove(event) {
     if (!press || event.pointerId !== press.id) return;
     if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < THRESHOLD) return;
+    const fromTab = press.fromTab;
+    const pointer = { x: event.clientX, y: event.clientY };
     endPress();
-    collapse({ pointer: { x: event.clientX, y: event.clientY } });
+    if (fromTab) {
+      closePop(false);
+      showFree(pointer);
+    } else {
+      collapse({ pointer });
+    }
     startDrag(event.pointerId, event.clientX, event.clientY, SIZE / 2, SIZE / 2, true);
+  }
+
+  function startPress(event, fromTab) {
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, fromTab };
+    window.addEventListener('pointermove', onPressMove);
+    window.addEventListener('pointerup', endPress);
+    window.addEventListener('pointercancel', endPress);
   }
 
   card.addEventListener('pointerdown', (event) => {
     if (collapsed || event.button !== 0 || event.target.closest('.hero-card-collapse')) return;
     if (event.pointerType === 'touch' && !event.target.closest('.hero-card-avatar')) return;
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    window.addEventListener('pointermove', onPressMove);
-    window.addEventListener('pointerup', endPress);
-    window.addEventListener('pointercancel', endPress);
+    startPress(event, false);
+  });
+
+  tab.addEventListener('pointerdown', (event) => {
+    if (event.button === 0) startPress(event, true);
   });
 
   document.addEventListener(
@@ -309,12 +437,25 @@
   card.querySelector('.hero-card-dock').addEventListener('click', dock);
 
   window.addEventListener('resize', () => {
-    if (!collapsed || drag || !ratio) return;
-    placeFromRatio();
-    if (isOpen) positionPop();
+    if (!collapsed || drag) return;
+    if (edge) {
+      const { min, max } = tabRange();
+      placeTab(min + (edgeY ?? 0.5) * (max - min), false);
+      if (isOpen) positionDrawer();
+    } else if (ratio) {
+      placeFromRatio();
+      if (isOpen) positionPop();
+    }
   });
 
   const stored = load();
-  if (stored) ratio = { x: stored.x, y: stored.y };
-  if (stored && stored.collapsed) collapse({ restore: true });
+  if (stored) {
+    side = stored.side;
+    edgeY = stored.ey;
+    if (stored.x !== null && stored.y !== null) ratio = { x: stored.x, y: stored.y };
+    if (stored.collapsed) {
+      collapse({ restore: true, free: !stored.edge && ratio !== null });
+      if (stored.edge) showEdge(stored.edge, tabTop);
+    }
+  }
 })();

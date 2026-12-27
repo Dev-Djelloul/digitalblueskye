@@ -251,6 +251,7 @@
 </div>
 <aside class="hero-card hv-fade" id="hero-card" style="--d:2.1s">
 <button class="hero-card-collapse" type="button" aria-label="Réduire ma carte de visite en bouton" title="Réduire ma carte de visite en bouton" data-i18n-aria-label="home.cardCollapse" data-i18n-title="home.cardCollapse"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" /></svg></button>
+<button class="hero-card-dock" type="button" aria-label="Remettre la carte dans l’accueil" title="Remettre la carte dans l’accueil" data-i18n-aria-label="home.cardDock" data-i18n-title="home.cardDock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg></button>
 <a class="hero-card-avatar" href="https://gamma.app/docs/Djelloul-ABID-0qnry3fypmgwui3?mode=doc" target="_blank" rel="noopener noreferrer" aria-label="Voir mon portfolio Gamma" title="Voir mon portfolio Gamma" data-i18n-aria-label="home.portfolioLink" data-i18n-title="home.portfolioLink"><img src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" width="104" height="104" /></a>
 <p class="hero-availability" data-i18n="home.availability">Disponible dès janvier 2027 · Paris</p>
 <p class="hero-contract" data-i18n="home.contracts">CDI, CDD ou mission freelance</p>
@@ -263,7 +264,6 @@
 <li><a class="hero-card-product" href="/projects/velocity-launch.html" aria-label="VelocityLaunch"><img src="/assets/images/projects/logos/velocitylaunch-wordmark.webp" alt="" width="405" height="144" style="--h:48px; margin-left:-9px" /></a></li>
 <li><a class="hero-card-product" href="/projects/almageste.html" aria-label="Almageste"><img src="/assets/images/projects/logos/almageste-wordmark.webp" alt="" width="600" height="179" style="--h:32px" /></a></li>
 </ul>
-<button class="hero-card-dock" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg><span data-i18n="home.cardDock">Remettre la carte dans l’accueil</span></button>
 </aside>
 </div>
       </div>
@@ -912,6 +912,12 @@
     </script>
     <!-- Carte de visite réduite : bulle avatar déplaçable (voir scripts/hero-card.js) -->
     <button class="hero-bubble" id="hero-bubble" type="button" hidden aria-controls="hero-card" aria-expanded="false" aria-label="Afficher ma carte de visite" title="Afficher ma carte de visite" data-i18n-aria-label="home.cardBubble" data-i18n-title="home.cardBubble"><img src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" width="104" height="104" draggable="false" /></button>
+    <!-- Carte de visite réduite en onglet collé au bord gauche ou droit (voir scripts/hero-card.js) -->
+    <button class="hero-tab" id="hero-tab" type="button" hidden aria-controls="hero-card" aria-expanded="false" aria-label="Afficher ma carte de visite" title="Afficher ma carte de visite" data-i18n-aria-label="home.cardBubble" data-i18n-title="home.cardBubble">
+      <svg class="hero-tab-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      <span class="hero-tab-label" data-i18n="home.cardTab">Carte de visite</span>
+      <img src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" width="56" height="56" draggable="false" />
+    </button>
     <script src="scripts/loader.js"></script>
     <script src="scripts/translator.js"></script>
     <script src="scripts/parallax.js"></script>
