@@ -19,9 +19,9 @@
     </script>
     <script src="/scripts/ambiance.js?v=ciel-3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles/style.css?v=menu-2" />
+    <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=menu-2" />
+    <link rel="stylesheet" href="/styles/profile.css?v=menu-4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -50,6 +50,7 @@
       <div class="pf-app" data-dbs-profile-shell hidden>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true">
           <symbol id="pf-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+          <symbol id="pf-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
           <symbol id="pf-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
           <symbol id="pf-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/></symbol>
           <symbol id="pf-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol>
@@ -71,11 +72,34 @@
           <symbol id="pf-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
         </svg>
 
+        <aside class="pf-side">
+          <a class="pf-brand" href="/index.html"><img src="/assets/images/logo/Robot.png" alt="" /><span>Digital Blue Skye</span></a>
+          <a class="pf-back" href="/chat.html"><svg class="pf-ico" aria-hidden="true"><use href="#pf-back"/></svg><span data-i18n="backToAssistant">Retour à l'assistant</span></a>
+          <nav class="pf-nav" data-i18n-aria-label="profileSectionsAria" aria-label="Sections du profil">
+            <p class="pf-group" data-i18n="groupAccount">Compte</p>
+            <button type="button" class="pf-link" id="dbs-tab-identity" aria-controls="dbs-panel-identity" data-dbs-profile-tab="identity"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-dark-67.png" alt="" width="20" height="20"><span data-i18n="tabIdentity">Identité</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-security" aria-controls="dbs-panel-security" data-dbs-profile-tab="security"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" width="20" height="20"><span data-i18n="tabSecurity">Sécurité et connexions</span></button>
+            <p class="pf-group" data-i18n="groupAssistant">Assistant</p>
+            <button type="button" class="pf-link" id="dbs-tab-companion" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion"><img class="pf-ico pf-ico-img" src="/assets/images/logo/Robot-icon.webp" alt="" width="20" height="20"><span data-i18n="tabCompanion">Compagnon</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabPreferences">Réponses</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabAiSettings">Voix et affichage</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-conversation-64.png" alt="" width="20" height="20"><span data-i18n="tabUsage">Utilisation</span></button>
+            <p class="pf-group" data-i18n="groupApp">Application</p>
+            <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="20" height="20"><span data-i18n="tabAppearance">Apparence</span></button>
+            <button type="button" class="pf-link" data-pf-language><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-language-94.png" alt="" width="20" height="20"><span data-i18n="menuLanguage">Langue</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-local-data" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-files-64.png" alt="" width="20" height="20"><span data-i18n="tabLocalData">Données locales</span></button>
+          </nav>
+          <button type="button" class="pf-link pf-link-danger" data-pf-logout><span data-i18n="menuLogout">Se déconnecter</span></button>
+          <div class="pf-account">
+            <img data-dbs-profile-avatar src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" />
+            <div><strong data-dbs-profile-display-label>Digitalblueskye</strong><small data-i18n="accountConnected">Compte connecté</small></div>
+          </div>
+        </aside>
+        <div class="pf-scrim" data-pf-scrim></div>
+
         <div class="pf-main">
           <div class="pf-top">
-            <div class="pf-brand"><img src="/assets/images/logo/Robot.png" alt="" /><span>Digital Blue Skye</span></div>
-            <a class="pf-back" href="/chat.html"><svg class="pf-ico" aria-hidden="true"><use href="#pf-back"/></svg><span data-i18n="backToAssistant">Retour à l'assistant</span></a>
-            <div class="pf-account" data-dbs-account-rail></div>
+            <button type="button" class="pf-menu" data-pf-menu data-i18n-aria-label="openMenu" aria-label="Ouvrir le menu"><svg class="pf-ico" aria-hidden="true"><use href="#pf-menu"/></svg></button>
           </div>
           <div class="pf-scroll" data-pf-scroll>
             <div class="pf-col">
@@ -356,7 +380,7 @@
       connecte. L'etat par defaut visible (avant tout script) est la carte
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
-    <script src="/scripts/dbs-auth.js?v=menu-2"></script>
+    <script src="/scripts/dbs-auth.js?v=menu-4"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -379,6 +403,10 @@
           emailAddress: ['Adresse email', 'Email address'],
           emailLinkSent: ['Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.', 'Check your inbox: a sign-in link has just been sent to you.'],
           receiveLoginLink: ['Recevoir le lien de connexion', 'Receive sign-in link'],
+          accountConnected: ['Compte connecté', 'Account connected'],
+          menuLanguage: ['Langue', 'Language'],
+          menuLogout: ['Se déconnecter', 'Sign out'],
+          profileSectionsAria: ['Sections du profil', 'Profile sections'],
           tabIdentity: ['Identité', 'Identity'],
           tabPreferences: ['Réponses', 'Answers'],
           tabAiSettings: ['Voix et affichage', 'Voice and display'],
@@ -526,7 +554,11 @@
           reset: ['Réinitialiser', 'Reset'],
           unsaved: ['Modifications non enregistrées', 'Unsaved changes'],
           cancel: ['Annuler', 'Cancel'],
+          groupAccount: ['Compte', 'Account'],
+          groupAssistant: ['Assistant', 'Assistant'],
+          groupApp: ['Application', 'Application'],
           backToAssistant: ["Retour à l'assistant", 'Back to the assistant'],
+          openMenu: ['Ouvrir le menu', 'Open menu'],
           connectedViaPrefix: ['Connecté via ', 'Signed in via ']
         };
 
@@ -685,6 +717,12 @@
           // #history : ancienne adresse de l'historique, réuni avec la sécurité.
           const requested = tabName === 'history' ? 'security' : tabName;
           const name = VALID_TABS.includes(requested) ? requested : 'identity';
+          document.querySelectorAll('[data-dbs-profile-tab]').forEach((btn) => {
+            const isActive = btn.dataset.dbsProfileTab === name;
+            btn.classList.toggle('is-active', isActive);
+            if (isActive) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
+          });
           document.querySelectorAll('[data-dbs-profile-panel]').forEach((panel) => {
             const isActive = panel.dataset.dbsProfilePanel === name;
             panel.classList.toggle('is-active', isActive);
@@ -693,6 +731,7 @@
           if (updateHash !== false) {
             try { history.replaceState(null, '', `#${name}`); } catch (_) { /* no-op */ }
           }
+          setDrawer(false);
           const scroller = document.querySelector('[data-pf-scroll]');
           if (scroller) scroller.scrollTop = 0;
           updateSaveBar();
@@ -701,6 +740,9 @@
         }
 
         function wireTabs() {
+          document.querySelectorAll('[data-dbs-profile-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => activateTab(btn.dataset.dbsProfileTab, true));
+          });
           window.addEventListener('hashchange', () => activateTab(window.location.hash.replace('#', ''), false));
         }
 
@@ -1120,7 +1162,7 @@
           }
 
           updateSaveBar();
-          const activeTab = document.querySelector('[data-dbs-profile-panel].is-active')?.dataset.dbsProfilePanel;
+          const activeTab = document.querySelector('[data-dbs-profile-tab].is-active')?.dataset.dbsProfileTab;
           if (activeTab === 'usage') loadUsageTab(false);
           if (activeTab === 'security') loadHistoryTab(false);
         }
@@ -1368,7 +1410,16 @@
           });
         }
 
+        function setDrawer(open) {
+          document.querySelector('.pf-app')?.classList.toggle('is-drawer', open);
+        }
+
         function wireShell() {
+          document.querySelector('[data-pf-language]')?.addEventListener('click', () => window.DBSAuth.toggleLanguage());
+          document.querySelector('[data-pf-logout]')?.addEventListener('click', () => window.DBSAuth.logout());
+          document.querySelector('[data-pf-menu]')?.addEventListener('click', () => setDrawer(true));
+          document.querySelector('[data-pf-scrim]')?.addEventListener('click', () => setDrawer(false));
+          document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setDrawer(false); });
           document.querySelector('[data-pf-photo]')?.addEventListener('click', () => document.querySelector('[data-dbs-avatar-input]')?.click());
           document.querySelector('[data-pf-submit]')?.addEventListener('click', () => activeForm()?.requestSubmit());
           document.querySelector('[data-pf-discard]')?.addEventListener('click', () => {

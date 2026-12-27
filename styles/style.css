@@ -10788,11 +10788,9 @@ body.chat-page {
   border: 1px solid rgb(121 230 255 / 28%);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgb(4 6 20 / 45%);
-  max-height: calc(100vh - 24px);
   max-width: calc(100vw - 24px);
   min-width: 240px;
   opacity: 0;
-  overflow-y: auto;
   padding: 12px;
   pointer-events: none;
   position: fixed;
@@ -10841,18 +10839,6 @@ body.chat-page {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.dbs-account-popover-group {
-  color: var(--sky-muted, rgb(235 240 255 / 58%));
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  margin: 8px 10px 2px;
-  text-transform: uppercase;
-}
-
-.dbs-account-popover-action[aria-current="page"] {
-  background: rgb(121 230 255 / 14%);
 }
 
 .dbs-account-popover-action {

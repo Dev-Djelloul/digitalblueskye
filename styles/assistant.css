@@ -1011,3 +1011,129 @@ body.chat-page #ai-assistant-panel > #ai-assistant-scroll-bottom {
 body.chat-page #ai-assistant-scroll-bottom span {
   border-color: var(--sky-accent);
 }
+
+/* Menu du compte : mêmes rubriques et icônes que le profil. */
+body.chat-page .dbs-account-popover {
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+
+body.chat-page .dbs-account-popover-group {
+  color: var(--sky-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  margin: 8px 10px 2px;
+  text-transform: uppercase;
+}
+
+/* Menu du compte : la barre latérale du profil, ouverte depuis l'avatar. */
+body.chat-page #dbs-account-popover {
+  backdrop-filter: blur(18px);
+  background: var(--sky-surface);
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--sky-line);
+  bottom: 0;
+  box-shadow: 0 0 40px rgb(3 5 20 / 30%);
+  color: var(--sky-text);
+  display: flex;
+  flex-direction: column;
+  left: 0;
+  max-height: none;
+  max-width: 84vw;
+  min-width: 0;
+  padding: 12px 10px;
+  top: 0;
+  transform: translateX(-16px);
+  width: var(--sky-side-w);
+}
+
+body.chat-page #dbs-account-popover[hidden] {
+  display: none;
+}
+
+body.chat-page #dbs-account-popover.is-open {
+  transform: none;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-brand {
+  align-items: center;
+  display: flex;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 9px;
+  padding: 2px 4px 10px;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-brand img {
+  object-fit: contain;
+  height: 30px;
+  width: 30px;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-back {
+  align-items: center;
+  background: var(--sky-grad);
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 9px;
+  height: 38px;
+  padding: 0 12px;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-actions {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-action {
+  color: var(--sky-text);
+  flex: none;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-action:is(:hover, :focus-visible) {
+  background: var(--sky-hover);
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-danger {
+  color: #ff8a8a;
+  margin-bottom: 8px;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-header {
+  border-bottom: 0;
+  border-top: 1px solid var(--sky-line);
+  margin: 0;
+  padding: 10px 6px 0;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-name {
+  color: var(--sky-text);
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-id small {
+  color: var(--sky-muted);
+  font-size: 11.5px;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-group,
+body.chat-page #dbs-account-popover .dbs-account-popover-id {
+  text-align: left;
+}
+
+body.chat-page #dbs-account-popover a.dbs-account-popover-brand {
+  color: var(--sky-text);
+  margin-bottom: 14px;
+  text-decoration: none;
+}
+
+[data-theme="light"] body.chat-page #dbs-account-popover .dbs-account-popover-danger {
+  color: #c62f4a;
+}

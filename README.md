@@ -379,7 +379,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Assistant IA et profil : habillage « Ciel »
 
-`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. `profile.html` reprend le même langage avec `styles/profile.css` : huit sections et barre d'enregistrement. La navigation passe par le menu de l'avatar, le même que dans l'assistant (`scripts/dbs-auth.js`). L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
+`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. `profile.html` reprend le même langage avec `styles/profile.css` : barre latérale, huit sections et barre d'enregistrement. Dans l'assistant, l'avatar ouvre la même barre latérale (`scripts/dbs-auth.js`). L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
 
 Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparence et valent pour l'assistant et le profil. Leurs couleurs sont dans `styles/ambiance.css` ; `scripts/ambiance.js` mémorise le choix (`dbs_ambiance`, Ciel par défaut) et gère le thème « Système ». Les autres pages ne chargent pas ces fichiers.
 
