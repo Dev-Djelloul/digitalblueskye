@@ -904,3 +904,7 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
     transition: none !important;
   }
 }
+
+.pf-link .pf-ico-img {
+  object-fit: contain;
+}

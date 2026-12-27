@@ -713,9 +713,19 @@
         </div>
       </div>
       <div class="dbs-account-popover-actions">
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupAccount">${labels.groupAccount}</p>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('identity')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-dark-67.png" alt="" aria-hidden="true">
-          <span data-dbs-account-i18n="profile">${labels.profile}</span>
+          <span data-dbs-account-i18n="identity">${labels.identity}</span>
+        </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('security')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="security">${labels.security}</span>
+        </a>
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupAssistant">${labels.groupAssistant}</p>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('companion')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/logo/Robot-icon.webp" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="companion">${labels.companion}</span>
         </a>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('preferences')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" aria-hidden="true">
@@ -725,10 +735,11 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="aiSettings">${labels.aiSettings}</span>
         </a>
-        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('security')}">
-          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
-          <span data-dbs-account-i18n="security">${labels.security}</span>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('usage')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-conversation-64.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="usage">${labels.usage}</span>
         </a>
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupApp">${labels.groupApp}</p>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('appearance')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="appearance">${labels.appearance}</span>
@@ -737,6 +748,10 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-language-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-language-label>${languageActionLabel()}</span>
         </button>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('local-data')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-files-64.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="localData">${labels.localData}</span>
+        </a>
         <button class="dbs-account-popover-action dbs-account-popover-danger" type="button" role="menuitem" data-dbs-account-action="logout">
           <span data-dbs-account-i18n="logout">${labels.logout}</span>
         </button>
@@ -781,7 +796,13 @@
   // figes dans l'ancienne langue.
   function accountPopoverI18nLabels(en) {
     return {
-      profile: en ? 'My profile' : 'Mon profil',
+      groupAccount: en ? 'Account' : 'Compte',
+      groupAssistant: 'Assistant',
+      groupApp: 'Application',
+      identity: en ? 'Identity' : 'Identité',
+      companion: en ? 'Companion' : 'Compagnon',
+      usage: en ? 'Usage' : 'Utilisation',
+      localData: en ? 'Local data' : 'Données locales',
       preferences: en ? 'Answers' : 'Réponses',
       aiSettings: en ? 'Voice and display' : 'Voix et affichage',
       security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
