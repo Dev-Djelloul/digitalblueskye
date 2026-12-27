@@ -375,6 +375,15 @@ Merci pour votre visite.
 
 DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d’expérimentation et mon espace de progression dans l’univers du digital ! 
 
+### Articles du Coin Digital : cartes d’aperçu des liens
+
+Sous chaque paragraphe (ou liste de sources) d’un article qui contient un lien, une carte permanente s’affiche : image, titre et résumé pour un lien vers un autre article du blog ; domaine, titre et description pour un lien externe.
+
+* `scripts/link-previews.js` (chargé sur chaque `blog/digital/article-*.html`) lit `data/link-previews.json` et insère les cartes, en français ou en anglais selon la langue de la page. Aucune requête n’est faite vers un site tiers depuis le navigateur du visiteur, et aucune image externe n’est reprise.
+* `data/link-previews.json` est généré par `scripts/build-link-previews.mjs` : `node scripts/build-link-previews.mjs` relit les liens externes (titre et description, une seule fois, avec une pause entre deux requêtes) ; `--offline` ne recalcule que les liens entre articles. Un lien qui échoue (HTTP 403, 500…) garde son entrée précédente ou n’a pas de carte.
+* À relancer après avoir ajouté un article, un lien ou une source. Les liens vers Unsplash et Flow Music sont ignorés.
+* `TITLE_OVERRIDES`, dans le script, corrige à la main un titre erroné sur le site source.
+
 ### Carnets d'inspirations : filtres
 
 Trois pages dans `blog/inspirations/` (le menu « Mes carnets d’inspirations » mène à l’accueil) :

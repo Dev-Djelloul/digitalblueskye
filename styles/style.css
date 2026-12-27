@@ -25295,3 +25295,120 @@ main #projects .page-intro > h1.title-banner + .page-intro-lead,
     max-height: 420px;
   }
 }
+
+/* Cartes d’aperçu des liens dans les articles (données : data/link-previews.json). */
+.article-body .link-preview-group {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  margin: -4px 0 30px;
+}
+
+.article-body a.link-preview {
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px var(--shadow-color);
+  color: var(--text-color);
+  display: flex;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.article-body a.link-preview.is-external {
+  border-left: 3px solid var(--accent-color);
+}
+
+.article-body a.link-preview:hover,
+.article-body a.link-preview:focus-visible {
+  border-color: var(--accent-color);
+  box-shadow: 0 12px 28px var(--shadow-color);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.article-body .link-preview-thumb {
+  flex: 0 0 34%;
+  max-width: 136px;
+}
+
+.article-body .link-preview-img {
+  object-fit: cover;
+  display: block;
+  height: 100%;
+  min-height: 118px;
+  width: 100%;
+}
+
+.article-body .link-preview-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.article-body .link-preview-kicker {
+  color: var(--accent-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.article-body .link-preview-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.article-body .link-preview-desc {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  font-size: 0.86rem;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  opacity: 0.8;
+  overflow: hidden;
+}
+
+.article-body .link-preview-cta {
+  color: var(--accent-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.article-body .link-preview-cta::after {
+  content: " →";
+}
+
+@media (width <= 576px) {
+  .article-body .link-preview-thumb {
+    flex-basis: 30%;
+    max-width: 104px;
+  }
+
+  .article-body .link-preview-body {
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-body a.link-preview {
+    transition: none;
+  }
+
+  .article-body a.link-preview:hover,
+  .article-body a.link-preview:focus-visible {
+    transform: none;
+  }
+}

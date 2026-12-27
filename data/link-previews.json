@@ -1,0 +1,549 @@
+{
+  "generated": "2026-12-27",
+  "articles": {
+    "/blog/digital/article-bilan-2026-projets-digitaux-2027.html": {
+      "image": "/assets/images/blog/Bilan-2026/bilan-2026-robot-bureau.jpg",
+      "fr": {
+        "title": "Bilan 2026 : 5 leçons pour piloter un projet digital en 2027",
+        "summary": "Agents, Shadow AI, valeur, sobriété, réglementation : ce que 2026 a appris et les réflexes à garder.",
+        "dateline": "Prospective • Décembre 2026"
+      },
+      "en": {
+        "title": "2026 in review: 5 lessons for running digital projects in 2027",
+        "summary": "Agents, Shadow AI, value, frugality, regulation: what 2026 taught us and the habits to keep.",
+        "dateline": "Foresight • December 2026"
+      }
+    },
+    "/blog/digital/article-ia-frugale-projets-digitaux-2026.html": {
+      "image": "/assets/images/blog/IA-Frugale/ia-frugale-couverture-green-it.jpeg",
+      "fr": {
+        "title": "IA générative : faire mieux avec moins de ressources",
+        "summary": "Choisir le bon modèle et limiter les requêtes inutiles : des repères concrets pour une IA plus sobre.",
+        "dateline": "RSE & Impact • Novembre 2026"
+      },
+      "en": {
+        "title": "Generative AI: achieve more with fewer resources",
+        "summary": "Choose the right model and avoid unnecessary requests: practical steps for more sustainable AI.",
+        "dateline": "CSR & Impact • November 2026"
+      }
+    },
+    "/blog/digital/article-ia-valeur-projet-digital-2026.html": {
+      "image": "/assets/images/blog/IA-Valeur-Projet-Digital/ai-revolutionizing-professional-roles_romesh-collins-2.jpg",
+      "fr": {
+        "title": "IA en projet digital : comment mesurer la valeur au-delà du gain de temps",
+        "summary": "Temps gagné, qualité, adoption, coûts : une méthode simple pour évaluer si l'IA améliore réellement un projet digital.",
+        "dateline": "Technologie • Octobre 2026"
+      },
+      "en": {
+        "title": "AI in digital projects: measuring value beyond time saved",
+        "summary": "Time, quality, adoption, and cost: a practical way to assess whether AI is genuinely improving a digital project.",
+        "dateline": "Technology • October 2026"
+      }
+    },
+    "/blog/digital/article-claude-code-rentree-2026.html": {
+      "image": "/assets/images/blog/Claude-Code-Rentree/claude-code-rentree-hero.jpg",
+      "fr": {
+        "title": "Rentrée digitale 2026 : ce que Claude Code change concrètement au métier de chef de projet",
+        "summary": "Retour d'expérience : comment un agent IA comme Claude Code transforme la manière de cadrer, coder et livrer un projet digital, sans remplacer le rôle de chef de projet.",
+        "dateline": "Outils • Septembre 2026"
+      },
+      "en": {
+        "title": "2026 back to school: what Claude Code genuinely changes about the digital project manager's job",
+        "summary": "A return on experience: how an AI agent like Claude Code changes the way you frame, build and ship a digital project, without replacing the project manager's role.",
+        "dateline": "Tools • September 2026"
+      }
+    },
+    "/blog/digital/article-ai-act-2026.html": {
+      "image": "/assets/images/blog/AI-Act/ai-act-hero.jpeg",
+      "fr": {
+        "title": "AI Act : ce qui devient obligatoire au 2 août 2026 pour les projets digitaux",
+        "summary": "Systèmes à haut risque, gouvernance, documentation : ce que le calendrier de l'AI Act change concrètement pour les chefs de projet digitaux.",
+        "dateline": "Réglementation • Août 2026"
+      },
+      "en": {
+        "title": "AI Act: what becomes mandatory on August 2, 2026 for digital projects",
+        "summary": "High-risk systems, governance, documentation: what the AI Act's timeline concretely changes for digital project managers.",
+        "dateline": "Regulation • August 2026"
+      }
+    },
+    "/blog/digital/article-shadow-ai-2026.html": {
+      "image": "/assets/images/blog/Shadow-AI/Shadow-AI-See-what-you-don't.webp",
+      "fr": {
+        "title": "Shadow AI : le risque invisible qui s’installe dans les projets digitaux",
+        "summary": "Identifier, cadrer et sécuriser les usages IA non validés avant qu’ils ne fragilisent vos projets.",
+        "dateline": "Technologie • Juillet 2026"
+      },
+      "en": {
+        "title": "Shadow AI: the invisible risk entering digital projects",
+        "summary": "Identify, frame and secure unapproved AI usage before it weakens your projects.",
+        "dateline": "Technology • July 2026"
+      }
+    },
+    "/blog/digital/article-ia-agentique-gestion-projet.html": {
+      "image": "/assets/images/blog/IA agentique/robot-handshake-human-background-futuristic-digital-age.webp",
+      "fr": {
+        "title": "IA agentique : le nouveau défi du chef de projet digital en 2026",
+        "summary": "Comment piloter des agents IA sans perdre le contrôle projet, produit et métier.",
+        "dateline": "Technologie • Juin 2026"
+      },
+      "en": {
+        "title": "Agentic AI: the new challenge for digital project managers in 2026",
+        "summary": "How to manage AI agents without losing control over project, product, and business outcomes.",
+        "dateline": "Technology • June 2026"
+      }
+    },
+    "/blog/digital/article-menaces-ia-cybersecurite-2026.html": {
+      "image": "/assets/images/blog/Menace-pilotee-par-IA/menaces-ia-cybersecurite-2026.jpeg",
+      "fr": {
+        "title": "Menaces pilotées par IA : comprendre, anticiper et se protéger en 2026",
+        "summary": "Deepfakes, phishing augmenté, malware adaptatif : les risques IA à intégrer dans vos projets digitaux.",
+        "dateline": "Technologie • Mai 2026"
+      },
+      "en": {
+        "title": "AI-driven threats: understand, anticipate, and protect yourself in 2026",
+        "summary": "Deepfakes, AI-boosted phishing, adaptive malware: the AI risks to include in digital projects.",
+        "dateline": "Technology • May 2026"
+      }
+    },
+    "/blog/digital/article-signaux-faibles.html": {
+      "image": "/assets/images/blog/Signal-faibles/signal-faible-clean.webp",
+      "fr": {
+        "title": "5 signaux faibles à surveiller dans le numérique",
+        "summary": "Une lecture prospective des micro-signaux qui pourraient rapidement devenir des décisions structurantes pour les projets digitaux.",
+        "dateline": "Prospective • Avril 2026"
+      },
+      "en": {
+        "title": "5 weak signals to watch in digital",
+        "summary": "A foresight reading of the weak signals that could quickly turn into structural decisions for digital projects.",
+        "dateline": "Foresight • April 2026"
+      }
+    },
+    "/blog/digital/article-connector-dots.html": {
+      "image": "/assets/images/blog/Dots-connected/ChatGPT.jpeg",
+      "fr": {
+        "title": "Connecter les points : la compétence clé à l'ère de l'IA",
+        "summary": "Pourquoi la valeur se déplace de l'accumulation de faits vers la synthèse, la reconnaissance de schémas et la décision.",
+        "dateline": "Pédagogie • Mars 2026"
+      },
+      "en": {
+        "title": "Connecting the Dots: The Key Skill in the Age of AI",
+        "summary": "Why value is shifting from collecting facts to synthesizing patterns and making decisions.",
+        "dateline": "Pedagogy • March 2026"
+      }
+    },
+    "/blog/digital/article-pue-datacenters.html": {
+      "image": "/assets/images/blog/PUE/What-is-PUE.jpeg",
+      "fr": {
+        "title": "PUE et datacenters : mesurer et réduire l'empreinte énergétique",
+        "summary": "Comprendre l'indicateur PUE, ses limites et les leviers concrets pour améliorer la sobriété des infrastructures...",
+        "dateline": "RSE & Impact • Février 2026"
+      },
+      "en": {
+        "title": "PUE and Datacenters: Measuring and Reducing the Energy Footprint",
+        "summary": "Understand the PUE metric, its limits, and practical levers to improve infrastructure efficiency...",
+        "dateline": "CSR & Impact • February 2026"
+      }
+    },
+    "/blog/digital/article-rgpd-ia-securite.html": {
+      "image": "/assets/images/blog/RGPD/RGPD-dispositions-nationales.jpg",
+      "fr": {
+        "title": "RGPD et IA : sécuriser les données à l'ère des modèles",
+        "summary": "Bonnes pratiques, gouvernance et exigences clés pour déployer l'IA tout en respectant la sécurité des données personnelles...",
+        "dateline": "Réglementation • Janvier 2026"
+      },
+      "en": {
+        "title": "GDPR and AI: Securing Data in the Era of Models",
+        "summary": "Best practices, governance, and key requirements to deploy AI while protecting personal data security...",
+        "dateline": "Regulation • January 2026"
+      }
+    },
+    "/blog/digital/article-seo-chef-projet.html": {
+      "image": "/assets/images/blog/SEO/Best-Tools-For-SEO-Task-Management.webp",
+      "fr": {
+        "title": "SEO et gestion de projet digital : optimiser la visibilité de vos projets",
+        "summary": "Découvrez comment intégrer la stratégie SEO dans vos projets digitaux pour augmenter la visibilité, le trafic organique et le ROI de vos initiatives...",
+        "dateline": "Technologie • Décembre 2025"
+      },
+      "en": {
+        "title": "SEO and Digital Project Management: Optimizing Your Project Visibility",
+        "summary": "Discover how to integrate SEO strategy into your digital projects to increase visibility, organic traffic, and ROI of your initiatives...",
+        "dateline": "Technology • December 2025"
+      }
+    },
+    "/blog/digital/article-cone-apprentissage.html": {
+      "image": "/assets/images/blog/Cone apprentissage/Ppyramide-ou-cone-de-lapprentissage-768x1024-1.jpg",
+      "fr": {
+        "title": "Le cône de l'apprentissage : comprendre et appliquer la pyramide de Dale",
+        "summary": "Décryptage du célèbre schéma de l'apprentissage, ses origines, ses usages et ses limites pour mieux apprendre et transmettre.",
+        "dateline": "Pédagogie • Novembre 2025"
+      },
+      "en": {
+        "title": "The Cone of Learning: Understanding and Applying Dale’s Pyramid",
+        "summary": "A deep dive into the famous learning scheme, its origins, uses, and limitations for better learning and teaching.",
+        "dateline": "Pedagogy • November 2025"
+      }
+    },
+    "/blog/digital/article-metavers-projets.html": {
+      "image": "/assets/images/blog/Metaverse/Boy in the Metaverse.jpeg",
+      "fr": {
+        "title": "Le métavers : opportunités et défis pour les chefs de projet digital",
+        "summary": "Explorer comment le métavers redéfinit la collaboration et l'expérience utilisateur...",
+        "dateline": "Technologie • Octobre 2025"
+      },
+      "en": {
+        "title": "The Metaverse: Opportunities and Challenges for Digital Project Managers",
+        "summary": "Explore how the metaverse is redefining collaboration and user experience...",
+        "dateline": "Technology • October 2025"
+      }
+    },
+    "/blog/digital/article-tech-2026.html": {
+      "image": "/assets/images/blog/2026 Future Tech/Emerging-Technologies-SharedImg-StartUs-Insights-noresize-900x506.webp",
+      "fr": {
+        "title": "Les technologies qui façonneront 2026",
+        "summary": "Prospective sur les innovations majeures attendues l'année prochaine et leur impact potentiel...",
+        "dateline": "Prospective • Septembre 2025"
+      },
+      "en": {
+        "title": "Technologies That Will Shape 2026",
+        "summary": "Prospective on major innovations expected next year and their potential impact...",
+        "dateline": "Foresight • September 2025"
+      }
+    },
+    "/blog/digital/article-rse-digital.html": {
+      "image": "/assets/images/blog/RSE/vecteezy_earth-cartoon-banner-planet-in-universe_14484653.jpg",
+      "fr": {
+        "title": "RSE : intégrer l'impact environnemental dans vos projets web",
+        "summary": "Comment concilier performance et sobriété numérique dans vos développements...",
+        "dateline": "RSE • Août 2025"
+      },
+      "en": {
+        "title": "CSR: Integrating Environmental Impact in Your Web Projects",
+        "summary": "How to balance performance and digital sobriety in your developments...",
+        "dateline": "CSR • August 2025"
+      }
+    },
+    "/blog/digital/article-rgpd-2025.html": {
+      "image": "/assets/images/blog/RGPD/RGPD-dispositions-nationales.jpg",
+      "fr": {
+        "title": "RGPD : les changements clés de 2025",
+        "summary": "Les nouvelles obligations et sanctions qui impactent votre stratégie de données...",
+        "dateline": "Réglementation • Juillet 2025"
+      },
+      "en": {
+        "title": "GDPR: Key Changes in 2025",
+        "summary": "New obligations and penalties that impact your data strategy...",
+        "dateline": "Regulation • July 2025"
+      }
+    },
+    "/blog/digital/article-outils-veille.html": {
+      "image": "/assets/images/blog/Veille Digitale/outils-de-veille.png",
+      "fr": {
+        "title": "Les meilleurs outils de veille stratégique",
+        "summary": "Comparatif des solutions pour optimiser votre veille concurrentielle et technologique en 2025...",
+        "dateline": "Outils • Juin 2025"
+      },
+      "en": {
+        "title": "The Best Strategic Intelligence Tools",
+        "summary": "Comparison of solutions to optimize your competitive and technological intelligence in 2025...",
+        "dateline": "Tools • June 2025"
+      }
+    },
+    "/blog/digital/article-ia-gestion-projet.html": {
+      "image": "/assets/images/blog/IA et gestion de projets/Futuristic-concept-of-artificial-intelligence-in-business-optimized.webp",
+      "fr": {
+        "title": "L'IA révolutionne la gestion de projet",
+        "summary": "Découvrez comment l'intelligence artificielle transforme le quotidien des chefs de projet digitaux...",
+        "dateline": "Technologie • Mai 2025"
+      },
+      "en": {
+        "title": "AI is Revolutionizing Project Management",
+        "summary": "Discover how artificial intelligence is transforming the daily lives of digital project managers...",
+        "dateline": "Technology • May 2025"
+      }
+    }
+  },
+  "external": {
+    "https://archeologia.pl/": {
+      "site": "Muzeum Archeologiczne w Gdańsku",
+      "title": "Muzeum Archeologiczne w Gdańsku",
+      "description": "",
+      "lang": "pl"
+    },
+    "https://artificialintelligenceact.eu/": {
+      "site": "artificialintelligenceact.eu",
+      "title": "EU Artificial Intelligence Act | Up-to-date developments and analyses of the EU AI Act",
+      "description": "",
+      "lang": "en"
+    },
+    "https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act": {
+      "site": "digital-strategy.ec.europa.eu",
+      "title": "Navigating the AI Act",
+      "description": "These questions and answers detail the AI Act’s goals, governance, enforcement and clarify provisions for high-risk AI systems and general purpose AI models and measures to foster innovation.",
+      "lang": "en"
+    },
+    "https://digital-strategy.ec.europa.eu/en/policies/ai-office": {
+      "site": "Shaping Europe’s digital future",
+      "title": "European AI Office",
+      "description": "The European AI Office supports the development and adoption of trustworthy Artificial Intelligence (AI) solutions, while protecting people against risks.",
+      "lang": "en"
+    },
+    "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai": {
+      "site": "Shaping Europe’s digital future",
+      "title": "AI Act",
+      "description": "The AI Act is the first-ever legal framework on AI, which addresses the risks of AI and positions Europe to play a leading role globally.",
+      "lang": "en"
+    },
+    "https://docs.claude.com/en/docs/claude-code/overview": {
+      "site": "Claude Code Docs",
+      "title": "Overview - Claude Code Docs",
+      "description": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands, and integrates with your development tools. Available in your terminal, IDE, desktop app, and browser.",
+      "lang": "en"
+    },
+    "https://eic.ec.europa.eu/news/eic-tech-report-2026-identifies-25-emerging-deep-tech-signals-support-europes-strategic-autonomy-and-2026-03-30_en": {
+      "site": "European Innovation Council",
+      "title": "EIC Tech Report 2026 identifies 25 emerging deep tech signals to support Europe’s strategic autonomy and…",
+      "description": "The 25 signals highlight technological developments with potential relevance for Europe’s competitiveness, resilience and strategic autonomy.",
+      "lang": "en"
+    },
+    "https://en.wikipedia.org/wiki/Elizabeth_Fort": {
+      "site": "Wikipedia",
+      "title": "Elizabeth Fort",
+      "description": "Elizabeth Fort is a 17th-century star fort off Barrack Street in Cork, Ireland. Originally built as a defensive fortification on high-ground outside the city walls, the city eventually grew around…",
+      "lang": "en"
+    },
+    "https://en.wikipedia.org/wiki/G%C3%B6reme_Open_Air_Museum": {
+      "site": "Wikipedia",
+      "title": "Göreme",
+      "description": "Göreme is a town (belde) in the Nevşehir District, Nevşehir Province in Central Anatolia, Turkey. Its population is 2,034 (2022). It is well known for its fairy chimneys, eroded rock formations,…",
+      "lang": "en"
+    },
+    "https://en.wikipedia.org/wiki/Wieliczka_Salt_Mine": {
+      "site": "Wikipedia",
+      "title": "Wieliczka Salt Mine",
+      "description": "The Wieliczka Salt Mine is a salt mine in the town of Wieliczka, near Kraków in southern Poland.",
+      "lang": "en"
+    },
+    "https://es.wikipedia.org/wiki/Castillo_de_San_Felipe_(Ferrol)": {
+      "site": "Wikipedia",
+      "title": "Castillo de San Felipe (Ferrol)",
+      "description": "El castillo de San Felipe es una de las antiguas fortalezas militares de la ría de Ferrol. Se encuentra en la localidad de Ferrol, provincia de La Coruña en España. Fue construida en el siglo XVI.…",
+      "lang": "es"
+    },
+    "https://fr.wikipedia.org/wiki/Biblioth%C3%A8que_de_Celsus": {
+      "site": "Wikipedia",
+      "title": "Bibliothèque de Celsus",
+      "description": "La bibliothèque de Celsus est une bibliothèque publique de l'Antiquité romaine, située à Éphèse. Ses vestiges ont été découverts lors de fouilles, en 1903.",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_de_Saint-Jacques-de-Compostelle": {
+      "site": "Wikipedia",
+      "title": "Cathédrale de Saint-Jacques-de-Compostelle",
+      "description": "La cathédrale de Saint-Jacques-de-Compostelle, en espagnol Catedral de Santiago de Compostela, située dans le centre historique de la ville de Saint-Jacques-de-Compostelle (Galice), est le but de…",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Hi%C3%A9rapolis": {
+      "site": "Wikipedia",
+      "title": "Hiérapolis",
+      "description": "Hiérapolis ou Hiérapolis de Phrygie est une station thermale créée vers la fin du IIe siècle av. J.-C. par la dynastie des Attalides. Elle est située au sommet de la colline de Pamukkale, bien…",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Indicateur_d%27efficacit%C3%A9_%C3%A9nerg%C3%A9tique": {
+      "site": "Wikipedia",
+      "title": "Indicateur d'efficacité énergétique",
+      "description": "L'indicateur d'efficacité énergétique est utilisé pour qualifier l'efficacité énergétique d'un centre de données. C'est un des éléments de l'informatique durable.",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Kungsleden": {
+      "site": "Wikipedia",
+      "title": "Kungsleden",
+      "description": "Kungsleden, mot suédois signifiant Voie Royale, est un sentier de trekking de plus de 450 km de longueur, au nord de la Suède (Laponie).",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Parc_national_d%27Abisko": {
+      "site": "Wikipedia",
+      "title": "Parc national d'Abisko",
+      "description": "Le parc national Abisko est un parc national du nord de la Suède, dans la commune de Kiruna, du comté de Norrbotten en Laponie et non loin de la frontière entre la Norvège et la Suède. Il est situé…",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Taj_Mahal": {
+      "site": "Wikipedia",
+      "title": "Taj Mahal",
+      "description": "Le Taj Mahal est situé à Agra, au bord de la rivière Yamuna, dans l'État de l'Uttar Pradesh, en Inde.",
+      "lang": "fr"
+    },
+    "https://fr.wikipedia.org/wiki/Wawel": {
+      "site": "Wikipedia",
+      "title": "Wawel",
+      "description": "Le Wawel est une colline fortifiée qui surplombe la Vistule et la vieille ville de Cracovie, l'ancienne capitale de la Pologne. En plus d'être l'ancien siège des rois polonais, la colline du Wawel…",
+      "lang": "fr"
+    },
+    "https://greensoftware.foundation/standards/sci/": {
+      "site": "Green Software Foundation",
+      "title": "SCI — Software Carbon Intensity",
+      "description": "The global standard for calculating and reducing the carbon emissions of your software. ISO/IEC 21031:2024.",
+      "lang": "en"
+    },
+    "https://hoxhunt.com/guide/phishing-trends-report": {
+      "site": "hoxhunt.com",
+      "title": "Phishing Trends Report (Updated for 2026)",
+      "description": "Stay ahead of cyber threats with our 2026 phishing trends report. Featuring insights from 4M user clicks across 50M phishing simulations and real attacks.",
+      "lang": "en"
+    },
+    "https://opera-energie.com/pue-power-usage-effectiveness/": {
+      "site": "Opéra Énergie",
+      "title": "Power Usage Effectiveness (PUE) : définition et objectifs",
+      "description": "Le calcul de la PUE d’un data center permet d’estimer son efficacité énergétique et de prendre les mesures adéquates pour le rendre plus économe et durable.",
+      "lang": "fr"
+    },
+    "https://owasp.org/www-project-top-10-for-large-language-model-applications/": {
+      "site": "OWASP Foundation",
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "description": "OWASP Top 10 for Large Language Model Applications - An OWASP lab project",
+      "lang": "en"
+    },
+    "https://par-temps-clair.blogspot.com/2018/06/la-pyramide-de-lapprentissage-un.html": {
+      "site": "par-temps-clair.blogspot.com",
+      "title": "La pyramide de l'apprentissage, un neuromythe sparadrap",
+      "description": "La pyramide de l’apprentissage tient autant du mème que du mythe pédagogique. Elle est non seulement problématique dans son interprétation, ...",
+      "lang": ""
+    },
+    "https://pl.wikipedia.org/wiki/Piotr_Skrzynecki": {
+      "site": "Wikipedia",
+      "title": "Piotr Skrzynecki",
+      "description": "Piotr Cezary Skrzynecki – polski reżyser i scenarzysta, twórca i kierownik artystyczny kabaretu „Piwnica pod Baranami” (1956).",
+      "lang": "pl"
+    },
+    "https://restauracjarepublika.pl/": {
+      "site": "restauracjarepublika.pl",
+      "title": "Restauracja Republika - Home",
+      "description": "Republika Restaurant is a unique place on the map of Gdansk old town with beautiful views of the Motlawa River. In our menu you can find dishes from American cuisine, delicious cocktails and much…",
+      "lang": "pl"
+    },
+    "https://sci-for-ai.greensoftware.foundation/": {
+      "site": "Green Software Foundation",
+      "title": "SCI for AI — Software Carbon Intensity for Artificial Intelligence",
+      "description": "A standardized specification extending the Software Carbon Intensity methodology to measure the carbon emissions of AI systems throughout their lifecycle.",
+      "lang": "en"
+    },
+    "https://sosafe-awareness.com/company/press/global-businesses-face-escalating-ai-risk-as-87-hit-by-ai-cyberattacks/": {
+      "site": "SoSafe",
+      "title": "Global businesses face escalating AI risk, as 87% hit by AI cyberattacks",
+      "description": "London, 6 March 2025 – 87% of security professionals report that their organisation has encountered an AI-driven cyberattack in the last year, according to a",
+      "lang": "en"
+    },
+    "https://www.anthropic.com/claude-code": {
+      "site": "Claude",
+      "title": "Claude Code by Anthropic | Agent et assistant de codage IA",
+      "description": "Claude Code comprend votre code, édite des fichiers, lance des commandes et accélère vos livraisons. Outil agentic coding d'Anthropic pour terminal et IDE.",
+      "lang": "fr"
+    },
+    "https://www.apl-datacenter.com/fr/vos-besoins/performance-energetique-urbanisation-datacenter/optimisation-energetique-datacenter-pue-power-usage-effectiveness/": {
+      "site": "APL",
+      "title": "Maintenance data center & Exploitation",
+      "description": "APL propose des services de maintenance data center et d'exploitation d'infrastructure : interventions préventives, curatives et supervision pour garantir disponibilité et performance.",
+      "lang": "fr"
+    },
+    "https://www.auschwitz.org/": {
+      "site": "auschwitz.org",
+      "title": "Auschwitz-Birkenau",
+      "description": "",
+      "lang": "pl"
+    },
+    "https://www.cfodive.com/news/scammers-siphon-25m-engineering-firm-arup-deepfake-cfo-ai/716501/": {
+      "site": "CFO Dive",
+      "title": "Scammers siphon $25M from engineering firm Arup via AI deepfake ‘CFO’",
+      "description": "Cybercriminals utilized AI deepfakes to falsely pose as Arup’s CFO and other employees, leading a staff member to transfer $25 million to Hong Kong bank accounts.",
+      "lang": "en"
+    },
+    "https://www.cisco.com/c/m/en_us/solutions/ai/readiness-index.html": {
+      "site": "Cisco",
+      "title": "Cisco AI Readiness Index",
+      "description": "Explore insights from the Cisco AI Readiness Index and beyond, to find out how organizations worldwide are realizing the value of AI and AI-ready infrastructure.​",
+      "lang": "en"
+    },
+    "https://www.cnil.fr/en/artificial-intelligence-ai": {
+      "site": "cnil.fr",
+      "title": "Artificial intelligence (AI)",
+      "description": "As it takes an increasing part of our daily lives, artificial intelligence relies on a number of new concepts. The CNIL explains what is at stake regarding data protection, and how it supports…",
+      "lang": "en"
+    },
+    "https://www.cnil.fr/fr/intelligence-artificielle": {
+      "site": "cnil.fr",
+      "title": "Intelligence artificielle",
+      "description": "",
+      "lang": "fr"
+    },
+    "https://www.data4group.com/dictionnaire-du-datacenter/qu-est-ce-qu-un-pue/": {
+      "site": "DATA4 - Smart Data Centers at Scale",
+      "title": "Qu'est-ce que Le Power Usage Effectiveness ? - Définition du PUE",
+      "description": "Le PUE (Power Usage Effectiveness) est un indicateur permettant de mesurer l’efficacité énergétique d’un datacenter. DATA4 vous en dit plus",
+      "lang": "fr"
+    },
+    "https://www.digitalcorner-wavestone.com/2025/01/le-metavers-mort-annoncee-mais-loin-d-etre-enterre/": {
+      "site": "Wavestone",
+      "title": "Insights | Wavestone",
+      "description": "Découvrez notre analyse des tendances qui transforment l'avenir des entreprises et gardez une longueur d'avance sur le changement.",
+      "lang": "fr"
+    },
+    "https://www.digitalrealty.fr/resources/articles/what-is-power-usage-effectiveness": {
+      "site": "digitalrealty.fr",
+      "title": "Qu'est-ce que le Power Usage Effectiveness (PUE) ? | Digital Realty",
+      "description": "Le PUE (Power Usage Effectiveness) permet de mesurer l’efficacité énergétique des data centers. Consultez ce blog pour en savoir plus sur le PUE",
+      "lang": "fr"
+    },
+    "https://www.ibm.com/reports/data-breach": {
+      "site": "ibm.com",
+      "title": "Cost of a Data Breach Report 2026",
+      "description": "IBM’s global Cost of a Data Breach Report 2026 provides up-to-date insights into cybersecurity data breaches and their financial impacts on organizations.",
+      "lang": "en"
+    },
+    "https://www.ibm.com/think/news/think-2026-ai-recap": {
+      "site": "ibm.com",
+      "title": "Managing agentic AI’s speed, scale and sprawl: Insights from Think 2026",
+      "description": "A recap of AI-relevant keynotes, spotlights, announcements and demos from IBM Think 2026. Business and IT leaders from across industries and around the world gathered to explore ways to build an…",
+      "lang": "en"
+    },
+    "https://www.iea.org/reports/energy-and-ai": {
+      "site": "IEA",
+      "title": "Energy and AI: Data Centres and Electricity Demand",
+      "description": "Discover how AI is reshaping energy, from data centre electricity demand to energy supply, emissions, security, innovation and affordability.",
+      "lang": "en"
+    },
+    "https://www.innoteo.fr/la-realite-mixte-dans-lindustrie-quels-cas-dusage/": {
+      "site": "Innoteo",
+      "title": "La Réalité Mixte dans l’Industrie : Quels sont les cas d’usage ?",
+      "description": "Les cas d’usage de la Réalité Mixte dans l’industrie 4.0 sont principalement : la formation, la maintenance, l’assistance, et la projection d'éléments 3D. Cette technologie permet d’afficher…",
+      "lang": "fr"
+    },
+    "https://www.nist.gov/itl/ai-risk-management-framework": {
+      "site": "NIST",
+      "title": "AI Risk Management Framework",
+      "description": "",
+      "lang": "en"
+    },
+    "https://www.nist.gov/itl/ai-risk-management-framework/ai-rmf-playbook": {
+      "site": "NIST",
+      "title": "NIST AI RMF 1.0 Playbook",
+      "description": "On December 9, 2026, NIST released the draft ⁠",
+      "lang": "en"
+    },
+    "https://www.pindrop.com/ai-fraud-spike/": {
+      "site": "pindrop.com",
+      "title": "Inside the 2025 AI Fraud Spike",
+      "description": "AI-driven attacks are accelerating fast. Get key stats, real-world examples, and practical steps enterprises can take to prepare for AI fraud in 2026.",
+      "lang": "en"
+    },
+    "https://www.sans.org/press/announcements/security-awareness-report-2025": {
+      "site": "SANS Institute",
+      "title": "SANS Report Finds Humans Still The Main Attack Vector as 80% of Organizations Flag Social Engineering as…",
+      "description": "SANS Institute releases 10th edition of its Security Awareness Report®, used by cybersecurity teams to benchmark maturity and strengthen human defense against threats.",
+      "lang": "en"
+    },
+    "https://www.usinenouvelle.com/article/modelisation-moleculaire-et-code-ultra-rapide-qubit-pharmaceuticals-met-la-physique-quantique-au-service-des-labos-pharma.N1812437": {
+      "site": "L'Usine Nouvelle",
+      "title": "Modélisation moléculaire et code ultra rapide : Qubit pharmaceuticals met la physique quantique au service…",
+      "description": "Qubit Pharmaceuticals veut aider les labos pharma à développer des médicaments grâce à un outil de modélisation fine des interactions moléculaires…",
+      "lang": "fr"
+    }
+  }
+}
