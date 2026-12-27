@@ -6145,12 +6145,17 @@ async function handleAdminDocumentDetails(request, env, documentId) {
   return jsonResponse(request, env, { ok: true, ...details });
 }
 
+// Le worker IA exige le jeton admin pour agir sur les documents d'autrui.
+function adminForwardHeaders(request) {
+  const authorization = request.headers.get("Authorization") || "";
+  return { "Content-Type": "application/json", ...(authorization ? { Authorization: authorization } : {}) };
+}
+
 // Supprime un document (Vectorize + rag_chunks + rag_sources + documents,
 // cf. deleteDocumentVectors dans cloudflare/ragPipeline.js) via le binding de
 // service AI_WORKER — jamais expose directement au public. La route
-// /admin/documents/:id/delete elle-meme est deja protegee par requireAdmin()
-// (cf. handleAdmin), donc aucun Bearer supplementaire n'est necessaire ici :
-// meme modele de confiance que handleAdminKnowledgeRefresh ci-dessus.
+// /admin/documents/:id/delete elle-meme est protegee par requireAdmin()
+// (cf. handleAdmin) ; le jeton est transmis au worker IA pour la suppression.
 async function handleAdminDocumentDelete(request, env, documentId) {
   if (request.method !== "POST") {
     return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
@@ -6160,7 +6165,7 @@ async function handleAdminDocumentDelete(request, env, documentId) {
   }
   const response = await env.AI_WORKER.fetch(new Request("https://digitalblueskye-ai/", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: adminForwardHeaders(request),
     body: JSON.stringify({ mode: "rag_delete", documentId }),
   }));
   const payload = await response.json().catch(() => ({ ok: false, error: "invalid_ai_worker_response" }));
@@ -6192,7 +6197,7 @@ async function handleAdminDocumentsBulkDelete(request, env) {
     try {
       const response = await env.AI_WORKER.fetch(new Request("https://digitalblueskye-ai/", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adminForwardHeaders(request),
         body: JSON.stringify({ mode: "rag_delete", documentId }),
       }));
       const payload = await response.json().catch(() => ({ ok: false, error: "invalid_ai_worker_response" }));
