@@ -53,9 +53,13 @@ Les trois sont en **lecture seule**. L'export reste un bouton que tu actionnes.
 
 Modifier ou supprimer des documents, envoyer des messages, créer des événements, travailler en arrière-plan, faire collaborer plusieurs agents.
 
+## Premier cas d'essai
+
+La refonte de Digital Blue Skye (choisi le 27 décembre 2026).
+
 ## Critères de réussite (à valider)
 
-Mesurés sur 10 missions types écrites à l'avance :
+Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 
 - au moins 8 plans utilisables avec de petites corrections ;
 - aucune source inventée ;
@@ -65,6 +69,5 @@ Mesurés sur 10 missions types écrites à l'avance :
 
 ## Questions ouvertes
 
-- Quel projet réel sert de premier cas d'essai ?
 - L'agent a-t-il son propre bouton, ou se déclenche-t-il dans la discussion ?
 - Faut-il garder l'historique des étapes de chaque mission ?
