@@ -13493,7 +13493,7 @@
     // reste qu'un petit bouton rond. Déposé contre le bord gauche ou droit, il redevient une fiche collée à ce
     // bord. Un simple appui l'ouvre toujours. La position n'est pas conservée : à chaque chargement, la fiche revient à sa place d'arrivée.
     (function setupLauncherDrag() {
-      const SIZE = 56;
+      const SIZE = 48;
       const MARGIN = 8;
       const THRESHOLD = 8;
       const SNAP = 48;
@@ -13571,7 +13571,7 @@
           { opacity: 1, transform: 'translate(0%, -50%)' }
         ], options);
       };
-      // Arrivée, à chaque chargement (écran de 1024 px ou plus) : fiche rabattue au bord droit, à la hauteur du titre
+      // Arrivée, à chaque chargement (écran de 1024 px ou plus) : fiche dépliée au bord droit, à la hauteur du titre
       // sur l'accueil (repère --hero-anchor-y, posé par hero-card.js), à mi-hauteur ailleurs.
       const arrive = () => {
         try {
@@ -13581,7 +13581,7 @@
         if (!window.matchMedia('(min-width: 1024px)').matches) return;
         root.dataset.aiEdge = 'right';
         root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 50%)');
-        applyCollapseState(true);
+        applyCollapseState(false);
       };
       // Au redimensionnement, un bouton déplacé pendant la visite reste dans l'écran.
       const keepVisible = () => {

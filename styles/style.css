@@ -10367,7 +10367,7 @@ html.has-filter-dialog {
   color: #fff;
   cursor: pointer;
   display: inline-flex;
-  height: 56px;
+  height: 48px;
   justify-content: center;
   left: auto;
   padding: 0;
@@ -10376,16 +10376,16 @@ html.has-filter-dialog {
   top: 36%;
   transform: translateY(-50%);
   transition: right 0.25s ease, transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
-  width: 56px;
+  width: 48px;
   z-index: 2100;
 }
 
 .ai-assistant-launcher-robot {
   object-fit: contain;
   display: block;
-  height: 40px;
+  height: 34px;
   pointer-events: none;
-  width: 40px;
+  width: 34px;
 }
 
 .ai-assistant-launcher.is-panel-open {
@@ -10401,11 +10401,11 @@ html.has-filter-dialog {
 .ai-assistant-collapse-handle {
   background: linear-gradient(135deg, rgb(93 93 255 / 92%), rgb(43 16 82 / 92%));
   border: 1px solid rgb(var(--accent-rgb), 0.45);
-  border-radius: 28px 0 0 28px;
+  border-radius: 24px 0 0 24px;
   box-shadow: 0 8px 24px rgb(8 8 24 / 40%), 0 0 0 1px rgb(93 93 255 / 30%);
   color: #fff;
   cursor: pointer;
-  height: 56px;
+  height: 48px;
   padding: 0;
   position: fixed;
 
@@ -10416,7 +10416,7 @@ html.has-filter-dialog {
   top: 36%;
   transform: translateY(-50%);
   transition: right 0.3s ease, width 0.3s ease, opacity 0.2s ease, background 0.2s ease;
-  width: 72px;
+  width: 62px;
   z-index: 2099;
 }
 
@@ -10426,7 +10426,7 @@ html.has-filter-dialog {
 
 .ai-assistant-collapse-handle.is-collapsed {
   right: 0;
-  width: 24px;
+  width: 22px;
 }
 
 [data-theme="light"] .ai-assistant-collapse-handle {
@@ -23919,6 +23919,13 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   padding: calc(var(--site-header-height, 112px) + clamp(24px, 4svh, 64px)) 5vw 40px;
 }
 
+/* La fiche de l’assistant, dépliée au bord droit, ne doit pas mordre sur la carte. */
+@media (width >= 1024px) {
+  .home-page .intro-text .hero-media .content-wrapper.hero-v-b {
+    padding-inline: max(5vw, 80px);
+  }
+}
+
 .hero-v-b .hero-left {
   flex: 0 1 720px;
   min-width: 0;
@@ -24397,7 +24404,7 @@ html[data-ai-edge="left"] .ai-assistant-launcher:not(.is-free) {
 }
 
 html[data-ai-edge="left"] .ai-assistant-collapse-handle:not(.is-free) {
-  border-radius: 0 28px 28px 0;
+  border-radius: 0 24px 24px 0;
   left: 0;
   right: auto;
 }
