@@ -925,47 +925,173 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   text-decoration: none;
 }
 
-.pf-app .pf-lang-group {
-  color: var(--sky-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  margin: 16px 0 8px;
-  text-transform: uppercase;
+.pf-app .pf-lang-card {
+  margin-bottom: 18px;
+  padding: 24px;
 }
 
-.pf-langs {
+.pf-app .pf-lang-card > .pf-hint {
+  margin: 4px 0 20px;
+}
+
+.pf-ui-choices {
   display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.pf-app button.pf-ui-choice,
 .pf-app button.pf-lang {
-  background: none;
+  background: var(--sky-soft);
   border: 1px solid var(--sky-line);
-  border-radius: 11px;
-  padding: 7px 10px;
+  border-radius: 16px;
+}
+
+.pf-app button.pf-ui-choice {
+  padding: 16px 20px;
   text-align: left;
 }
 
-.pf-app button.pf-lang:hover {
-  background: var(--sky-hover);
+.pf-app button.pf-lang {
+  flex: 0 0 156px;
+  padding: 18px 12px;
+  scroll-snap-align: center;
+  text-align: center;
 }
 
+.pf-app button.pf-ui-choice:hover,
+.pf-app button.pf-lang:hover {
+  border-color: var(--sky-strong);
+}
+
+.pf-app button.pf-ui-choice[aria-pressed="true"],
 .pf-app button.pf-lang[aria-pressed="true"] {
   background: var(--sky-chip);
   border-color: var(--sky-accent);
 }
 
-.pf-lang strong {
+.pf-ui-choice strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   text-align: left;
+}
+
+.pf-ui-choice small {
+  color: var(--sky-muted);
+  display: block;
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+
+.pf-hello {
+  padding: 4px 0 20px;
+}
+
+.pf-app .pf-hello-word {
+  background: var(--sky-grad);
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  text-align: center;
+}
+
+.pf-app .pf-hello-name {
+  color: var(--sky-muted);
+  font-size: 14px;
+  margin: 4px 0 0;
+  text-align: center;
+}
+
+.pf-app input.pf-lang-search {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-line);
+  border-radius: 99px;
+  color: var(--sky-text);
+  font: inherit;
+  height: 44px;
+  padding: 0 20px;
+  width: 100%;
+}
+
+.pf-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.pf-ribbon-wrap {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.pf-ribbon {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  justify-content: safe center;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px 2px;
+  position: relative;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.pf-app button.pf-lang span {
+  display: block;
+  font-size: 20px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.pf-lang strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .pf-lang small {
   color: var(--sky-muted);
   display: block;
   font-size: 11.5px;
+}
+
+.pf-app button.pf-ribbon-nav {
+  background: none;
+  border: 1px solid var(--sky-line);
+  border-radius: 50%;
+  flex: none;
+  font-size: 18px;
+  height: 34px;
+  width: 34px;
+}
+
+.pf-app button.pf-ribbon-nav:hover {
+  background: var(--sky-hover);
+}
+
+@media (width <= 760px) {
+  .pf-app .pf-lang-card {
+    padding: 18px;
+  }
+
+  .pf-app button.pf-ribbon-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-ribbon {
+    scroll-behavior: auto;
+  }
 }

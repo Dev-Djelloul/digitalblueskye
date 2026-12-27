@@ -12,4 +12,6 @@ test('les langues de réponse sont les mêmes partout', () => {
   const groups = read('profile.html').match(/LANGUAGE_GROUPS = \[([\s\S]+?)\n        \];/)[1];
   const shown = [...groups.matchAll(/', \[([^\]]+)\]/g)].flatMap((match) => match[1].match(/[a-z]+/g));
   assert.deepEqual([...shown, 'bilingual'].sort(), [...server].sort());
+  const greetings = read('profile.html').match(/const GREETINGS = \{([\s\S]+?)\n        \};/)[1];
+  assert.deepEqual([...greetings.matchAll(/(\w+): '/g)].map((match) => match[1]).sort(), [...server].sort());
 });

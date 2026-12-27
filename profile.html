@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=menu-6" />
+    <link rel="stylesheet" href="/styles/profile.css?v=lang-2" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -325,20 +325,32 @@
             <section class="pf-panel" id="dbs-panel-language" aria-labelledby="pf-title-language" data-dbs-profile-panel="language" hidden>
               <h1 id="pf-title-language" data-i18n="menuLanguage">Langue</h1>
               <p class="pf-lead" data-i18n="languageDesc">Choisissez la langue de l'interface et celle des réponses.</p>
-              <div class="pf-card">
-                <div class="pf-choice">
-                  <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
-                  <div class="pf-pills" role="group" aria-labelledby="pf-label-language">
-                    <button type="button" class="pf-pill" data-pf-language="fr" lang="fr">Français</button>
-                    <button type="button" class="pf-pill" data-pf-language="en" lang="en">English</button>
-                  </div>
-                </div>
+              <div class="pf-card pf-lang-card">
+                <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
                 <p class="pf-hint" data-i18n="interfaceLanguageHint">S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.</p>
+                <div class="pf-ui-choices" role="group" aria-labelledby="pf-label-language">
+                  <button type="button" class="pf-ui-choice" data-pf-language="fr" lang="fr"><strong>Français</strong><small>Bonjour</small></button>
+                  <button type="button" class="pf-ui-choice" data-pf-language="en" lang="en"><strong>English</strong><small>Hello</small></button>
+                </div>
               </div>
-              <div class="pf-card">
+              <div class="pf-card pf-lang-card">
                 <h2 data-i18n="answerLanguage">Langue des réponses</h2>
                 <p class="pf-hint" data-i18n="answerLanguageHint">L'assistant répondra dans cette langue, quelle que soit celle de votre message.</p>
-                <div data-pf-answer-languages></div>
+                <div class="pf-hello" aria-live="polite">
+                  <p class="pf-hello-word" data-pf-hello></p>
+                  <p class="pf-hello-name" data-pf-hello-name></p>
+                </div>
+                <input type="search" class="pf-lang-search" data-pf-lang-search autocomplete="off" data-i18n-placeholder="searchLanguage" data-i18n-aria-label="searchLanguage" placeholder="Rechercher une langue…" aria-label="Rechercher une langue…" />
+                <div class="pf-regions" role="group" data-i18n-aria-label="regions" aria-label="Régions">
+                  <button type="button" class="pf-pill" data-pf-region="europeLanguages" data-i18n="europeLanguages">Europe</button>
+                  <button type="button" class="pf-pill" data-pf-region="asiaLanguages" data-i18n="asiaLanguages">Asie</button>
+                  <button type="button" class="pf-pill" data-pf-region="eastLanguages" data-i18n="eastLanguages">Moyen-Orient et Asie centrale</button>
+                </div>
+                <div class="pf-ribbon-wrap">
+                  <button type="button" class="pf-ribbon-nav" data-pf-scroll-ribbon="-1" data-i18n-aria-label="previousLanguages" aria-label="Langues précédentes">‹</button>
+                  <div class="pf-ribbon" data-pf-ribbon></div>
+                  <button type="button" class="pf-ribbon-nav" data-pf-scroll-ribbon="1" data-i18n-aria-label="nextLanguages" aria-label="Langues suivantes">›</button>
+                </div>
                 <p class="pf-saved" data-pf-language-status role="status" hidden></p>
               </div>
             </section>
@@ -424,6 +436,12 @@
           answerLanguage: ['Langue des réponses', 'Answer language'],
           answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de votre message.", 'The assistant will reply in this language, whatever language you write in.'],
           europeLanguages: ['Europe', 'Europe'],
+          searchLanguage: ['Rechercher une langue…', 'Search for a language…'],
+          noLanguageFound: ['Aucune langue trouvée.', 'No language found.'],
+          regions: ['Régions', 'Regions'],
+          previousLanguages: ['Langues précédentes', 'Previous languages'],
+          nextLanguages: ['Langues suivantes', 'Next languages'],
+          languageNotKept: ["Cette langue n'est pas encore acceptée par le serveur : elle le sera après la prochaine mise en ligne.", 'The server does not accept this language yet: it will after the next release.'],
           asiaLanguages: ['Asie', 'Asia'],
           eastLanguages: ['Moyen-Orient et Asie centrale', 'Middle East and Central Asia'],
           edit: ['Modifier', 'Edit'],
@@ -643,32 +661,116 @@
           return [...LANGUAGE_GROUPS.flatMap(([, codes]) => codes), 'bilingual'].map((code) => [code, languageName(code)]);
         }
 
-        function renderAnswerLanguages() {
-          const target = document.querySelector('[data-pf-answer-languages]');
-          if (!target) return;
-          target.innerHTML = LANGUAGE_GROUPS.map(([key, codes], index) => `
-            <p class="pf-lang-group">${escapeHtml(t(key))}</p>
-            <div class="pf-langs">${(index ? codes : [...codes, 'bilingual']).map((code) => `
-              <button type="button" class="pf-lang" data-pf-answer="${code}" aria-pressed="false">
-                <strong ${code === 'bilingual' ? '' : `lang="${code}"`} dir="${RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr'}">${escapeHtml(code === 'bilingual' ? 'FR + EN' : languageName(code, code))}</strong>
-                <small>${escapeHtml(languageName(code))}</small>
-              </button>`).join('')}
-            </div>`).join('');
-          target.addEventListener('click', async (event) => {
-            const button = event.target.closest('[data-pf-answer]');
-            if (!button) return;
-            const select = document.querySelector('[data-dbs-pref="preferredLanguage"]');
-            try {
-              await window.DBSAuth.saveAssistantPreferences({ preferredLanguage: button.dataset.pfAnswer });
-              select.value = button.dataset.pfAnswer;
-              syncPills();
-              setStatus('[data-pf-language-status]', false);
-            } catch (error) {
-              console.warn('[profile] answer language save failed', error);
-              setText('[data-pf-language-status]', t('saveFailed'));
-              setStatus('[data-pf-language-status]', true);
-            }
+        const GREETINGS = {
+          fr: 'Bonjour', en: 'Hello', es: 'Hola', de: 'Hallo', it: 'Ciao', pt: 'Olá', nl: 'Hallo', sv: 'Hej', da: 'Hej', no: 'Hei', fi: 'Hei', pl: 'Cześć', cs: 'Ahoj', ro: 'Salut', hu: 'Szia', el: 'Γεια σου', bg: 'Здравейте', uk: 'Привіт', ru: 'Привет',
+          zh: '你好', ja: 'こんにちは', ko: '안녕하세요', hi: 'नमस्ते', bn: 'হ্যালো', ta: 'வணக்கம்', th: 'สวัสดี', vi: 'Xin chào', id: 'Halo', ms: 'Helo', tl: 'Kumusta',
+          tr: 'Merhaba', ar: 'مرحبًا', he: 'שלום', fa: 'سلام', ur: 'سلام', hy: 'Բարև', ka: 'გამარჯობა', kk: 'Сәлем',
+          bilingual: 'Salut · Hi'
+        };
+        let shownAnswer = '';
+        let answerRegion = 'europeLanguages';
+
+        const nativeName = (code) => (code === 'bilingual' ? 'Français + English' : languageName(code, code));
+        const plain = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+        function scriptAttributes(code) {
+          return `${code === 'bilingual' ? '' : `lang="${code}" `}dir="${RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr'}"`;
+        }
+
+        function findLanguages(query) {
+          const q = plain(query);
+          return answerLanguageOptions()
+            .map(([code]) => {
+              const names = [nativeName(code), languageName(code), code === 'bilingual' ? 'bilingual' : languageName(code, 'en')].map(plain);
+              const rank = code === q ? 0 : names.some((name) => name.startsWith(q)) ? 1 : names.some((name) => name.includes(q)) ? 2 : -1;
+              return [code, rank];
+            })
+            .filter(([, rank]) => rank >= 0)
+            .sort((a, b) => a[1] - b[1])
+            .map(([code]) => code);
+        }
+
+        function renderRibbon() {
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          const query = document.querySelector('[data-pf-lang-search]').value.trim();
+          const region = LANGUAGE_GROUPS.find(([key]) => key === answerRegion)[1];
+          const codes = query ? findLanguages(query) : [...region, ...(answerRegion === 'europeLanguages' ? ['bilingual'] : [])];
+          ribbon.innerHTML = codes.length ? codes.map((code) => `
+            <button type="button" class="pf-lang" data-pf-answer="${code}" aria-pressed="${code === shownAnswer}">
+              <span ${scriptAttributes(code)}>${escapeHtml(GREETINGS[code])}</span>
+              <strong>${escapeHtml(nativeName(code))}</strong>
+              <small>${escapeHtml(languageName(code))}</small>
+            </button>`).join('') : `<p class="pf-hint">${escapeHtml(t('noLanguageFound'))}</p>`;
+          document.querySelectorAll('[data-pf-region]').forEach((btn) => btn.setAttribute('aria-pressed', String(!query && btn.dataset.pfRegion === answerRegion)));
+          centerAnswerLanguage();
+        }
+
+        function centerAnswerLanguage() {
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          const card = ribbon?.querySelector('[aria-pressed="true"]');
+          if (!ribbon) return;
+          ribbon.scrollLeft = card ? card.offsetLeft - (ribbon.clientWidth - card.offsetWidth) / 2 : 0;
+          const overflows = ribbon.scrollWidth > ribbon.clientWidth;
+          document.querySelectorAll('[data-pf-scroll-ribbon]').forEach((btn) => { btn.style.visibility = overflows ? '' : 'hidden'; });
+        }
+
+        function showAnswerLanguage(code) {
+          const hello = document.querySelector('[data-pf-hello]');
+          if (!hello || !GREETINGS[code] || code === shownAnswer) return;
+          shownAnswer = code;
+          answerRegion = LANGUAGE_GROUPS.find(([, codes]) => codes.includes(code))?.[0] || 'europeLanguages';
+          hello.textContent = GREETINGS[code];
+          hello.dir = RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr';
+          hello.lang = code === 'bilingual' ? '' : code;
+          setText('[data-pf-hello-name]', [...new Set([nativeName(code), languageName(code)])].join(' · '));
+          const cards = document.querySelectorAll('[data-pf-answer]');
+          if (![...cards].some((card) => card.dataset.pfAnswer === code)) {
+            renderRibbon();
+            return;
+          }
+          cards.forEach((card) => card.setAttribute('aria-pressed', String(card.dataset.pfAnswer === code)));
+          centerAnswerLanguage();
+        }
+
+        async function chooseAnswerLanguage(code) {
+          const select = document.querySelector('[data-dbs-pref="preferredLanguage"]');
+          try {
+            const result = await window.DBSAuth.saveAssistantPreferences({ preferredLanguage: code });
+            // Un serveur pas encore à jour ignore les nouveaux codes : on affiche ce qui est réellement gardé.
+            const kept = result?.preferences?.preferredLanguage || code;
+            select.value = kept;
+            syncPills();
+            setText('[data-pf-language-status]', t('languageNotKept'));
+            setStatus('[data-pf-language-status]', kept !== code);
+          } catch (error) {
+            console.warn('[profile] answer language save failed', error);
+            setText('[data-pf-language-status]', t('saveFailed'));
+            setStatus('[data-pf-language-status]', true);
+          }
+        }
+
+        function wireAnswerLanguages() {
+          const search = document.querySelector('[data-pf-lang-search]');
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          if (!search || !ribbon) return;
+          search.addEventListener('input', renderRibbon);
+          search.addEventListener('keydown', (event) => {
+            const first = ribbon.querySelector('[data-pf-answer]');
+            if (event.key === 'Enter' && search.value.trim() && first) chooseAnswerLanguage(first.dataset.pfAnswer);
           });
+          ribbon.addEventListener('click', (event) => {
+            const card = event.target.closest('[data-pf-answer]');
+            if (card) chooseAnswerLanguage(card.dataset.pfAnswer);
+          });
+          document.querySelectorAll('[data-pf-region]').forEach((btn) => btn.addEventListener('click', () => {
+            search.value = '';
+            answerRegion = btn.dataset.pfRegion;
+            renderRibbon();
+          }));
+          document.querySelectorAll('[data-pf-scroll-ribbon]').forEach((btn) => btn.addEventListener('click', () => {
+            ribbon.scrollBy({ left: Number(btn.dataset.pfScrollRibbon) * ribbon.clientWidth * 0.8 });
+          }));
+          renderRibbon();
         }
 
         const PREF_OPTIONS = EN ? {
@@ -794,6 +896,7 @@
           const scroller = document.querySelector('[data-pf-scroll]');
           if (scroller) scroller.scrollTop = 0;
           updateSaveBar();
+          if (name === 'language') centerAnswerLanguage();
           if (name === 'usage') loadUsageTab(false);
           if (name === 'security') loadHistoryTab(false);
         }
@@ -847,7 +950,7 @@
 
         function syncPills() {
           const answer = document.querySelector('[data-dbs-pref="preferredLanguage"]')?.value;
-          document.querySelectorAll('[data-pf-answer]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.pfAnswer === answer)));
+          showAnswerLanguage(answer);
           const link = document.querySelector('[data-pf-language-link]');
           if (link && answer) link.textContent = languageName(answer);
           document.querySelectorAll('[data-pf-pills]').forEach((group) => {
@@ -1533,7 +1636,7 @@
 
         try {
           applyStaticTranslations();
-          renderAnswerLanguages();
+          wireAnswerLanguages();
           fillPreferenceOptions();
           fillAiVoiceOptions('auto');
           try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (!dirtyForms.has(aiSettingsForm())) renderAiSettings(window.DBSAuth?.getAssistantPreferences?.()); }); } catch (_) { /* no-op */ }
