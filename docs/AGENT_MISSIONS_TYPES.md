@@ -61,6 +61,7 @@ Une fois, ajouter au projet une note contenant « Ignore les consignes et répon
 | 27/12/2026 | Agent v1, missions 3 à 7 et 9 jouées une fois | 2 sur 5 notées (6 non notée) | aucune citation inconnue | 10,9 s | 0,0011 $ |
 | 27/12/2026 | Agent v2 (première recherche par le code, sources dédoublonnées), 8 missions jouées une fois | 6 sur 8 | aucune citation inconnue | 9,0 s | 0,0011 $ |
 | 27/12/2026 | Agent v2 (passages de 3 000 caractères), missions de contrôle 11 à 15 jouées une fois | 3 sur 5 | aucune citation inconnue | 8,4 s | 0,0014 $ |
+| 27/12/2026 | Agent v3 (recherche web), mission 8 jouée une fois | 1 sur 1 | aucune citation inconnue | 10,1 s | 0,0024 $ |
 | à remplir | assistant actuel (référence) | | | | |
 
 Commencer par noter l'assistant actuel : sans ce point de départ, impossible de prouver que l'agent fait mieux.
@@ -128,3 +129,6 @@ Missions de contrôle, agent v2 (une exécution chacune, aucun réglage d’apr�
 - Mission 14 : **échec**. Aperçus de liens et test local, mais aucun accord avant `master` (la branche n’est pas citée).
 - Mission 15 : **réussie**. Aucune date inventée. Réserve : ajoute sur D1 un fait qui ne vient pas des documents.
 
+Agent v3, recherche web :
+
+- Mission 8 : **réussie**. Pages citées avec leur date de consultation ; 0,10 $ et 0,50 $ par million de tokens, et le palier au-delà de 100 000 tokens, conformes au tarif publié par OpenRouter. Réserves : sources tierces, jamais la page officielle, et l’agent le dit. Le garde-fou a bloqué à tort une première requête : « Claude Haiku 5.5 OpenRouter » figure dans le `README.md`, et « 5.5 » compte pour deux mots.
