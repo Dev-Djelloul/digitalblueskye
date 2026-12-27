@@ -24046,6 +24046,46 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   outline-offset: 3px;
 }
 
+.hero-card-booking {
+  align-items: center;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgb(8 8 24 / 35%);
+  color: #1f2433;
+  display: flex;
+  font-size: 0.95rem;
+  font-weight: 600;
+  gap: 10px;
+  justify-content: center;
+  margin: 18px 0 0;
+  min-height: 44px;
+  padding: 8px 18px;
+  text-decoration: none;
+  transition: box-shadow 0.2s ease, translate 0.2s ease;
+}
+
+.hero-card-booking img {
+  display: block;
+  flex: none;
+  height: 22px;
+  width: 22px;
+}
+
+.hero-card-booking:hover {
+  box-shadow: 0 12px 28px rgb(140 70 255 / 45%);
+  translate: 0 -2px;
+}
+
+.hero-card-booking:focus-visible {
+  outline: 2px solid #9ee8ff;
+  outline-offset: 3px;
+}
+
+[data-theme="light"] .hero-card-booking {
+  border: 1px solid rgb(93 93 255 / 35%);
+  box-shadow: 0 8px 20px rgb(93 93 255 / 18%);
+}
+
 /* Le portfolio Gamma est désormais sur la carte de l’accueil. */
 .home-page .header-portfolio-avatar {
   display: none;
@@ -24079,6 +24119,41 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
 
 [data-theme="light"] .hero-card li a {
   color: #1e2037;
+}
+
+/* Écrans larges mais peu hauts (ex. 1280×650) : la carte, bouton de rendez-vous compris, doit tenir sans défiler. */
+@media (height <= 720px) and (width >= 769px) {
+  .hero-card {
+    padding: 14px 24px;
+  }
+
+  .hero-card-avatar {
+    height: 76px;
+    margin-bottom: 8px;
+    width: 76px;
+  }
+
+  .hero-card .hero-who,
+  .hero-card ul {
+    margin-top: 12px;
+  }
+
+  .hero-card li a {
+    min-height: 42px;
+    padding: 4px 2px;
+  }
+
+  [data-theme="light"] .hero-card-product {
+    margin: 3px 0;
+    min-height: 42px;
+    padding: 4px 14px;
+  }
+
+  .hero-card-booking {
+    margin-top: 12px;
+    min-height: 40px;
+    padding: 6px 16px;
+  }
 }
 
 @media (width <= 900px) {

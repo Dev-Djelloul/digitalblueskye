@@ -81,7 +81,7 @@
     "promise": "Je transforme votre idée<br>en <span class='hero-accent'>produit web</span>",
     "role": "Chef de projet digital junior",
     "specialty": "Product Builder IA & No Code",
-    "availability": "Disponible dès janvier 2027 · Paris",
+    "availability": "Disponible · Hybride · Île-de-France",
     "contracts": "CDI, CDD ou mission freelance",
     "ctaProducts": "Voir les produits web",
     "ctaContact": "Me contacter",
@@ -90,6 +90,8 @@
     "cardBubble": "Travaillons ensemble : afficher ma disponibilité et mes produits",
     "cardTab": "Travaillons ensemble",
     "cardDock": "Remettre la carte dans l’accueil",
+    "booking": "Prendre rendez-vous",
+    "bookingHint": "Choisir un créneau dans mon Google Agenda",
     "viewMore": "Voir tous les articles"
   },
   "about": {
