@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { publicUrl, urlsIn } from './agentBrowser.js';
+import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 
-const page = (result, meta) => Response.json({ success: true, result, meta });
+const page = (markdown, meta) => Response.json({ success: true, result: { markdown, screenshot: 'aW1n' }, meta });
 
 function setup(pages, objective = 'Résume https://exemple.fr/guide.') {
   const opened = [];
@@ -17,6 +18,27 @@ function setup(pages, objective = 'Résume https://exemple.fr/guide.') {
   const tool = (name) => tools.find((item) => item.name === name);
   return { opened, tool, open: (url) => tool('open_page').run({ url }) };
 }
+
+test('la capture va à l’utilisateur, jamais au modèle ni dans la mission gardée', async () => {
+  const { tool } = setup({ 'https://exemple.fr/guide': () => page('Guide.') });
+  const live = [];
+  const sent = [];
+  const result = await runAgent({
+    objective: 'Résume https://exemple.fr/guide',
+    tools: [tool('open_page')],
+    onStep: (step) => live.push(step),
+    callModel: async ({ messages }) => {
+      sent.push(JSON.stringify(messages));
+      return sent.length === 1
+        ? { content: '', toolCalls: [{ id: '1', name: 'open_page', arguments: '{"url":"https://exemple.fr/guide"}' }] }
+        : { content: 'Fait [S1].' };
+    }
+  });
+  assert.equal(live[0].preview, 'data:image/jpeg;base64,aW1n');
+  assert.deepEqual(live[0].page, { url: 'https://exemple.fr/guide', title: 'exemple.fr' });
+  assert.doesNotMatch(sent.join(''), /aW1n/);
+  assert.doesNotMatch(JSON.stringify(result), /aW1n/);
+});
 
 test('seules les pages publiques en https passent', () => {
   for (const url of ['http://exemple.fr', 'https://localhost/admin', 'https://127.0.0.1', 'https://2130706433/', 'https://[::1]/', 'https://intranet/x', 'https://box.local', 'https://a:b@exemple.fr', 'https://exemple.fr:8443', 'file:///etc/passwd']) {

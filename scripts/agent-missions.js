@@ -25,6 +25,22 @@
     stopped: t('Arrêtée', 'Stopped')
   })[status] || t('Non terminée', 'Not completed');
 
+  // Page visitée : son lien, et sa capture tant que la mission reste à l'écran.
+  function visitedPage({ page, preview }) {
+    const link = element('a', 'sky-run-page');
+    link.href = page.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (/^data:image\/(jpeg|svg\+xml)[;,]/.test(preview || '')) {
+      const image = element('img', 'sky-run-shot');
+      image.src = preview;
+      image.alt = `${t('Capture de la page', 'Screenshot of the page')} ${page.title}`;
+      link.append(image);
+    }
+    link.append(element('span', 'sky-run-url', page.url));
+    return link;
+  }
+
   function stepList(steps) {
     const list = element('ol');
     steps.forEach((step) => {
@@ -39,6 +55,7 @@
             : t('Aucun résultat', 'No result')));
         }
         item.append(found);
+        if (step.page?.url?.startsWith('https://')) item.append(visitedPage(step));
       }
       list.append(item);
     });

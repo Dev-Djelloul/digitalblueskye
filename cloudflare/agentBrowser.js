@@ -12,6 +12,7 @@ const MAX_URL_CHARS = 500;
 export const TRUSTED_SITES = ['developers.cloudflare.com', 'docs.netlify.com'];
 const MAX_WRITTEN_PATH_CHARS = 120;
 export const MAX_PAGE_CHARS = 6000;
+const MAX_PREVIEW_CHARS = 400000;
 const PRIVATE_SUFFIXES = /\.(local|localhost|internal|lan|home|arpa|test|invalid)$/;
 // Sous-requêtes refusées au navigateur : sans chiffrement, ou vers une adresse IP ou locale.
 const BLOCKED_REQUESTS = ['^http:', '^https?://(localhost|[0-9]{1,3}(\\.[0-9]{1,3}){3}|\\[)'];
@@ -47,8 +48,16 @@ function trustedPage(address) {
 const failure = (code, message) => Object.assign(new Error(message), { agentError: code });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function readMarkdown(browser, url, wait) {
-  const ask = () => browser.quickAction('markdown', { url, rejectRequestPattern: BLOCKED_REQUESTS, gotoOptions: { timeout: 20000 } });
+// Texte et capture en une seule lecture ; la capture est montrée à l'utilisateur, jamais au modèle.
+async function readSnapshot(browser, url, wait) {
+  const ask = () => browser.quickAction('snapshot', {
+    url,
+    formats: ['markdown', 'screenshot'],
+    screenshotOptions: { type: 'jpeg', quality: 50 },
+    viewport: { width: 1024, height: 640 },
+    rejectRequestPattern: BLOCKED_REQUESTS,
+    gotoOptions: { timeout: 20000 }
+  });
   let response = await ask();
   // L'offre gratuite accepte une lecture toutes les dix secondes.
   if (response?.status === 429) {
@@ -78,19 +87,22 @@ export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
         const known = [...allowedUrls].slice(0, 8).join(' , ');
         throw failure('adresse_non_fournie', `cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue.${known ? ` Adresses autorisées : ${known}` : ''}`);
       }
-      const data = await readMarkdown(browser, allowed, wait);
-      if (data?.success === false || typeof data?.result !== 'string') throw failure('page_illisible', 'aucun texte reçu');
+      const data = await readSnapshot(browser, allowed, wait);
+      const markdown = data?.result?.markdown;
+      const shot = String(data?.result?.screenshot || '');
+      if (data?.success === false || typeof markdown !== 'string') throw failure('page_illisible', 'aucun texte reçu');
       const status = Number(data.meta?.status) || 200;
       if (status >= 400) throw failure('page_introuvable', `le site répond ${status}`);
       const finalUrl = data.meta?.finalUrl ? publicUrl(data.meta.finalUrl) : allowed;
       if (!finalUrl) throw failure('adresse_refusee', 'la page redirige vers une adresse non publique');
       // Les liens relatifs deviennent complets ; seuls ceux du texte transmis peuvent être suivis.
-      const text = data.result.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {
+      const text = markdown.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {
         try { return `](${new URL(path, finalUrl).href}`; } catch (_) { return match; }
       }).slice(0, MAX_PAGE_CHARS);
       for (const link of urlsIn(text)) allowedUrls.add(link);
-      const title = String(data.meta?.title || data.result.match(/^title:\s*(.+)$/m)?.[1] || new URL(finalUrl).hostname).slice(0, 200);
-      return [{ title, url: finalUrl, text: `Consulté le ${new Date().toISOString().slice(0, 10)}.\n${text}` }];
+      const title = String(data.meta?.title || markdown.match(/^title:\s*(.+)$/m)?.[1] || new URL(finalUrl).hostname).slice(0, 200);
+      const preview = shot && shot.length <= MAX_PREVIEW_CHARS ? `data:image/jpeg;base64,${shot}` : '';
+      return [{ title, url: finalUrl, text: `Consulté le ${new Date().toISOString().slice(0, 10)}.\n${text}`, page: { preview } }];
     }
   };
 }

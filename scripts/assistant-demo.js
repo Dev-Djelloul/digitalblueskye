@@ -54,7 +54,13 @@
         { type: 'step_start', step: 3, tool: 'search_web', query: 'contact client secret' },
         { type: 'step', kind: 'tool', step: 3, ok: false, detail: 'requete_web_bloquee', costUsd: 0.0008 },
         { type: 'step_start', step: 3, tool: 'search_web', query: 'tarif hébergement Netlify' },
-        { type: 'step', kind: 'tool', step: 3, ok: true, found: ['S4 Tarifs (page factice)'], costUsd: 0.0009 }
+        { type: 'step', kind: 'tool', step: 3, ok: true, found: ['S4 Tarifs (page factice)'], costUsd: 0.0009 },
+        { type: 'step_start', step: 3, tool: 'open_page', query: 'https://example.com/tarifs' },
+        {
+          type: 'step', kind: 'tool', step: 3, ok: true, found: ['S4 Tarifs (page factice)'], costUsd: 0.0009,
+          page: { url: 'https://example.com/tarifs', title: 'Tarifs (page factice)' },
+          preview: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640"><rect width="1024" height="640" fill="#f4f4f8"/><text x="512" y="330" font-size="44" text-anchor="middle" fill="#333">Capture factice</text></svg>')}`
+        }
       ] : []),
       { type: 'step', kind: 'answer', step: web ? 4 : 3, costUsd: 0.001 },
       {

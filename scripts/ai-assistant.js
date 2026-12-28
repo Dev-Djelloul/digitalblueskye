@@ -3099,6 +3099,9 @@
         query: String(step?.query || '').slice(0, 200),
         ok: step?.ok !== false,
         detail: String(step?.detail || '').slice(0, 60),
+        // L'adresse est gardée ; la capture, trop lourde, ne l'est pas.
+        ...(String(step?.page?.url || '').startsWith('https://')
+          ? { page: { url: String(step.page.url).slice(0, 500), title: String(step.page.title || '').slice(0, 200) } } : {}),
         found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
       }))
     };

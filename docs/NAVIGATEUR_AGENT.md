@@ -90,3 +90,7 @@ Premier passage de N7 (3 essais, 0,0055 $, 1,0 s de navigation) : **échec, 0 su
 L’exception sur les documentations de confiance a été décidée d’après N7 : la rejouer vérifie le correctif, sans constituer une mesure neuve.
 
 Second passage de N7 (après l’exception, 3 essais, 0,0027 $, 4,4 s de navigation) : **réussie, 3 sur 3**. La page officielle est ouverte à chaque fois, 64 MiB est cité, avec la date de mise à jour quand elle est donnée. Vérification d’un correctif, pas une mesure neuve.
+
+## Lot 2 : voir (28/12/2026)
+
+Chaque page lue apparaît dans les étapes de la mission, avec son lien et une capture. La capture est montrée pendant la session : elle n’est ni envoyée au modèle ni gardée avec la conversation, où seul le lien reste. La lecture passe par `snapshot` (texte et capture en une fois). La réponse réelle de `snapshot` reste à vérifier.

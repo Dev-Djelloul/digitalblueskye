@@ -91,7 +91,12 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
     }
   ];
 
-  const record = (step) => { const entry = { ...step, costUsd: totals.costUsd }; steps.push(entry); onStep(entry); };
+  // La capture part avec l'étape en direct seulement : ni le modèle ni la mission gardée ne la reçoivent.
+  const record = (step, preview) => {
+    const entry = { ...step, costUsd: totals.costUsd };
+    steps.push(entry);
+    onStep(preview ? { ...entry, preview } : entry);
+  };
 
   const finish = (status, answer) => {
     const known = new Set(sources.map((source) => source.id));
@@ -112,7 +117,9 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
     if (typeof args.query === 'string') args.query = args.query.slice(0, max.maxQueryChars);
     try {
       const results = await tool.run(args);
+      const visited = results.find((result) => result.page);
       return {
+        visited: visited && { url: visited.url, title: visited.title, preview: visited.page.preview },
         results: results.map((result) => {
           // Un passage déjà lu garde son numéro et n'est pas renvoyé une seconde fois.
           const key = `${result.title}\n${result.text}`;
@@ -134,12 +141,13 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
     const args = parseArguments(call.arguments);
     const query = args?.query ?? args?.url;
     onStart({ step, tool: call.name, ...(typeof query === 'string' ? { query: query.slice(0, max.maxQueryChars) } : {}) });
-    const output = await runTool(call);
+    const { visited, ...output } = await runTool(call);
     record({
       step, type: 'tool', tool: call.name, ok: !output.error,
       ...(typeof query === 'string' ? { query: query.slice(0, max.maxQueryChars) } : {}),
+      ...(visited ? { page: { url: visited.url, title: visited.title } } : {}),
       ...(output.error ? { detail: output.error } : { found: output.results.map(({ source, title }) => `${source} ${title}`) })
-    });
+    }, visited?.preview);
     messages.push({ role: 'tool', toolCallId: call.id, content: JSON.stringify(output) });
   }
 

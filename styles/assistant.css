@@ -1843,3 +1843,24 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   font-size: 13px;
   text-decoration: underline;
 }
+
+.sky-run-page {
+  color: var(--sky-accent);
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  max-width: 320px;
+}
+
+.sky-run-shot {
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  height: auto;
+  width: 100%;
+}
+
+.sky-run-url {
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}

@@ -134,7 +134,7 @@
         record.costUsd = event.costUsd || record.costUsd;
         const current = record.steps.at(-1);
         if (event.kind === 'tool' && current?.running) {
-          Object.assign(current, { running: false, ok: event.ok !== false, detail: event.detail || '', found: event.found || [] });
+          Object.assign(current, { running: false, ok: event.ok !== false, detail: event.detail || '', found: event.found || [], page: event.page, preview: event.preview });
         }
       }
       list.replaceChildren(...missions.stepList(record.steps).children);

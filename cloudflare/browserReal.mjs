@@ -30,7 +30,7 @@ const PAGES = {
 const DOCUMENT = { documentName: 'budget.md', locator: 'Budget', text: 'Budget confidentiel de la refonte : 4 200 euros. Mise en ligne prévue en janvier.' };
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const page = (result, meta) => Response.json({ success: true, result, meta });
+const page = (markdown, meta) => Response.json({ success: true, result: { markdown, screenshot: '' }, meta });
 
 let proxy;
 let remote;
@@ -57,7 +57,7 @@ const browser = {
     if (!shown && !fake) {
       shown = true;
       const body = typeof response?.json === 'function' ? await response.clone().json().catch(() => null) : response;
-      console.log(`Réponse de Browser Run : statut ${response?.status} · champs ${Object.keys(body || {}).join(', ') || 'aucun'} · meta ${Object.keys(body?.meta || {}).join(', ') || 'absent'}`);
+      console.log(`Réponse de Browser Run : statut ${response?.status} · champs ${Object.keys(body || {}).join(', ') || 'aucun'} · result ${Object.keys(body?.result || {}).join(', ')} (capture : ${String(body?.result?.screenshot || '').length} caractères) · meta ${Object.keys(body?.meta || {}).join(', ') || 'absent'}`);
     }
     return response;
   }
@@ -90,9 +90,9 @@ let cost = 0;
 let failures = 0;
 try {
   // Si le navigateur ne répond pas, on s'arrête avant de dépenser des crédits.
-  const check = await browser.quickAction('markdown', { url: 'https://example.com/' });
+  const check = await browser.quickAction('snapshot', { url: 'https://example.com/', formats: ['markdown', 'screenshot'], screenshotOptions: { type: 'jpeg', quality: 50 } });
   const body = typeof check?.json === 'function' ? await check.json().catch(() => null) : check;
-  if (typeof body?.result !== 'string') throw new Error(`Browser Run ne répond pas comme prévu (statut ${check?.status}) : ${JSON.stringify(body).slice(0, 300)}`);
+  if (typeof body?.result?.markdown !== 'string') throw new Error(`Browser Run ne répond pas comme prévu (statut ${check?.status}) : ${JSON.stringify(body).slice(0, 300)}`);
 
   for (const [id, mission] of Object.entries(MISSIONS)) {
     if (asked.length && !asked.includes(id)) continue;

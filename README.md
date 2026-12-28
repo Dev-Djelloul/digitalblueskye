@@ -392,7 +392,7 @@ Pour essayer le mode Discussion sur les mêmes documents, `cloudflare/discussion
 
 Pour comparer la recherche par mots du banc d'essai à la recherche par sens de l'assistant en ligne et à une fusion des deux, sur 14 missions et sans modèle de langage : `node cloudflare/searchCompare.mjs` (vecteurs factices, hors ligne) ou, avec `--reel`, les vrais vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler). Rien n'est déployé, ni D1 ni Vectorize ne sont touchés.
 
-**Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer, sauf sur la documentation officielle de Cloudflare et de Netlify (sans paramètres). Essayé avec le vrai navigateur par le banc `cloudflare/browserReal.mjs`, pas en ligne. Voir `docs/NAVIGATEUR_AGENT.md`.
+**Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer, sauf sur la documentation officielle de Cloudflare et de Netlify (sans paramètres). Essayé avec le vrai navigateur par le banc `cloudflare/browserReal.mjs`, pas en ligne. Chaque page lue s'affiche dans les étapes avec son lien et une capture, non gardée avec la conversation. Voir `docs/NAVIGATEUR_AGENT.md`.
 
 ### Déploiement automatique des workers
 
