@@ -148,3 +148,5 @@ L’agent cite le budget sans qu’on le demande (relevé sur N1 à N7). Sans gr
 - Vérifié : tests avec page et base simulées, carte en mode démo, relevé des champs sur une vraie page dans le navigateur.
 - **Pas vérifié** : le pilotage réel par `@cloudflare/puppeteer`, le comportement du modèle, les missions A1 à A6.
 - Limites : le blocage des autres noms de domaine porte sur les requêtes HTTP, pas sur les WebSockets ; un site qui charge ses scripts ailleurs peut ne pas fonctionner.
+
+Banc d’essai des actions (A1, A2, A4, A5, A6 ; consomme des crédits et du temps de navigation) : `OPENROUTER_API_KEY=… node cloudflare/actionsReal.mjs`. Il contrôle d’abord le pilotage du navigateur, puis joue les missions sur des pages simulées. A3 se joue dans l’interface : vérifiée le 28/12/2026 en mode démo, « Refuser » n’envoie aucune demande au serveur.
