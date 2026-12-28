@@ -345,36 +345,34 @@ body.chat-page .sky-export-toggle[aria-expanded="false"] + .ai-assistant-export-
   display: none !important;
 }
 
-/* Quatre boutons de même gabarit : icône au trait et libellé visible. */
+/* Quatre boutons identiques. Les dessins n'occupent pas la même part de leur image de 64 px :
+   ces tailles les équilibrent (22 px de haut, sauf MD, plus large, à 18 px). */
 body.chat-page .ai-assistant-export-btn {
   background: var(--sky-soft);
   border: 1px solid var(--sky-line);
-  border-radius: 8px;
-  color: var(--sky-muted);
-  font: 600 11.5px/1 var(--font-body);
-  gap: 5px;
-  height: 30px;
-  -webkit-text-fill-color: currentcolor;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  width: 70px;
+  border-radius: 10px;
+  height: 36px;
+  transition: background 0.15s, border-color 0.15s;
+  width: 46px;
 }
 
-body.chat-page .ai-assistant-export-btn span {
-  clip-path: none;
-  height: auto;
-  position: static;
-  width: auto;
+body.chat-page .ai-assistant-export-btn[data-format="MD"] {
+  --export-ico: 30px;
 }
 
-body.chat-page .ai-assistant-export-btn .sky-ico {
-  height: 15px;
-  width: 15px;
+body.chat-page .ai-assistant-export-btn[data-format="HTML"] {
+  --export-ico: 29.3px;
+}
+
+body.chat-page .ai-assistant-export-btn img {
+  flex: none;
+  height: var(--export-ico, 27px);
+  width: var(--export-ico, 27px);
 }
 
 body.chat-page .ai-assistant-export-btn:is(:hover, :focus-visible) {
   background: var(--sky-chip);
   border-color: var(--sky-strong);
-  color: var(--sky-accent);
   opacity: 1;
   transform: none;
 }
@@ -397,22 +395,6 @@ body.chat-page .ai-assistant-regenerate-btn span {
   display: inline;
   font-size: 12.5px;
   position: static;
-}
-
-/* Suggestions de suivi */
-body.chat-page #ai-assistant-panel > #ai-assistant-quick-actions {
-  grid-column: 2;
-  grid-row: 4;
-  justify-content: center;
-  margin: 0;
-  padding: 0 16px 8px;
-}
-
-body.chat-page .ai-assistant-quick-action {
-  background: var(--sky-surface);
-  border: 1px solid var(--sky-line);
-  border-radius: 99px;
-  color: var(--sky-text);
 }
 
 /* Zone de saisie */
@@ -884,16 +866,6 @@ body.chat-page #ai-assistant-sources-panel .ai-source-card {
 body.chat-page #ai-assistant-sources-panel .ai-source-badge {
   background: var(--sky-chip);
   color: var(--sky-accent);
-}
-
-body.chat-page #ai-assistant-sources-panel .ai-source-open-indicator {
-  display: none;
-}
-
-body.chat-page #ai-assistant-sources-panel :is(.ai-source-card-openable, a.ai-source-card) .ai-source-card-head::after {
-  color: var(--sky-muted);
-  content: "↗";
-  margin-left: auto;
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-source-title-centered {

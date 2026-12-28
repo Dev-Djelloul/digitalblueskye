@@ -877,7 +877,6 @@
           <button id="ai-assistant-scroll-bottom" class="ai-assistant-scroll-bottom" type="button" title="${i18n.scrollBottom}" aria-label="${i18n.scrollBottom}" aria-hidden="true">
             <span aria-hidden="true"></span>
           </button>
-          <div id="ai-assistant-quick-actions" class="ai-assistant-quick-actions"></div>
           <form id="ai-assistant-form" class="ai-assistant-form">
             <div id="ai-assistant-attachment-preview-tray" class="ai-assistant-attachment-preview-tray" hidden></div>
             ${createAttachControlsMarkup()}
@@ -1071,7 +1070,7 @@
   const STREAMING_ENABLED = window.DBS_AI_STREAMING !== false;
   // Comparaison multi-modele (Phase Bonus) : reglage LOCAL au navigateur
   // uniquement — jamais synchronise via DBSAuth.saveAssistantPreferences()/
-  // D1 (contrairement a showSuggestions, chatDensity, etc.), pour eviter
+  // D1 (contrairement a chatDensity, etc.), pour eviter
   // toute migration de schema cote base. Toggle dans Parametres IA
   // (profile.html, attribut data-dbs-compare-models-toggle), lu ici a
   // chaque envoi de message (pas de cache module-level comme
@@ -1201,7 +1200,6 @@
   const webSearchButton = document.getElementById('ai-assistant-web-search');
   const stopButton = document.getElementById('ai-assistant-stop');
   const assistantSendButton = document.querySelector('#ai-assistant-form .ai-assistant-send-btn');
-  const quickActionsContainer = document.getElementById('ai-assistant-quick-actions');
   let fileInput = document.getElementById('ai-assistant-file-input');
   let chatHistory = [];
   let sourcesPanelMessageCounter = 0;
@@ -1231,7 +1229,6 @@
   // applyAssistantUiPreferences() des que DBSAuth est disponible.
   let voiceLanguagePreference = 'auto';
   let showSourcesPreferenceEnabled = true;
-  let showSuggestionsPreferenceEnabled = true;
   let isListening = false;
   let activeAssistantRequestController = null;
   let activeContextSessionId = '';
@@ -11652,6 +11649,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai-assistant-export-btn';
+        button.dataset.format = item.label;
         button.innerHTML = `<img src="${item.icon}" alt="" aria-hidden="true"><span>${item.label}</span>`;
         button.title = item.title;
         button.setAttribute('aria-label', item.title);
@@ -11706,144 +11704,8 @@
 
     voiceLanguagePreference = ['fr', 'en'].includes(prefs.voiceLanguage) ? prefs.voiceLanguage : 'auto';
     showSourcesPreferenceEnabled = prefs.showSourcesWhenAvailable !== false;
-    showSuggestionsPreferenceEnabled = prefs.showSuggestions !== false;
-    if (!showSuggestionsPreferenceEnabled && quickActionsContainer) quickActionsContainer.innerHTML = '';
 
     if (panel) panel.classList.toggle('is-density-compact', prefs.chatDensity === 'compact');
-  }
-
-  // Suggestions de questions de suivi (case "Suggestions" de Parametres IA).
-  // Priorite 1 : intention detectee cote serveur par le Prompt Orchestrator
-  // (assistant_intent, cf. worker-openrouter.js) — des suggestions propres
-  // au TYPE de demande (revue de code, audit securite, comparaison...) au
-  // lieu de deviner uniquement sur la FORME de la reponse. Corrige le
-  // probleme des memes 3 suggestions generiques quel que soit le sujet (ex.
-  // "Ajoute un critère de comparaison" affiche sur une bio LinkedIn parce
-  // que le texte contenait accidentellement un "|" et un "---").
-  const INTENT_FOLLOWUPS = {
-    code_review: {
-      fr: ['Corrige le problème le plus critique', 'Génère des tests pour ce code', "Explique pourquoi c'est un problème"],
-      en: ['Fix the most critical issue', 'Generate tests for this code', 'Explain why this is a problem']
-    },
-    security_audit: {
-      fr: ['Corrige la faille la plus critique', "Vérifie si d'autres endpoints sont concernés", 'Priorise les correctifs par urgence'],
-      en: ['Fix the most critical flaw', 'Check if other endpoints are affected', 'Prioritize fixes by urgency']
-    },
-    performance_audit: {
-      fr: ['Applique le correctif le plus impactant', 'Chiffre le gain de performance attendu', 'Vérifie le reste du code'],
-      en: ['Apply the most impactful fix', 'Estimate the expected performance gain', 'Check the rest of the code']
-    },
-    architecture_analysis: {
-      fr: ['Propose un plan de refactoring', 'Détaille le problème le plus critique', 'Compare avec une architecture alternative'],
-      en: ['Propose a refactoring plan', 'Detail the most critical issue', 'Compare with an alternative architecture']
-    },
-    debug_assistance: {
-      fr: ['Donne un code de reproduction minimal', "Comment éviter ce bug à l'avenir ?", "Vérifie s'il y a des cas similaires"],
-      en: ['Give a minimal reproduction case', 'How to avoid this bug in the future?', 'Check for similar cases']
-    },
-    test_generation: {
-      fr: ['Ajoute des cas limites supplémentaires', "Génère aussi des tests d'intégration", 'Explique ce que couvre chaque test'],
-      en: ['Add more edge cases', 'Also generate integration tests', 'Explain what each test covers']
-    },
-    code_documentation: {
-      fr: ["Documente aussi les cas d'erreur", "Ajoute des exemples d'usage", 'Génère un README complet'],
-      en: ['Also document error cases', 'Add usage examples', 'Generate a full README']
-    },
-    comparison: {
-      fr: ['Ajoute un autre critère de comparaison', 'Donne ta recommandation finale', 'Résume en 3 points'],
-      en: ['Add another comparison criterion', 'Give your final recommendation', 'Summarize in 3 points']
-    },
-    planning: {
-      fr: ['Priorise ces actions', 'Transforme en checklist', 'Estime le temps nécessaire'],
-      en: ['Prioritize these actions', 'Turn this into a checklist', 'Estimate the time needed']
-    },
-    document_generation: {
-      fr: ['Résume en 3 points', 'Propose une version plus courte', 'Adapte le ton pour LinkedIn'],
-      en: ['Summarize in 3 points', 'Suggest a shorter version', 'Adapt the tone for LinkedIn']
-    },
-    summary: {
-      fr: ['Développe le point le plus important', 'Donne un exemple concret', 'Résume encore plus court'],
-      en: ['Expand on the most important point', 'Give a concrete example', 'Summarize even shorter']
-    },
-    project_analysis: {
-      fr: ['Priorise les risques identifiés', "Propose un plan d'action", "Compare avec la dernière analyse"],
-      en: ['Prioritize the identified risks', 'Propose an action plan', 'Compare with the last analysis']
-    },
-    rag_query: {
-      fr: ['Cite la source exacte', 'Résume en 3 points', 'Compare avec une autre source du projet'],
-      en: ['Cite the exact source', 'Summarize in 3 points', 'Compare with another project source']
-    },
-    web_research: {
-      fr: ['Donne plus de détails', 'Vérifie une autre source', 'Résume en 3 points'],
-      en: ['Give more details', 'Check another source', 'Summarize in 3 points']
-    },
-    creative: {
-      fr: ['Propose une autre version', 'Rends-le plus court', 'Change le ton'],
-      en: ['Suggest another version', 'Make it shorter', 'Change the tone']
-    },
-    technical_help: {
-      fr: ['Donne un exemple concret', 'Explique étape par étape', 'Quels sont les risques ou limites ?'],
-      en: ['Give a concrete example', 'Explain step by step', 'What are the risks or limitations?']
-    },
-    refactoring: {
-      fr: ['Vérifie que le comportement est identique', 'Génère des tests pour cette version', 'Explique le changement le plus important'],
-      en: ['Verify the behavior is identical', 'Generate tests for this version', 'Explain the most important change']
-    },
-    git_assistant: {
-      fr: ['Propose une autre formulation', 'Adapte au format Conventional Commits', 'Raccourcis la première ligne'],
-      en: ['Suggest another wording', 'Adapt to Conventional Commits format', 'Shorten the first line']
-    }
-  };
-
-  function buildFollowUpSuggestions(replyText, intent) {
-    const text = String(replyText || '');
-    const isEn = currentLanguage === 'en';
-    const langKey = isEn ? 'en' : 'fr';
-
-    const mapped = intent && INTENT_FOLLOWUPS[intent];
-    if (mapped) return mapped[langKey].slice(0, 3);
-
-    // Repli : heuristique de forme (intention absente ou non mappee —
-    // orchestrateur desactive, historique ancien sans assistant_intent, ou
-    // intentions generiques comme "question"/"unknown").
-    const hasTable = /\|.+\|/.test(text) && /\n\s*\|?\s*:?-{2,}/.test(text);
-    const hasList = /(^|\n)\s*(\d+[.)]|[-*])\s+/.test(text);
-    const isLong = text.length > 900;
-    const suggestions = [];
-
-    if (hasTable) suggestions.push(isEn ? 'Add another comparison criterion' : 'Ajoute un autre critère de comparaison');
-    if (hasList) suggestions.push(isEn ? 'Expand on point 2' : 'Développe le point 2');
-    if (isLong) suggestions.push(isEn ? 'Summarize in 3 points' : 'Résume en 3 points');
-    suggestions.push(isEn ? 'Give a concrete example' : 'Donne un exemple concret');
-    suggestions.push(isEn ? 'What are the risks or limitations?' : 'Quels sont les risques ou limites ?');
-
-    return Array.from(new Set(suggestions)).slice(0, 3);
-  }
-
-  function clearFollowUpSuggestions() {
-    if (quickActionsContainer) quickActionsContainer.innerHTML = '';
-  }
-
-  function renderFollowUpSuggestions(replyText, intent) {
-    if (!quickActionsContainer) return;
-    quickActionsContainer.innerHTML = '';
-    if (!showSuggestionsPreferenceEnabled) return;
-    buildFollowUpSuggestions(replyText, intent).forEach((label) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'ai-assistant-quick-action';
-      chip.textContent = label;
-      chip.addEventListener('click', () => {
-        if (!input) return;
-        clearFollowUpSuggestions();
-        input.value = label;
-        resizeAssistantComposer();
-        const form = document.getElementById('ai-assistant-form');
-        if (form?.requestSubmit) form.requestSubmit();
-        else form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      });
-      quickActionsContainer.appendChild(chip);
-    });
   }
 
   function sanitizeTextForSpeech(rawText) {
@@ -12054,11 +11916,6 @@
     domainEl.className = 'ai-source-domain';
     domainEl.textContent = domain || source.link;
     head.appendChild(domainEl);
-    const openIndicator = document.createElement('span');
-    openIndicator.className = 'ai-source-open-indicator';
-    openIndicator.setAttribute('aria-hidden', 'true');
-    openIndicator.textContent = '↗';
-    head.appendChild(openIndicator);
     contentWrapper.appendChild(head);
 
     const titleEl = document.createElement('strong');
@@ -12273,12 +12130,6 @@
     titleEl.className = `ai-source-title ${isProjectMemory ? 'ai-source-title-centered' : ''}`;
     titleEl.textContent = source.documentName;
     head.appendChild(titleEl);
-    const openIndicator = document.createElement('img');
-    openIndicator.className = 'ai-source-open-indicator';
-    openIndicator.src = '/assets/images/chatbot/icons8-arrow-64.png';
-    openIndicator.alt = '';
-    openIndicator.setAttribute('aria-hidden', 'true');
-    head.appendChild(openIndicator);
     contentWrapper.appendChild(head);
 
     const meta = document.createElement('span');
@@ -12642,7 +12493,6 @@
         voiceLanguage: preferences.voiceLanguage,
         showMicrophone: preferences.showMicrophone,
         chatDensity: preferences.chatDensity,
-        showSuggestions: preferences.showSuggestions,
         showSourcesWhenAvailable: preferences.showSourcesWhenAvailable
       };
     }
@@ -12884,6 +12734,8 @@
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node?.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        // Un bloc de code ne se lit pas a voix haute, et le decouper casserait sa mise en forme.
+        if (node.parentElement?.closest('.ai-assistant-code-block')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -13015,7 +12867,6 @@
   }
 
   async function askAI(userText, fileContext = '', attachments = [], uploadMetadata = []) {
-    clearFollowUpSuggestions();
     const loading = addTypingMessage();
     const requestController = new AbortController();
     activeAssistantRequestController = requestController;
@@ -13201,7 +13052,6 @@
         attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
         markBubbleRegenerable(botBubble);
         speakText(cleanedReply, botBubble);
-        renderFollowUpSuggestions(cleanedReply, data.assistant_intent);
         chatHistory.push({
           role: 'assistant',
           content: cleanedReply,

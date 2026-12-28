@@ -29,9 +29,6 @@
     down: 'M12 4v11m-5-5 5 5 5-5M5 20h14',
     target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
     file: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6',
-    markdown: 'M3 6h18v12H3zM6.500 15V9l2.500 3 2.500-3v6M17 9v6m-2-2 2 2 2-2',
-    code: 'm8 8-4 4 4 4m8-8 4 4-4 4M14 5l-4 14',
-    word: 'M6 3h8l5 5v13H6zM14 3v5h5M8.500 12.500l1.500 5 2-4 2 4 1.500-5',
     scale: 'M12 4v16M5 7h14M7 7l-3 7h6zm10 0-3 7h6zM8 20h8'
   };
   const icon = (name) => `<svg class="sky-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
@@ -112,7 +109,6 @@
       toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
     });
     actions.before(toggle);
-    actions.querySelectorAll('img').forEach((image, index) => image.replaceWith(element(icon(['markdown', 'code', 'file', 'word'][index]))));
   }
 
   function refresh() {
