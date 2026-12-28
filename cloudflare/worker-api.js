@@ -34,7 +34,7 @@ import {
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
   handleDocumentsGet, handleDocumentsPush,
-  authOptionsResponse, isAuthOrAiPath
+  authOptionsResponse, isAuthOrAiPath, checkSecretToken
 } from './auth.js';
 
 const REACTION_MAP = Object.freeze({
@@ -3856,13 +3856,6 @@ function commentsRequireApproval(env) {
   return parseBoolEnv(env.COMMENTS_REQUIRE_APPROVAL, false);
 }
 
-function isAdminAuthorized(request, env) {
-  if (!env.ADMIN_TOKEN) return false;
-  const header = request.headers.get("Authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  return token.length > 0 && token === env.ADMIN_TOKEN;
-}
-
 function parsePagination(url) {
   const rawLimit = Number(url.searchParams.get("limit") || 50);
   const rawOffset = Number(url.searchParams.get("offset") || 0);
@@ -3933,7 +3926,9 @@ function parseAdminStringIds(input) {
 
 function csvEscape(value) {
   const raw = value == null ? "" : String(value);
-  const escaped = raw.replaceAll('"', '""');
+  // Un tableur execute une cellule qui commence ainsi : l'apostrophe la laisse en texte.
+  const safe = typeof value === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const escaped = safe.replaceAll('"', '""');
   return `"${escaped}"`;
 }
 
@@ -4242,9 +4237,9 @@ async function handleExportCsv(request, env, url) {
     return textResponse(request, env, "Export disabled.", 503);
   }
   const token = String(url.searchParams.get("token") || "");
-  if (token !== env.EXPORT_TOKEN) {
-    return textResponse(request, env, "Forbidden", 403);
-  }
+  const access = await checkSecretToken(env, request, token, env.EXPORT_TOKEN);
+  if (access === "locked") return textResponse(request, env, "Too many attempts.", 429);
+  if (access !== "ok") return textResponse(request, env, "Forbidden", 403);
 
   const table = String(url.searchParams.get("table") || "").trim();
   const columns = ALLOWED_EXPORT_TABLES[table];
@@ -4267,10 +4262,12 @@ async function handleExportCsv(request, env, url) {
 }
 
 async function requireAdmin(request, env) {
-  if (!isAdminAuthorized(request, env)) {
-    return adminForbidden(request, env);
-  }
-  return null;
+  if (!env.ADMIN_TOKEN) return adminForbidden(request, env);
+  const header = request.headers.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const access = await checkSecretToken(env, request, token, env.ADMIN_TOKEN);
+  if (access === "locked") return jsonResponse(request, env, { ok: false, error: "Too many attempts" }, 429);
+  return access === "ok" ? null : adminForbidden(request, env);
 }
 
 // Helper partage entre handleAdminSummary et buildAdminHealthPayload : evite

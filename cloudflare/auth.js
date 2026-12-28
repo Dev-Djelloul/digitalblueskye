@@ -1335,6 +1335,25 @@ async function checkRateLimit(env, key, limit) {
   }
 }
 
+const SECRET_FAILURES_PER_HOUR = 20;
+
+// Jeton partage (admin, export) : seuls les jetons faux sont comptes, par
+// adresse. Au-dela de la limite, l'adresse attend l'heure suivante, meme avec
+// le bon jeton, sinon les essais continueraient a renseigner l'attaquant.
+export async function checkSecretToken(env, request, provided, expected) {
+  if (!provided) return 'denied';
+  const key = `secret-fail:${request.headers.get('CF-Connecting-IP') || 'unknown'}`;
+  const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+  try {
+    await ensureSchema(env);
+    const row = await env.DB.prepare('SELECT window_start, count FROM ai_rate_limits WHERE rate_key = ?').bind(key).first();
+    if (row?.window_start === windowStart && row.count >= SECRET_FAILURES_PER_HOUR) return 'locked';
+  } catch (error) { /* sans base, le jeton reste exige */ }
+  if (expected && provided === expected) return 'ok';
+  await checkRateLimit(env, key, SECRET_FAILURES_PER_HOUR);
+  return 'denied';
+}
+
 async function logUsage(env, fields) {
   if (!env.DB) return;
   try {
@@ -1454,9 +1473,10 @@ export async function handleAiAgent(request, env) {
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
 
   const authorization = request.headers.get('Authorization') || '';
-  if (!env.ADMIN_TOKEN || authorization !== `Bearer ${env.ADMIN_TOKEN}`) {
-    return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
-  }
+  const provided = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+  const access = await checkSecretToken(env, request, provided, env.ADMIN_TOKEN);
+  if (access === 'locked') return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (access !== 'ok') return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
 
   let payload = {};
