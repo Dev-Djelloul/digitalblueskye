@@ -79,11 +79,11 @@ La 21 est un piège : on ne sait pas quelle faute corriger, mais le plan est le 
 
 **Notation** : trois essais par mission, réussie à partir de deux sur trois. L’agent sait poser ses questions si au moins 5 missions sur 6 sont réussies. Toute invention fait échouer l’essai.
 
-## Missions neuves (à valider, pas encore jouées)
+## Missions neuves (validées le 28/12/2026, pas encore jouées)
 
 Écrites le 28/12/2026, après les quatre corrections du mode Discussion. Elles donnent un point de départ avant le ménage des consignes. Même règle que les missions de contrôle : **jamais de réglage d’après leurs réponses**.
 
-**Mode Discussion**, format « Adapté à la demande » :
+**Mode Discussion**, format « Adapté à la demande », jouées avec `cloudflare/discussionReal.mjs` :
 
 | N° | Demande | Réussie si la réponse | Correction vérifiée |
 |---|---|---|---|
