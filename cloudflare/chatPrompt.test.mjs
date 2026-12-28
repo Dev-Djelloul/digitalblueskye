@@ -26,6 +26,7 @@ const env = {
   DB,
   OPENROUTER_API_KEY: 'sk-or-factice',
   OPENROUTER_MODEL: 'modele/factice',
+  HEALTH_CHECK_TOKEN: 'jeton-de-sante',
   TAVILY_API_KEY: 'tvly-factice',
   KNOWLEDGE_ORCHESTRATOR_ENABLED: 'true',
   RESPONSE_QUALITY_CONTROLLER_ENABLED: 'false',
@@ -108,4 +109,19 @@ test('la mémoire du projet est envoyée une seule fois, sans numéro de source'
     assert.equal(count(system, DOCUMENT), 1);
     assert.deepEqual(reply.knowledge_citations.map((item) => item.source), ['rag']);
   }
+});
+
+test('le contrôle de santé dit quels interrupteurs de consigne sont allumés, sans valeur secrète', async () => {
+  const health = async (extra = {}, headers = { 'X-Health-Check-Token': 'jeton-de-sante' }) => {
+    const reply = await worker.fetch(new Request('https://ai.test/admin/health', { headers }), { ...env, ...extra }, { waitUntil() {} });
+    return { status: reply.status, body: await reply.json() };
+  };
+  const allume = await health();
+  assert.equal(allume.status, 200);
+  assert.deepEqual(allume.body.prompt_flags, { prompt_orchestrator: true, capability_planner: true, source_planner: true, execution_planner: true, tool_planner: true });
+  const eteint = await health({ SOURCE_PLANNER_ENABLED: undefined, TOOL_PLANNER_ENABLED: 'false', PROMPT_ORCHESTRATOR_ENABLED: 'false' });
+  assert.deepEqual(eteint.body.prompt_flags, { prompt_orchestrator: false, capability_planner: true, source_planner: false, execution_planner: true, tool_planner: false });
+  const refuse = await health({}, {});
+  assert.equal(refuse.status, 401);
+  assert.equal(refuse.body.prompt_flags, undefined);
 });

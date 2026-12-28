@@ -87,6 +87,8 @@ dépôt et les secrets Worker (`ADMIN_TOKEN`, `OPENROUTER_API_KEY`,
 `TAVILY_API_KEY`) ne sont jamais affichés : l'interface ne montre que des états
 configuré/non configuré, des compteurs, des latences et des diagnostics.
 
+`/admin/health` indique aussi, sous `prompt_flags`, lesquels des interrupteurs qui changent la consigne du modèle sont allumés (orchestrateur de consigne, planificateurs de capacités, de sources, d'exécution et d'outils) : vrai ou faux, jamais une valeur secrète.
+
 Si une donnée n'est pas présente dans `/admin/health`, le Studio affiche un état
 explicite comme `Non mesuré`, `Indisponible` ou `À brancher` plutôt qu'une
 métrique simulée.

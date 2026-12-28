@@ -1704,6 +1704,18 @@ function detectedHealthEnvNames(env) {
     .sort();
 }
 
+// Etat des interrupteurs qui changent la consigne envoyee au modele : vrai ou
+// faux, jamais une valeur secrete.
+function buildPromptFlags(env) {
+  return {
+    prompt_orchestrator: isOrchestratorEnabled(env),
+    capability_planner: isCapabilityPlannerEnabled(env),
+    source_planner: isSourcePlannerEnabled(env),
+    execution_planner: isExecutionPlannerEnabled(env),
+    tool_planner: isToolPlannerEnabled(env)
+  };
+}
+
 function buildHealthDiagnostics(request, env, authMode) {
   return {
     worker: 'digitalblueskye-ai',
@@ -2003,6 +2015,7 @@ async function buildAiHealthPayload(request, env, authMode) {
     worker_build: WORKER_BUILD,
     versioning: buildAiWorkerVersioning(env, checkedAt),
     health_diagnostics: buildHealthDiagnostics(request, env, authMode),
+    prompt_flags: buildPromptFlags(env),
     knowledge_orchestrator: {
       enabled: knowledgeEnabled,
       obsidian_enabled: isObsidianEnabled(env),

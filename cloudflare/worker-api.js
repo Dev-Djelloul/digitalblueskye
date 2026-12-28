@@ -5051,6 +5051,7 @@ async function buildAdminHealthPayload(request, env) {
     tavily_usage: tavilyUsage,
     rag_usage: ragUsage,
     knowledge_orchestrator: knowledgeOrchestrator,
+    prompt_flags: aiHealthResult.payload?.prompt_flags || null,
     services: servicesWithRealStatus,
     statistics,
     recent_activity: {
