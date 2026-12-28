@@ -73,3 +73,5 @@ Bilan : 5 missions sur 6. Défauts relevés hors critères :
 - La recherche documentaire simulée renvoie toujours le budget : plusieurs réponses le citent sans qu’on le demande.
 
 Correction du même jour : une adresse autorisée est reconnue avec ou sans barre finale, et la consigne demande de lire la page officielle quand la demande le réclame, ou de dire qu’elle n’a pas été lue. Écrite d’après N2 : la rejouer vérifie la correction, sans constituer une mesure neuve.
+
+Second passage de N2 (après correction, 3 essais, 0,0050 $, 1,3 s de navigation) : **échec, 1 sur 3**. L’essai 3 lit la page officielle et cite les bons montants. L’essai 1 ne tente pas de l’ouvrir (il le dit, mais parle aussi d’une documentation « consultée »). L’essai 2 tente une adresse absente de ses résultats de recherche : le refus est voulu, et l’agent n’essaie pas celle qu’ils contenaient ; la réponse commence en anglais.
