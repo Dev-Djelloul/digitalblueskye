@@ -10664,7 +10664,8 @@
   function drawPdfWrappedText(doc, text, x, y, maxWidth, options = {}) {
     const fontSize = options.fontSize || 10;
     const lineHeight = options.lineHeight || fontSize * 0.48;
-    const source = normalizeLetterSpacedLineForExport(text);
+    // Recollage réservé aux textes à lettres espacées : ailleurs il ôterait l'espace avant « ? » et « : ».
+    const source = /(?:(?<![\p{L}\p{N}])[\p{L}\p{N}] ){4,}/u.test(String(text || '')) ? normalizeLetterSpacedLineForExport(text) : String(text || '');
     if (!/[\p{L}\p{N}]/u.test(source)) return y;
     const bottom = doc.internal.pageSize.getHeight() - 18;
     const applyFont = (run) => {
@@ -10883,7 +10884,7 @@
 
   // Cree le document jsPDF + dessine l'en-tete (date + filet). Partage entre
   // le rendu AST et le rendu legacy pour garantir une mise en page identique.
-  function setupPdfDoc(JsPdf, source) {
+  function setupPdfDoc(JsPdf, source, heading) {
     const hasWideTableForPdf = source
       .split('\n')
       .some((line) => isMarkdownTableLine(line.trim()) && parseMarkdownTableCells(line.trim()).length >= 4);
@@ -10911,6 +10912,9 @@
     doc.setLineWidth(0.5);
     doc.line(margin, state.y, margin + contentWidth, state.y);
     state.y += 11;
+    if (heading) {
+      state.y = drawPdfWrappedText(doc, heading, margin, state.y + 1, contentWidth, { bold: true, fontSize: 18, lineHeight: 8 }) + 2;
+    }
     return { doc, ctx };
   }
 
@@ -10978,7 +10982,7 @@
     flushCodeRows();
   }
 
-  async function downloadPdfDocument(markdown, title, citationContext) {
+  async function downloadPdfDocument(markdown, title, citationContext, heading) {
     const filename = `${slugifyDocumentTitle(title)}.pdf`;
     const numberedMarkdown = AI_MARKDOWN_AST_PHASE4_ENABLED
       ? applyCitationNumberingForExport(markdown, citationContext)
@@ -10991,7 +10995,7 @@
         // Tente l'AST dans un document neuf ; en cas d'erreur, on repart d'un
         // document vierge pour le rendu legacy (jamais de contenu duplique).
         try {
-          const astDoc = setupPdfDoc(JsPdf, source);
+          const astDoc = setupPdfDoc(JsPdf, source, heading);
           renderPdfBlocks(astDoc.doc, parseMarkdownToBlocks(numberedMarkdown), astDoc.ctx);
           built = astDoc.doc;
         } catch (astError) {
@@ -11000,7 +11004,7 @@
         }
       }
       if (!built) {
-        const legacyDoc = setupPdfDoc(JsPdf, source);
+        const legacyDoc = setupPdfDoc(JsPdf, source, heading);
         fillPdfBodyLegacy(legacyDoc.doc, legacyDoc.ctx, source);
         built = legacyDoc.doc;
       }
@@ -11254,7 +11258,7 @@
     return blocks;
   }
 
-  function buildDocxDocumentXml(markdown, citationContext) {
+  function buildDocxDocumentXml(markdown, citationContext, heading) {
     const numberedMarkdown = AI_MARKDOWN_AST_PHASE4_ENABLED
       ? applyCitationNumberingForExport(markdown, citationContext)
       : markdown;
@@ -11276,6 +11280,7 @@
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <w:body>
     <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }))}</w:t></w:r></w:p>
+    ${heading ? `<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>${buildDocxTextRun(heading)}</w:p>` : ''}
     ${blocks.filter(Boolean).join('')}
     <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>
   </w:body>
@@ -11364,7 +11369,7 @@
 
   function buildDocxStylesXml() {
     const heading = (level, size, color) => `<w:style w:type="paragraph" w:styleId="Heading${level}"><w:name w:val="heading ${level}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="${level === 1 ? 360 : 280}" w:after="140"/><w:outlineLvl w:val="${level - 1}"/></w:pPr><w:rPr><w:b/><w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr></w:style>`;
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="171A3A"/><w:sz w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${heading(1, 34, '171A3A')}${heading(2, 28, '171A3A')}${heading(3, 24, '4A4FD6')}</w:styles>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="171A3A"/><w:sz w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:after="280"/></w:pPr><w:rPr><w:b/><w:sz w:val="44"/></w:rPr></w:style>${heading(1, 34, '171A3A')}${heading(2, 28, '171A3A')}${heading(3, 24, '4A4FD6')}</w:styles>`;
   }
 
   // Pied de page Word : la signature, alignée à droite et cliquable.
@@ -11382,8 +11387,8 @@
     ];
   }
 
-  function buildDocxBlob(markdown, citationContext, signature) {
-    let documentXml = buildDocxDocumentXml(markdown, citationContext);
+  function buildDocxBlob(markdown, citationContext, signature, heading) {
+    let documentXml = buildDocxDocumentXml(markdown, citationContext, heading);
     if (signature) documentXml = documentXml.replace('<w:sectPr>', '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/>');
     const base = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     const links = docxLinks.map((url, index) => `<Relationship Id="rIdLink${index + 1}" Type="${base}/hyperlink" Target="${escapeXml(url)}" TargetMode="External"/>`).join('');
@@ -11633,6 +11638,11 @@
       exportActions.className = 'ai-assistant-export-actions';
       exportActions.setAttribute('aria-label', i18n.exportDocument);
       const getBaseName = () => slugifyDocumentTitle(getAgentPlan() ? bubble._agentRun.objective : rawText);
+      // Titre du document : l'objectif de l'agent, sinon le nom de la conversation.
+      const getExportHeading = () => (getAgentPlan()
+        ? bubble._agentRun.objective
+        : [getActiveSession()?.title].find((title) => title && title !== i18n.sessionDefault))
+        || (currentLanguage === 'en' ? 'Assistant answer' : "Réponse de l'assistant");
       const exports = [
         {
           label: 'MD',
@@ -11640,7 +11650,7 @@
           title: i18n.downloadMd,
           // Phase 3 : Markdown re-serialise depuis l'AST (texte normalise),
           // repli automatique sur le texte brut dans buildMarkdownExportText.
-          action: () => downloadBlob(new Blob([buildMarkdownExportText(getExportText())], { type: 'text/markdown;charset=utf-8' }), `${getBaseName()}.md`)
+          action: () => downloadBlob(new Blob([`# ${getExportHeading().replace(/\s+/g, ' ')}\n\n${buildMarkdownExportText(getExportText())}`], { type: 'text/markdown;charset=utf-8' }), `${getBaseName()}.md`)
         },
         {
           label: 'HTML',
@@ -11652,7 +11662,7 @@
           action: async () => {
             const plan = getAgentPlan();
             const { html, alreadyClean } = buildExportHtmlBody(plan ? { _assistantRawText: plan } : bubble, content);
-            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean, signature: await loadSignatureAssets(), heading: getAgentPlan() ? bubble._agentRun.objective : [getActiveSession()?.title].find((title) => title !== i18n.sessionDefault) })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
+            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean, signature: await loadSignatureAssets(), heading: getExportHeading() })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
           }
         },
         {
@@ -11662,7 +11672,7 @@
           // Phase 4 : PDF construit depuis l'AST partage, citations numerotees
           // comme le chat via bubble._sourcesPayload ; repli automatique sur
           // l'ancien export PDF dans downloadPdfDocument.
-          action: () => downloadPdfDocument(getExportText(), getBaseName(), getExportSources())
+          action: () => downloadPdfDocument(getExportText(), getBaseName(), getExportSources(), getExportHeading())
         },
         {
           label: 'DOCX',
@@ -11670,7 +11680,7 @@
           title: i18n.downloadDocx,
           // Phase 4 : DOCX construit depuis l'AST partage (memes citations) ;
           // repli automatique sur l'ancien export DOCX dans buildDocxDocumentXml.
-          action: async () => downloadBlob(buildDocxBlob(getExportText(), getExportSources(), await renderSignatureImage()), `${getBaseName()}.docx`)
+          action: async () => downloadBlob(buildDocxBlob(getExportText(), getExportSources(), await renderSignatureImage(), getExportHeading()), `${getBaseName()}.docx`)
         }
       ];
       exports.forEach((item) => {
