@@ -58,11 +58,15 @@
 
   const brand = element(`
     <div class="sky-brand">
+      <button class="sky-icon-btn" type="button">${icon('side')}</button>
       <a href="/index.html" title="${t('Retour à l’accueil du site', 'Back to the website')}">
         <img src="/assets/images/logo/Robot-icon.webp" alt="" width="30" height="30">Digital Blue Skye
       </a>
-      <button class="sky-icon-btn" type="button" aria-label="${t('Masquer la barre latérale', 'Hide sidebar')}">${icon('side')}</button>
     </div>`);
+  const labelBrandButton = (isPeek) => brand.querySelector('button').setAttribute('aria-label', isPeek
+    ? t('Garder la barre latérale ouverte', 'Keep sidebar open')
+    : t('Masquer la barre latérale', 'Hide sidebar'));
+  labelBrandButton(false);
   brand.querySelector('button').addEventListener('click', () => click('ai-assistant-history-toggle'));
   panel.querySelector('.ai-assistant-sidebar-scroll')?.prepend(brand);
 
@@ -78,6 +82,7 @@
     peekTimer = 0;
     if (open === isPeeking()) return;
     panel.classList.toggle('is-peek', open);
+    labelBrandButton(open);
     history?.setAttribute('aria-hidden', String(!open && !isPinned()));
   };
   const schedulePeek = (open, delay) => {

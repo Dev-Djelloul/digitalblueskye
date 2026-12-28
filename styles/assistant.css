@@ -180,6 +180,7 @@ body.chat-page .sky-brand {
   align-items: center;
   display: flex;
   gap: 8px;
+  margin-top: -3px;
   padding: 0 0 8px 4px;
 }
 
@@ -234,8 +235,7 @@ body.chat-page #ai-assistant-rail .dbs-rail-account-slot {
 }
 
 body.chat-page #ai-assistant-panel:not(.has-history-open, .is-peek) #ai-assistant-rail {
-  border: 0 !important;
-  width: 46px;
+  display: none;
 }
 
 [data-theme="light"] body.chat-page #ai-assistant-history-panel :is(.ai-assistant-session-search-wrap, .ai-assistant-session-library, #ai-assistant-project-create, .ai-assistant-project-list button, .ai-assistant-sidebar-empty-state) {
@@ -1233,7 +1233,7 @@ body.chat-page #dbs-account-popover .dbs-account-popover-brand {
   font-size: 14px;
   font-weight: 700;
   gap: 9px;
-  padding: 2px 4px 10px;
+  padding: 0 4px 9px 46px;
 }
 
 body.chat-page #dbs-account-popover .dbs-account-popover-brand img {
@@ -1503,13 +1503,6 @@ body.chat-page #ai-assistant-messages .ai-assistant-table tr:hover td {
   background: var(--sky-hover);
 }
 
-/* Barre latérale fermée : la zone de saisie laisse la place à l'avatar. */
-@media (769px <= width < 890px) {
-  body.chat-page #ai-assistant-panel:not(.has-history-open) > #ai-assistant-form {
-    width: calc(100% - 128px) !important;
-  }
-}
-
 /* Menu de l'avatar ouvert : le contenu se décale comme avec la barre latérale. */
 @media (width > 768px) {
   body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel {
@@ -1517,28 +1510,25 @@ body.chat-page #ai-assistant-messages .ai-assistant-table tr:hover td {
   }
 }
 
-/* Symbole rangé dans le menu de l'avatar, au même endroit que dans la barre latérale. */
+/* Le symbole garde la même place : page, barre latérale et menu de l'avatar. */
 body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel #ai-assistant-history-toggle {
   display: none !important;
 }
 
 body.chat-page #dbs-account-popover .dbs-account-popover-collapse {
+  left: 14px;
   position: absolute;
-  right: 10px;
-  top: 12px;
+  top: 9px;
 }
 
-/* Survol du symbole ou du bord gauche : la barre flotte sous l'en-tête, sans décaler la page. */
+/* Survol du symbole ou du bord gauche : la barre entière flotte, sans décaler la page. */
 body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
   animation: sky-peek 0.16s ease-out;
   background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas !important;
-  border-radius: 0 16px 0 0 !important;
-  border-top: 1px solid var(--sky-line) !important;
   box-shadow: 0 18px 60px rgb(3 5 20 / 45%) !important;
   color-scheme: dark;
   opacity: 1;
   pointer-events: auto;
-  top: 52px;
   transform: none;
   transition: none;
   z-index: 40;
@@ -1546,10 +1536,6 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
 
 [data-theme="light"] body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
   color-scheme: light;
-}
-
-body.chat-page #ai-assistant-panel.is-peek .sky-brand {
-  display: none;
 }
 
 body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
@@ -1566,5 +1552,11 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 @media (prefers-reduced-motion: reduce) {
   body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
     animation: none;
+  }
+}
+
+@media (width <= 768px) {
+  body.chat-page #ai-assistant-rail {
+    justify-content: flex-start;
   }
 }
