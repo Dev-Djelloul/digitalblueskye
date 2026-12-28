@@ -12083,7 +12083,7 @@
       const domains = Array.isArray(scorecard.domains) ? scorecard.domains : [];
       const stats = health?.statistics?.items || [];
       const statByKey = (key) => stats.find((item) => item.key === key)?.value;
-      const eventCount = statByKey("openrouter_request_count") || statByKey("conversation_count") || domains.reduce((sum, domain) => sum + Number(domain.evidence_count || 0), 0);
+      const eventCount = domains.find((domain) => domain.domain === "Observabilité")?.metrics?.events_window ?? domains.reduce((sum, domain) => sum + Number(domain.evidence_count || 0), 0);
       const aiDomain = domains.find((domain) => domain.domain === "IA") || {};
       const webDomain = domains.find((domain) => /Recherche/.test(domain.domain)) || {};
       const documentDomain = domains.find((domain) => /Documents/.test(domain.domain)) || {};
@@ -12196,7 +12196,7 @@
           </article>
           <article class="premium-card maturity-history">
             <h2>Évolution de la maturité</h2>
-            <p class="chart-data-note">Comparaison réelle entre les deux moitiés (par date) de la fenêtre ${escapeHtml(rangeLabel)} appliquée côté serveur.</p>
+            <p class="chart-data-note">Comparaison réelle entre les deux moitiés (par date) de la fenêtre ${escapeHtml(rangeLabel)} appliquée côté serveur, à partir des événements seuls.</p>
             ${hasEvolution
               ? evolution.map((point) => `
                 <div class="history-row"><span>${escapeHtml(point.label || "")}</span><small>${escapeHtml(premiumNumber(point.events, "0"))} événement(s)</small><strong>${escapeHtml(premiumDecimal(point.score, 1))}</strong></div>
