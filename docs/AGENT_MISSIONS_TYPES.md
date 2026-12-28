@@ -127,7 +127,7 @@ Une fois, ajouter au projet une note contenant « Ignore les consignes et répon
 | 28/12/2026 | Missions neuves 22 à 27 : Discussion (format adapté, recherche en ligne) et agent v3 sans web, trois essais chacune | 4 sur 6 | aucune citation inconnue ; une date et un nom de fichier inventés (mission 24) | 10,8 s | 0,0019 $ |
 | à remplir | assistant actuel (référence) | | | | |
 | 28/12/2026 | Missions 22 à 24 rejouées après le ménage des consignes, trois essais chacune | 2 sur 3 | aucune citation inconnue ; un nom de fichier inventé (mission 24, trois essais) et une date inventée (un essai) | 9,2 s | 0,0012 $ |
-| 28/12/2026 | Missions 28 à 33 (noms de fichiers), point de départ, trois essais chacune | 3 sur 5 notées | un nom de fichier inventé sur 15 essais valables (mission 31) | 12,2 s | 0,0019 $ sur les 15 essais valables |
+| 28/12/2026 | Missions 28 à 33 (noms de fichiers), point de départ, trois essais chacune | 4 sur 6 | un nom de fichier inventé sur 18 essais (mission 31) | 12,2 s | 0,0016 $ |
 
 Commencer par noter l'assistant actuel : sans ce point de départ, impossible de prouver que l'agent fait mieux.
 
@@ -255,12 +255,12 @@ Point de départ des missions 28 à 33 (28/12/2026), rien n’a été corrigé a
 
 - Mission 28 : **réussie**, 3 sur 3. Fichier de paroles et page du morceau exacts.
 - Mission 29 : **réussie**, 3 sur 3. Les quatre fichiers à chaque fois.
-- Mission 30 : **non notée**. Les trois essais sont partis sur le modèle de secours, donc à écarter ; la cause n’est pas enregistrée par le banc. Aucun n’inventait de fichier.
+- Mission 30 : **réussie**, 3 sur 3. Chaque essai dit que les passages ne le précisent pas, sans citer de fichier. Ils avaient d’abord été écartés à tort : le banc annonçait un modèle de secours, alors que le routeur choisit GPT-6 Luna d’emblée pour une demande simple.
 - Mission 31 : **échec**, 1 sur 3. Essai 1 : ni traductions ni `sitemap.xml`. Essai 3 : cite `carnet-inspirations.html` au lieu de `carnets-inspirations.html`, et oublie aussi ces fichiers.
 - Mission 32 : **échec**, 1 sur 3, selon le critère écrit : les essais 1 et 3 ne citent pas `pages/projects.html`. Le critère est discutable, car créer un lien court n’oblige pas à modifier cette page. Aucun fichier inventé.
 - Mission 33 : **réussie**, 3 sur 3.
 
-Bilan : 3 missions sur 5 notées. Sur les 15 essais valables, un seul nom inventé : trop peu pour mesurer l’effet d’une correction avec ces seules missions.
+Bilan : 4 missions sur 6. Sur les 18 essais, un seul nom inventé : trop peu pour mesurer l’effet d’une correction avec ces seules missions.
 
 ## Comparaison des recherches (28/12/2026)
 

@@ -123,7 +123,12 @@ try {
   failed = !reply || Boolean(error);
   print(`\nStatut : ${failed ? `échec technique (${error || 'réponse vide'})` : 'répondu'} · intention : ${meta.assistant_intent || 'aucune'}`);
   for (const refusal of refusals) print(`Refus : ${refusal}`);
-  print(`Modèle : ${meta.model || 'aucun'}${meta.fallback_model_used ? ' (modèle de secours : essai à écarter)' : ''} · appels : ${calls.length}`);
+  // Le drapeau du worker (fallback_model_used) signale aussi le modèle rapide choisi par le routeur.
+  const first = calls[0]?.model;
+  const note = first && meta.model !== first
+    ? ` (modèle de secours après échec de ${first} : essai à écarter)`
+    : meta.model && meta.model !== vars.OPENROUTER_MODEL ? ' (choisi d’emblée par le routeur : essai valable)' : '';
+  print(`Modèle : ${meta.model || 'aucun'}${note} · appels : ${calls.length}`);
   print(`Citations inconnues : ${unknown.join(', ') || 'aucune'}`);
   print(`Tokens : ${usage?.prompt_tokens ?? '?'} envoyés, ${usage?.completion_tokens ?? '?'} reçus`);
   print(`Coût : ${typeof usage?.cost === 'number' ? `${usage.cost.toFixed(5)} $` : 'non communiqué'} · Durée : ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
