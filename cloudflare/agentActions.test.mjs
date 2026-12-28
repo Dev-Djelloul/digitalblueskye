@@ -39,7 +39,7 @@ function setup({ state = PAGE, sites = 'essai.exemple.fr' } = {}) {
     DB: { prepare: () => ({ run: async () => {}, bind: (id) => ({ run: async () => ({ meta: { changes: used.has(id) ? 0 : (used.add(id), 1) } }) }) }) }
   };
   const launch = async () => ({ newPage: async () => page, close: async () => log.push('close') });
-  const tools = createActionTools({ env, allowedUrls: new Set([URL_PAGE]), userText: 'Cherche « Workers » sur la page', launch });
+  const tools = createActionTools({ env, allowedUrls: new Set([URL_PAGE]), userText: `Cherche « Workers » sur ${URL_PAGE}`, launch });
   return { env, log, page, launch, tools, tool: (name) => tools.find((item) => item.name === name) };
 }
 
@@ -106,13 +106,31 @@ test('tout autre nom de domaine est bloqué pendant la visite', async () => {
 
 test('la boucle s’arrête sur la proposition, sans rien exécuter', async () => {
   const world = setup();
-  const replies = [
-    { content: '', toolCalls: [{ id: '1', name: 'inspect_page', arguments: JSON.stringify({ url: URL_PAGE }) }] },
-    { content: '', toolCalls: [{ id: '2', name: 'propose_actions', arguments: JSON.stringify({ url: URL_PAGE, actions }) }] }
-  ];
+  const replies = [{ content: '', toolCalls: [{ id: '2', name: 'propose_actions', arguments: JSON.stringify({ url: URL_PAGE, actions }) }] }];
   const result = await runAgent({ objective: 'Cherche Workers', tools: world.tools, callModel: async () => replies.shift() });
   assert.equal(result.status, 'approval');
   assert.match(result.answer, /Rien n’a été saisi ni cliqué/);
   assert.equal(result.approval.actions.length, 2);
   assert.equal(world.log.filter((line) => line !== 'close').length, 0);
+});
+
+test('mode action : page inspectée par le code, documents non proposés', async () => {
+  const world = setup();
+  const documents = { name: 'search_documents', parameters: {}, run: async () => assert.fail('pas de recherche documentaire') };
+  let offered;
+  const result = await runAgent({
+    objective: `Cherche Workers sur ${URL_PAGE}`,
+    tools: [documents, ...world.tools],
+    canAsk: true,
+    callModel: async ({ tools }) => { offered = tools.map((tool) => tool.name); return { content: 'Vu.' }; }
+  });
+  assert.equal(result.steps[0].tool, 'inspect_page');
+  assert.deepEqual(offered, ['inspect_page', 'propose_actions']);
+});
+
+test('page à mot de passe : réponse fixe, sans modèle', async () => {
+  const world = setup({ state: { ...PAGE, hasPassword: true } });
+  const result = await runAgent({ objective: 'Connecte-moi', tools: world.tools, callModel: async () => assert.fail('pas de modèle') });
+  assert.equal(result.status, 'done');
+  assert.match(result.answer, /n’écris jamais ton mot de passe/);
 });

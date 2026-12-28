@@ -5,7 +5,7 @@
  * Le modèle ne fait que proposer. La proposition est signée par le serveur ;
  * l'exécution, sans modèle, revérifie tout avant d'agir et n'a lieu qu'une fois.
  */
-import { publicUrl } from './agentBrowser.js';
+import { publicUrl, urlsIn } from './agentBrowser.js';
 
 export const MAX_ACTIONS = 5;
 const APPROVAL_MS = 5 * 60000;
@@ -156,9 +156,12 @@ export function createActionTools({ env, allowedUrls, userText, launch = launchB
   if (!sites.length || !env.BROWSER || !env.DB || !approvalSecret(env)) return [];
   const inspected = new Map();
   const list = sites.join(', ');
+  // La page que l'utilisateur a désignée lui-même : le code l'inspecte sans attendre le modèle.
+  const wanted = urlsIn(userText).map((url) => allowedPage(url, sites)).find(Boolean) || '';
   return [
     {
       name: 'inspect_page',
+      target: wanted,
       description: `Liste les champs et boutons numérotés d’une page, avant de proposer des actions. Seuls ces sites sont permis : ${list}. L’adresse doit avoir été écrite par l’utilisateur ou trouvée dans une page déjà lue.`,
       parameters: { type: 'object', properties: { url: { type: 'string', description: 'Adresse https exacte' } }, required: ['url'] },
       maxCalls: 2,
@@ -172,6 +175,10 @@ export function createActionTools({ env, allowedUrls, userText, launch = launchB
           const lines = state.elements.map(({ n, kind, type, label, options }) =>
             `${n}. ${kind}${type ? ` (${type})` : ''} : ${label}${options.length ? ` [${options.map((option) => option.label).join(' | ')}]` : ''}`);
           return [{
+            // Réponse fixe : le modèle ne doit jamais demander un mot de passe.
+            refusal: state.hasPassword
+              ? `La page ${target} demande un mot de passe : je n’agis pas dessus. Connecte-toi toi-même sur le site, et n’écris jamais ton mot de passe dans cette conversation.`
+              : '',
             title: (await page.title()) || new URL(target).hostname,
             url: target,
             text: `${state.hasPassword ? 'Cette page demande un mot de passe : aucune action possible.\n' : ''}${lines.join('\n') || 'Aucun champ ni bouton.'}`,
