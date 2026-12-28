@@ -93,4 +93,4 @@ Second passage de N7 (après l’exception, 3 essais, 0,0027 $, 4,4 s de navigat
 
 ## Lot 2 : voir (28/12/2026)
 
-Chaque page lue apparaît dans les étapes de la mission, avec son lien et une capture. La capture est montrée pendant la session : elle n’est ni envoyée au modèle ni gardée avec la conversation, où seul le lien reste. La lecture passe par `snapshot` (texte et capture en une fois). La réponse réelle de `snapshot` reste à vérifier.
+Chaque page lue apparaît dans les étapes de la mission, avec son lien et une capture. La capture est montrée pendant la session : elle n’est ni envoyée au modèle ni gardée avec la conversation, où seul le lien reste. La lecture passe par `snapshot` (texte et capture en une fois). Vérifié le 28/12/2026 avec le vrai navigateur sur `example.com` : `snapshot` renvoie le texte et la capture (66 272 caractères en base64, sous le plafond de 400 000). N5 rejouée après le changement : 3 sur 3 (0,0012 $). Le budget y est encore cité sans qu’on le demande.
