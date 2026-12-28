@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
     <link rel="stylesheet" href="/styles/profile.css?v=lang-3" />
+    <link rel="stylesheet" href="/styles/sky-dialog.css?v=2" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -405,7 +406,8 @@
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
     <script src="/scripts/answer-languages.js?v=2"></script>
-    <script src="/scripts/dbs-auth.js?v=lang-2"></script>
+    <script src="/scripts/sky-dialog.js?v=2"></script>
+    <script src="/scripts/dbs-auth.js?v=dialog-1"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -565,6 +567,13 @@
           clearLocalPreferencesDesc: ["Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.", 'Clears only the AI preferences cache to restore defaults on this device. Your profile photo and theme stay unchanged. Useful if your preferences seem stuck on old values.'],
           resetProfileExperience: ["Réinitialiser l'expérience profil", 'Reset profile experience'],
           resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen mood, theme and language. Your account, your server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
+          revokeOthersConfirm: ['Terminer les autres sessions ?', 'Sign out other sessions?'],
+          revokeOthersConfirmDesc: ['Vos autres appareils et navigateurs devront se reconnecter.', 'Your other devices and browsers will need to sign in again.'],
+          revokeOthersAction: ['Terminer', 'Sign out'],
+          clearLocalConfirm: ['Supprimer les préférences locales ?', 'Clear local preferences?'],
+          clearLocalConfirmDesc: ['Vos préférences IA reviendront aux réglages par défaut sur cet appareil.', 'Your AI preferences will return to their defaults on this device.'],
+          resetConfirm: ["Réinitialiser l'expérience profil ?", 'Reset profile experience?'],
+          resetConfirmDesc: ['Préférences IA, photo, ambiance, thème et langue seront effacés de cet appareil. Votre compte reste intact.', 'AI preferences, photo, mood, theme and language will be cleared from this device. Your account stays intact.'],
           localDataCleared: ['Préférences locales supprimées.', 'Local preferences cleared.'],
           profileExperienceReset: ["Expérience profil réinitialisée sur cet appareil.", 'Profile experience reset on this device.'],
           close: ['Fermer', 'Close'],
@@ -1466,6 +1475,12 @@
               if (savedEl) { savedEl.textContent = t('usageDevNote'); savedEl.hidden = false; }
               return;
             }
+            if (!await window.DBSDialog.confirm({
+              title: t('revokeOthersConfirm'),
+              message: t('revokeOthersConfirmDesc'),
+              confirmLabel: t('revokeOthersAction'),
+              danger: true
+            })) return;
             btn.disabled = true;
             try {
               const result = await window.DBSAuth?.revokeOtherSessions?.();
@@ -1482,7 +1497,13 @@
           });
 
 
-          document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', () => {
+          document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', async () => {
+            if (!await window.DBSDialog.confirm({
+              title: t('clearLocalConfirm'),
+              message: t('clearLocalConfirmDesc'),
+              confirmLabel: t('remove'),
+              danger: true
+            })) return;
             try {
               dirtyForms.clear();
               window.DBSAuth?.clearLocalProfileData?.();
@@ -1499,7 +1520,13 @@
           // est necessaire car le theme/la langue ne sont appliques qu'au
           // chargement de la page (bootstrap en tete de fichier), pas de
           // maniere reactive ensuite.
-          document.querySelector('[data-dbs-reset-experience]')?.addEventListener('click', () => {
+          document.querySelector('[data-dbs-reset-experience]')?.addEventListener('click', async () => {
+            if (!await window.DBSDialog.confirm({
+              title: t('resetConfirm'),
+              message: t('resetConfirmDesc'),
+              confirmLabel: t('reset'),
+              danger: true
+            })) return;
             try {
               window.DBSAuth?.resetLocalProfileExperience?.();
               window.location.reload();
@@ -1582,7 +1609,7 @@
         }
 
         function wireShell() {
-          document.querySelector('[data-pf-logout]')?.addEventListener('click', () => window.DBSAuth.logout());
+          document.querySelector('[data-pf-logout]')?.addEventListener('click', () => window.DBSAuth.requestLogout());
           document.querySelector('[data-pf-menu]')?.addEventListener('click', () => setDrawer(true));
           document.querySelector('[data-pf-scrim]')?.addEventListener('click', () => setDrawer(false));
           document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setDrawer(false); });

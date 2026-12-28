@@ -178,8 +178,9 @@
         <div class="export-form">
           <div class="export-row">
             <label for="export-token">Token</label>
-            <input id="export-token" type="password" autocomplete="off" />
+            <input id="export-token" type="password" autocomplete="off" aria-describedby="export-token-error" />
           </div>
+          <p id="export-token-error" role="alert" hidden>Entrez votre token pour lancer l’export.</p>
           <div class="export-actions">
             <button type="button" data-table="contact_messages">Contacts</button>
             <button type="button" data-table="article_comments">Commentaires</button>
@@ -193,6 +194,11 @@
     </main>
     <script>
       const tokenInput = document.getElementById("export-token");
+      const tokenError = document.getElementById("export-token-error");
+      tokenInput.addEventListener("input", () => {
+        tokenError.hidden = true;
+        tokenInput.removeAttribute("aria-invalid");
+      });
       function resolveApiUrl(path) {
         const defaultBase = "https://digitalblueskye-api.djelloulabid75.workers.dev";
         const explicitBase = String(window.DBS_API_BASE || "").trim();
@@ -206,7 +212,9 @@
         button.addEventListener("click", () => {
           const token = tokenInput.value.trim();
           if (!token) {
-            alert("Token requis.");
+            tokenError.hidden = false;
+            tokenInput.setAttribute("aria-invalid", "true");
+            tokenInput.focus();
             return;
           }
           const table = button.dataset.table;

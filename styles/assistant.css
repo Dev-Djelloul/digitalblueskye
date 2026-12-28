@@ -606,7 +606,7 @@ body.chat-page #ai-assistant-panel #ai-assistant-library-grid:empty + #ai-assist
 }
 
 /* Fenêtres de saisie et de confirmation */
-body.chat-page #ai-assistant-panel :is(.ai-assistant-input-dialog, .ai-assistant-search-dialog, .ai-assistant-project-delete-panel) {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-input-dialog, .ai-assistant-search-dialog) {
   background: var(--sky-surface);
   border: 1px solid var(--sky-strong);
   border-radius: 20px;

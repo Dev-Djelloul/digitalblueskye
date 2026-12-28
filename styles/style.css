@@ -815,14 +815,6 @@ section#skills {
   margin: 0;
 }
 
-.ai-assistant-project-delete-panel p {
-  color: rgb(235 240 255 / 68%);
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  line-height: 1.45;
-  margin: 0;
-}
-
 .ai-assistant-chat-media-body p {
   color: rgb(235 240 255 / 75%);
   font-size: 0.75rem;
@@ -859,13 +851,6 @@ section#skills {
   background-clip: initial;
   font-size: 1.15rem;
   -webkit-text-fill-color: var(--ai-text, #fff);
-}
-
-.chat-logout-confirmation-panel p {
-  color: var(--text-secondary, b2a4dc);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin: 0 0 24px;
 }
 
 .about-text-box p {
@@ -1143,13 +1128,6 @@ section#skills {
 .assistant-markdown h2,
 .ai-markdown h2 {
   font-size: 1.05rem;
-}
-
-.chat-logout-confirmation-panel h2 {
-  color: var(--text-color, #f2efff);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0 0 12px;
 }
 
 .inspirations-hero .btn-explore {
@@ -2378,19 +2356,6 @@ body.body-menu-open header:not(.page-intro-card, .ai-assistant-header) {
   padding: 7px 10px;
 }
 
-.ai-assistant-project-delete-actions button {
-  background: rgb(255 255 255 / 8%);
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 9px;
-  color: rgb(246 247 255 / 92%);
-  cursor: pointer;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-  min-height: 34px;
-  padding: 8px 12px;
-}
-
 .ai-assistant-library-layout-toggle button {
   appearance: none;
   background: transparent;
@@ -3385,14 +3350,6 @@ h1.main-title-animated .title-icon {
   font-family: var(--font-body);
   font-size: clamp(1.05rem, 2.6cqw, 1.32rem);
   line-height: 1.2;
-  margin: 0;
-}
-
-.ai-assistant-project-delete-panel h3 {
-  color: rgb(246 247 255 / 96%);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.25;
   margin: 0;
 }
 
@@ -13257,60 +13214,6 @@ button.ai-assistant-project-row {
   font-size: 0.72rem;
 }
 
-.ai-assistant-project-delete-dialog {
-  align-items: center;
-  background: rgb(0 0 0 / 62%);
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: 18px;
-  position: absolute;
-  z-index: 35;
-}
-
-.ai-assistant-project-delete-dialog[hidden] {
-  display: none;
-}
-
-.ai-assistant-project-delete-panel {
-  background:
-    linear-gradient(180deg, rgb(28 28 42 / 98%), rgb(13 14 28 / 98%)),
-    linear-gradient(135deg, rgb(255 255 255 / 18%), rgb(255 93 124 / 20%));
-  background-clip: padding-box, border-box;
-  background-origin: border-box;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
-  display: grid;
-  gap: 12px;
-  max-width: min(420px, 100%);
-  padding: 18px;
-  width: 100%;
-}
-
-.ai-assistant-project-delete-note {
-  color: rgb(255 205 216 / 78%) !important;
-}
-
-.ai-assistant-project-delete-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.ai-assistant-confirm-dialog-confirm-danger,
-#ai-assistant-project-delete-confirm {
-  background: rgb(255 82 132 / 18%);
-  border-color: rgb(255 82 132 / 38%);
-  color: #ffd8e4;
-}
-
-.ai-assistant-confirm-dialog-confirm-neutral {
-  background: rgb(121 230 255 / 14%);
-  border-color: rgb(121 230 255 / 35%);
-  color: #d3f5ff;
-}
-
 .ai-assistant-library-view-head {
   align-items: center;
   display: flex;
@@ -16378,11 +16281,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   color: #2f2b5f;
 }
 
-[data-theme="light"] .ai-assistant-project-delete-panel h3,
-[data-theme="light"] .ai-assistant-project-delete-actions button {
-  color: #2f2b5f;
-}
-
 [data-theme="light"] .ai-assistant-library-import:hover,
 [data-theme="light"] .ai-assistant-media-preview-toolbar button:hover,
 [data-theme="light"] .ai-assistant-chat-media-actions button:hover {
@@ -16584,34 +16482,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 [data-theme="light"] .ai-assistant-project-export-submenu button:hover,
 [data-theme="light"] .ai-assistant-project-export-submenu button:focus-visible {
   background: rgb(93 93 255 / 10%);
-}
-
-[data-theme="light"] .ai-assistant-project-delete-panel {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 98%), rgb(245 244 255 / 98%)),
-    linear-gradient(135deg, rgb(93 93 255 / 20%), rgb(255 82 132 / 18%));
-  box-shadow: 0 24px 58px rgb(88 74 136 / 20%);
-}
-
-[data-theme="light"] .ai-assistant-project-delete-panel p {
-  color: rgb(47 43 95 / 64%);
-}
-
-[data-theme="light"] .ai-assistant-project-delete-note {
-  color: #a72658 !important;
-}
-
-[data-theme="light"] .ai-assistant-confirm-dialog-confirm-danger,
-[data-theme="light"] #ai-assistant-project-delete-confirm {
-  background: rgb(255 82 132 / 13%);
-  border-color: rgb(255 82 132 / 28%);
-  color: #a72658;
-}
-
-[data-theme="light"] .ai-assistant-confirm-dialog-confirm-neutral {
-  background: rgb(93 93 255 / 10%);
-  border-color: rgb(93 93 255 / 28%);
-  color: #2f2b5f;
 }
 
 [data-theme="light"] .ai-assistant-session-delete {
@@ -17307,85 +17177,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 }
 
 /* MODALE DE CONFIRMATION DE DÉCONNEXION (chat.html) */
-.chat-logout-confirmation {
-  align-items: center;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  left: 0;
-  opacity: 0;
-  pointer-events: none;
-  position: fixed;
-  top: 0;
-  transition: all 0.2s ease;
-  visibility: hidden;
-  width: 100%;
-  z-index: 9999;
-}
-
-.chat-logout-confirmation.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-}
-
-.chat-logout-confirmation-backdrop {
-  background: rgb(0 0 0 / 50%);
-  cursor: pointer;
-  height: 100%;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 100%;
-}
-
-.chat-logout-confirmation-panel {
-  animation: slide-up 0.3s ease-out;
-  background: var(--background-color, #1e1f2f);
-  border: 1px solid var(--border-color, #3d3b52);
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 30%);
-  max-width: 420px;
-  padding: 32px;
-  position: relative;
-  width: 90%;
-  z-index: 1;
-}
-
-.chat-logout-confirmation-actions {
-  display: flex;
-  gap: 12px;
-  justify-content:center;
-}
-
-.chat-logout-confirmation-yes,
-.chat-logout-confirmation-no {
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-  padding: 10px 20px;
-  transition: all 0.2s ease;
-}
-
-.chat-logout-confirmation-yes {
-  background: #e74c3c;
-  color: white;
-}
-
-.chat-logout-confirmation-yes:hover {
-  background: #c0392b;
-}
-
-.chat-logout-confirmation-no {
-  background: var(--border-color, #3d3b52);
-  color: #f8f9fa;
-}
-
-.chat-logout-confirmation-no:hover {
-  background: var(--border-secondary, #4a4760);
-}
 
 /* =========================================================================
    profile.html — MODE CLAIR (data-theme="light")
@@ -19554,18 +19345,6 @@ body.body-menu-open #footer {
   }
 }
 
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .page-about .process-meta strong:first-of-type {
   color: #79e6ff;
 }
@@ -20766,6 +20545,17 @@ html[lang="en"] .music-lyrics-body[data-view] .music-lyrics-original {
   border-radius: 999px;
   color: inherit;
   cursor: pointer;
+  padding: 0.3rem 1rem;
+}
+
+.music-share-url {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  margin-left: 0.5rem;
+  max-width: 100%;
   padding: 0.3rem 1rem;
 }
 

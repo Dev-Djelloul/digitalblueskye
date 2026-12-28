@@ -1090,7 +1090,7 @@ export async function handleProjectsPush(request, env) {
       id, user.id,
       String(project.name || '').slice(0, 80),
       String(project.description || '').slice(0, 5000),
-      String(project.icon || '').slice(0, 2),
+      String(project.icon || '').slice(0, 16),
       String(project.iconImage || '').slice(0, 2000000),
       String(project.color || '#79e6ff').slice(0, 7),
       String(project.memory || '').slice(0, 10000),

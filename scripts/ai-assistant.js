@@ -566,22 +566,6 @@
       </section>`;
   }
 
-  function createProjectDeleteDialogMarkup() {
-    const en = currentLanguage === 'en';
-    return `
-      <div id="ai-assistant-project-delete-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
-        <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-project-delete-title">
-          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?'}</h3>
-          <p id="ai-assistant-project-delete-summary"></p>
-          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.'}</p>
-          <div class="ai-assistant-project-delete-actions">
-            <button id="ai-assistant-project-delete-cancel" type="button">${en ? 'Cancel' : 'Annuler'}</button>
-            <button id="ai-assistant-project-delete-confirm" type="button">${en ? 'Delete' : 'Supprimer'}</button>
-          </div>
-        </div>
-      </div>`;
-  }
-
   function createSourcesPanelMarkup() {
     return `
       <aside id="ai-assistant-sources-panel" class="ai-assistant-sources-panel ai-sources-panel" aria-hidden="true" aria-label="Sources">
@@ -872,7 +856,6 @@
           ${createLibraryViewMarkup()}
           ${createProjectViewMarkup()}
           ${createSettingsViewMarkup()}
-          ${createProjectDeleteDialogMarkup()}
           ${createSourcesPanelMarkup()}
           <button id="ai-assistant-scroll-bottom" class="ai-assistant-scroll-bottom" type="button" title="${i18n.scrollBottom}" aria-label="${i18n.scrollBottom}" aria-hidden="true">
             <span aria-hidden="true"></span>
@@ -970,10 +953,6 @@
       const library = document.getElementById('ai-assistant-library-view');
       if (projectView) projectView.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
       else if (library) library.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
-    }
-
-    if (!document.getElementById('ai-assistant-project-delete-dialog')) {
-      panel.insertAdjacentHTML('beforeend', createProjectDeleteDialogMarkup().trim());
     }
 
     if (!document.getElementById('ai-assistant-media-preview')) {
@@ -1173,10 +1152,6 @@
   const projectContent = document.getElementById('ai-assistant-project-content');
   const settingsView = document.getElementById('ai-assistant-settings-view');
   const settingsSections = document.getElementById('ai-assistant-settings-sections');
-  const projectDeleteDialog = document.getElementById('ai-assistant-project-delete-dialog');
-  const projectDeleteSummary = document.getElementById('ai-assistant-project-delete-summary');
-  const projectDeleteCancelButton = document.getElementById('ai-assistant-project-delete-cancel');
-  const projectDeleteConfirmButton = document.getElementById('ai-assistant-project-delete-confirm');
   const ragStatus = document.getElementById('ai-assistant-rag-status');
   const sourcesPanel = document.getElementById('ai-assistant-sources-panel');
   const sourcesPanelBody = document.getElementById('ai-assistant-sources-panel-body');
@@ -1233,7 +1208,6 @@
   let activeAssistantRequestController = null;
   let activeContextSessionId = '';
   let activeContextProjectId = '';
-  let pendingDeleteProjectId = '';
   let isSidebarResizing = false;
   let isLibraryImportMode = false;
   let pendingKnowledgeImportProjectId = null;
@@ -1597,7 +1571,7 @@
       id: String(base.id || buildProjectId(base.name || 'project')).slice(0, 80),
       name: String(base.name || 'Projet').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Projet',
       description: String(base.description || '').trim().slice(0, 5000),
-      icon: String(base.icon || String(base.name || 'P').charAt(0) || 'P').slice(0, 2).toUpperCase(),
+      icon: cleanProjectIcon(base.icon || String(base.name || 'P').charAt(0)) || 'P',
       iconImage: String(base.iconImage || '').startsWith('data:image/') && String(base.iconImage || '').length <= maxProjectIconDataUrlLength ? String(base.iconImage) : '',
       color: /^#[0-9a-f]{6}$/i.test(String(base.color || '')) ? String(base.color) : '#79e6ff',
       createdAt: Number(base.createdAt) || now,
@@ -1713,6 +1687,16 @@
 
   function getProjectName(projectId) {
     return getProjectById(projectId)?.name || 'Aucun projet';
+  }
+
+  // Deux lettres au plus, ou un seul emoji entier (certains comptent plusieurs caractères).
+  function cleanProjectIcon(value) {
+    const text = String(value || '').trim();
+    const symbols = window.Intl?.Segmenter
+      ? Array.from(new Intl.Segmenter().segment(text), (part) => part.segment)
+      : Array.from(text);
+    const letters = symbols.slice(0, 2).every((symbol) => symbol.length === 1);
+    return symbols.slice(0, letters ? 2 : 1).join('').slice(0, 16).toUpperCase();
   }
 
   function renderProjectIcon(project, container) {
@@ -1887,12 +1871,16 @@
     return true;
   }
 
-  function renameProject(projectId) {
+  async function renameProject(projectId) {
     const project = getProjectById(projectId);
     if (!project) return;
-    const nextName = window.prompt('Nouveau nom du projet', project.name);
-    if (nextName === null) return;
-    const cleanName = nextName.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const en = currentLanguage === 'en';
+    const cleanName = await window.DBSDialog?.prompt({
+      title: en ? 'Rename project' : 'Renommer le projet',
+      label: en ? 'Project name' : 'Nom du projet',
+      value: project.name,
+      maxLength: 80
+    });
     if (!cleanName) return;
     project.name = cleanName;
     project.icon = project.icon || cleanName.charAt(0).toUpperCase();
@@ -2583,50 +2571,43 @@
   async function changeProjectAppearance(projectId) {
     const project = getProjectById(projectId);
     if (!project) return;
-    const nextIcon = window.prompt('Icône du projet : tapez une lettre/emoji, ou "image" pour importer une image locale.', project.icon || project.name.charAt(0).toUpperCase());
-    if (nextIcon === null) return;
-    if (nextIcon.trim().toLowerCase() === 'image') {
+    const choice = await window.DBSDialog?.projectIcon({
+      icon: project.icon || project.name.charAt(0).toUpperCase(),
+      image: project.iconImage,
+      cleanIcon: cleanProjectIcon
+    });
+    if (!choice) return;
+    if (choice.importImage) {
       await importProjectIconImage(project);
       return;
     }
-    project.icon = String(nextIcon || project.icon || 'P').slice(0, 2).toUpperCase();
-    if (nextIcon.trim()) project.iconImage = '';
+    project.icon = choice.icon || project.icon;
+    project.iconImage = '';
     project.updatedAt = Date.now();
     saveProjectsState();
     renderProjectList();
     if (project.id === projectsState.activeProjectId) renderProjectWorkspace();
   }
 
-  function closeProjectDeleteDialog() {
-    if (!projectDeleteDialog) return;
-    projectDeleteDialog.hidden = true;
-    projectDeleteDialog.setAttribute('aria-hidden', 'true');
-    pendingDeleteProjectId = '';
-  }
-
-  function requestProjectDeletion(projectId) {
+  async function requestProjectDeletion(projectId) {
     const project = getProjectById(projectId);
-    if (!project || !projectDeleteDialog) return;
+    if (!project) return;
     const stats = getProjectStats(projectId);
-    pendingDeleteProjectId = projectId;
-    if (projectDeleteSummary) {
-      const en = currentLanguage === 'en';
-      const memories = countProjectMemories(project);
-      projectDeleteSummary.textContent = en
-        ? [
-            `${stats.conversations} conversation${stats.conversations > 1 ? 's' : ''}`,
-            `${stats.documents} source${stats.documents > 1 ? 's' : ''}`,
-            `${memories} associated memor${memories > 1 ? 'ies' : 'y'}`
-          ].join(' • ')
-        : [
-            `${stats.conversations} conversation${stats.conversations > 1 ? 's' : ''}`,
-            `${stats.documents} source${stats.documents > 1 ? 's' : ''}`,
-            `${memories} mémoire${memories > 1 ? 's' : ''} associee${memories > 1 ? 's' : ''}`
-          ].join(' • ');
-    }
-    projectDeleteDialog.hidden = false;
-    projectDeleteDialog.setAttribute('aria-hidden', 'false');
-    projectDeleteCancelButton?.focus?.();
+    const memories = countProjectMemories(project);
+    const en = currentLanguage === 'en';
+    const count = (value, one, many) => `${value} ${value > 1 ? many : one}`;
+    const confirmed = await showConfirmDialog({
+      title: en ? `Permanently delete “${project.name}”?` : `Supprimer définitivement « ${project.name} » ?`,
+      message: (en
+        ? [count(stats.conversations, 'conversation', 'conversations'), count(stats.documents, 'source', 'sources'), count(memories, 'associated memory', 'associated memories')]
+        : [count(stats.conversations, 'conversation', 'conversations'), count(stats.documents, 'source', 'sources'), count(memories, 'mémoire associée', 'mémoires associées')]
+      ).join(' · '),
+      note: en
+        ? 'Its memory and tasks will be lost. Its conversations and documents are kept, outside the project.'
+        : 'Sa mémoire et ses tâches seront perdues. Ses conversations et ses documents sont conservés, hors du projet.',
+      confirmLabel: en ? 'Delete' : 'Supprimer'
+    });
+    if (confirmed) deleteProjectConfirmed(projectId);
   }
 
   function deleteProjectConfirmed(projectId) {
@@ -2653,7 +2634,6 @@
     setWorkspaceView(projectsState.activeProjectId ? 'project' : 'chat');
     renderSessionOptions();
     renderProjectList();
-    closeProjectDeleteDialog();
   }
 
   function handleProjectMenuAction(action, projectId) {
@@ -5330,15 +5310,6 @@
     const projectView = document.getElementById('ai-assistant-project-view');
     if (projectView) projectView.setAttribute('aria-label', currentLanguage === 'en' ? 'Project' : 'Projet');
     if (getActiveProject()) renderProjectWorkspace();
-
-    // Rafraichit aussi la boite de suppression de projet (creee une seule fois
-    // au demarrage avec le texte fige dans la langue d'alors).
-    const deleteTitle = document.getElementById('ai-assistant-project-delete-title');
-    const deleteNote = document.querySelector('.ai-assistant-project-delete-note');
-    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?';
-    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.';
-    if (projectDeleteCancelButton) projectDeleteCancelButton.textContent = currentLanguage === 'en' ? 'Cancel' : 'Annuler';
-    if (projectDeleteConfirmButton) projectDeleteConfirmButton.textContent = currentLanguage === 'en' ? 'Delete' : 'Supprimer';
   }
 
   function buildSessionId() { return `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
@@ -6609,62 +6580,8 @@
   }
 
 
-  // Modale de confirmation stylisee, remplace window.confirm() pour les actions
-  // de la Zone de danger (coherence visuelle avec le reste de l'assistant).
-  let confirmDialogResolve = null;
-
-  function ensureConfirmDialog() {
-    if (document.getElementById('ai-assistant-confirm-dialog')) return;
-    const host = document.getElementById('ai-assistant-panel') || document.body;
-    host.insertAdjacentHTML('beforeend', `
-      <div id="ai-assistant-confirm-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
-        <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-confirm-dialog-title">
-          <h3 id="ai-assistant-confirm-dialog-title"></h3>
-          <p id="ai-assistant-confirm-dialog-message"></p>
-          <div class="ai-assistant-project-delete-actions">
-            <button id="ai-assistant-confirm-dialog-cancel" type="button">Annuler</button>
-            <button id="ai-assistant-confirm-dialog-confirm" type="button">Confirmer</button>
-          </div>
-        </div>
-      </div>`);
-    document.getElementById('ai-assistant-confirm-dialog').addEventListener('click', (event) => {
-      if (event.target.id === 'ai-assistant-confirm-dialog') resolveConfirmDialog(false);
-    });
-  }
-
-  function resolveConfirmDialog(result) {
-    const dialog = document.getElementById('ai-assistant-confirm-dialog');
-    if (dialog) {
-      dialog.hidden = true;
-      dialog.setAttribute('aria-hidden', 'true');
-    }
-    if (confirmDialogResolve) {
-      const resolve = confirmDialogResolve;
-      confirmDialogResolve = null;
-      resolve(result);
-    }
-  }
-
-  function showConfirmDialog({ title, message, confirmLabel, danger = true }) {
-    ensureConfirmDialog();
-    if (confirmDialogResolve) resolveConfirmDialog(false);
-    const en = currentLanguage === 'en';
-    const dialog = document.getElementById('ai-assistant-confirm-dialog');
-    document.getElementById('ai-assistant-confirm-dialog-title').textContent = title;
-    document.getElementById('ai-assistant-confirm-dialog-message').textContent = message;
-    const cancelBtn = document.getElementById('ai-assistant-confirm-dialog-cancel');
-    const confirmBtn = document.getElementById('ai-assistant-confirm-dialog-confirm');
-    cancelBtn.textContent = en ? 'Cancel' : 'Annuler';
-    confirmBtn.textContent = confirmLabel || (en ? 'Confirm' : 'Confirmer');
-    confirmBtn.id = 'ai-assistant-confirm-dialog-confirm';
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-danger', danger !== false);
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-neutral', danger === false);
-    cancelBtn.onclick = () => resolveConfirmDialog(false);
-    confirmBtn.onclick = () => resolveConfirmDialog(true);
-    dialog.hidden = false;
-    dialog.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => cancelBtn.focus(), 30);
-    return new Promise((resolve) => { confirmDialogResolve = resolve; });
+  function showConfirmDialog({ danger = true, ...options }) {
+    return window.DBSDialog ? window.DBSDialog.confirm({ danger, ...options }) : Promise.resolve(false);
   }
 
   function showProjectSettingsFeedback(container, message) {
@@ -7266,13 +7183,16 @@
     renderSessionOptions();
   }
 
-  function renameSessionById(sessionId) {
+  async function renameSessionById(sessionId) {
     const session = getSessionById(sessionId);
     if (!session) return;
     const currentTitle = getSessionDisplayTitle(session);
-    const nextTitle = window.prompt(i18n.renameDiscussionPrompt, currentTitle);
-    if (nextTitle === null) return;
-    const cleanTitle = nextTitle.replace(/\s+/g, ' ').trim().slice(0, 120);
+    const cleanTitle = await window.DBSDialog?.prompt({
+      title: currentLanguage === 'en' ? 'Rename conversation' : 'Renommer la discussion',
+      label: i18n.renameDiscussionPrompt,
+      value: currentTitle,
+      maxLength: 120
+    });
     if (!cleanTitle) return;
     session.title = cleanTitle;
     session.customTitle = true;
@@ -7410,8 +7330,19 @@
     if (wasActive) renderCurrentConversation();
   }
 
-  function deleteActiveSession() {
-    deleteSessionById(sessionsState.activeSessionId);
+  async function requestSessionDeletion(sessionId) {
+    const session = getSessionById(sessionId);
+    if (!session) return;
+    const en = currentLanguage === 'en';
+    // Une discussion vide n'a rien à perdre : pas de confirmation.
+    const confirmed = !normalizeHistory(session.history).length || await showConfirmDialog({
+      title: en ? 'Delete this conversation?' : 'Supprimer cette discussion ?',
+      message: en
+        ? `“${getSessionDisplayTitle(session)}” and its messages will be permanently deleted.`
+        : `« ${getSessionDisplayTitle(session)} » et ses messages seront définitivement supprimés.`,
+      confirmLabel: en ? 'Delete' : 'Supprimer'
+    });
+    if (confirmed) deleteSessionById(sessionId);
   }
 
   function getStoredVoicePreferences() {
@@ -7592,7 +7523,7 @@
   if (sessionSelect) sessionSelect.addEventListener('change', () => switchSession(sessionSelect.value));
   if (sessionNewButton) sessionNewButton.addEventListener('click', () => createNewSession());
   if (sessionExportButton) sessionExportButton.addEventListener('click', () => exportActiveConversation());
-  if (sessionDeleteButton) sessionDeleteButton.addEventListener('click', () => deleteActiveSession());
+  if (sessionDeleteButton) sessionDeleteButton.addEventListener('click', () => requestSessionDeletion(sessionsState.activeSessionId));
   if (sessionSearchInput) sessionSearchInput.addEventListener('input', () => renderSessionOptions());
   if (projectsToggleButton) {
     projectsToggleButton.addEventListener('click', () => {
@@ -7774,17 +7705,6 @@
       handleProjectMenuAction(action, projectId);
     });
   }
-  if (projectDeleteCancelButton) projectDeleteCancelButton.addEventListener('click', () => closeProjectDeleteDialog());
-  if (projectDeleteConfirmButton) {
-    projectDeleteConfirmButton.addEventListener('click', () => {
-      if (pendingDeleteProjectId) deleteProjectConfirmed(pendingDeleteProjectId);
-    });
-  }
-  if (projectDeleteDialog) {
-    projectDeleteDialog.addEventListener('click', (event) => {
-      if (event.target === projectDeleteDialog) closeProjectDeleteDialog();
-    });
-  }
   if (libraryImportButton) {
     libraryImportButton.addEventListener('click', () => {
       activeLibraryStatus = '';
@@ -7795,6 +7715,15 @@
   if (libraryLayoutListButton) libraryLayoutListButton.addEventListener('click', () => setKnowledgeLibraryLayout('list'));
   if (libraryClearButton) {
     libraryClearButton.addEventListener('click', async () => {
+      const en = currentLanguage === 'en';
+      const confirmed = await showConfirmDialog({
+        title: en ? 'Clear the library?' : 'Vider la bibliothèque ?',
+        message: en
+          ? 'All its documents and their original files will be removed from this device.'
+          : 'Tous ses documents et leurs fichiers d’origine seront retirés de cet appareil.',
+        confirmLabel: en ? 'Clear' : 'Vider'
+      });
+      if (!confirmed) return;
       knowledgeLibrary = { version: 1, documents: [] };
       activeLibraryStatus = '';
       await clearKnowledgeOriginalFiles();
@@ -7831,8 +7760,18 @@
   if (libraryMenuDeleteButton) {
     libraryMenuDeleteButton.addEventListener('click', async () => {
       const docId = activeLibraryMenuDocId;
+      const doc = getKnowledgeDocumentById(docId);
       closeLibraryCardMenu();
-      await deleteKnowledgeDocument(docId);
+      if (!doc) return;
+      const en = currentLanguage === 'en';
+      const confirmed = await showConfirmDialog({
+        title: en ? 'Delete this document?' : 'Supprimer ce document ?',
+        message: en
+          ? `“${doc.name}” will be permanently deleted from the library and from the projects that use it.`
+          : `« ${doc.name} » sera définitivement supprimé de la bibliothèque et des projets qui l’utilisent.`,
+        confirmLabel: en ? 'Delete' : 'Supprimer'
+      });
+      if (confirmed) await deleteKnowledgeDocument(docId);
     });
   }
   if (libraryView) {
@@ -7884,7 +7823,7 @@
   }
   if (sessionMenuDeleteButton) {
     sessionMenuDeleteButton.addEventListener('click', () => {
-      if (activeContextSessionId) deleteSessionById(activeContextSessionId);
+      if (activeContextSessionId) requestSessionDeletion(activeContextSessionId);
       closeSessionContextMenu();
     });
   }
@@ -7900,7 +7839,6 @@
       if (event.key === 'Escape') {
         closeLibraryCardMenu();
         closeMediaPreview();
-        closeProjectDeleteDialog();
         closeSourcesPanel();
       }
     });
@@ -13520,47 +13458,13 @@
   if (closeButton && panel) {
     closeButton.addEventListener('click', () => {
       if (isChatPage) {
-        const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-        if (confirmation) {
-          confirmation.classList.add('is-visible');
-          confirmation.setAttribute('aria-hidden', 'false');
-        }
+        window.DBSAuth?.requestLogout?.();
         return;
       }
       setAssistantExpanded(false);
       setAssistantPanelOpen(false);
       updateScrollBottomButton();
     });
-  }
-
-  // Modale de confirmation de déconnexion sur chat.html
-  if (isChatPage) {
-    const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-    if (confirmation) {
-      const confirmBtn = confirmation.querySelector('[data-chat-logout-confirm]');
-      const closeButtons = confirmation.querySelectorAll('[data-chat-logout-close]');
-
-      const closeModal = () => {
-        confirmation.classList.remove('is-visible');
-        confirmation.setAttribute('aria-hidden', 'true');
-      };
-
-      if (confirmBtn) {
-        confirmBtn.addEventListener('click', async () => {
-          closeModal();
-          try { await window.DBSAuth?.logout?.(); } catch (_) { /* no-op */ }
-          window.location.href = '/index.html';
-        });
-      }
-
-      closeButtons.forEach((btn) => {
-        btn.addEventListener('click', closeModal);
-      });
-
-      confirmation.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeModal();
-      });
-    }
   }
 
   if (isChatPage) {

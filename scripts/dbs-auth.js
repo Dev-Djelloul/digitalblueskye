@@ -383,6 +383,17 @@
     window.location.href = `${API_BASE}/auth/login/${encodeURIComponent(provider)}`;
   }
 
+  async function requestLogout() {
+    const en = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    if (window.DBSDialog && !await window.DBSDialog.confirm({
+      title: en ? 'Sign out?' : 'Se déconnecter ?',
+      message: en ? 'You will need to sign in again to use your assistant.' : 'Il faudra vous reconnecter pour utiliser votre assistant.',
+      confirmLabel: en ? 'Sign out' : 'Se déconnecter'
+    })) return;
+    await logout();
+    if (document.body.classList.contains('chat-page')) window.location.href = '/index.html';
+  }
+
   async function logout() {
     devLogout();
     try { await fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'include' }); } catch (_) { /* no-op */ }
@@ -758,14 +769,7 @@
       }
       if (action.dataset.dbsAccountAction === 'logout') {
         closeAccountPopover();
-        // Sur chat.html, afficher la modale de confirmation de déconnexion
-        const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-        if (confirmation && document.body.classList.contains('chat-page')) {
-          confirmation.classList.add('is-visible');
-          confirmation.setAttribute('aria-hidden', 'false');
-          return;
-        }
-        await logout();
+        await requestLogout();
       }
     });
     return popover;
@@ -966,6 +970,7 @@
     loginWithProvider,
     requestEmailLogin,
     logout,
+    requestLogout,
     updateProfile,
     requireAuthBeforeChat,
     openAuthModal,
