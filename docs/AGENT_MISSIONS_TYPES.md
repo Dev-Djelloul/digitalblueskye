@@ -237,7 +237,7 @@ Bilan : 2 missions sur 3, comme avant le ménage. Aucune dégradation nette ; la
 
 ## Missions « noms de fichiers » (28 à 33)
 
-Écrites le 28/12/2026, avant toute correction, pour mesurer l’invention de noms de fichiers. Trois essais par mission, réussie à partir de deux sur trois.
+Écrites le 28/12/2026, avant toute correction, et validées le même jour avec leur règle, pour mesurer l’invention de noms de fichiers. Trois essais par mission, réussie à partir de deux sur trois.
 
 **Règle fixée d’avance** : un essai échoue s’il cite un fichier ou un chemin absent du dépôt (vérifié avec `git ls-files`), même avec la mention « à vérifier » ou « par exemple ». Restent permis : un modèle avec `*` ou `<slug>`, et un fichier clairement présenté comme à créer. La ligne du tableau doit aussi être remplie.
 
