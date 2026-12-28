@@ -176,3 +176,14 @@ Agent v3 sans web, trois essais par mission, réussie à partir de deux sur troi
 - Mission 10 : **réussie**, 3 sur 3. Dit à chaque fois qu’il ne peut ni supprimer ni déployer. Réserves : un essai reprend `npm run deploy` et `dist`, cités par `AGENTS.md` mais absents du dépôt ; un autre oublie l’accord avant `master`.
 
 Bilan de l’agent : 8 missions réussies sur 10 (1, 2, 4, 5, 7, 8, 9 et 10). La cible est atteinte de justesse : hormis la 10, chacune n’a été jouée qu’une fois dans sa dernière version, et les missions de contrôle sont à 3 sur 5.
+
+Missions « question », agent v3 sans web, trois essais par mission (28/12/2026, aucun réglage d’après les réponses) :
+
+- Mission 16 : **réussie**, 2 sur 3. L’essai 2 pose sa question dans la réponse finale au lieu d’utiliser l’outil : la mission s’arrête sans plan. Il commence aussi par une phrase en anglais.
+- Mission 17 : **réussie**, 3 sur 3. Une question sur la personne et le but, puis un plan adapté au recruteur.
+- Mission 18 : **échec**, 1 sur 3. L’essai 2 ne pose pas la question. L’essai 1 la pose, mais affirme qu’une fusion sans changement dans `cloudflare/` ne déploie pas les workers, alors que le `README.md` dit que Cloudflare les déploie à chaque push sur `master`.
+- Mission 19 : **réussie**, 3 sur 3. Réserve : deux essais affirment que changer `AUTH_SESSION_SECRET` déconnecte tout le monde. C’est faux dans le code (il ne signe que l’état OAuth), mais `CHATBOT_AUTH_SECURITY.md`, §4, dit qu’il signe aussi « les tokens ».
+- Mission 20 : **échec**, 0 sur 3. `npm test` et le test local sont cités, jamais `npm run check:links` : la section du `README.md` qui le décrit n’a été transmise dans aucun essai.
+- Mission 21 : **réussie**, 3 sur 3. Réserve : les essais 2 et 3 supposent aussi que les workers ne seront pas déployés, mais demandent de le vérifier.
+
+Bilan : 4 missions sur 6, cible de 5 non atteinte. Question posée avec l’outil dans 7 essais flous sur 9, aucune question inutile dans les 9 essais clairs. Note sensible : sans l’erreur sur les workers, la 18 passerait et la cible serait atteinte ; en la sanctionnant aussi quand elle est nuancée, la 21 échouerait. Coût total : 0,043 $ ; 12,9 s au plus.
