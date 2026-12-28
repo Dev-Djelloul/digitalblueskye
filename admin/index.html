@@ -188,12 +188,6 @@
       border-color: rgba(255, 122, 138, 0.45);
     }
 
-    .sidebar-logout-icon {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
     button.delete-icon {
       width: 42px;
       min-width: 42px;
@@ -2412,13 +2406,6 @@
       width: 22px;
       height: 22px;
       line-height: 1;
-    }
-
-    body.sidebar-collapsed .premium-sidebar-footer button .sidebar-logout-icon {
-      display: block;
-      margin: 0;
-      width: 22px;
-      height: 22px;
     }
 
     body.sidebar-collapsed .premium-sidebar-footer button .sidebar-footer-label {
@@ -6889,7 +6876,7 @@
     }
   </style>
   <link rel="stylesheet" href="studio-clair.css?v=2">
-  <link rel="stylesheet" href="studio-ciel.css?v=12">
+  <link rel="stylesheet" href="studio-ciel.css?v=15">
 </head>
 <body>
   <a class="back-link" href="/" aria-label="Retour au site" title="Retour au site">
@@ -6966,7 +6953,7 @@
           <div id="moodPicker" class="mood-picker" role="group" aria-label="Ambiance"></div>
           <button id="viewLogsBtn" type="button" title="Logs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="sidebar-footer-label">Logs</span></button>
           <button class="sidebar-logout-button" id="logoutBtn" type="button" title="Déconnexion" aria-label="Se déconnecter">
-            <img src="../assets/images/ui/icons8-log-out-48.png" alt="" class="sidebar-logout-icon" aria-hidden="true">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span>
             <span class="sidebar-footer-label">Déconnexion</span>
           </button>
         </div>

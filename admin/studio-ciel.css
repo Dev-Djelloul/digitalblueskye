@@ -95,7 +95,7 @@ html body :is(#aiPanel, #pilotagePanel, #documentsPanel) :is(button, article, [c
 }
 
 /* Pied de barre latérale compact : tout le menu reste visible. */
-html body .premium-sidebar-footer { display: flex !important; flex-flow: row wrap; gap: 4px 12px; align-items: center; padding-top: 10px !important; }
+html body .premium-sidebar-footer { display: flex !important; flex-flow: row wrap; gap: 4px 8px; align-items: center; padding-top: 10px !important; }
 html body .premium-sidebar-footer .sidebar-footer-item { margin: 0 !important; padding: 0 !important; min-height: 0 !important; font-size: 12px; }
 html body .premium-sidebar-footer button { flex: 1 1 100%; min-height: 34px; margin: 0 !important; }
 html body .premium-nav { gap: 2px !important; }
@@ -132,12 +132,12 @@ html body #documentsPanel td strong { overflow: visible; }
 
 /* Choix d'ambiance et de thème : icônes avec infobulle. */
 .mood-picker { display: flex; flex: 1 1 100%; gap: 6px; }
-html body .premium-sidebar-footer .mood-picker button { position: relative; flex: 0 0 36px !important; width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid var(--border); background: transparent; color: var(--muted); overflow: visible; }
+html body .premium-sidebar-footer .mood-picker button { position: relative; flex: 0 0 36px !important; width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; justify-content: center; border: 1px solid var(--border); background: transparent; color: var(--muted); overflow: visible; }
 html body .premium-sidebar-footer .mood-picker button[aria-pressed="true"] { background: var(--chip); border-color: var(--accent); color: var(--accent); }
 html body .premium-sidebar-footer .mood-picker .theme-toggle { margin-left: auto !important; color: var(--accent); }
 .mood-picker svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mood-picker button:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 0; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 12px var(--f-body); white-space: nowrap; pointer-events: none; z-index: 30; }
-.mood-picker .theme-toggle::after { left: auto; right: 0; }
+.mood-picker button.theme-toggle::after { left: auto; right: 0; }
 body.sidebar-collapsed .mood-picker { flex-direction: column; align-items: center; }
 body.sidebar-collapsed .premium-sidebar-footer .mood-picker .theme-toggle { margin-left: 0 !important; }
 body.sidebar-collapsed .mood-picker button::after { display: none; }
@@ -274,9 +274,10 @@ body.sidebar-hover .sidebar-toggle[aria-pressed="true"] { border-color: var(--ac
   html body .premium-sidebar { gap: 8px; }
   html body .premium-nav { gap: 2px !important; }
   html body .premium-nav .tab, html body .premium-context { height: 34px !important; min-height: 34px !important; }
-  html body:not(.sidebar-collapsed) .premium-sidebar-footer > #viewLogsBtn,
-  html body:not(.sidebar-collapsed) .premium-sidebar-footer > #logoutBtn { flex: 1 1 0; }
 }
+/* Logs et Déconnexion : deux boutons égaux, sur une ligne quand la place le permet. */
+html body:not(.sidebar-collapsed) .premium-sidebar-footer > #viewLogsBtn,
+html body:not(.sidebar-collapsed) .premium-sidebar-footer > #logoutBtn { flex: 1 1 0; min-width: max-content; justify-content: center; gap: 6px; padding: 0 6px; border-color: var(--border); }
 
 /* Calendrier : infobulle au survol d'un jour. */
 .cal-tip { position: fixed; z-index: 1000; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 12px; white-space: nowrap; pointer-events: none; }
