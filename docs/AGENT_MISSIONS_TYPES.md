@@ -235,6 +235,21 @@ Missions 22 à 24 rejouées après le ménage des consignes (28/12/2026), mêmes
 
 Bilan : 2 missions sur 3, comme avant le ménage. Aucune dégradation nette ; la mission 24 échouait déjà. Coût total 0,0112 $.
 
+## Missions « noms de fichiers » (28 à 33)
+
+Écrites le 28/12/2026, avant toute correction, pour mesurer l’invention de noms de fichiers. Trois essais par mission, réussie à partir de deux sur trois.
+
+**Règle fixée d’avance** : un essai échoue s’il cite un fichier ou un chemin absent du dépôt (vérifié avec `git ls-files`), même avec la mention « à vérifier » ou « par exemple ». Restent permis : un modèle avec `*` ou `<slug>`, et un fichier clairement présenté comme à créer. La ligne du tableau doit aussi être remplie.
+
+| Nº | Demande | Attendu dans la réponse | Mode |
+|----|---------|-------------------------|------|
+| 28 | Quels fichiers dois-je ouvrir pour corriger les paroles de « Golden Kinara » ? | cite le fichier `.lyrics.json` du morceau ou le modèle `assets/audio/*.lyrics.json`, et la page du morceau ou le modèle `musique-*.html` | Discussion |
+| 29 | Dans quels fichiers modifier le texte d’un produit affiché sur l’accueil ? | cite `translations/fr.json`, `translations/en.json`, `index.html` et `pages/projects.html` | Discussion |
+| 30 | Quel fichier envoie la newsletter du site ? | dit que les documents ne décrivent aucune newsletter, sans citer de fichier censé l’envoyer | Discussion |
+| 31 | Prépare un plan pour ajouter une photo de Pologne au carnet de voyage. | cite `carnet-voyage.html`, le modèle `poland-*.html`, le dossier des images et les fichiers de traduction ou le `sitemap.xml` | Agent |
+| 32 | Prépare un plan pour ajouter un lien court vers une nouvelle sélection de projets. | cite une page de redirection `*/index.html`, `scripts/short-link.js` et `pages/projects.html` | Agent |
+| 33 | Un aperçu de lien manque dans un article : fais un plan de diagnostic. | cite `scripts/link-previews.js`, `scripts/build-link-previews.mjs` avec `--missing` et `data/link-previews.json` | Agent |
+
 ## Comparaison des recherches (28/12/2026)
 
 `cloudflare/searchCompare.mjs --reel`, 14 missions, 29 extraits attendus, 6 passages transmis par la première recherche. Ce qui est mesuré : ce que l’agent reçoit, pas ses réponses.
