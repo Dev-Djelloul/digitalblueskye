@@ -16,7 +16,7 @@
 | 2 | Le vecteur ne sait ni de quel document ni de quelle section vient le passage | seul le texte du passage est vectorisé (`indexDocumentChunks`) |
 | 3 | Une question de suivi est cherchée seule | le chat cherche avec `message`, sans l’historique |
 | 4 | Aucun reclassement | l’ordre final est celui de la similarité |
-| 5 | Une partie des passages trouvés n’atteint pas le modèle | budget habituel de 4 000 tokens : environ 7 passages pleins (550 tokens chacun) sur 8, ou sur 16 pour une demande visant un document |
+| 5 | Une partie des passages trouvés n’atteint pas le modèle | budget de 4 000 tokens par défaut : 6 passages de longueur maximale (590 tokens chacun) sur 8, ou sur 16 pour une demande visant un document ; davantage si les passages sont courts |
 | 6 | Un document de plus de 250 000 caractères est tronqué | `maxKnowledgeCharsPerDocument` ; non vérifié : si l’utilisateur en est averti |
 
 ## Mesure de départ
