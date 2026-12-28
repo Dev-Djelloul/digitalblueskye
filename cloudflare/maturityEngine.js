@@ -706,7 +706,18 @@ function calculateHistoricalEvolution(input = {}) {
   const previousScore = calculateGlobalMaturity(previousDomains);
   const currentScore = calculateGlobalMaturity(currentDomains);
   const trend = calculateTrend(currentScore, previousScore);
+  // Une courbe journaliere ; un jour avec moins de cinq evenements ne dit rien.
+  const days = new Map();
+  rows.forEach((row) => {
+    const day = String(row.created_at || "").slice(0, 10);
+    if (day.length === 10) days.set(day, [...(days.get(day) || []), row]);
+  });
+  const daily = [...days.entries()]
+    .filter(([, events]) => events.length >= 5)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, events]) => ({ label: day.slice(5), score: calculateGlobalMaturity(half(events)), events: events.length }));
   return {
+    daily,
     previous_score: previousScore,
     current_score: currentScore,
     ...trend,
@@ -746,6 +757,7 @@ function buildRadarMetrics(domains = []) {
 function buildMiniCharts(domains = [], evolution = {}) {
   return {
     maturity_evolution: evolution.points || [],
+    maturity_daily: evolution.daily || [],
     domain_scores: domains.map((domain) => ({
       label: domain.domain,
       value: domain.score,

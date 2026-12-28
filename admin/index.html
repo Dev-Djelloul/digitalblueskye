@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Digital Blue Skye Studio IA</title>
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mozilla+Text:wght@200..700&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap");
 
     :root {
       color-scheme: dark;
@@ -6888,6 +6888,7 @@
       transform: scale(0.98);
     }
   </style>
+  <link rel="stylesheet" href="studio-ciel.css?v=4">
 </head>
 <body>
   <a class="back-link" href="/" aria-label="Retour au site" title="Retour au site">
@@ -6947,21 +6948,22 @@
         </div>
         <nav class="premium-nav" aria-label="Navigation principale">
           <button id="globalViewBtn" class="premium-context active" type="button" aria-label="Vue globale" title="Vue globale"><span class="nav-icon" aria-hidden="true"><img src="../assets/images/ui/icons8-eye-64.png" alt=""></span><span class="nav-label">Vue globale</span></button>
-          <button class="tab" type="button" data-tab="ai" title="Conversations"><span class="nav-icon" aria-hidden="true">CV</span><span class="nav-label">Conversations</span></button>
-          <button class="tab" type="button" data-tab="pilotage" title="Sources & RAG"><span class="nav-icon" aria-hidden="true">RG</span><span class="nav-label">Sources & RAG</span></button>
-          <button class="tab" type="button" data-tab="documents" title="Documents"><span class="nav-icon" aria-hidden="true">DC</span><span class="nav-label">Documents</span></button>
-          <button class="tab" type="button" data-tab="exports" title="Exports"><span class="nav-icon" aria-hidden="true">EX</span><span class="nav-label">Exports</span></button>
-          <button class="tab" type="button" data-tab="analytics" title="Analytics"><span class="nav-icon" aria-hidden="true">AN</span><span class="nav-label">Analytics</span></button>
-          <button class="tab" type="button" data-tab="observability" title="Observabilité"><span class="nav-icon" aria-hidden="true">OB</span><span class="nav-label">Observabilité</span></button>
-          <button class="tab" type="button" data-tab="intelligence" title="Intelligence IA"><span class="nav-icon" aria-hidden="true">IA</span><span class="nav-label">Intelligence IA</span></button>
-          <button class="tab" type="button" data-tab="system" title="Système"><span class="nav-icon" aria-hidden="true">SY</span><span class="nav-label">Système</span></button>
-          <button class="tab" type="button" data-tab="settings" title="Paramètres"><span class="nav-icon" aria-hidden="true">PR</span><span class="nav-label">Paramètres</span></button>
+          <button class="tab" type="button" data-tab="ai" title="Conversations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="nav-label">Conversations</span></button>
+          <button class="tab" type="button" data-tab="pilotage" title="Sources & RAG"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span class="nav-label">Sources & RAG</span></button>
+          <button class="tab" type="button" data-tab="documents" title="Documents"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span class="nav-label">Documents</span></button>
+          <button class="tab" type="button" data-tab="exports" title="Exports"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></span><span class="nav-label">Exports</span></button>
+          <button class="tab" type="button" data-tab="analytics" title="Analytics"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-8"/></svg></span><span class="nav-label">Analytics</span></button>
+          <button class="tab" type="button" data-tab="observability" title="Observabilité"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span class="nav-label">Observabilité</span></button>
+          <button class="tab" type="button" data-tab="intelligence" title="Intelligence IA"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span><span class="nav-label">Intelligence IA</span></button>
+          <button class="tab" type="button" data-tab="system" title="Système"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span><span class="nav-label">Système</span></button>
+          <button class="tab" type="button" data-tab="settings" title="Paramètres"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><span class="nav-label">Paramètres</span></button>
         </nav>
         <div class="premium-sidebar-footer" aria-label="État système">
           <div class="sidebar-footer-item premium-system-status status-operational"><span class="sidebar-footer-label">Système</span></div>
           <div class="sidebar-footer-item"><span class="sidebar-footer-label">Version <strong id="sidebarVersionValue">1.5.0</strong></span></div>
           <div class="sidebar-footer-item"><span class="sidebar-footer-label">Build <strong id="sidebarBuildValue">2026-06-27</strong></span></div>
-          <button id="viewLogsBtn" type="button" title="Logs"><span class="nav-icon" aria-hidden="true">LG</span><span class="sidebar-footer-label">Logs</span></button>
+          <div id="moodPicker" class="mood-picker" role="group" aria-label="Ambiance"></div>
+          <button id="viewLogsBtn" type="button" title="Logs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="sidebar-footer-label">Logs</span></button>
           <button class="sidebar-logout-button" id="logoutBtn" type="button" title="Déconnexion" aria-label="Se déconnecter">
             <img src="../assets/images/ui/icons8-log-out-48.png" alt="" class="sidebar-logout-icon" aria-hidden="true">
             <span class="sidebar-footer-label">Déconnexion</span>
@@ -7182,6 +7184,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="studio-lisible.js?v=1"></script>
   <script>
     const TABLES = {
       comments: {
@@ -7922,10 +7925,6 @@
         <article class="health-metric">
           <span>${escapeHtml(item.label)}</span>
           <strong>${escapeHtml(item.value == null ? "n/a" : `${item.value}${item.unit ? ` ${item.unit}` : ""}`)}</strong>
-          <small>Tendance stable</small>
-          <svg class="sparkline" viewBox="0 0 120 28" aria-hidden="true">
-            <polyline points="2,18 22,18 42,16 62,17 82,15 102,15 118,14"></polyline>
-          </svg>
         </article>
       `).join("")}</div>`;
     }
@@ -8007,12 +8006,12 @@
       return `<span class="source-chip" style="--source-color:#8b95a7;">${escapeHtml(status || "non mesuré")}</span>`;
     }
 
-    function renderRagKpi(label, value, sub, color, index) {
+    function renderRagKpi(label, value, sub, color, index, tech = "") {
       return `
         <article class="sources-kpi" style="animation-delay:${index * 18}ms;">
           <span>${escapeHtml(label)}</span>
           <strong>${escapeHtml(String(value))}</strong>
-          <small>${escapeHtml(sub)}</small>
+          <small>${escapeHtml(sub)}</small>${tech ? `<small class="tech">${escapeHtml(tech)}</small>` : ""}
         </article>
       `;
     }
@@ -8098,17 +8097,17 @@
             <div class="detail-stats">
               <div><span>Projet</span><strong>${escapeHtml(source.project_id || "non mesuré")}</strong></div>
               <div><span>Fichier</span><strong>${escapeHtml(source.filename || "non mesuré")}</strong></div>
-              <div><span>Type MIME</span><strong>${escapeHtml(source.mime_type || "non mesuré")}</strong></div>
+              <div><span>Format du fichier</span><strong>${escapeHtml(source.mime_type || "non mesuré")}</strong></div>
               <div><span>Taille</span><strong>${escapeHtml(source.size_bytes != null ? formatBytesLabel(source.size_bytes) : "non mesuré")}</strong></div>
               <div><span>Checksum</span><strong>${escapeHtml(source.checksum || "non mesuré")}</strong></div>
-              <div><span>Chunks</span><strong>${escapeHtml(premiumNumber(source.chunks_count, "0"))}</strong></div>
+              <div><span>Extraits</span><strong>${escapeHtml(premiumNumber(source.chunks_count, "0"))}</strong></div>
               <div><span>Indexé le</span><strong>${escapeHtml(formatDate(source.indexed_at) || "non mesuré")}</strong></div>
               <div><span>Recherches l'ayant citée</span><strong>${escapeHtml((detail.citing_searches || []).length)}</strong></div>
             </div>
           </section>
           <section class="detail-inner">
-            <h2 style="padding:0 0 10px;">Chunks indexés</h2>
-            ${(detail.chunks || []).length ? `<ul class="conversation-timeline">${detail.chunks.map(renderRagChunkRow).join("")}</ul>` : `<p class="roadmap-empty">Aucun chunk indexé pour cette source.</p>`}
+            <h2 style="padding:0 0 10px;">Extraits indexés</h2>
+            ${(detail.chunks || []).length ? `<ul class="conversation-timeline">${detail.chunks.map(renderRagChunkRow).join("")}</ul>` : `<p class="roadmap-empty">Aucun extrait indexé pour cette source.</p>`}
           </section>
           <section class="detail-inner">
             <h2 style="padding:0 0 10px;">Recherches récentes ayant cité cette source</h2>
@@ -8169,9 +8168,9 @@
           <h2>Diagnostic RAG ${ragHealthBadge(status)}</h2>
           <div class="rag-performance-list">
             <div class="rag-performance-row"><span>Documents indexés</span><strong>${escapeHtml(premiumNumber(diagnostics.total_rag_sources, "0"))}</strong></div>
-            <div class="rag-performance-row"><span>Chunks</span><strong>${escapeHtml(premiumNumber(diagnostics.total_rag_chunks, "0"))}</strong></div>
+            <div class="rag-performance-row"><span>Extraits</span><strong>${escapeHtml(premiumNumber(diagnostics.total_rag_chunks, "0"))}</strong></div>
             <div class="rag-performance-row"><span>Orphelins</span><strong>${escapeHtml(premiumNumber(orphanCount, "0"))}</strong></div>
-            <div class="rag-performance-row"><span>Documents sans chunks</span><strong>${escapeHtml(premiumNumber(documentsWithoutChunks, "0"))}</strong></div>
+            <div class="rag-performance-row"><span>Documents sans extraits</span><strong>${escapeHtml(premiumNumber(documentsWithoutChunks, "0"))}</strong></div>
             <div class="rag-performance-row"><span>Doublons</span><strong>${escapeHtml(premiumNumber(duplicateSources + duplicateChunks, "0"))}</strong></div>
           </div>
           ${(diagnostics.warnings || []).length
@@ -8214,12 +8213,12 @@
           </div>
         </div>
         <section class="sources-kpis">
-          ${renderRagKpi("Sources totales", premiumNumber(overview.sources_total, "0"), "Lignes rag_sources (D1)", "#a66cff", 0)}
-          ${renderRagKpi("Sources avec chunks", premiumNumber(overview.sources_with_chunks, "0"), coverage.label || "non mesuré", "#2f8cff", 1)}
-          ${renderRagKpi("Chunks totaux", premiumNumber(overview.chunks_total, "0"), "Table rag_chunks", "#30d158", 2)}
-          ${renderRagKpi("Recherches RAG", premiumNumber(overview.searches_performed, "0"), "Événements rag_query", "#ffb547", 3)}
-          ${renderRagKpi("Taux de match", overview.match_rate != null ? formatPercent(overview.match_rate) : "non mesuré", "rag_match / rag_query", "#4fd1ff", 4)}
-          ${renderRagKpi("Latence moyenne", nonMesure(overview.average_search_latency_ms, " ms"), "Événements rag_query/match/no_match", "#ff5f6d", 5)}
+          ${renderRagKpi("Sources totales", premiumNumber(overview.sources_total, "0"), "Documents connus de la recherche", "#a66cff", 0, "rag_sources")}
+          ${renderRagKpi("Sources découpées en extraits", premiumNumber(overview.sources_with_chunks, "0"), coverage.label || "non mesuré", "#2f8cff", 1)}
+          ${renderRagKpi("Extraits consultables", premiumNumber(overview.chunks_total, "0"), "Morceaux de texte que l’IA peut relire", "#30d158", 2, "rag_chunks")}
+          ${renderRagKpi("Recherches RAG", premiumNumber(overview.searches_performed, "0"), "Fois où les documents ont été consultés", "#ffb547", 3, "rag_query")}
+          ${renderRagKpi("Recherches fructueuses", overview.match_rate != null ? formatPercent(overview.match_rate) : "non mesuré", "Part des recherches qui trouvent un passage", "#4fd1ff", 4, "rag_match / rag_query")}
+          ${renderRagKpi("Temps de recherche moyen", nonMesure(overview.average_search_latency_ms, " ms"), "Attente avant d’obtenir un passage", "#ff5f6d", 5, "rag_query / match / no_match")}
         </section>
         <section class="sources-layout">
           <article class="source-card">
@@ -8227,7 +8226,7 @@
             ${renderBulkToolbar(rag.selectedSourceIds, "rag", "source")}
             <div class="table-wrap">
               <table class="source-table">
-                <thead><tr>${renderBulkSelectHeaderCell(sources.items.map((s) => s.id), rag.selectedSourceIds)}<th>Source</th><th>Projet</th><th>Type</th><th>Statut</th><th>Chunks</th><th>Taille</th><th>Indexée le</th><th>Actions</th></tr></thead>
+                <thead><tr>${renderBulkSelectHeaderCell(sources.items.map((s) => s.id), rag.selectedSourceIds)}<th>Source</th><th>Projet</th><th>Type</th><th>Statut</th><th>Extraits</th><th>Taille</th><th>Indexée le</th><th>Actions</th></tr></thead>
                 <tbody>${noSources ? `<tr><td colspan="9">Aucune source indexée.</td></tr>` : sources.items.map(renderRagSourceRow).join("")}</tbody>
               </table>
             </div>
@@ -8237,7 +8236,7 @@
             <article class="source-side-card">
               <h2>Couverture & fraîcheur</h2>
               <div class="rag-performance-list">
-                <div class="rag-performance-row"><span>Couverture (sources avec chunks)</span><strong>${escapeHtml(coverage.coverage_rate != null ? `${coverage.coverage_rate}%` : coverage.label || "non mesuré")}</strong></div>
+                <div class="rag-performance-row"><span>Sources découpées en extraits</span><strong>${escapeHtml(coverage.coverage_rate != null ? `${coverage.coverage_rate}%` : coverage.label || "non mesuré")}</strong></div>
                 <div class="rag-performance-row"><span>Dernière indexation</span><strong>${escapeHtml(formatDate(freshness.last_indexed_at) || "aucune donnée récente")}</strong></div>
                 <div class="rag-performance-row"><span>Dernière recherche</span><strong>${escapeHtml(formatDate(freshness.last_search_at) || "aucune donnée récente")}</strong></div>
                 <div class="rag-performance-row"><span>Moteur</span><strong>${escapeHtml(health.engine || "n/a")}</strong></div>
@@ -8248,7 +8247,7 @@
               <h2>Recherches sans résultat & projets interrogés</h2>
               <div class="rag-performance-list">
                 <div class="rag-performance-row"><span>Recherches sans résultat</span><strong>${escapeHtml(searches.searches_without_results ?? "non mesuré")}</strong></div>
-                <div class="rag-performance-row"><span>Score moyen (top match)</span><strong>${escapeHtml(searches.average_top_score ?? "non mesuré")}</strong></div>
+                <div class="rag-performance-row"><span>Pertinence du meilleur passage</span><strong>${escapeHtml(searches.average_top_score ?? "non mesuré")}</strong></div>
               </div>
               <div class="source-type-list">
                 ${(searches.top_projects_queried || []).length ? searches.top_projects_queried.map((p) => `<div><span>${escapeHtml(p.name)}</span><strong>${escapeHtml(p.count)}</strong></div>`).join("") : `<p class="roadmap-empty">Aucun projet interrogé mesuré.</p>`}
@@ -8314,12 +8313,12 @@
       return `<span class="badge" style="color:${entry.color};border-color:${entry.color}55;background:${entry.color}14;">${statusDot()}${escapeHtml(entry.label)}</span>`;
     }
 
-    function renderDocumentsKpi(label, value, sub, color, index) {
+    function renderDocumentsKpi(label, value, sub, color, index, tech = "") {
       return `
         <article class="documents-kpi" style="animation-delay:${index * 18}ms;">
           <span>${escapeHtml(label)}</span>
           <strong>${escapeHtml(String(value))}</strong>
-          <small>${escapeHtml(sub)}</small>
+          <small>${escapeHtml(sub)}</small>${tech ? `<small class="tech">${escapeHtml(tech)}</small>` : ""}
         </article>
       `;
     }
@@ -8410,10 +8409,10 @@
             <div class="detail-stats">
               <div><span>Projet</span><strong>${escapeHtml(doc.project_id || "non mesuré")}</strong></div>
               <div><span>Fichier</span><strong>${escapeHtml(doc.filename || "non mesuré")}</strong></div>
-              <div><span>Type MIME</span><strong>${escapeHtml(doc.mime_type || "non mesuré")}</strong></div>
+              <div><span>Format du fichier</span><strong>${escapeHtml(doc.mime_type || "non mesuré")}</strong></div>
               <div><span>Taille</span><strong>${escapeHtml(doc.size_bytes != null ? formatBytesLabel(doc.size_bytes) : "non mesuré")}</strong></div>
               <div><span>Pages</span><strong>${escapeHtml(doc.pages_count != null ? doc.pages_count : "non mesuré")}</strong></div>
-              <div><span>Chunks</span><strong>${escapeHtml(premiumNumber(doc.chunks_count, "0"))}</strong></div>
+              <div><span>Extraits</span><strong>${escapeHtml(premiumNumber(doc.chunks_count, "0"))}</strong></div>
               <div><span>Indexé le</span><strong>${escapeHtml(formatDate(doc.indexed_at) || "non mesuré")}</strong></div>
               <div><span>Utilisé (RAG)</span><strong>${escapeHtml(premiumNumber(doc.used_count, "0"))}${doc.last_used_at ? ` · ${escapeHtml(formatDate(doc.last_used_at))}` : ""}</strong></div>
             </div>
@@ -8497,12 +8496,12 @@
           </div>
         </div>
         <section class="documents-kpis">
-          ${renderDocumentsKpi("Documents totaux", premiumNumber(stats.documents_total, "0"), "Table documents (D1)", "#a66cff", 0)}
-          ${renderDocumentsKpi("Documents indexés", premiumNumber(stats.documents_indexed, "0"), "Statut = indexed", "#2f8cff", 1)}
-          ${renderDocumentsKpi("Chunks totaux", premiumNumber(stats.chunks_total, "0"), "Somme chunks_count", "#30d158", 2)}
+          ${renderDocumentsKpi("Documents totaux", premiumNumber(stats.documents_total, "0"), "Fichiers enregistrés", "#a66cff", 0, "documents")}
+          ${renderDocumentsKpi("Documents indexés", premiumNumber(stats.documents_indexed, "0"), "Prêts à être consultés par l’IA", "#2f8cff", 1, "statut indexed")}
+          ${renderDocumentsKpi("Extraits consultables", premiumNumber(stats.chunks_total, "0"), "Morceaux de texte que l’IA peut relire", "#30d158", 2, "chunks_count")}
           ${renderDocumentsKpi("Taux de succès indexation", stats.indexing_success_rate != null ? formatPercent(stats.indexing_success_rate) : "non mesuré", `${premiumNumber(stats.indexing_attempts, "0")} tentative(s)`, "#ffb547", 3)}
-          ${renderDocumentsKpi("Échecs d'indexation", premiumNumber(stats.indexing_failures, "0"), "Événements document_index_failed", "#ff5f6d", 4)}
-          ${renderDocumentsKpi("Taille totale", stats.total_size_bytes != null ? formatBytesLabel(stats.total_size_bytes) : "non mesuré", "Somme size_bytes", "#4fd1ff", 5)}
+          ${renderDocumentsKpi("Échecs d'indexation", premiumNumber(stats.indexing_failures, "0"), "Fichiers qui n’ont pas pu être préparés", "#ff5f6d", 4, "document_index_failed")}
+          ${renderDocumentsKpi("Taille totale", stats.total_size_bytes != null ? formatBytesLabel(stats.total_size_bytes) : "non mesuré", "Poids de tous les fichiers", "#4fd1ff", 5, "size_bytes")}
         </section>
         <section class="documents-layout">
           <article class="document-card">
@@ -8510,7 +8509,7 @@
             ${renderBulkToolbar(docs.selectedIds, "doc", "document")}
             <div class="table-wrap">
               <table class="document-table">
-                <thead><tr>${renderBulkSelectHeaderCell(items.list.map((d) => d.id), docs.selectedIds)}<th>Document</th><th>Type</th><th>Statut</th><th>Chunks</th><th>Taille</th><th>Indexé le</th><th>Utilisé</th><th>Actions</th></tr></thead>
+                <thead><tr>${renderBulkSelectHeaderCell(items.list.map((d) => d.id), docs.selectedIds)}<th>Document</th><th>Type</th><th>Statut</th><th>Extraits</th><th>Taille</th><th>Indexé le</th><th>Utilisé</th><th>Actions</th></tr></thead>
                 <tbody>${noDocs ? `<tr><td colspan="9">Aucun document indexé.</td></tr>` : items.list.map(renderDocumentRow).join("")}</tbody>
               </table>
             </div>
@@ -9040,7 +9039,11 @@
       if (!Array.isArray(rows) || !rows.length) {
         return `<p class="roadmap-empty">Aucune activité mesurée récemment.</p>`;
       }
+      const shown = rows.slice(-30);
+      const series = { type: "line", labels: shown.map((row) => String(row.date).slice(5)), sets: fields.map((f) => ({ label: f.label === "ms" ? "Temps de réponse (ms)" : f.label, data: shown.map((row) => Number(row[f.key]) || 0) })) };
       return `
+        <div class="ch-box" data-series="${escapeHtml(JSON.stringify(series))}"></div>
+        <details class="ch-data"><summary>Voir les chiffres</summary>
         <div class="exports-recent-list">
           ${rows.slice(-10).reverse().map((row) => `
             <div class="export-recent-row">
@@ -9049,6 +9052,7 @@
             </div>
           `).join("")}
         </div>
+        </details>
       `;
     }
 
@@ -9126,32 +9130,32 @@
             <div class="premium-actions" aria-label="Contrôles analytiques">
               ${renderIconRefreshButton("premiumRefreshAnalyticsBtn", "Actualiser Analytics")}
             </div>
-            <p class="sync-label">Fenêtre d'observation : 30 derniers jours</p>
+            <p class="sync-label">Calculé sur les derniers événements chargés</p>
           </div>
         </div>
         <section class="premium-grid premium-top-grid">
           <article class="premium-card">
             <h2>Engagement utilisateurs</h2>
             <div class="quick-kpis">
-              <div class="quick-kpi"><span>Sessions distinctes</span><strong>${escapeHtml(premiumNumber(sessions, "0"))}</strong><small>sans identité réelle (pas d'auth)</small></div>
-              <div class="quick-kpi"><span>Messages envoyés</span><strong>${escapeHtml(premiumNumber(messages, "0"))}</strong><small>user_message événements</small></div>
-              <div class="quick-kpi"><span>Réponses IA</span><strong>${escapeHtml(premiumNumber(responses, "0"))}</strong><small>assistant_response événements</small></div>
+              <div class="quick-kpi"><span>Sessions distinctes</span><strong>${escapeHtml(premiumNumber(sessions, "0"))}</strong><small>visites comptées, sans identifier les personnes</small></div>
+              <div class="quick-kpi"><span>Messages envoyés</span><strong>${escapeHtml(premiumNumber(messages, "0"))}</strong><small>questions posées à l’assistant</small></div>
+              <div class="quick-kpi"><span>Réponses IA</span><strong>${escapeHtml(premiumNumber(responses, "0"))}</strong><small>réponses envoyées par l’assistant</small></div>
               <div class="quick-kpi"><span>Messages / session</span><strong>${escapeHtml(sessions > 0 ? premiumNumber(Math.round(messages / sessions), "0") : "non mesuré")}</strong><small>taux de conversation</small></div>
             </div>
           </article>
           <article class="premium-card">
             <h2>Qualité & Fiabilité</h2>
             <div class="quick-kpis">
-              <div class="quick-kpi"><span>Taux de succès</span><strong>${escapeHtml(successRate != null ? formatPercent(successRate) : "non mesuré")}</strong><small>complétions réussies</small></div>
-              <div class="quick-kpi"><span>Utilisation RAG</span><strong>${escapeHtml(ragRate != null ? formatPercent(ragRate) : "non mesuré")}</strong><small>rag_match vs rag_query</small></div>
+              <div class="quick-kpi"><span>Taux de succès</span><strong>${escapeHtml(successRate != null ? formatPercent(successRate) : "non mesuré")}</strong><small>réponses menées à bien</small></div>
+              <div class="quick-kpi"><span>Utilisation RAG</span><strong>${escapeHtml(ragRate != null ? formatPercent(ragRate) : "non mesuré")}</strong><small>recherches fructueuses dans les documents</small></div>
               <div class="quick-kpi"><span>Latence moyenne</span><strong>${escapeHtml(avgLatency != null ? formatExportDurationLabel(avgLatency) : "non mesuré")}</strong><small>${escapeHtml(premiumNumber(rt.sample_size, "0"))} appel(s) mesuré(s)</small></div>
-              <div class="quick-kpi"><span>Erreurs totales</span><strong>${escapeHtml(premiumNumber(errors, "0"))}</strong><small>event_type contient error</small></div>
+              <div class="quick-kpi"><span>Erreurs totales</span><strong>${escapeHtml(premiumNumber(errors, "0"))}</strong><small>événements signalés en erreur</small></div>
             </div>
           </article>
         </section>
         <section class="premium-grid">
           <article class="premium-card" style="grid-column:1/-1;">
-            <h2>Évolution de l'activité (30 derniers jours)</h2>
+            <h2>Évolution de l'activité, jour par jour</h2>
             ${renderAnalyticsDaySeries(a.activity, [
               { key: "messages", label: "Messages" },
               { key: "responses", label: "Réponses" },
@@ -9167,7 +9171,7 @@
             ${renderAnalyticsDaySeries(a.sessionsPerDay, [{ key: "sessions", label: "Sessions" }])}
           </article>
           <article class="premium-card">
-            <h2>Latence modèle (par jour)</h2>
+            <h2>Temps de réponse du modèle, par jour</h2>
             ${renderAnalyticsDaySeries(rt.series, [{ key: "average_latency_ms", label: "ms" }])}
           </article>
         </section>
@@ -9387,16 +9391,12 @@
       if (!withData.length) {
         return `<p class="roadmap-empty">Aucune latence mesurée récemment.</p>`;
       }
-      return `
-        <div class="exports-recent-list">
-          ${withData.map((s) => `
-            <div class="export-recent-row">
-              <span>${escapeHtml(s.service)}</span>
-              <strong>${s.series.slice(-1).map((d) => `${escapeHtml(d.average_latency_ms)} ms (${escapeHtml(d.date)})`).join("")}</strong>
-            </div>
-          `).join("")}
-        </div>
-      `;
+      return withData.map((s) => {
+        const shown = s.series.slice(-30);
+        const series = { type: "line", labels: shown.map((d) => String(d.date).slice(5)), sets: [{ label: "ms", data: shown.map((d) => Number(d.average_latency_ms) || 0) }] };
+        const last = shown[shown.length - 1];
+        return `<p class="sync-label">${escapeHtml(s.service)} · dernier : ${escapeHtml(last.average_latency_ms)} ms</p><div class="ch-box" data-series="${escapeHtml(JSON.stringify(series))}"></div>`;
+      }).join("");
     }
 
     function renderObservabilityResources(resources) {
@@ -9448,7 +9448,7 @@
               <div class="quick-kpi"><span>Score global</span><strong>${escapeHtml(globalScore != null ? `${premiumDecimal(globalScore, 1)}/10` : "non mesuré")}</strong><small>santé système · seuil opérationnel 8.5/10</small></div>
               <div class="quick-kpi"><span>Disponibilité</span><strong>${escapeHtml(availability != null ? formatPercent(availability) : "non mesuré")}</strong><small>moyenne des services</small></div>
               <div class="quick-kpi"><span>Requêtes totales</span><strong>${escapeHtml(premiumNumber(totalRequests, "0"))}</strong><small>appels mesurés</small></div>
-              <div class="quick-kpi"><span>Services monitorés</span><strong>${escapeHtml(premiumNumber(servicesCount, "0"))}</strong><small>endpoints suivis</small></div>
+              <div class="quick-kpi"><span>Services monitorés</span><strong>${escapeHtml(premiumNumber(servicesCount, "0"))}</strong><small>adresses du serveur surveillées</small></div>
             </div>
           </article>
           <article class="premium-card">
@@ -9683,7 +9683,7 @@
         <article class="health-card health-score-table ${status.className}" style="--score-color: ${status.color}; --progress: ${percent}%;">
           <h2>Score détaillé par domaine</h2>
           <div class="health-score">
-            <strong>${escapeHtml(scorecard?.global_score ?? "n/a")}</strong><span>/ 10 · ${escapeHtml(scorecard?.trend || "stable")} · ${escapeHtml(scorecard?.delta_since_last_audit || "n/a")}</span>
+            <strong>${escapeHtml(scorecard?.global_score ?? "n/a")}</strong><span>/ 10 · ${escapeHtml(scorecard?.trend || "non mesuré")} · ${escapeHtml(scorecard?.delta_since_last_audit || "n/a")}</span>
           </div>
           <div class="health-score">
             <strong>${percent}</strong><span>% · ${escapeHtml(status.label)}</span>
@@ -9707,7 +9707,7 @@
             </svg>
             <ul class="health-radar-list">
               ${domains.map((item) => `
-                <li><span>${escapeHtml(item.domain)} · ${escapeHtml(item.trend || scorecard?.trend || "stable")}</span><strong>${escapeHtml(item.score)}/10 · ${escapeHtml(item.delta_since_last_audit || scorecard?.delta_since_last_audit || "n/a")}</strong></li>
+                <li><span>${escapeHtml(item.domain)} · ${escapeHtml(item.trend || scorecard?.trend || "non mesuré")}</span><strong>${escapeHtml(item.score)}/10 · ${escapeHtml(item.delta_since_last_audit || scorecard?.delta_since_last_audit || "n/a")}</strong></li>
               `).join("") || `<li><span>Aucun score disponible.</span><strong>n/a</strong></li>`}
             </ul>
           </div>
@@ -10894,15 +10894,21 @@
       };
     }
 
-    function renderAiKpi(label, value, detail) {
+    // Courbe réelle : un point par jour, sur les lignes chargées.
+    function renderAiSparkline(rows, filter) {
+      const dates = rows.filter(filter).map((row) => aiEventDate(row));
+      const points = window.DBSStudio.spark(window.DBSStudio.dailyCounts(dates));
+      if (!points) return `<small class="tech">Pas assez de données pour une courbe</small>`;
+      return `<svg class="sparkline" viewBox="0 0 120 28" role="img" aria-label="Activité par jour sur 14 jours"><polyline points="${points}"></polyline></svg><small class="tech">par jour, 14 derniers jours chargés</small>`;
+    }
+
+    function renderAiKpi(label, value, detail, curve = "") {
       return `
         <article class="health-metric">
           <span>${escapeHtml(label)}</span>
           <strong>${escapeHtml(value)}</strong>
-          <small>${escapeHtml(detail || "Calculé depuis ai_assistant_events")}</small>
-          <svg class="sparkline" viewBox="0 0 120 28" aria-hidden="true">
-            <polyline points="2,18 22,17 42,18 62,15 82,16 102,13 118,14"></polyline>
-          </svg>
+          <small>${escapeHtml(detail || "Calculé à partir des événements")}</small>
+          ${curve}
         </article>
       `;
     }
@@ -11284,12 +11290,12 @@
         <section class="conversation-kpis">
           ${renderConversationKpi("Conversations", premiumNumber(stats.conversations, "0"), "Sessions distinctes", "#a66cff", 0)}
           ${renderConversationKpi("Messages", premiumNumber(stats.messages, "0"), "Événements ai_assistant_events", "#2f8cff", 1)}
-          ${renderConversationKpi("Sessions", premiumNumber(stats.sessions, "0"), "Aucune identité réelle (pas d'auth)", "#30d158", 2)}
+          ${renderConversationKpi("Sessions", premiumNumber(stats.sessions, "0"), "Visites comptées, sans identifier les personnes", "#30d158", 2)}
           ${renderConversationKpi("Messages / conversation", nonMesure(stats.average_messages_per_conversation), "Moyenne réelle", "#ffb547", 3)}
           ${renderConversationKpi("Satisfaction", stats.average_satisfaction != null ? `${stats.average_satisfaction} / 5` : "non mesuré", `${stats.satisfaction_sample_size || 0} avis admin enregistrés`, "#4fd1ff", 4)}
-          ${renderConversationKpi("Temps moyen réponse", nonMesure(stats.average_response_ms, " ms"), "Depuis openrouter_response/assistant_response", "#ff5f6d", 5)}
-          ${renderConversationKpi("Coût total", costNonFourni(stats.cost_total), "OpenRouter ne renvoie pas toujours usage.cost", "#ff8a5c", 6)}
-          ${renderConversationKpi("Tokens", nonMesure(stats.tokens_total), "Dépend de usage OpenRouter", "#5ce1ff", 7)}
+          ${renderConversationKpi("Temps moyen réponse", nonMesure(stats.average_response_ms, " ms"), "Attente avant la réponse", "#ff5f6d", 5)}
+          ${renderConversationKpi("Coût total", costNonFourni(stats.cost_total), "Pas toujours communiqué par le fournisseur", "#ff8a5c", 6)}
+          ${renderConversationKpi("Tokens", nonMesure(stats.tokens_total), "Volume de texte traité par le modèle", "#5ce1ff", 7)}
         </section>
         <section class="conversation-layout">
           <article class="conversation-list-card">
@@ -11324,13 +11330,13 @@
       `;
       $("#aiContent").innerHTML = `
         <section class="health-grid">
-          ${renderAiKpi("Conversations", countAiSessions(rows), "Sessions distinctes")}
-          ${renderAiKpi("Messages utilisateur", countAi(rows, (row) => aiEventType(row).toLowerCase() === "user_message"), "Messages entrants")}
-          ${renderAiKpi("Réponses IA", countAi(rows, (row) => aiEventType(row).toLowerCase() === "assistant_response"), "Réponses générées")}
-          ${renderAiKpi("Recherches Web", countAi(rows, (row) => aiEventCategory(row) === "Recherche Web"), "web_search / success / error")}
-          ${renderAiKpi("Documents analysés", countAi(rows, (row) => aiEventCategory(row) === "Documents"), "PDF, DOCX, XLSX, CSV, PPTX")}
-          ${renderAiKpi("Appels OpenRouter", countAi(rows, (row) => aiEventCategory(row) === "OpenRouter"), "request / response / error")}
-          ${renderAiKpi("Erreurs", countAi(rows, (row) => aiEventStatus(row) === "error"), "API, Worker, Frontend")}
+          ${renderAiKpi("Conversations", countAiSessions(rows), "Sessions distinctes", renderAiSparkline(rows, () => true))}
+          ${renderAiKpi("Messages utilisateur", countAi(rows, (row) => aiEventType(row).toLowerCase() === "user_message"), "Messages entrants", renderAiSparkline(rows, (row) => aiEventType(row).toLowerCase() === "user_message"))}
+          ${renderAiKpi("Réponses IA", countAi(rows, (row) => aiEventType(row).toLowerCase() === "assistant_response"), "Réponses générées", renderAiSparkline(rows, (row) => aiEventType(row).toLowerCase() === "assistant_response"))}
+          ${renderAiKpi("Recherches Web", countAi(rows, (row) => aiEventCategory(row) === "Recherche Web"), "Recherches lancées sur internet", renderAiSparkline(rows, (row) => aiEventCategory(row) === "Recherche Web"))}
+          ${renderAiKpi("Documents analysés", countAi(rows, (row) => aiEventCategory(row) === "Documents"), "PDF, DOCX, XLSX, CSV, PPTX", renderAiSparkline(rows, (row) => aiEventCategory(row) === "Documents"))}
+          ${renderAiKpi("Appels OpenRouter", countAi(rows, (row) => aiEventCategory(row) === "OpenRouter"), "Échanges avec le fournisseur de modèles", renderAiSparkline(rows, (row) => aiEventCategory(row) === "OpenRouter"))}
+          ${renderAiKpi("Erreurs", countAi(rows, (row) => aiEventStatus(row) === "error"), "API, Worker, Frontend", renderAiSparkline(rows, (row) => aiEventStatus(row) === "error"))}
         </section>
         ${renderTavilyActivitySummary(rows)}
         <article class="health-card">
@@ -12155,7 +12161,8 @@
       // par calculateHistoricalEvolution() — jamais une serie fabriquee.
       // evidence_count nul sur les deux moities => points absents, affiche
       // comme "donnees insuffisantes".
-      const evolution = scorecard.mini_charts?.maturity_evolution || [];
+      const daily = scorecard.mini_charts?.maturity_daily || [];
+      const evolution = daily.length >= 3 ? daily : scorecard.mini_charts?.maturity_evolution || [];
       const hasEvolution = evolution.length >= 2
         && evolution.every((point) => point?.score !== null && point?.score !== undefined);
       return `
@@ -12182,14 +12189,14 @@
             </div>
             <div class="hero-donut"><canvas id="globalScoreDonut" aria-label="Progression circulaire du score global"></canvas><div class="hero-donut-center"><strong>${percent}%</strong><span>Objectif 100%</span></div></div>
             <div class="hero-chart">
-              <h2>Évolution du score (fenêtre précédente / actuelle)</h2>
+              <h2>${daily.length >= 3 ? "Évolution du score, jour par jour" : "Évolution du score (avant / maintenant)"}</h2>
               ${hasEvolution
-                ? `<canvas id="globalEvolutionChart" aria-label="Évolution du score global entre la fenêtre précédente et la fenêtre actuelle"></canvas><small class="chart-data-note">2 mesures réelles sur ${escapeHtml(rangeLabel)} · pas une série quotidienne complète</small>`
+                ? `<canvas id="globalEvolutionChart" aria-label="Évolution du score global entre la fenêtre précédente et la fenêtre actuelle"></canvas><small class="chart-data-note">${daily.length >= 3 ? `${daily.length} jours mesurés · échelle resserrée pour voir les écarts` : `2 mesures sur ${escapeHtml(rangeLabel)} : ${escapeHtml(evolution.map((p) => p.score).join(" puis "))}`}</small>`
                 : `<p class="chart-empty-state">Données insuffisantes pour une évolution (fenêtre actuelle trop courte ou sans historique mesurable).</p>`}
             </div>
             <div class="quick-kpis">
-              <div class="quick-kpi"><span>Événements sur ${escapeHtml(rangeLabel)}</span><strong>${escapeHtml(premiumNumber(eventCount, "0"))}</strong><small>Signal observé</small></div>
-              <div class="quick-kpi"><span>Réponses IA</span><strong>${escapeHtml(premiumNumber(aiDomain.metrics?.responses, "0"))}</strong><small>RQC ${escapeHtml(aiDomain.metrics?.rqc_grade || "non mesurable")}</small></div>
+              <div class="quick-kpi"><span>Événements sur ${escapeHtml(rangeLabel)}</span><strong>${escapeHtml(premiumNumber(eventCount, "0"))}</strong><small>actions enregistrées</small></div>
+              <div class="quick-kpi"><span>Réponses IA</span><strong>${escapeHtml(premiumNumber(aiDomain.metrics?.responses, "0"))}</strong><small>Note de qualité ${escapeHtml(aiDomain.metrics?.rqc_grade || "non mesurable")}</small></div>
               <div class="quick-kpi"><span>Taux de succès</span><strong>${escapeHtml(formatPercent(successRate))}</strong><small>IA + Web</small></div>
               <div class="quick-kpi"><span>Temps moyen</span><strong>${escapeHtml(formatMs(avgLatency))}</strong><small>Latence moyenne</small></div>
             </div>
@@ -12253,8 +12260,8 @@
     // optimiste trompeur que l'audit a identifie.
     function renderTrendRow(label, rate) {
       const measured = rate !== null && rate !== undefined && Number.isFinite(Number(rate));
-      const icon = measured ? "↑" : "•";
-      const cssClass = measured ? "trend-positive" : "trend-stable non-mesure";
+      const icon = "•";
+      const cssClass = measured ? "trend-stable" : "trend-stable non-mesure";
       const value = measured ? formatPercent(rate) : "non mesuré";
       return `<div class="trend-row"><div class="trend-icon ${cssClass}">${icon}</div><strong class="${cssClass}">${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`;
     }
@@ -12288,7 +12295,8 @@
       // Le canvas n'est meme pas rendu cote HTML si les 2 points ne sont pas
       // mesurables (cf. renderPremiumDashboard / hasEvolution) — on protege
       // quand meme l'appel ici si l'element est absent du DOM.
-      const evolution = scorecard.mini_charts?.maturity_evolution || [];
+      const daily = scorecard.mini_charts?.maturity_daily || [];
+      const evolution = daily.length >= 3 ? daily : scorecard.mini_charts?.maturity_evolution || [];
       const hasEvolution = evolution.length >= 2
         && evolution.every((point) => point?.score !== null && point?.score !== undefined);
       if (hasEvolution && document.getElementById("globalEvolutionChart")) {
@@ -12298,7 +12306,7 @@
             labels: evolution.map((point) => point.label || ""),
             datasets: [{ data: evolution.map((point) => Number(point.score)), borderColor: "#2f8cff", backgroundColor: "rgba(47,140,255,0.14)", fill: true, pointRadius: 4, pointHoverRadius: 5 }],
           },
-          options: chartOptions({ scales: { x: { grid: { display: false }, ticks: { color: "#7f8ca8" } }, y: { min: 0, max: 10, grid: { color: "rgba(104,128,170,0.1)" }, ticks: { color: "#7f8ca8", maxTicksLimit: 4 } } } }),
+          options: chartOptions({ scales: { x: { grid: { display: false }, ticks: { color: "#7f8ca8" } }, y: { min: Math.max(0, Math.floor(Math.min(...evolution.map((point) => Number(point.score)))) - 1), max: 10, grid: { color: "rgba(104,128,170,0.1)" }, ticks: { color: "#7f8ca8", maxTicksLimit: 4 } } } }),
         });
       }
       // Activite globale : capture reelle des volumes actuels par categorie
@@ -14997,5 +15005,6 @@
   </div>
 
   <script src="/scripts/translator.js"></script>
+  <script src="studio-ciel.js?v=1"></script>
 </body>
 </html>

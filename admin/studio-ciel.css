@@ -1,0 +1,179 @@
+/* Habillage Ciel du Studio. */
+:root {
+  --f-title: "Sora", system-ui, sans-serif;
+  --f-body: "Manrope", system-ui, sans-serif;
+  --bg: #0c0b12;
+  --bg-radial: linear-gradient(180deg, #0b284c 0%, #241049 40%, #17122c 72%, #0c0b12 100%);
+  --surface: rgb(24 28 58 / 78%);
+  --surface-2: rgb(24 28 58 / 94%);
+  --surface-3: rgb(255 255 255 / 5%);
+  --text: #f5f0ff;
+  --muted: #c0b8dd;
+  --border: rgb(121 230 255 / 14%);
+  --border-strong: rgb(121 230 255 / 30%);
+  --brand: #79e6ff;
+  --brand-dark: #9b5cf6;
+  --shadow: 0 18px 50px rgb(0 0 0 / 26%);
+  --focus: 0 0 0 3px rgb(121 230 255 / 34%);
+  --accent: #79e6ff;
+  --side: rgb(10 14 36 / 80%);
+  --chip: rgb(121 230 255 / 13%);
+  --grad: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
+}
+:root[data-ambiance="aurore"] {
+  --bg-radial: radial-gradient(60% 55% at 82% 0%, rgb(227 95 208 / 30%), transparent 70%),
+    radial-gradient(60% 60% at 28% 0%, rgb(93 93 255 / 36%), transparent 70%),
+    radial-gradient(55% 45% at 60% 105%, rgb(34 211 238 / 20%), transparent 70%),
+    linear-gradient(#100e22, #100e22);
+  --surface: rgb(36 27 70 / 76%);
+  --surface-2: rgb(36 27 70 / 94%);
+  --text: #f7f2ff;
+  --muted: #c6bbe0;
+  --border: rgb(216 180 254 / 15%);
+  --border-strong: rgb(216 180 254 / 30%);
+  --accent: #c89bff;
+  --brand: #c89bff;
+  --side: rgb(16 12 36 / 80%);
+  --chip: rgb(200 155 255 / 17%);
+}
+:root[data-ambiance="calme"] {
+  --bg-radial: linear-gradient(#12131f, #12131f);
+  --surface: #1b1c2e;
+  --surface-2: #222338;
+  --text: #ecebf5;
+  --muted: #a5a3c2;
+  --border: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 16%);
+  --accent: #a3a3ff;
+  --brand: #a3a3ff;
+  --side: #171827;
+  --chip: rgb(124 124 255 / 18%);
+}
+
+html body { background: var(--bg-radial) fixed; font-family: var(--f-body) !important; font-variant-numeric: tabular-nums; }
+html body :is(button, input, select, textarea, p, span, li, td, th, label, a, strong, small, div) { font-family: var(--f-body) !important; }
+html body :is(h1, h2, h3, h4, .premium-brand-text strong, .score-value, .kpi-value) { font-family: var(--f-title) !important; letter-spacing: -0.01em; }
+html body :is(pre, code, kbd, samp) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+
+html body :is(.premium-card, .intelligence-card, .health-card, .panel, .conversation-detail-card, .conversation-list-card,
+  .document-card, .source-card, .source-side-card, .document-side-card, .domain-card, .settings-audit-card, .settings-tool-card,
+  .roadmap-card, .health-service-card, .premium-dashboard-header, .login, .intelligence-header) {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow) !important;
+  min-width: 0;
+}
+
+html body button { border-radius: 999px; border-color: var(--border); }
+html body button:hover { border-color: var(--border-strong); background-color: var(--chip); }
+html body button.primary { background: var(--grad); border-color: transparent; color: #fff; }
+html body :is(input, select, textarea) { border-radius: 12px; border: 1px solid var(--border); background-color: var(--surface-2); color: var(--text); max-width: 100%; }
+
+html body .premium-sidebar { background: var(--side) !important; border-right: 1px solid var(--border) !important; backdrop-filter: blur(18px); }
+html body .premium-nav :is(.tab, .premium-context) { border-radius: 12px !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+html body .premium-nav :is(.tab, .premium-context):hover { background: var(--chip) !important; }
+html body .premium-nav :is(.tab, .premium-context).active { background: var(--chip) !important; border-color: var(--border-strong) !important; color: var(--accent) !important; }
+html body .premium-nav .nav-icon, html body .premium-sidebar-footer .nav-icon { background: transparent !important; border: 0 !important; color: var(--accent) !important; }
+html body .nav-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Rien ne doit dépasser. */
+html body :is(button, a, .realtime-badge, .intel-badge) { max-width: 100%; }
+html body :is(.premium-dashboard-header, .dashboard-header-actions, .toolbar, .panel-head, .actions, .filters,
+  .conversation-toolbar, .documents-toolbar, .sources-toolbar, .bulk-toolbar, .health-section-toolbar) { flex-wrap: wrap; min-width: 0; row-gap: 8px; }
+html body :is(h1, h2, h3, p, li, td, strong, .sidebar-footer-label, .notice) { overflow-wrap: anywhere; }
+html body .nav-label, html body .premium-nav .nav-icon { overflow-wrap: normal; }
+html body pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+html body img, html body canvas, html body svg { max-width: 100%; }
+
+/* Noms longs : deux lignes au lieu d'une ligne coupée. */
+html body :is(#aiPanel, #pilotagePanel, #documentsPanel) :is(strong, span:not([class*="chip"], [class*="badge"], [class*="pill"])) {
+  white-space: normal !important; overflow-wrap: anywhere;
+}
+html body :is(#aiPanel, #pilotagePanel, #documentsPanel) :is(button, article, [class*="card"]) :is(strong, span:not(.nav-icon, [class*="chip"], [class*="badge"], [class*="pill"])) {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; max-height: 3.1em;
+}
+
+/* Pied de barre latérale compact : tout le menu reste visible. */
+html body .premium-sidebar-footer { display: flex !important; flex-flow: row wrap; gap: 4px 12px; align-items: center; padding-top: 10px !important; }
+html body .premium-sidebar-footer .sidebar-footer-item { margin: 0 !important; padding: 0 !important; min-height: 0 !important; font-size: 12px; }
+html body .premium-sidebar-footer button { flex: 1 1 100%; min-height: 34px; margin: 0 !important; }
+html body .premium-nav { gap: 2px !important; }
+html body .premium-nav :is(.tab, .premium-context) { min-height: 34px !important; }
+html body.sidebar-collapsed .premium-sidebar-footer .sidebar-footer-item { display: none; }
+
+/* En-têtes : une seule colonne quand la place manque. */
+html body .intelligence-header { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important; }
+html body .intelligence-header > * { min-width: 0; max-width: 100%; }
+/* Indicateurs : autant de colonnes que la place le permet, jamais de carte tronquée. */
+html body [class$="-kpis"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)) !important; }
+html body [class$="-kpis"] * { min-width: 0; overflow-wrap: anywhere; }
+/* Étiquettes : entières, jamais coupées lettre par lettre. */
+html body :is(.source-chip, .doc-chip, [class$="-badge"], [class$="-pill"]) {
+  display: inline-block !important; white-space: nowrap !important; overflow: visible !important;
+  overflow-wrap: normal !important; max-width: none; min-width: max-content; -webkit-line-clamp: unset;
+}
+
+html body :is(.conversation-header, .documents-header, .sources-header) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important; }
+html body :is(.conversation-header, .documents-header, .sources-header) > * { min-width: 0; max-width: 100%; }
+html body .conversations-dashboard, html body .intelligence-dashboard { grid-template-columns: minmax(0, 1fr) !important; }
+html body .intelligence-card { overflow-x: auto; }
+html body .domain-dimension { grid-template-columns: minmax(0, 1fr) auto !important; }
+html body .domain-dimension > * { min-width: 0; overflow-wrap: anywhere; }
+html body .pipeline-step > * { min-width: 0; overflow-wrap: anywhere; }
+html body #pilotagePanel td:has(.source-name) { min-width: 250px; }
+html body .source-name > * { min-width: 0; }
+/* Chaîne des modules : retour à la ligne, sans les traits qui dépassaient. */
+html body .cognitive-pipeline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) !important; }
+html body :is(.pipeline-step, .ai-module-step)::after, html body :is(.pipeline-step, .ai-module-step)::before { display: none !important; }
+html body .intel-progress-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important; }
+html body .document-card :is(strong, span) { padding-right: 0; min-width: 0; }
+html body #documentsPanel td strong { overflow: visible; }
+
+/* Choix d'ambiance */
+.mood-picker { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 4px; }
+html body .mood-picker button { flex: 1 1 auto !important; min-height: 28px; padding: 0 8px; font-size: 12px; }
+html body .mood-picker button[aria-pressed="true"] { background: var(--chip); border-color: var(--accent); color: var(--accent); }
+body.sidebar-collapsed .mood-picker { display: none; }
+
+/* Journaux en clair */
+.ev { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 10px; border-left: 3px solid var(--tone, var(--accent)); text-align: left; vertical-align: middle; }
+.ev-ok { --tone: #54d6a1; }
+.ev-info { --tone: var(--accent); }
+.ev-warn { --tone: #ffd166; }
+.ev-error { --tone: #ff7a8a; }
+html body .ev-label { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+html body .ev-code { font-size: 11px; color: var(--muted); opacity: 0.75; overflow-wrap: anywhere; }
+
+/* Indicateurs : la source technique reste lisible mais discrète */
+html body small.tech { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; opacity: 0.75; }
+
+/* Graphiques */
+.ch-box { position: relative; height: 240px; min-width: 0; }
+.ch-data summary { cursor: pointer; margin-top: 10px; color: var(--muted); font-size: 12px; }
+html body .sparkline polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+
+/* Journaux : niveau, phrase, heure sur une ligne. */
+html body .export-recent-row:has(.ev) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+html body .export-recent-row:has(.ev) > :only-child { grid-column: 1 / -1; }
+html body code.ev-code { padding: 0; border: 0; background: none; }
+
+html body .premium-sidebar-footer .mood-picker button { flex: 1 1 0 !important; min-width: max-content; }
+html body :is(.premium-grid, .quick-kpis, .premium-dashboard, .settings-audit-grid, .settings-tools-grid, .rag-performance-list) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+html body .premium-dashboard { grid-template-columns: minmax(0, 1fr); }
+html body .quick-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+html body :is(.premium-grid, .premium-dashboard, .settings-audit-grid, .settings-tools-grid, .rag-performance-list) > * { min-width: 0; }
+html body .rag-performance-row { flex-wrap: wrap; min-width: 0; }
+html body .rag-performance-row > * { min-width: 0; overflow-wrap: anywhere; }
+html body .pagination span.active { white-space: nowrap; min-width: max-content; }
+html body #documentsPanel .document-name strong { display: block; overflow: visible; max-height: none; }
+
+html body .exports-recent-list { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+html body .export-recent-row:has(.ev), html body .ev { min-width: 0; max-width: 100%; }
+html body .table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; }
+html body .premium-card { min-width: 0; }
+html body .export-recent-row :is(strong, .ev-label, span) { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  html body .export-recent-row:has(.ev) { grid-template-columns: minmax(0, 1fr) auto; }
+  html body .export-recent-row:has(.ev) > strong { grid-column: 1 / -1; grid-row: 2; }
+}
