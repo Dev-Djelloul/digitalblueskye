@@ -28,6 +28,12 @@ export function urlsIn(text) {
     .filter(Boolean);
 }
 
+function withOtherSlash(address) {
+  const url = new URL(address);
+  url.pathname = url.pathname.endsWith('/') ? url.pathname.slice(0, -1) || '/' : `${url.pathname}/`;
+  return url.href;
+}
+
 const failure = (code, message) => Object.assign(new Error(message), { agentError: code });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -54,12 +60,14 @@ export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
     async run({ url }) {
       const target = publicUrl(url);
       if (!target) throw failure('adresse_refusee', 'seules les pages publiques en https sont ouvertes');
-      if (!allowedUrls.has(target)) throw failure('adresse_non_fournie', 'cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue');
-      const data = await readMarkdown(browser, target, wait);
+      // La recherche et le modèle n'écrivent pas toujours la barre finale de la même façon.
+      const allowed = [target, withOtherSlash(target)].find((candidate) => allowedUrls.has(candidate));
+      if (!allowed) throw failure('adresse_non_fournie', 'cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue');
+      const data = await readMarkdown(browser, allowed, wait);
       if (data?.success === false || typeof data?.result !== 'string') throw failure('page_illisible', 'aucun texte reçu');
       const status = Number(data.meta?.status) || 200;
       if (status >= 400) throw failure('page_introuvable', `le site répond ${status}`);
-      const finalUrl = data.meta?.finalUrl ? publicUrl(data.meta.finalUrl) : target;
+      const finalUrl = data.meta?.finalUrl ? publicUrl(data.meta.finalUrl) : allowed;
       if (!finalUrl) throw failure('adresse_refusee', 'la page redirige vers une adresse non publique');
       // Les liens relatifs deviennent complets ; seuls ceux du texte transmis peuvent être suivis.
       const text = data.result.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {

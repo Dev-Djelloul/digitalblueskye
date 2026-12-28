@@ -38,6 +38,13 @@ test('ouvre l’adresse de l’utilisateur, puis un lien de la page lue', async 
   assert.equal(opened.length, 2);
 });
 
+test('la barre finale ne change pas l’adresse ouverte', async () => {
+  const { open, opened, tool } = setup({ 'https://exemple.fr/tarifs': () => page('Tarifs.') });
+  await tool('search_web').run({ query: 'tarifs' });
+  await open('https://exemple.fr/tarifs/');
+  assert.deepEqual(opened, ['https://exemple.fr/tarifs']);
+});
+
 test('refuse une adresse composée, ou tirée d’un document', async () => {
   const { open, opened, tool } = setup({});
   await tool('search_documents').run({ query: 'budget' });
