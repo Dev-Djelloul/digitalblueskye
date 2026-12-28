@@ -1,0 +1,92 @@
+// Consigne réellement envoyée au modèle en mode Discussion : le worker entier
+// tourne, seuls le modèle, le web, D1 et Vectorize sont simulés.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import worker from './worker-openrouter.js';
+
+console.log = console.warn = () => {};
+
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(readFileSync(new URL('./d1/schema.sql', import.meta.url), 'utf8'));
+const DB = {
+  prepare(sql) {
+    let binds = [];
+    return {
+      bind(...values) { binds = values.map((v) => (v === undefined ? null : v)); return this; },
+      async all() { return { results: sqlite.prepare(sql).all(...binds) }; },
+      async first() { return sqlite.prepare(sql).get(...binds) ?? null; },
+      async run() { return sqlite.prepare(sql).run(...binds); }
+    };
+  }
+};
+const vectors = new Map();
+const env = {
+  DB,
+  OPENROUTER_API_KEY: 'sk-or-factice',
+  OPENROUTER_MODEL: 'modele/factice',
+  TAVILY_API_KEY: 'tvly-factice',
+  KNOWLEDGE_ORCHESTRATOR_ENABLED: 'true',
+  RESPONSE_QUALITY_CONTROLLER_ENABLED: 'false',
+  // La recherche dans les documents dépend des planificateurs.
+  CAPABILITY_PLANNER_ENABLED: 'true',
+  SOURCE_PLANNER_ENABLED: 'true',
+  EXECUTION_PLANNER_ENABLED: 'true',
+  TOOL_PLANNER_ENABLED: 'true',
+  AI: { async run(_model, input) { return { data: (input.text || ['x']).map(() => [0.1, 0.2]) }; } },
+  VECTOR_INDEX: {
+    async upsert(items) { items.forEach((item) => vectors.set(item.id, item)); },
+    async query() { return { matches: [...vectors.values()].map((v) => ({ id: v.id, score: 0.9, metadata: v.metadata })) }; }
+  }
+};
+
+let webResults = [];
+let sent = [];
+globalThis.fetch = async (url, options) => {
+  if (String(url).includes('tavily')) return Response.json({ results: webResults });
+  sent.push(JSON.parse(options.body));
+  return Response.json({ choices: [{ message: { content: 'Réponse de test.' }, finish_reason: 'stop' }] });
+};
+
+async function call(body) {
+  const response = await worker.fetch(new Request('https://ai.test/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ language: 'fr', projectId: 'p1', user: { userId: 'alice', verified: true }, ...body })
+  }), env, { waitUntil() {} });
+  return response.json();
+}
+
+async function ask(message, extra = {}) {
+  sent = [];
+  const reply = await call({ message, sessionId: `s-${message}`, ...extra });
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.equal(sent.length, 1);
+  const system = sent[0].messages.filter((item) => item.role === 'system').map((item) => item.content).join('\n');
+  return { reply, system };
+}
+
+const count = (text, part) => text.split(part).length - 1;
+const DOCUMENT = 'Le lancement est fixé au 14 mars.';
+await call({ mode: 'rag_index', documentId: 'd1', documentName: 'cadrage.md', chunks: [{ index: 0, text: DOCUMENT }] });
+
+test('sans web, les documents du projet sont transmis', async () => {
+  const { system } = await ask('Quelle est la date du lancement ?');
+  assert.equal(count(system, DOCUMENT), 1);
+});
+
+test('une recherche web garde les documents du projet', async () => {
+  webResults = [{ title: 'Page web', url: 'https://exemple.test/a', content: 'Extrait venu du web.', score: 0.9 }];
+  const { system } = await ask('Fais une recherche web sur la date du lancement');
+  assert.ok(system.includes('Extrait venu du web.'));
+  assert.equal(count(system, DOCUMENT), 1);
+  assert.match(system, /passages du projet[^.]*\[K1\]/);
+});
+
+test('une recherche web sans résultat garde les documents du projet', async () => {
+  webResults = [];
+  const { system } = await ask('Fais une recherche web sur le lancement du projet');
+  assert.match(system, /pas retourne de resultats exploitables/);
+  assert.equal(count(system, DOCUMENT), 1);
+});

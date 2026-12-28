@@ -600,7 +600,7 @@ export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete
   return { readable: upstreamBody.pipeThrough(transform) };
 }
 
-function buildWebContextPrompt(language, searchResults, query, answer = '') {
+function buildWebContextPrompt(language, searchResults, query, answer = '', { hasProjectPassages = false } = {}) {
   const sources = searchResults.map((r, i) => `${i + 1}. ${r.title || r.link} - ${r.link}`);
   const snippets = searchResults.map((r, i) => `${i + 1}. "${extractSnippet(r)}"`).join('\n');
   const answerBlock = answer ? `\nInternal synthesized search answer:\n${answer}\n` : '';
@@ -620,6 +620,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '') {
       'The final answer must be produced from these data.',
       'You may cite sources by identifier such as [1] only when useful; never print the URLs.',
       'Use only the source identifiers present in the internal source index below. If there are 3 sources, valid citations are only [1], [2], and [3].',
+      hasProjectPassages ? 'The project passages provided above remain valid: use them too and cite them with their own identifiers, such as [K1].' : '',
       `Query: ${query}`,
       answerBlock,
       '',
@@ -645,6 +646,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '') {
     'La reponse finale doit etre produite a partir de ces donnees.',
     'Tu peux citer les sources par identifiant comme [1] uniquement lorsque cela apporte de la valeur ; ne reproduis jamais les URLs.',
     'Utilise uniquement les identifiants présents dans l’index interne des sources ci-dessous. S’il y a 3 sources, les seules citations valides sont [1], [2] et [3].',
+    hasProjectPassages ? 'Les passages du projet fournis plus haut restent valables : utilise-les aussi et cite-les avec leurs propres identifiants, comme [K1].' : '',
     `Requete : ${query}`,
     answerBlock,
     '',
@@ -3706,11 +3708,13 @@ export default {
         result1: webSearchResults[0] ? { title: webSearchResults[0].title, link: webSearchResults[0].link } : null,
         result2: webSearchResults[1] ? { title: webSearchResults[1].title, link: webSearchResults[1].link } : null
       });
+      const projectPassages = knowledgeResult?.contextBlock || '';
       if (webSearchPerformed) {
         finalSystemPrompt = [
           promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
-          buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer)
-        ].join('\n\n');
+          projectPassages,
+          buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer, { hasProjectPassages: Boolean(projectPassages) })
+        ].filter(Boolean).join('\n\n');
         safeLogJson('WEB_CONTEXT', {
           performed: true,
           query: webSearchResolvedQuery,
@@ -3727,10 +3731,11 @@ export default {
       } else {
         finalSystemPrompt = [
           promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          projectPassages,
           language === 'en'
             ? `Live web search was requested, but it did not return usable results. Technical status: ${webSearchError || 'no_results'}. Be transparent about this search failure; do not invent current facts.`
             : `Une recherche web temps reel a ete demandee, mais elle n'a pas retourne de resultats exploitables. Statut technique : ${webSearchError || 'no_results'}. Sois transparent sur cet echec de recherche ; n'invente pas de faits recents.`
-        ].join('\n\n');
+        ].filter(Boolean).join('\n\n');
         safeLogJson('WEB_CONTEXT', {
           performed: false,
           query: webSearchResolvedQuery,
