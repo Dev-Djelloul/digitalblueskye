@@ -77,14 +77,12 @@
         libraryClearTitle: 'Clear local library',
         libraryImportFailed: 'Unable to index document:',
         libraryContextUsed: 'Local library context used',
-        libraryMediaTitle: 'Media contents',
+        libraryMediaTitle: 'Library',
         libraryImportAction: 'Import media',
         libraryEmptyView: 'Choose a local file to add it to the library.',
-        libraryImportSuccessView: 'Content imported into the library.',
         libraryImportErrorView: 'Import failed. Try another file or check the console diagnostics.',
         libraryLayoutGrid: 'Grid',
         libraryLayoutList: 'List',
-        libraryStoredLocally: 'Stored locally',
         libraryShowInChat: 'Show in chat',
         libraryShownInChat: 'Displayed from the library',
         libraryShare: 'Share',
@@ -217,14 +215,12 @@
       libraryClearTitle: 'Vider la bibliothèque locale',
       libraryImportFailed: "Impossible d'indexer le document :",
       libraryContextUsed: 'Contexte bibliothèque locale utilisé',
-      libraryMediaTitle: 'Contenus multimédias',
+      libraryMediaTitle: 'Bibliothèque',
       libraryImportAction: 'Importer des contenus',
       libraryEmptyView: 'Choisissez un fichier local pour l’ajouter à la bibliothèque.',
-      libraryImportSuccessView: 'Contenu importé dans la bibliothèque.',
       libraryImportErrorView: "L'import a échoué. Essayez un autre fichier ou consultez les diagnostics console.",
       libraryLayoutGrid: 'Grille',
       libraryLayoutList: 'Liste',
-      libraryStoredLocally: 'Stocké localement',
       libraryShowInChat: 'Afficher dans le chat',
       libraryShownInChat: 'Affiché depuis la bibliothèque',
       libraryShare: 'Partager',
@@ -1410,7 +1406,7 @@
   const maxProjectIconDataUrlLength = 2000000;
   const libraryImagePreviewSize = 720;
   const libraryDocumentPreviewSize = 760;
-  const simplifiedPreviewVersion = 2;
+  const libraryPreviewVersion = 3;
   const legacySeededProjectIds = new Set(['safe', 'digital-blue-skye', 'openclassrooms', 'personnel']);
   function isAssistantDebugEnabled() {
     try { return localStorage.getItem(assistantDebugStorageKey) === 'true'; } catch (error) { return false; }
@@ -2067,13 +2063,13 @@
       <div class="grid">
         <div class="card"><span>Conversations</span><strong>${stats.conversations}</strong></div>
         <div class="card"><span>Sources</span><strong>${stats.documents}</strong></div>
-        <div class="card"><span>Chunks documentaires</span><strong>${stats.chunks}</strong></div>
+        <div class="card"><span>Extraits de documents</span><strong>${stats.chunks}</strong></div>
         <div class="card"><span>Perimetre RAG</span><strong>${escapeHtml(getProjectRagScopeLabel(rag.scope))}</strong></div>
       </div>
     </header>
     <section><h2>Mémoire projet</h2><p>${escapeHtml(project.memory || 'Aucune mémoire projet renseignee.')}</p></section>
     <section><h2>Conversations associees</h2><table><thead><tr><th>Conversation</th><th>Messages</th><th>Activite</th></tr></thead><tbody>${conversationRows}</tbody></table></section>
-    <section><h2>Sources associees</h2><table><thead><tr><th>Source</th><th>Type</th><th>Chunks</th><th>Taille</th></tr></thead><tbody>${documentRows}</tbody></table></section>
+    <section><h2>Sources associees</h2><table><thead><tr><th>Source</th><th>Type</th><th>Extraits</th><th>Taille</th></tr></thead><tbody>${documentRows}</tbody></table></section>
     <section><h2>Prochaines etapes recommandees</h2><ul>${nextSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ul></section>
   </main>
 </body>
@@ -2089,7 +2085,7 @@
       `- Type: ${document?.type || document?.kind || 'Document'}`,
       `- Taille: ${fileSizeLabel(document?.size || 0)}`,
       `- Projet IDs: ${getDocumentProjectIds(document).join(', ') || 'aucun'}`,
-      `- Chunks: ${chunks.length}`,
+      `- Extraits : ${chunks.length}`,
       `- Fichier original disponible: ${document?.hasOriginalFile ? 'oui' : 'non'}`,
       '',
       '## Texte extrait',
@@ -2099,7 +2095,7 @@
       lines.push('Aucun texte extrait disponible.', '');
     } else {
       chunks.forEach((chunk, index) => {
-        lines.push(`### Chunk ${index + 1}`, '', String(chunk || '').trim() || '[chunk vide]', '');
+        lines.push(`### Extrait ${index + 1}`, '', String(chunk || '').trim() || '[extrait vide]', '');
       });
     }
     return lines.join('\n').trim() + '\n';
@@ -2172,7 +2168,7 @@
       'Statistiques:',
       `- Conversations: ${stats.conversations || 0}`,
       `- Documents: ${stats.documents || 0}`,
-      `- Chunks documentaires: ${stats.chunks || 0}`,
+      `- Extraits de documents: ${stats.chunks || 0}`,
       `- Perimetre RAG: ${getProjectRagScopeLabel(project?.ragScope || 'project')}`,
       '',
       'Structure du ZIP:',
@@ -2180,7 +2176,7 @@
       '- project-report.html: rapport lisible pour consultation humaine.',
       '- conversations/: conversations en Markdown, reutilisables dans un autre chatbot IA.',
       '- documents/: fichiers sources disponibles depuis le navigateur.',
-      '- extracted-text/: texte extrait et chunks par document.',
+      '- extracted-text/: texte extrait de chaque document.',
       '- documents-metadata.json: inventaire des documents et statut d export.',
       '- rag-context.json: contexte portable pour reconstruire un futur RAG.',
       '',
@@ -2330,7 +2326,7 @@
       `* Description : ${project.description || 'Non renseignee'}`,
       `* Conversations associees : ${stats.conversations}`,
       `* Sources associees : ${stats.documents}`,
-      `* Chunks documentaires : ${stats.chunks}`,
+      `* Extraits de documents : ${stats.chunks}`,
       `* Perimetre RAG : ${getProjectRagScopeLabel(project.ragScope || 'project')}`,
       '',
       'Ce projet regroupe les elements de travail, documents et conversations utiles a son suivi.',
@@ -3424,140 +3420,42 @@
     });
   }
 
-  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-    const lines = [];
-    let line = '';
-    words.forEach((word) => {
-      const testLine = line ? `${line} ${word}` : word;
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = testLine;
-      }
-    });
-    if (line) lines.push(line);
-    lines.slice(0, maxLines).forEach((item, index) => {
-      const suffix = index === maxLines - 1 && lines.length > maxLines ? '...' : '';
-      ctx.fillText(`${item}${suffix}`, x, y + index * lineHeight);
-    });
-    return Math.min(lines.length, maxLines) * lineHeight;
+  const documentSheetColors = {
+    pdf: '#ff6b6b', excel: '#22b573', powerpoint: '#f0793a', docx: '#4b8dff',
+    html: '#ff9b45', text: '#38b6d8', project_memory: '#a06bff', document: '#a06bff'
+  };
+
+  // Document sans image : une feuille avec son format, sans répéter le titre.
+  function createDocumentSheet(type, kind) {
+    const label = String(type || 'DOC').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7) || 'DOC';
+    const color = documentSheetColors[kind] || documentSheetColors.document;
+    const template = document.createElement('template');
+    template.innerHTML = `<svg class="ai-assistant-doc-sheet" viewBox="0 0 64 80" aria-hidden="true">
+      <path class="ai-assistant-doc-sheet-page" d="M10 2h30l20 20v50a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/>
+      <path class="ai-assistant-doc-sheet-fold" d="M40 2v14a6 6 0 0 0 6 6h14"/>
+      <path class="ai-assistant-doc-sheet-lines" d="M14 32h36M14 40h26"/>
+      <rect x="4" y="51" width="56" height="18" fill="${color}"/>
+      <text x="32" y="64.5" text-anchor="middle" font-size="${label.length > 5 ? 10.5 : 13}">${label}</text>
+    </svg>`;
+    return template.content.firstElementChild;
   }
 
-  function createDocumentCanvasPreview({ title, type, kind, text }) {
-    const canvas = document.createElement('canvas');
-    canvas.width = libraryDocumentPreviewSize;
-    canvas.height = libraryDocumentPreviewSize;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-
-    const gradients = {
-      pdf: ['#ff776b', '#6d2cff'],
-      excel: ['#1fb779', '#4f7cff'],
-      powerpoint: ['#f06b31', '#a837ff'],
-      docx: ['#3f8cff', '#763cff'],
-      html: ['#ff9b45', '#5f7dff'],
-      text: ['#65d6ff', '#7a4dff'],
-      document: ['#65d6ff', '#c35cff']
-    };
-    const kindLabels = {
-      excel: 'EXCEL',
-      powerpoint: 'PRESENTATION',
-      docx: 'DOCUMENT',
-      html: 'PAGE WEB',
-      text: 'TEXTE',
-      pdf: 'PDF',
-      document: 'DOCUMENT',
-      project_memory: 'MÉMOIRE'
-    };
-    const formatDescriptions = {
-      excel: 'TABLEUR EXCEL',
-      powerpoint: 'PRESENTATION POWERPOINT',
-      html: 'PAGE WEB HTML',
-      project_memory: 'MÉMOIRE PROJET'
-    };
-    const isSimplifiedPreview = shouldUseSimplifiedDocumentPreview(kind, type);
-    const [start, end] = gradients[kind] || gradients.document;
-    const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    bg.addColorStop(0, '#202840');
-    bg.addColorStop(0.45, '#2d2559');
-    bg.addColorStop(1, '#161029');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const accent = ctx.createLinearGradient(120, 100, 640, 640);
-    accent.addColorStop(0, start);
-    accent.addColorStop(1, end);
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.26;
-    ctx.beginPath();
-    ctx.roundRect?.(64, 64, 632, 632, 46);
-    if (!ctx.roundRect) ctx.rect(64, 64, 632, 632);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(72, 72, 616, 616);
-
-    ctx.fillStyle = '#f7f7ff';
-    ctx.font = isSimplifiedPreview
-      ? '800 86px system-ui, -apple-system, BlinkMacSystemFont, sans-serif'
-      : '700 64px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    const mainText = String(type || 'DOC').toUpperCase().slice(0, 5);
-    const mainY = isSimplifiedPreview ? 300 : 185;
-    ctx.fillText(mainText, 380, mainY);
-
-    ctx.fillStyle = '#79e6ff';
-    ctx.font = isSimplifiedPreview
-      ? '800 34px system-ui, -apple-system, BlinkMacSystemFont, sans-serif'
-      : '700 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    const subtextY = isSimplifiedPreview ? 352 : 228;
-    const kindLabel = kindLabels[kind] || String(kind || 'DOCUMENT').toUpperCase();
-    ctx.fillText(kindLabel, 380, subtextY);
-
-    if (isSimplifiedPreview) {
-      ctx.fillStyle = 'rgba(247,247,255,0.76)';
-      ctx.font = '650 28px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(formatDescriptions[kind] || String(type || 'DOCUMENT').toUpperCase(), 380, 430);
-    } else {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 34px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      wrapCanvasText(ctx, title, 120, 330, 520, 42, 3);
-
-      ctx.fillStyle = 'rgba(235,240,255,0.78)';
-      ctx.font = '500 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      wrapCanvasText(ctx, text, 120, 480, 520, 34, 5);
-    }
-
+  // Pages, Keynote et Numbers embarquent souvent une image de la première page.
+  async function createIworkPreviewDataUrl(file) {
     try {
-      return canvas.toDataURL('image/jpeg', 0.84);
+      const JSZip = await loadJsZipLibrary();
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const entry = ['preview.jpg', 'preview-web.jpg', 'QuickLook/Thumbnail.jpg'].map((name) => zip.file(name)).find(Boolean);
+      if (!entry) return '';
+      return await createImageThumbnailDataUrl(`data:image/jpeg;base64,${await entry.async('base64')}`);
     } catch (error) {
+      assistantLog('warn', 'library_iwork_preview_failed', { reason: error?.message || 'iwork_preview_failed' });
       return '';
     }
   }
 
-  function createHtmlCanvasPreview({ title, text }) {
-    const cleaned = String(text || '')
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return createDocumentCanvasPreview({
-      title,
-      type: 'HTML',
-      kind: 'html',
-      text: cleaned || 'Page HTML conservée dans la bibliothèque locale.'
-    });
+  function isIworkType(type) {
+    return ['PAGES', 'KEY', 'NUMBERS'].includes(String(type || '').toUpperCase());
   }
 
   async function createPdfPreviewDataUrl(file) {
@@ -4323,10 +4221,10 @@
         : '';
       return `${currentLanguage === 'en' ? 'sheet' : 'feuille'} ${sheetMatch[1].trim()}${rowLabel}`;
     }
-    if (lowerKind === 'pdf') return `${currentLanguage === 'en' ? 'PDF chunk' : 'extrait PDF'} ${chunkIndex + 1}`;
-    if (lowerKind === 'powerpoint') return `${currentLanguage === 'en' ? 'slide chunk' : 'extrait diaporama'} ${chunkIndex + 1}`;
-    if (lowerKind === 'excel') return `${currentLanguage === 'en' ? 'workbook chunk' : 'extrait classeur'} ${chunkIndex + 1}`;
-    return `${currentLanguage === 'en' ? 'chunk' : 'extrait'} ${chunkIndex + 1}`;
+    if (lowerKind === 'pdf') return `${currentLanguage === 'en' ? 'PDF excerpt' : 'extrait PDF'} ${chunkIndex + 1}`;
+    if (lowerKind === 'powerpoint') return `${currentLanguage === 'en' ? 'slide excerpt' : 'extrait diaporama'} ${chunkIndex + 1}`;
+    if (lowerKind === 'excel') return `${currentLanguage === 'en' ? 'workbook excerpt' : 'extrait classeur'} ${chunkIndex + 1}`;
+    return `${currentLanguage === 'en' ? 'excerpt' : 'extrait'} ${chunkIndex + 1}`;
   }
 
   function buildKnowledgeRagIndex(chunks, doc = {}) {
@@ -4400,8 +4298,9 @@
               ? doc.chunks.map((chunk) => String(chunk || '').slice(0, knowledgeChunkSize + 200)).filter(Boolean).slice(0, maxKnowledgeChunksPerDocument)
               : []
           };
-          if (shouldUseSimplifiedDocumentPreview(normalizedDoc.kind, normalizedDoc.type) && normalizedDoc.previewVersion < simplifiedPreviewVersion) {
-            normalizedDoc.previewDataUrl = '';
+          if (normalizedDoc.previewVersion < libraryPreviewVersion) {
+            if (!['pdf', 'image'].includes(normalizedDoc.kind)) normalizedDoc.previewDataUrl = '';
+            normalizedDoc.previewVersion = libraryPreviewVersion;
           }
           normalizedDoc.ragIndex = normalizeKnowledgeRagIndex(doc?.ragIndex, normalizedDoc.chunks, normalizedDoc);
           return normalizedDoc;
@@ -4441,61 +4340,64 @@
     return (knowledgeLibrary.documents || []).find((doc) => doc.id === docId) || null;
   }
 
-  function shouldUseSimplifiedDocumentPreview(kind, type) {
-    const normalizedKind = String(kind || '').toLowerCase();
-    const normalizedType = String(type || '').toLowerCase();
-    return normalizedKind === 'excel'
-      || normalizedKind === 'powerpoint'
-      || normalizedKind === 'html'
-      || normalizedKind === 'project_memory'
-      || normalizedType === 'html';
+  // Les images restent visibles sans texte ; pour un autre fichier, c'est à signaler.
+  function isDocumentUnreadable(doc) {
+    return !doc?.textLength && doc?.kind !== 'image';
   }
 
   function getLibraryDocumentMeta(doc) {
+    const en = currentLanguage === 'en';
     const projectIds = getDocumentProjectIds(doc);
     const association = projectIds.length > 1
-      ? `${projectIds.length} projets`
+      ? `${projectIds.length} ${en ? 'projects' : 'projets'}`
       : projectIds.length === 1
-        ? `Projet : ${getProjectName(projectIds[0])}`
-        : 'Non associé';
-    return [doc.type, fileSizeLabel(doc.size), association, i18n.libraryStoredLocally].filter(Boolean).join(' · ');
+        ? getProjectName(projectIds[0])
+        : '';
+    const type = doc.kind === 'image' ? 'Image' : doc.type;
+    return [type, fileSizeLabel(doc.size), association].filter(Boolean).join(' · ');
   }
 
-  function getLibraryDocumentPreviewText(doc) {
-    return doc.previewText || truncateText(doc.chunks?.[0] || '', 150);
+  function getLibraryDocumentText(doc) {
+    if (isDocumentUnreadable(doc)) {
+      return currentLanguage === 'en'
+        ? 'The assistant cannot read the text of this file. Export it as PDF or Word, then import it again.'
+        : 'L’assistant ne peut pas lire le texte de ce fichier. Exporte-le en PDF ou en Word, puis importe-le à nouveau.';
+    }
+    const text = (doc.chunks || []).join('\n\n');
+    if (doc.kind !== 'html') return text;
+    const page = new DOMParser().parseFromString(text, 'text/html');
+    page.querySelectorAll('script, style').forEach((node) => node.remove());
+    return String(page.body?.textContent || '').replace(/\s*\n\s*/g, '\n').trim();
   }
 
-  function ensureKnowledgeDocumentPreview(doc) {
-    if (!doc || doc.previewDataUrl) return;
-    if (doc.kind === 'image') return;
-    const type = doc.type || 'Document';
-    const kind = doc.kind || 'document';
-    const previewText = getLibraryDocumentPreviewText(doc);
-    doc.previewDataUrl = kind === 'html' || String(type).toLowerCase() === 'html'
-      ? createHtmlCanvasPreview({ title: doc.name, text: (doc.chunks || []).join('\n\n') || previewText })
-      : createDocumentCanvasPreview({ title: doc.name, type, kind, text: previewText });
-    if (shouldUseSimplifiedDocumentPreview(kind, type)) doc.previewVersion = simplifiedPreviewVersion;
+  const iworkPreviewAttempts = new Set();
+
+  // Documents importés avant la prise en charge de l'aperçu Pages, Keynote et Numbers.
+  async function restoreIworkPreview(doc) {
+    if (doc.previewDataUrl || !doc.hasOriginalFile || !isIworkType(doc.type) || iworkPreviewAttempts.has(doc.id)) return;
+    iworkPreviewAttempts.add(doc.id);
+    const original = await getKnowledgeOriginalFile(doc);
+    const previewDataUrl = original?.blob ? await createIworkPreviewDataUrl(original.blob) : '';
+    const current = getKnowledgeDocumentById(doc.id);
+    if (!previewDataUrl || !current) return;
+    current.previewDataUrl = previewDataUrl;
+    saveKnowledgeLibrary();
   }
 
   function renderLibraryDocumentThumb(doc, container) {
     container.innerHTML = '';
-    ensureKnowledgeDocumentPreview(doc);
     container.classList.toggle('has-preview', Boolean(doc.previewDataUrl));
-    if (doc.previewDataUrl) {
-      const image = document.createElement('img');
-      image.src = doc.previewDataUrl;
-      image.alt = doc.name;
-      image.loading = 'lazy';
-      container.appendChild(image);
+    if (!doc.previewDataUrl) {
+      container.appendChild(createDocumentSheet(doc.kind === 'image' ? 'IMG' : doc.type, doc.kind));
+      restoreIworkPreview(doc);
       return;
     }
-    const icon = document.createElement('img');
-    icon.src = doc.kind === 'image' ? filesIconUrl : libraryIconUrl;
-    icon.alt = '';
-    icon.setAttribute('aria-hidden', 'true');
-    const type = document.createElement('span');
-    type.textContent = doc.type || 'Document';
-    container.append(icon, type);
+    const image = document.createElement('img');
+    image.className = 'ai-assistant-doc-image';
+    image.src = doc.previewDataUrl;
+    image.alt = '';
+    image.loading = 'lazy';
+    container.appendChild(image);
   }
 
   function createLibraryDocumentCard(doc) {
@@ -4516,9 +4418,16 @@
     title.textContent = doc.name;
 
     const meta = document.createElement('span');
+    meta.className = 'ai-assistant-media-card-meta';
     meta.textContent = getLibraryDocumentMeta(doc);
 
     body.append(title, meta);
+    if (isDocumentUnreadable(doc)) {
+      const warning = document.createElement('span');
+      warning.className = 'ai-assistant-media-card-warning';
+      warning.textContent = currentLanguage === 'en' ? 'Text not readable' : 'Texte non lisible';
+      body.appendChild(warning);
+    }
     card.append(thumb, body);
     return card;
   }
@@ -4551,8 +4460,7 @@
       return;
     }
     if (libraryPanel) libraryPanel.hidden = false;
-    const chunkCount = docs.reduce((sum, doc) => sum + doc.chunks.length, 0);
-    if (libraryCount) libraryCount.textContent = `${docs.length} doc${docs.length > 1 ? 's' : ''} · ${chunkCount} chunks`;
+    if (libraryCount) libraryCount.textContent = `${docs.length} document${docs.length > 1 ? 's' : ''}`;
     if (libraryClearButton) libraryClearButton.hidden = false;
     renderKnowledgeLibraryView();
   }
@@ -4608,12 +4516,7 @@
       type,
       kind,
       text: '',
-      previewDataUrl: createDocumentCanvasPreview({
-        title: name,
-        type,
-        kind,
-        text: reason || 'Fichier conservé dans la bibliothèque locale.'
-      }),
+      previewDataUrl: '',
       downloadDataUrl: '',
       importWarning: reason
     };
@@ -4626,7 +4529,6 @@
       `Document importé dans la bibliothèque locale: ${extracted?.name || file?.name || 'document'}`,
       `Type: ${extracted?.type || getKnowledgeFileTypeLabel(file)}`,
       extracted?.size ? `Taille: ${fileSizeLabel(extracted.size)}` : '',
-      extracted?.importWarning ? `Note technique: ${extracted.importWarning}` : '',
       !text ? 'Aucun texte exploitable n’a été extrait, mais le contenu reste disponible dans la galerie.' : ''
     ].filter(Boolean).join('\n');
     const chunks = chunkKnowledgeText(text || fallbackText);
@@ -4643,9 +4545,7 @@
       mimeType: extracted?.mimeType || String(file?.type || ''),
       size: Number(extracted?.size) || Number(file?.size) || 0,
       hasOriginalFile: Boolean(extracted?.hasOriginalFile),
-      previewVersion: shouldUseSimplifiedDocumentPreview(extracted?.kind || getKnowledgeFileKind(file), extracted?.type || getKnowledgeFileTypeLabel(file))
-        ? simplifiedPreviewVersion
-        : 1,
+      previewVersion: libraryPreviewVersion,
       previewText: truncateText(text || fallbackText, 220),
       previewDataUrl: extracted?.previewDataUrl || '',
       downloadDataUrl: extracted?.downloadDataUrl || '',
@@ -4674,7 +4574,7 @@
           type: 'PDF',
           kind: 'pdf',
           text: '',
-          previewDataUrl: previewDataUrl || createDocumentCanvasPreview({ title: name, type: 'PDF', kind: 'pdf', text: 'PDF conservé dans la bibliothèque locale.' })
+          previewDataUrl
         };
       }
     }
@@ -4685,12 +4585,11 @@
           ...base,
           type: 'DOCX',
           kind: 'docx',
-          text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type: 'DOCX', kind: 'docx', text })
+          text
         };
       } catch (error) {
         assistantLog('warn', 'library_docx_extract_failed', { fileName: name, reason: error?.message || 'docx_extract_failed' });
-        return { ...base, type: 'DOCX', kind: 'docx', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type: 'DOCX', kind: 'docx', text: 'Document Word conservé dans la bibliothèque locale.' }) };
+        return { ...base, type: 'DOCX', kind: 'docx', text: '' };
       }
     }
     if (isExcelFile(file)) {
@@ -4701,13 +4600,12 @@
           ...base,
           type,
           kind: 'excel',
-          text: result.text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'excel', text: result.text })
+          text: result.text
         };
       } catch (error) {
         assistantLog('warn', 'library_excel_extract_failed', { fileName: name, reason: error?.message || 'excel_extract_failed' });
         const type = getFileExtension(name).toUpperCase() || 'Excel';
-        return { ...base, type, kind: 'excel', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'excel', text: 'Classeur conservé dans la bibliothèque locale.' }) };
+        return { ...base, type, kind: 'excel', text: '' };
       }
     }
     if (isPowerPointFile(file)) {
@@ -4718,12 +4616,11 @@
           ...base,
           type,
           kind: 'powerpoint',
-          text: result.text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'powerpoint', text: result.text || `${result.slideCount || 0} diapositives` })
+          text: result.text
         };
       } catch (error) {
         assistantLog('warn', 'library_pptx_extract_failed', { fileName: name, reason: error?.message || 'pptx_extract_failed' });
-        return { ...base, type, kind: 'powerpoint', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'powerpoint', text: 'Présentation conservée dans la bibliothèque locale.' }) };
+        return { ...base, type, kind: 'powerpoint', text: '' };
       }
     }
     if (isImageFile(file)) {
@@ -4752,13 +4649,12 @@
         ...base,
         type,
         kind,
-        text,
-        previewDataUrl: kind === 'html'
-          ? createHtmlCanvasPreview({ title: name, text })
-          : createDocumentCanvasPreview({ title: name, type, kind, text })
+        text
       };
     }
-    return buildFallbackKnowledgeExtraction(file, new Error('unsupported_library_file'));
+    const extracted = buildFallbackKnowledgeExtraction(file, new Error('unsupported_library_file'));
+    if (isIworkType(extracted.type)) extracted.previewDataUrl = await createIworkPreviewDataUrl(file);
+    return extracted;
   }
 
   async function importFilesToKnowledgeLibrary(files, projectId = null) {
@@ -4839,7 +4735,7 @@
       storedDocuments: knowledgeLibrary.documents?.length || 0
     });
     activeLibraryStatus = importedNames.length
-      ? `${i18n.libraryImportSuccessView} ${importedNames.join(', ')}${targetProject ? ` · attaché à ${targetProject.name}` : ''}`
+      ? ''
       : i18n.libraryImportErrorView;
     renderKnowledgeLibrary();
     if (targetProject && panel?.classList.contains('is-project-view')) renderProjectWorkspace();
@@ -6398,7 +6294,7 @@
         const addedLabel = doc.importedAt
           ? (currentLanguage === 'en' ? `Added ${formatProjectDateTime(doc.importedAt)}` : `Ajouté le ${formatProjectDateTime(doc.importedAt)}`)
           : '';
-        row.innerHTML = `<strong>${escapeHtml(doc.name)}</strong><span>${escapeHtml(doc.type)} · ${getKnowledgeDocChunks(doc).length} chunks · ${escapeHtml(fileSizeLabel(doc.size))}${addedLabel ? ` · ${escapeHtml(addedLabel)}` : ''}</span>`;
+        row.innerHTML = `<strong>${escapeHtml(doc.name)}</strong><span>${escapeHtml(doc.type)} · ${escapeHtml(fileSizeLabel(doc.size))}${addedLabel ? ` · ${escapeHtml(addedLabel)}` : ''}</span>`;
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'ai-assistant-project-row-action';
@@ -6441,13 +6337,6 @@
       : 'Le RAG (Retrieval-Augmented Generation) permet à l\'assistant de rechercher automatiquement les passages pertinents dans les sources de ce projet avant de répondre, pour des réponses plus précises et sourcées plutôt que fondées uniquement sur ses connaissances générales.';
     container.appendChild(description);
 
-    const chunkDescription = document.createElement('p');
-    chunkDescription.className = 'ai-assistant-rag-description';
-    chunkDescription.textContent = en
-      ? 'A chunk is a text fragment automatically split out of each source document. This smaller, targeted unit is what the RAG searches and retrieves to build a relevant answer, instead of scanning the whole document.'
-      : 'Un chunk est un fragment de texte découpé automatiquement dans chaque document source. C\'est cette unité, plus petite et ciblée, que le RAG recherche et retrouve pour construire une réponse pertinente, plutôt que de parcourir le document entier.';
-    container.appendChild(chunkDescription);
-
     const toggleRow = document.createElement('div');
     toggleRow.className = 'ai-assistant-project-rag-toggle';
     toggleRow.innerHTML = `
@@ -6468,7 +6357,6 @@
     block.className = 'ai-assistant-project-rag';
     block.innerHTML = `
       <div><span>${en ? 'Sources used' : 'Sources utilisées'}</span><strong>${sources.length} document${sources.length > 1 ? 's' : ''}</strong></div>
-      <div><span>${en ? 'Chunks available' : 'Chunks disponibles'}</span><strong>${stats.chunks}</strong></div>
       <div><span>${en ? 'Global library included' : 'Bibliothèque globale incluse'}</span><strong>${project.ragUseGlobalLibrary ? (en ? 'Yes' : 'Oui') : (en ? 'No' : 'Non')}</strong></div>`;
     container.appendChild(block);
 
@@ -6481,12 +6369,10 @@
       list.appendChild(empty);
     } else {
       sources.forEach((doc) => {
-        const chunkCount = getKnowledgeDocChunks(doc).length;
         const row = document.createElement('div');
         row.className = 'ai-assistant-rag-doc-row';
         row.innerHTML = `
           <span class="ai-assistant-rag-doc-name"></span>
-          <span class="ai-assistant-rag-doc-chunks">${chunkCount} chunk${chunkCount > 1 ? 's' : ''}</span>
           <button type="button" class="ai-assistant-rag-doc-reindex">${en ? 'Re-index' : 'Ré-indexer'}</button>`;
         row.querySelector('.ai-assistant-rag-doc-name').textContent = doc.name;
         row.querySelector('.ai-assistant-rag-doc-reindex').addEventListener('click', async (event) => {
@@ -6530,7 +6416,6 @@
     block.className = 'ai-assistant-project-rag';
     block.innerHTML = `
       <div><span>📄 ${en ? 'Sources' : 'Sources'}</span><strong>${stats.documents}</strong></div>
-      <div><span>🧩 ${en ? 'Indexed chunks' : 'Chunks indexes'}</span><strong>${stats.chunks}</strong></div>
       <div><span>💾 ${en ? 'Indexed size' : 'Taille indexée'}</span><strong>${fileSizeFromChars(stats.indexedSize)}</strong></div>
       <div><span>🕓 ${en ? 'Last activity' : 'Dernière activité'}</span><strong>${stats.lastActivity ? formatProjectDate(stats.lastActivity) : '-'}</strong></div>`;
     container.appendChild(block);
@@ -10189,7 +10074,7 @@
     const meta = document.createElement('span');
     meta.textContent = getLibraryDocumentMeta(doc);
     const text = document.createElement('p');
-    text.textContent = getLibraryDocumentPreviewText(doc);
+    text.textContent = truncateText(getLibraryDocumentText(doc), 150);
     body.append(title, meta, text);
 
     const actions = document.createElement('div');
@@ -10235,7 +10120,7 @@
       mediaPreviewBody.appendChild(image);
     } else {
       const pre = document.createElement('pre');
-      pre.textContent = getKnowledgeFallbackText(doc);
+      pre.textContent = getLibraryDocumentText(doc);
       mediaPreviewBody.appendChild(pre);
     }
     mediaPreview.hidden = false;
@@ -12014,12 +11899,11 @@
   // - Document present dans knowledgeLibrary (localDoc non-null) : reutilise
   //   TEL QUEL renderLibraryDocumentThumb (meme fonction que la grille de la
   //   Bibliotheque) — vrai rendu de 1ere page PDF genere/mis en cache a
-  //   l'import, ou mockup canvas colore par type. Meme langage visuel partout
+  //   l'import, ou feuille coloree par type. Meme langage visuel partout
   //   ou un document indexe est represente dans l'app.
   // - Sinon (source RAG jamais mise en cache dans ce navigateur — cas frequent
   //   pour les documents projet, cf. commentaire dans openRagSourceDocument) :
-  //   mockup genere a la volee a partir des SEULES donnees de la citation
-  //   (nom, extrait si fourni), sans jamais dependre de knowledgeLibrary.
+  //   feuille coloree d'apres le seul nom du document cite.
   function buildRagSourceThumb(source, localDoc) {
     const thumb = document.createElement('span');
     const isProjectMemory = source?.documentType === 'project_memory';
@@ -12029,23 +11913,7 @@
       renderLibraryDocumentThumb(localDoc, thumb);
       return thumb;
     }
-    const dataUrl = kind === 'html'
-      ? createHtmlCanvasPreview({ title: source.documentName, text: source.excerpt || '' })
-      : createDocumentCanvasPreview({ title: source.documentName, type: 'DOC', kind, text: source.excerpt || '' });
-    if (dataUrl) {
-      const img = document.createElement('img');
-      img.src = dataUrl;
-      img.alt = '';
-      img.loading = 'lazy';
-      thumb.appendChild(img);
-      thumb.classList.add('has-preview');
-    } else {
-      const icon = document.createElement('img');
-      icon.src = kind === 'image' ? filesIconUrl : libraryIconUrl;
-      icon.alt = '';
-      icon.setAttribute('aria-hidden', 'true');
-      thumb.appendChild(icon);
-    }
+    thumb.appendChild(createDocumentSheet(getFileExtension(source.documentName) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
     return thumb;
   }
 

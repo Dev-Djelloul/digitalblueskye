@@ -12997,13 +12997,6 @@ button.ai-assistant-project-row {
   white-space: nowrap;
 }
 
-.ai-assistant-rag-doc-chunks {
-  color: rgb(235 240 255 / 55%);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  white-space: nowrap;
-}
-
 .ai-assistant-rag-doc-reindex {
   background: rgb(121 230 255 / 10%);
   border: 1px solid rgb(121 230 255 / 30%);
@@ -13142,7 +13135,6 @@ button.ai-assistant-project-row {
   color: #2f2b5f;
 }
 
-[data-theme="light"] .ai-assistant-rag-doc-chunks,
 [data-theme="light"] .ai-assistant-stats-hero-label,
 [data-theme="light"] .ai-assistant-stats-breakdown-title,
 [data-theme="light"] .ai-assistant-rag-description {

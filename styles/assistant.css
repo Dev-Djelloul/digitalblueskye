@@ -809,8 +809,86 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-project-context-menu, .ai-a
   border-radius: 14px;
 }
 
+body.chat-page #ai-assistant-panel .ai-assistant-media-card {
+  align-content: start;
+  overflow: hidden;
+}
+
 body.chat-page #ai-assistant-panel .ai-assistant-media-card-body {
-  padding: 4px 10px 8px;
+  gap: 4px;
+  padding: 2px 12px 12px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assistant-media-card-body {
+  padding: 0 4px;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-media-card-meta, .ai-assistant-media-card-warning) {
+  color: var(--sky-muted);
+  font-size: 12px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-media-card-warning {
+  color: #f0b45c;
+}
+
+[data-theme="light"] body.chat-page #ai-assistant-panel .ai-assistant-media-card-warning {
+  color: #8a5300;
+}
+
+body.chat-page #ai-assistant-panel :is(.ai-assistant-media-card-thumb, .ai-assistant-chat-media-thumb) {
+  background: var(--sky-chip);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+body.chat-page #ai-assistant-panel :is(.is-list .ai-assistant-media-card-thumb, .ai-assistant-chat-media-thumb) {
+  border-radius: 10px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assistant-media-card {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assistant-media-card-thumb {
+  width: 56px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-media-card-thumb .ai-assistant-doc-image {
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Document sans image : feuille avec son format */
+.ai-assistant-doc-sheet {
+  height: 56%;
+  max-height: 104px;
+  width: auto;
+}
+
+.ai-assistant-doc-sheet-page {
+  fill: var(--sky-soft);
+  stroke: var(--sky-strong);
+  stroke-width: 1.5;
+}
+
+.ai-assistant-doc-sheet :is(.ai-assistant-doc-sheet-fold, .ai-assistant-doc-sheet-lines) {
+  fill: none;
+  stroke: var(--sky-strong);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.ai-assistant-doc-sheet text {
+  fill: #10142b;
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+
+body.chat-page #ai-assistant-panel :is(.is-list, .ai-source-thumb) .ai-assistant-doc-sheet {
+  height: 80%;
 }
 
 /* Panneau des sources : volet à droite, assorti à la barre latérale */
