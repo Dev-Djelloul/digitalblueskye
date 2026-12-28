@@ -167,7 +167,7 @@ body.chat-page #ai-assistant-history-panel {
   width: var(--sky-side-w) !important;
 }
 
-body.chat-page #ai-assistant-panel:not(.has-history-open) #ai-assistant-history-panel {
+body.chat-page #ai-assistant-panel:not(.has-history-open, .is-peek) #ai-assistant-history-panel {
   display: none;
 }
 
@@ -233,7 +233,7 @@ body.chat-page #ai-assistant-rail .dbs-rail-account-slot {
   margin: 0;
 }
 
-body.chat-page #ai-assistant-panel:not(.has-history-open) #ai-assistant-rail {
+body.chat-page #ai-assistant-panel:not(.has-history-open, .is-peek) #ai-assistant-rail {
   border: 0 !important;
   width: 46px;
 }
@@ -1514,5 +1514,57 @@ body.chat-page #ai-assistant-messages .ai-assistant-table tr:hover td {
 @media (width > 768px) {
   body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel {
     grid-template-columns: var(--sky-side-w) minmax(0, 1fr);
+  }
+}
+
+/* Symbole rangé dans le menu de l'avatar, au même endroit que dans la barre latérale. */
+body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel #ai-assistant-history-toggle {
+  display: none !important;
+}
+
+body.chat-page #dbs-account-popover .dbs-account-popover-collapse {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+}
+
+/* Survol du symbole ou du bord gauche : la barre flotte sous l'en-tête, sans décaler la page. */
+body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
+  animation: sky-peek 0.16s ease-out;
+  background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas !important;
+  border-radius: 0 16px 0 0 !important;
+  border-top: 1px solid var(--sky-line) !important;
+  box-shadow: 0 18px 60px rgb(3 5 20 / 45%) !important;
+  color-scheme: dark;
+  opacity: 1;
+  pointer-events: auto;
+  top: 52px;
+  transform: none;
+  transition: none;
+  z-index: 40;
+}
+
+[data-theme="light"] body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
+  color-scheme: light;
+}
+
+body.chat-page #ai-assistant-panel.is-peek .sky-brand {
+  display: none;
+}
+
+body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
+  z-index: 41;
+}
+
+@keyframes sky-peek {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
+    animation: none;
   }
 }

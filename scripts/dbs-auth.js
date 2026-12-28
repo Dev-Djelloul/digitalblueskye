@@ -705,6 +705,9 @@
     popover.setAttribute('role', 'menu');
     popover.innerHTML = `
       <a class="dbs-account-popover-brand" href="/index.html"><img src="/assets/images/logo/Robot.png" alt="" aria-hidden="true">Digital Blue Skye</a>
+      <button class="sky-icon-btn dbs-account-popover-collapse" type="button" data-dbs-account-action="close" aria-label="${labels.collapse}">
+        <svg class="sky-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16"/></svg>
+      </button>
       <button class="dbs-account-popover-back" type="button" data-dbs-account-action="close">
         <span aria-hidden="true">←</span> <span data-dbs-account-i18n="back">${labels.back}</span>
       </button>
@@ -803,6 +806,7 @@
       security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
       appearance: en ? 'Appearance' : 'Apparence',
       back: en ? 'Back to the assistant' : 'Retour à l’assistant',
+      collapse: en ? 'Hide menu' : 'Masquer le menu',
       connected: en ? 'Signed in' : 'Compte connecté',
       logout: en ? 'Sign out' : 'Se déconnecter'
     };
@@ -818,6 +822,7 @@
     setTextIfChanged(nameEl, displayName);
     setTextIfChanged(languageEl, languageActionLabel());
     const labels = accountPopoverI18nLabels(isEnglish());
+    setAttrIfChanged(popover.querySelector('.dbs-account-popover-collapse'), 'aria-label', labels.collapse);
     popover.querySelectorAll('[data-dbs-account-i18n]').forEach((el) => {
       const key = el.dataset.dbsAccountI18n;
       if (labels[key]) setTextIfChanged(el, labels[key]);

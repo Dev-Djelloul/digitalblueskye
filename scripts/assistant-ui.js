@@ -66,6 +66,52 @@
   brand.querySelector('button').addEventListener('click', () => click('ai-assistant-history-toggle'));
   panel.querySelector('.ai-assistant-sidebar-scroll')?.prepend(brand);
 
+  // Barre latérale fermée : le survol du symbole ou du bord gauche la montre, un clic l'épingle.
+  const history = document.getElementById('ai-assistant-history-panel');
+  const historyToggle = document.getElementById('ai-assistant-history-toggle');
+  const canHover = window.matchMedia('(hover: hover) and (width > 768px)');
+  let peekTimer = 0;
+  const isPinned = () => panel.classList.contains('has-history-open');
+  const isPeeking = () => panel.classList.contains('is-peek');
+  const setPeek = (open) => {
+    clearTimeout(peekTimer);
+    peekTimer = 0;
+    if (open === isPeeking()) return;
+    panel.classList.toggle('is-peek', open);
+    history?.setAttribute('aria-hidden', String(!open && !isPinned()));
+  };
+  const schedulePeek = (open, delay) => {
+    if (!peekTimer) peekTimer = setTimeout(() => setPeek(open), delay);
+  };
+  // La barre reste ouverte tant qu'on s'en sert (menu ⋯, recherche en cours).
+  const isPeekBusy = () => Boolean(document.querySelector('.ai-assistant-session-context-menu[aria-hidden="false"], .ai-assistant-project-context-menu[aria-hidden="false"]'))
+    || (history?.contains(document.activeElement) && document.activeElement.matches('input'));
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !canHover.matches || isPinned()) return;
+    const isOnToggle = Boolean(historyToggle?.contains(event.target));
+    if (isPeeking()) {
+      const isNear = isOnToggle || event.clientX <= history.getBoundingClientRect().right + 16;
+      if (isNear) {
+        clearTimeout(peekTimer);
+        peekTimer = 0;
+      } else if (!isPeekBusy()) schedulePeek(false, 250);
+      return;
+    }
+    const isAccountOpen = document.querySelector('#dbs-account-popover:not([hidden])');
+    if (!isAccountOpen && !event.buttons && (isOnToggle || event.clientX <= 6)) schedulePeek(true, 120);
+    else {
+      clearTimeout(peekTimer);
+      peekTimer = 0;
+    }
+  });
+  historyToggle?.addEventListener('click', () => setPeek(false));
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('.dbs-profile-rail-avatar')) setPeek(false);
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isPeeking()) setPeek(false);
+  });
+
   const header = panel.querySelector('.ai-assistant-header');
   const title = element('<div class="sky-title"></div>');
   const newButton = element(`<button class="sky-icon-btn" type="button" title="${t('Nouvelle discussion', 'New chat')}" aria-label="${t('Nouvelle discussion', 'New chat')}">${icon('plus')}</button>`);
