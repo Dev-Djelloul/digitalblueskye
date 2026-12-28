@@ -80,3 +80,5 @@ Bilan : 5 missions sur 6. Défauts relevés hors critères :
 - M2, essai 2 : la mémoire persistante est présentée comme proposée par le site, alors qu’elle n’est pas en ligne (le `README.md` du dépôt la décrit).
 
 Limites du banc : la conversation A ne joue que la proposition, pas la réponse de l’assistant ; le clic « Retenir » est automatique.
+
+Correction du même jour : la règle de mémoire de la consigne précise qu’elle ne vient d’aucun document, et demande de dire que les secrets ne sont jamais gardés. Elle est écrite d’après les réponses à M5 et M6 : les rejouer vérifie la correction, sans constituer une mesure neuve.

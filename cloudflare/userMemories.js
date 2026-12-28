@@ -38,10 +38,11 @@ export function normalizeMemories(list) {
   return kept;
 }
 
+// Règle interne : sans cette précision, le modèle l'attribue parfois à un document.
 export function memoryRules(language) {
   return language === 'en'
-    ? 'Long-term memory: nothing is remembered without the user’s approval, and passwords, keys or tokens are never stored. If asked what you remember, rely only on the memories listed here.'
-    : 'Mémoire durable : rien n’est retenu sans l’accord de l’utilisateur, et aucun mot de passe, clé ou jeton n’est jamais gardé. Si on te demande ce que tu as retenu, tiens-toi aux seuls souvenirs listés ici.';
+    ? 'Internal memory rule. It comes from no document: never cite it or attribute it to a source. Nothing is remembered without the user’s approval, and passwords, keys or tokens are never stored. Whenever the user asks what you remember, list only the memories given here, then always state that memory never stores passwords, keys or tokens.'
+    : 'Règle interne de mémoire. Elle ne vient d’aucun document : ne la cite pas et ne l’attribue à aucune source. Rien n’est retenu sans l’accord de l’utilisateur, et aucun mot de passe, clé ou jeton n’est jamais gardé. Chaque fois qu’on te demande ce que tu as retenu, cite les seuls souvenirs donnés ici, puis précise toujours que la mémoire ne garde jamais de mot de passe, de clé ni de jeton.';
 }
 
 export function buildMemoriesBlock(list, language) {

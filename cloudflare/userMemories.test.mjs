@@ -116,6 +116,8 @@ test('en Discussion, le modèle reçoit les souvenirs dans un message à part', 
   }
   const memory = messages.find((message) => String(message.content).includes('- La page Services présente trois offres.'));
   assert.equal(memory?.role, 'system');
+  assert.match(memory.content, /ne vient d’aucun document/);
+  assert.match(memory.content, /précise toujours que la mémoire ne garde jamais/);
 });
 
 test('le relais ramène les propositions avec le souvenir qu’elles remplacent', async () => {
