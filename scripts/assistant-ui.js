@@ -68,11 +68,9 @@
 
   const header = panel.querySelector('.ai-assistant-header');
   const title = element('<div class="sky-title"></div>');
-  const exportButton = element(`<button class="sky-icon-btn" type="button" title="${t('Exporter la discussion', 'Export chat')}" aria-label="${t('Exporter la discussion', 'Export chat')}">${icon('down')}</button>`);
   const newButton = element(`<button class="sky-icon-btn" type="button" title="${t('Nouvelle discussion', 'New chat')}" aria-label="${t('Nouvelle discussion', 'New chat')}">${icon('plus')}</button>`);
-  exportButton.addEventListener('click', () => click('ai-assistant-session-export'));
   newButton.addEventListener('click', () => click('ai-assistant-session-new'));
-  header?.append(title, exportButton, newButton);
+  header?.append(title, newButton);
 
   const hero = element(`
     <div class="sky-hero">
@@ -119,7 +117,6 @@
     const label = current?.querySelector('strong, .ai-assistant-session-item-title')?.textContent || '';
     const next = isHome || !isChat ? '' : label.trim();
     if (title.textContent !== next) title.textContent = next;
-    exportButton.hidden = isHome || !isChat;
     newButton.hidden = isHome;
     messages.querySelectorAll('.ai-assistant-message-bot').forEach(groupExports);
   }
