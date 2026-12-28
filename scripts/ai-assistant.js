@@ -6369,8 +6369,8 @@
     textarea.className = 'ai-assistant-project-memory';
     textarea.value = project.memory || '';
     textarea.placeholder = currentLanguage === 'en'
-      ? 'Persistent project memory: goals, preferences, durable context.'
-      : 'Mémoire persistante du projet : objectifs, preferences, contexte durable.';
+      ? 'Long context for this project: goals, preferences, constraints.'
+      : 'Contexte long du projet : objectifs, préférences, contraintes.';
     textarea.rows = 7;
     textarea.addEventListener('change', () => {
       project.memory = textarea.value.slice(0, 10000);
@@ -6378,7 +6378,12 @@
       saveProjectsState();
       renderProjectWorkspace();
     });
-    container.appendChild(textarea);
+    const title = document.createElement('h3');
+    title.className = 'ai-project-memories-title';
+    title.textContent = currentLanguage === 'en' ? 'Project notes' : 'Notes du projet';
+    textarea.setAttribute('aria-label', title.textContent);
+    container.append(title, textarea);
+    window.DBSMemory?.renderProject(container, project.id);
   }
 
   function renderProjectRag(project, container) {

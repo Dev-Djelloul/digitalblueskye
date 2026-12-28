@@ -378,6 +378,8 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 L'onglet « Mémoire » du profil permet d'ajouter, modifier et effacer ce que l'assistant retient d'une conversation à l'autre, pour tous les projets ou un seul. Les souvenirs sont en base (table `ai_memories`, créée au premier appel), lus par l'API pour le compte connecté et transmis en Discussion et en Agent comme des données, jamais des consignes. L'effacement supprime la ligne. Une phrase qui ressemble à un mot de passe ou à une clé est refusée (filtre par motifs, pas infaillible). Après une réponse en Discussion, il peut proposer au plus deux souvenirs (« Retenir : … »), tirés du seul message envoyé : rien n'est enregistré sans un clic. La proposition coûte un appel au modèle rapide, sauf pour un message court, une simple question ou un secret reconnu ; 30 par heure et par compte (`AI_RATE_LIMIT_MEMORY`), désactivable dans l'onglet « Mémoire ». Voir [docs/MEMOIRE_PERSISTANTE.md](docs/MEMOIRE_PERSISTANTE.md).
 
+L'onglet « Mémoire » d'un projet réunit ses « Notes du projet » (texte libre, inchangé) et ses souvenirs, à ajouter, modifier ou effacer sur place ; ceux de tous les projets y sont rappelés.
+
 ### Tests
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.

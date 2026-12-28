@@ -84,6 +84,17 @@
     return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
   };
 
+  // Souvenirs factices, gardés le temps de la page.
+  let memories = [{ id: 'global', projectId: null, content: 'Souvenir factice valable partout.' }];
+  const memoryReply = (path, body) => {
+    const data = body ? JSON.parse(body) : null;
+    if (data) {
+      memories = memories.filter((memory) => memory.id !== data.id);
+      if (!path.endsWith('/delete')) memories.unshift({ id: data.id || `demo-${Date.now()}`, projectId: data.projectId, content: data.content });
+    }
+    return Response.json({ ok: true, memories });
+  };
+
   window.fetch = (resource, options) => {
     const url = new URL(resource instanceof Request ? resource.url : resource, window.location.href);
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
@@ -97,7 +108,7 @@
         { content: 'Proposition factice : la page Services présentera trois offres.', replaces: null }
       ] }));
     }
-    if (url.pathname === '/ai/memories') return Promise.resolve(Response.json({ ok: true, id: 'demo', memories: [] }));
+    if (url.pathname.startsWith('/ai/memories')) return Promise.resolve(memoryReply(url.pathname, options?.body));
 
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {

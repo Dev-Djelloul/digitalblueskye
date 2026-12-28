@@ -1782,7 +1782,8 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   margin-top: 10px;
 }
 
-.ai-memory-proposal-actions .ai-memory-proposal-btn {
+.ai-memory-proposal-actions .ai-memory-proposal-btn,
+.ai-project-memories-form .ai-memory-proposal-btn {
   background: var(--sky-soft);
   border: 1px solid var(--sky-strong);
   border-radius: 10px;
@@ -1792,9 +1793,53 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   padding: 0 14px;
 }
 
-.ai-memory-proposal-actions .ai-memory-proposal-btn.is-primary {
+.ai-memory-proposal-actions .ai-memory-proposal-btn.is-primary,
+.ai-project-memories-form .ai-memory-proposal-btn.is-primary {
   background: var(--sky-grad);
   border-color: transparent;
   color: #fff;
   font-weight: 600;
+}
+
+.ai-project-memories {
+  color: var(--sky-text);
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  text-align: left;
+}
+
+.ai-project-memories-title {
+  color: var(--sky-text);
+  font-size: 15px;
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+.ai-project-memories-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-project-memories-input {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  color: var(--sky-text);
+  flex: 1 1 220px;
+  font: inherit;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.ai-project-memories-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ai-project-memories-link {
+  color: var(--sky-text);
+  font-size: 13px;
+  text-decoration: underline;
 }

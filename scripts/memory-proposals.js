@@ -1,17 +1,18 @@
 /*
- * « Retenir : … » sous une réponse. Rien n'est enregistré sans un clic.
+ * « Retenir : … » sous une réponse, et souvenirs dans l'onglet « Mémoire » d'un projet.
+ * Rien n'est enregistré sans un clic.
  */
 (function () {
   const en = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
   const t = (fr, english) => (en() ? english : fr);
 
-  async function post(path, body) {
+  async function request(path, body) {
     const base = window.DBSAuth?.API_BASE || 'https://api.digitalblueskye.com';
     const response = await fetch(`${base}${path}`, {
-      method: 'POST',
+      method: body ? 'POST' : 'GET',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) throw new Error(data.error || 'unavailable');
@@ -48,7 +49,7 @@
     button(t('Retenir', 'Remember'), 'is-primary', async () => {
       actions.querySelectorAll('button').forEach((node) => { node.disabled = true; });
       try {
-        await post('/ai/memories', { id: proposal.replaces?.id, content, projectId: projectId || null });
+        await request('/ai/memories', { id: proposal.replaces?.id, content, projectId: projectId || null });
         actions.remove();
         status.textContent = t('Retenu. Modifiable dans Profil › Mémoire.', 'Saved. You can edit it in Profile › Memory.');
       } catch (error) {
@@ -71,7 +72,7 @@
     if (localStorage.getItem('dbs_memory_proposals') === 'off') return;
     if (!bubble || !window.DBSAuth?.isAuthenticated?.()) return;
     try {
-      const { proposals = [] } = await post('/ai/memories/propose', { message, projectId: projectId || null });
+      const { proposals = [] } = await request('/ai/memories/propose', { message, projectId: projectId || null });
       if (!proposals.length || !bubble.isConnected) return;
       const group = element('div', 'ai-memory-proposals');
       group.append(...proposals.map((proposal) => card(proposal, projectId)));
@@ -82,5 +83,98 @@
     }
   }
 
-  window.DBSMemory = { offer };
+  function control(text, className, run) {
+    const node = element('button', `ai-memory-proposal-btn ${className}`, text);
+    node.type = run ? 'button' : 'submit';
+    if (run) node.addEventListener('click', run);
+    return node;
+  }
+
+  const explain = (error) => ({
+    secret_refused: t('La mémoire ne garde jamais de secret.', 'Memory never stores secrets.'),
+    memory_full: t('La mémoire est pleine : effacez un souvenir.', 'Memory is full: delete a memory.')
+  }[error.message] || t('La mémoire est indisponible pour le moment.', 'Memory is unavailable for now.'));
+
+  // Souvenirs d'un projet ; ceux de tous les projets sont rappelés et gérés depuis le profil.
+  function renderProject(container, projectId) {
+    const section = element('section', 'ai-project-memories');
+    section.append(element('h3', 'ai-project-memories-title', t('Souvenirs', 'Memories')));
+    container.append(section);
+    if (!window.DBSAuth?.isAuthenticated?.()) {
+      section.append(element('p', 'ai-memory-proposal-note', t('Connectez-vous pour retrouver vos souvenirs.', 'Sign in to see your memories.')));
+      return;
+    }
+    const hint = element('p', 'ai-memory-proposal-note', t('Une phrase par souvenir. Jamais de mot de passe ni de clé.', 'One sentence per memory. Never a password or a key.'));
+    const form = element('form', 'ai-project-memories-form');
+    const field = element('input', 'ai-project-memories-input');
+    field.maxLength = 300;
+    field.required = true;
+    field.setAttribute('aria-label', t('Une chose à retenir pour ce projet', 'Something to remember for this project'));
+    field.placeholder = t('Une chose à retenir pour ce projet', 'Something to remember for this project');
+    form.append(field, control(t('Ajouter', 'Add'), 'is-primary'));
+    const status = element('p', 'ai-memory-proposal-note');
+    status.setAttribute('role', 'status');
+    const list = element('div', 'ai-project-memories-list');
+    const global = element('div', 'ai-project-memories-list');
+    section.append(hint, form, status, list, global);
+
+    const save = async (path, body) => {
+      status.textContent = '';
+      try {
+        await request(path, body);
+        await load();
+        return true;
+      } catch (error) {
+        status.textContent = explain(error);
+        return false;
+      }
+    };
+
+    function row(memory, editable) {
+      const box = element('div', 'ai-memory-proposal');
+      box.append(element('p', 'ai-memory-proposal-text', memory.content));
+      if (!editable) return box;
+      const actions = element('div', 'ai-memory-proposal-actions');
+      actions.append(
+        control(t('Modifier', 'Edit'), '', async () => {
+          const content = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: memory.content, maxLength: 300 });
+          if (content) save('/ai/memories', { id: memory.id, content, projectId });
+        }),
+        control(t('Effacer', 'Delete'), '', async () => {
+          const confirmed = await window.DBSDialog?.confirm({ title: t('Effacer ce souvenir ?', 'Delete this memory?'), message: memory.content, note: t('La suppression est définitive.', 'This cannot be undone.'), confirmLabel: t('Effacer', 'Delete'), danger: true });
+          if (confirmed) save('/ai/memories/delete', { id: memory.id });
+        })
+      );
+      box.append(actions);
+      return box;
+    }
+
+    async function load() {
+      try {
+        const { memories = [] } = await request('/ai/memories');
+        const own = memories.filter((memory) => memory.projectId === projectId);
+        const everywhere = memories.filter((memory) => !memory.projectId);
+        list.replaceChildren(...(own.length
+          ? own.map((memory) => row(memory, true))
+          : [element('p', 'ai-memory-proposal-note', t('Aucun souvenir propre à ce projet.', 'No memory specific to this project.'))]));
+        const link = element('a', 'ai-project-memories-link', t('Gérer dans Profil › Mémoire', 'Manage in Profile › Memory'));
+        link.href = 'profile.html#memory';
+        global.replaceChildren(
+          element('h4', 'ai-project-memories-title', `${t('Valables pour tous les projets', 'Apply to all projects')} (${everywhere.length})`),
+          ...everywhere.map((memory) => row(memory, false)),
+          link
+        );
+      } catch (error) {
+        status.textContent = explain(error);
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (await save('/ai/memories', { content: field.value, projectId })) field.value = '';
+    });
+    load();
+  }
+
+  window.DBSMemory = { offer, renderProject };
 })();
