@@ -1503,14 +1503,16 @@ body.chat-page #ai-assistant-messages .ai-assistant-table tr:hover td {
   background: var(--sky-hover);
 }
 
-/* Menu de l'avatar ouvert : le contenu se décale comme avec la barre latérale. */
+/* Barre au survol ou menu de l'avatar : le contenu se décale comme avec la barre fixée. */
 @media (width > 768px) {
+  body.chat-page #ai-assistant-panel.is-peek,
   body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel {
     grid-template-columns: var(--sky-side-w) minmax(0, 1fr);
   }
 }
 
 /* Le symbole garde la même place : page, barre latérale et menu de l'avatar. */
+body.chat-page #ai-assistant-panel.is-peek:not(.has-history-open) #ai-assistant-history-toggle,
 body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel #ai-assistant-history-toggle {
   display: none !important;
 }
@@ -1521,11 +1523,10 @@ body.chat-page #dbs-account-popover .dbs-account-popover-collapse {
   top: 9px;
 }
 
-/* Survol du symbole ou du bord gauche : la barre entière flotte, sans décaler la page. */
+/* Survol du symbole ou du bord gauche : la barre s'ouvre en entier. */
 body.chat-page #ai-assistant-panel.is-peek #ai-assistant-history-panel {
   animation: sky-peek 0.16s ease-out;
   background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas !important;
-  box-shadow: 0 18px 60px rgb(3 5 20 / 45%) !important;
   color-scheme: dark;
   opacity: 1;
   pointer-events: auto;
@@ -1558,5 +1559,12 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 @media (width <= 768px) {
   body.chat-page #ai-assistant-rail {
     justify-content: flex-start;
+  }
+}
+
+/* Fenêtre étroite : l'avatar placé à droite de la bulle reste visible. */
+@media (width > 768px) {
+  body.chat-page #ai-assistant-panel:not(.is-home) > #ai-assistant-messages {
+    padding-right: max(52px, var(--sky-pad)) !important;
   }
 }
