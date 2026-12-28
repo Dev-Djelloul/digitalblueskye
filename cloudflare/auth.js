@@ -1496,6 +1496,7 @@ export async function handleAiAgent(request, env) {
     projectMemory: payload?.projectMemory,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
+    approval: typeof payload?.approval === 'string' ? payload.approval : undefined,
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true },
     userMemories: await loadUserMemories(env, user.id, payload?.projectId)

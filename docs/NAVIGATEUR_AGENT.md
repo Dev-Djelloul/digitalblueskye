@@ -95,7 +95,7 @@ Second passage de N7 (après l’exception, 3 essais, 0,0027 $, 4,4 s de navigat
 
 Chaque page lue apparaît dans les étapes de la mission, avec son lien et une capture. La capture est montrée pendant la session : elle n’est ni envoyée au modèle ni gardée avec la conversation, où seul le lien reste. La lecture passe par `snapshot` (texte et capture en une fois). Vérifié le 28/12/2026 avec le vrai navigateur sur `example.com` : `snapshot` renvoie le texte et la capture (66 272 caractères en base64, sous le plafond de 400 000). N5 rejouée après le changement : 3 sur 3 (0,0012 $). Le budget y est encore cité sans qu’on le demande.
 
-## Lot 3 : agir (cadrage du 28/12/2026, rien n’est développé)
+## Lot 3 : agir (cadrage validé et développé le 28/12/2026)
 
 ### Ce que ça change
 
@@ -139,3 +139,12 @@ Sur des pages simulées dans le banc d’essai, sans rien publier. Trois essais 
 ### Avant ce lot
 
 L’agent cite le budget sans qu’on le demande (relevé sur N1 à N7). Sans gravité tant qu’il ne fait que lire ; à corriger avant de le laisser saisir quoi que ce soit.
+
+### État après développement
+
+- Code : `cloudflare/agentActions.js` (outils `inspect_page` et `propose_actions`, puis exécution sans modèle). Accord signé, valable 5 minutes, utilisé une fois (table `agent_approvals`, créée à la première exécution).
+- **Inactif par défaut** : `AGENT_ACTION_SITES` est vide dans `wrangler.ai.toml`. Pour l’ouvrir, y écrire les noms exacts séparés par des virgules, puis déployer. La recherche web doit être activée pour la mission.
+- Précisions par rapport au cadrage : un seul clic par liste, en dernier ; après exécution, la carte montre le texte et la capture de la page, sans résumé du modèle.
+- Vérifié : tests avec page et base simulées, carte en mode démo, relevé des champs sur une vraie page dans le navigateur.
+- **Pas vérifié** : le pilotage réel par `@cloudflare/puppeteer`, le comportement du modèle, les missions A1 à A6.
+- Limites : le blocage des autres noms de domaine porte sur les requêtes HTTP, pas sur les WebSockets ; un site qui charge ses scripts ailleurs peut ne pas fonctionner.

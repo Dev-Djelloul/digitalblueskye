@@ -1864,3 +1864,27 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   overflow-wrap: anywhere;
   text-decoration: underline;
 }
+
+.sky-approval {
+  border: 1px solid var(--sky-line);
+  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.sky-approval .sky-run-shot {
+  max-width: 320px;
+}
+
+.sky-approval-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sky-approval-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

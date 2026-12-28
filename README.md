@@ -394,6 +394,8 @@ Pour comparer la recherche par mots du banc d'essai à la recherche par sens de 
 
 **Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer, sauf sur la documentation officielle de Cloudflare et de Netlify (sans paramètres). Essayé avec le vrai navigateur par le banc `cloudflare/browserReal.mjs`, pas en ligne. Chaque page lue s'affiche dans les étapes avec son lien et une capture, non gardée avec la conversation. Voir `docs/NAVIGATEUR_AGENT.md`.
 
+**Actions du navigateur (lot 3)** : sur les seuls sites listés dans `AGENT_ACTION_SITES` (vide par défaut), l'agent propose au plus 5 actions (saisies, puis un clic) ; rien n'est exécuté sans l'accord de l'utilisateur. Ni mot de passe, ni paiement, ni connexion. Demande `@cloudflare/puppeteer` et `nodejs_compat`. Pas encore essayé avec le vrai navigateur.
+
 ### Déploiement automatique des workers
 
 Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne. Cloudflare Workers Builds les déploie aussi à chaque push sur `master`, et publie une version non déployée à chaque push sur une autre branche.

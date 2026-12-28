@@ -36,7 +36,19 @@
     const query = 'règles fusion master';
     // « Supprime… » déclenche la question factice.
     const question = { question: 'Quels documents faut-il considérer comme anciens ?', options: ['Ceux d’août', 'Les doublons'] };
-    const events = /supprime/i.test(objective) && !clarification ? [
+    // « Cherche… » déclenche la proposition d'actions factice.
+    const actionShot = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640"><rect width="1024" height="640" fill="#f4f4f8"/><text x="512" y="330" font-size="44" text-anchor="middle" fill="#333">Page de recherche factice</text></svg>')}`;
+    const events = /cherche/i.test(objective) ? [
+      { type: 'step_start', step: 1, tool: 'inspect_page', query: 'https://example.com/recherche' },
+      { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 Recherche (page factice)'], costUsd: 0.0004, page: { url: 'https://example.com/recherche', title: 'Recherche' }, preview: actionShot },
+      { type: 'step_start', step: 2, tool: 'propose_actions' },
+      { type: 'step', kind: 'tool', step: 2, ok: true, found: [], costUsd: 0.0008 },
+      {
+        type: 'result', ok: true, status: 'approval', sources: [],
+        answer: 'Je propose 2 actions sur https://example.com/recherche.\n\nRien n’a été saisi ni cliqué : la liste attend ton accord.',
+        approval: { url: 'https://example.com/recherche', token: 'demo', actions: [{ type: 'fill', label: 'Mot à chercher', value: 'Workers' }, { type: 'click', label: 'Chercher' }] }
+      }
+    ] : /supprime/i.test(objective) && !clarification ? [
       { type: 'step_start', step: 1, tool: 'search_documents', query: objective },
       { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 AGENTS.md › Sécurité'], costUsd: 0.0003 },
       { type: 'step', kind: 'question', step: 1, costUsd: 0.0004 },
@@ -107,7 +119,11 @@
     // Clé publique du sélecteur d'icônes (stickers et GIF) : lecture seule, sans coût.
     if (!isServer || url.pathname === '/gifs/config') return realFetch(resource, options);
 
-    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}')));
+    if (url.pathname === '/ai/agent') {
+      const body = JSON.parse(options?.body || '{}');
+      if (body.approval) return Promise.resolve(Response.json({ ok: true, status: 'executed', done: 2, url: 'https://example.com/resultats', title: 'Résultats (page factice)', text: '3 pages trouvées pour « Workers ».' }));
+      return Promise.resolve(agentReply(options?.signal, body));
+    }
 
     if (url.pathname === '/ai/memories/propose') {
       return Promise.resolve(Response.json({ ok: true, proposals: [

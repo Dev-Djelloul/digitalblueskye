@@ -1,6 +1,8 @@
 name = "digitalblueskye-ai"
 main = "worker-openrouter.js"
 compatibility_date = "2026-06-18"
+# Requis par @cloudflare/puppeteer (actions du navigateur, lot 3).
+compatibility_flags = ["nodejs_compat"]
 # Pas d'adresse publique : le worker IA n'est appelé que par l'API (binding AI_WORKER).
 workers_dev = false
 preview_urls = false
@@ -128,6 +130,9 @@ index_name = "digitalblueskye-rag-m3"
 #   DEBUG = "true"   # optionnel : active la telemetrie knowledge_orchestrator_debug
 #                     # dans les logs Workers et dans /admin/health.knowledge_orchestrator.debug_last_query
 [vars]
+# Sites où l'agent peut proposer des actions (noms exacts séparés par des virgules).
+# Vide : aucune action possible.
+AGENT_ACTION_SITES = ""
 KNOWLEDGE_ORCHESTRATOR_ENABLED = "true"
 KNOWLEDGE_OBSIDIAN_ENABLED = "false"
 # Modele principal (decision 2026-12-27) : Claude Haiku 5.5 via OpenRouter —
