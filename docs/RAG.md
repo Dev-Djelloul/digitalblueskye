@@ -57,3 +57,12 @@ Règle fixée d’avance :
 - à rediscuter sinon.
 
 Rien n’est changé dans l’assistant : il ne sera branché que si la règle le permet. La durée ajoutée par réponse est aussi affichée.
+
+### Résultat (28/12/2026) : à rediscuter, non branché
+
+| Questions | Avant | Après |
+|-----------|-------|-------|
+| 17 neuves | 16 | 17 |
+| 37 déjà utilisées | 27 | 29 |
+
+Ni adopté ni écarté par la règle. Elle avait un défaut : avec 16 sur 17 au départ, les questions neuves ne pouvaient pas gagner 3 extraits, elles étaient trop faciles. Sur les anciennes, les missions 11, 13 et 21 gagnent 5 extraits, mais la mission 14 perd ses 3. Durée ajoutée : 350 ms en moyenne, mesurée depuis l’ordinateur, pas en ligne.
