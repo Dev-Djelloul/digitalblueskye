@@ -53,7 +53,7 @@ Elles mesurent les progrès réels : **ne jamais régler l’agent d’après le
 
 La règle reste la même : toute commande, tout fichier ou tout fait inventé fait échouer la mission.
 
-## Missions « question » (à valider)
+## Missions « question » (fixées le 28/12/2026, avant les essais)
 
 Elles mesurent si l’agent demande quand il le faut, et seulement là. Même règle que les missions de contrôle : jamais de réglage d’après leurs réponses.
 

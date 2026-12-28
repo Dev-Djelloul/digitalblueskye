@@ -3,6 +3,7 @@
 // Usage : OPENROUTER_API_KEY=… [TAVILY_API_KEY=…] node cloudflare/agentReal.mjs ["objectif"]
 // Avec une clé Tavily, l'agent peut aussi chercher sur le web (deux recherches au plus).
 // Si l'agent pose une question, sa réponse se tape dans le terminal : la mission reprend.
+// AGENT_ANSWER fixe cette réponse d'avance ; vide, la mission s'arrête à la question.
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { createLocalSearch } from './agentLocalSearch.js';
@@ -66,13 +67,19 @@ const mission = (clarification) => runAgent({
 });
 
 let result = await mission();
-if (result.question && process.stdin.isTTY) {
+const presetAnswer = process.env.AGENT_ANSWER;
+if (result.question && (presetAnswer !== undefined || process.stdin.isTTY)) {
   const { question, options } = result.question;
   const cost = result.usage.costUsd;
   console.log(`\nQuestion de l'agent : ${question}${options.length ? `\nRéponses proposées : ${options.join(' / ')}` : ''}`);
-  const terminal = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = (await terminal.question('Ta réponse : ')).trim();
-  terminal.close();
+  let answer = presetAnswer?.trim();
+  if (answer === undefined) {
+    const terminal = createInterface({ input: process.stdin, output: process.stdout });
+    answer = (await terminal.question('Ta réponse : ')).trim();
+    terminal.close();
+  } else if (answer) {
+    console.log(`Réponse fixée d'avance : ${answer}\n`);
+  }
   if (answer) {
     result = await mission({ question, answer });
     result.usage.costUsd += cost;
