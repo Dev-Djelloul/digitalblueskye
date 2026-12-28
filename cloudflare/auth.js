@@ -65,7 +65,7 @@ const EMAIL_TOKEN_TTL_MS = 20 * 60 * 1000; // 20 minutes
 
 const USER_PREFERENCE_DEFAULTS = Object.freeze({
   projectStyle: 'digital_project_manager',
-  favoriteFormat: 'action_plan',
+  favoriteFormat: 'auto',
   detailLevel: 'balanced',
   preferredLanguage: 'fr',
   tone: 'standard',
@@ -83,7 +83,7 @@ const USER_PREFERENCE_DEFAULTS = Object.freeze({
 
 const USER_PREFERENCE_OPTIONS = Object.freeze({
   projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
-  favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
+  favoriteFormat: ['auto', 'text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
   detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
   preferredLanguage: [...ANSWER_LANGUAGES.keys()],
   tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
@@ -366,7 +366,7 @@ async function ensureSchema(env) {
     `CREATE TABLE IF NOT EXISTS user_preferences (
       user_id TEXT PRIMARY KEY,
       project_style TEXT DEFAULT 'digital_project_manager',
-      favorite_format TEXT DEFAULT 'action_plan',
+      favorite_format TEXT DEFAULT 'auto',
       detail_level TEXT DEFAULT 'balanced',
       preferred_language TEXT DEFAULT 'fr',
       tone TEXT DEFAULT 'standard',
@@ -434,7 +434,7 @@ async function ensureSchema(env) {
   }
   const preferenceColumns = [
     ['project_style', "TEXT DEFAULT 'digital_project_manager'"],
-    ['favorite_format', "TEXT DEFAULT 'action_plan'"],
+    ['favorite_format', "TEXT DEFAULT 'auto'"],
     ['detail_level', "TEXT DEFAULT 'balanced'"],
     ['preferred_language', "TEXT DEFAULT 'fr'"],
     ['companion', "TEXT DEFAULT 'skye'"],

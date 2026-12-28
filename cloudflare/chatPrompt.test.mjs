@@ -90,3 +90,10 @@ test('une recherche web sans résultat garde les documents du projet', async () 
   assert.match(system, /pas retourne de resultats exploitables/);
   assert.equal(count(system, DOCUMENT), 1);
 });
+
+test('le format favori n’est demandé que s’il a été choisi', async () => {
+  const choisi = await ask('Quels sont les risques ?', { preferences: { favoriteFormat: 'table' } });
+  assert.match(choisi.system, /privilegie par defaut : un tableau Markdown/);
+  const libre = await ask('Quels sont les jalons ?', { preferences: { favoriteFormat: 'auto' } });
+  assert.doesNotMatch(libre.system, /privilegie par defaut/);
+});

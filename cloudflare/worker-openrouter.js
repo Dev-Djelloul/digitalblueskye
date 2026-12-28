@@ -227,11 +227,8 @@ function buildCompanionPromptBlock(companion, language) {
 // favoriteFormat, detailLevel, preferredLanguage, tone. Meme logique que le
 // Compagnon IA — chaque dimension ajoute une instruction courte au prompt
 // systeme, jamais un remplacement des garde-fous de base. Les valeurs par
-// defaut (digital_project_manager / balanced / fr / standard) n'ajoutent
+// defaut (digital_project_manager / auto / balanced / fr / standard) n'ajoutent
 // aucun bloc : ce sont deja le comportement neutre du prompt de base.
-// favoriteFormat fait exception et s'applique toujours (y compris sa valeur
-// par defaut), car sans lui le modele n'a aucun format de repli explicite
-// quand l'utilisateur ne precise rien dans son message.
 const PROJECT_STYLE_BLOCKS = {
   fr: {
     general: "Reste generaliste : n'adopte aucune posture metier predefinie, adapte-toi uniquement au sujet apporte par l'utilisateur.",

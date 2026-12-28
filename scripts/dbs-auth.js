@@ -41,7 +41,7 @@
   const DEFAULT_ASSISTANT_PREFERENCES = Object.freeze({
     schemaVersion: 1,
     projectStyle: 'digital_project_manager',
-    favoriteFormat: 'action_plan',
+    favoriteFormat: 'auto',
     detailLevel: 'balanced',
     preferredLanguage: 'fr',
     tone: 'standard',
@@ -59,7 +59,7 @@
 
   const PREFERENCE_OPTIONS = Object.freeze({
     projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
-    favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
+    favoriteFormat: ['auto', 'text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
     detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
     tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
     companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],

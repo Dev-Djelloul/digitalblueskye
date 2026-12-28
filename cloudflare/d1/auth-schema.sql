@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 CREATE TABLE IF NOT EXISTS user_preferences (
   user_id TEXT PRIMARY KEY,
   project_style TEXT DEFAULT 'digital_project_manager',
-  favorite_format TEXT DEFAULT 'action_plan',
+  favorite_format TEXT DEFAULT 'auto',
   detail_level TEXT DEFAULT 'balanced',
   preferred_language TEXT DEFAULT 'fr',
   tone TEXT DEFAULT 'standard',
