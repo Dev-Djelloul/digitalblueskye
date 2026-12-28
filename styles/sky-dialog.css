@@ -215,3 +215,75 @@
   background: var(--sky-chip);
   border-color: var(--sky-accent);
 }
+
+/* Sélecteur d'emojis, stickers et GIF (scripts/reaction-picker.js) ouvert depuis l'assistant. */
+.reaction-dialog.is-icon {
+  background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas;
+  border-color: var(--sky-strong);
+  box-shadow: 0 24px 70px rgb(3 5 20 / 45%);
+  color: var(--sky-text);
+  color-scheme: dark;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  max-width: none;
+  padding: 16px;
+  width: min(440px, calc(100vw - 32px));
+}
+
+[data-theme="light"] .reaction-dialog.is-icon {
+  color-scheme: light;
+}
+
+.is-icon .reaction-dialog-tabs {
+  flex-wrap: wrap;
+}
+
+.is-icon :is(.reaction-dialog-tab, .reaction-dialog-close, .reaction-dialog-more) {
+  background: var(--sky-soft);
+  border-color: var(--sky-strong);
+  border-radius: 10px;
+  min-height: 34px;
+  padding: 0 11px;
+}
+
+.is-icon .reaction-dialog-tab[aria-pressed="true"] {
+  background: var(--sky-chip);
+  border-color: var(--sky-accent);
+  color: var(--sky-text);
+}
+
+.reaction-dialog.is-icon emoji-picker {
+  --background: transparent;
+  --border-color: var(--sky-line);
+  --button-active-background: var(--sky-chip);
+  --button-hover-background: var(--sky-hover);
+  --category-font-color: var(--sky-muted);
+  --indicator-color: var(--sky-accent);
+  --input-border-color: var(--sky-strong);
+  --input-border-radius: 12px;
+  --input-font-color: var(--sky-text);
+  --input-font-size: 16px;
+  --input-padding: 8px 12px;
+  --input-placeholder-color: var(--sky-muted);
+  --outline-color: var(--sky-accent);
+}
+
+.is-icon .reaction-dialog-search {
+  background: var(--sky-soft);
+  border-color: var(--sky-strong);
+  border-radius: 12px;
+  color: var(--sky-text);
+  font-size: 16px;
+}
+
+.is-icon .reaction-dialog-credit {
+  color: var(--sky-muted);
+}
+
+/* Stickers et emojis animés : jamais rognés. */
+.is-icon .reaction-dialog-grid.is-gifs .reaction-gif,
+.sky-dialog-icon-preview img[src^="https:"] {
+  object-fit: contain;
+}

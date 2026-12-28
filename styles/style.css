@@ -1629,6 +1629,12 @@ header.site-header {
   width: 100%;
 }
 
+/* Stickers et emojis animés : jamais rognés. */
+.ai-assistant-project-icon img[src^="https:"],
+.ai-assistant-project-item-icon img[src^="https:"] {
+  object-fit: contain;
+}
+
 .ai-assistant-project-new-conversation img {
   object-fit: contain;
   height: 18px;

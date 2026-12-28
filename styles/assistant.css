@@ -1509,3 +1509,10 @@ body.chat-page #ai-assistant-messages .ai-assistant-table tr:hover td {
     width: calc(100% - 128px) !important;
   }
 }
+
+/* Menu de l'avatar ouvert : le contenu se décale comme avec la barre latérale. */
+@media (width > 768px) {
+  body.chat-page:has(#dbs-account-popover.is-open) #ai-assistant-panel {
+    grid-template-columns: var(--sky-side-w) minmax(0, 1fr);
+  }
+}

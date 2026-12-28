@@ -87,7 +87,8 @@
   window.fetch = (resource, options) => {
     const url = new URL(resource instanceof Request ? resource.url : resource, window.location.href);
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
-    if (!isServer) return realFetch(resource, options);
+    // Clé publique du sélecteur d'icônes (stickers et GIF) : lecture seule, sans coût.
+    if (!isServer || url.pathname === '/gifs/config') return realFetch(resource, options);
 
     if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}')));
 

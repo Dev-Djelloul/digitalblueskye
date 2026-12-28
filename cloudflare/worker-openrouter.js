@@ -2611,6 +2611,14 @@ export default {
     }
 
     if (mode === 'rag_delete') {
+      // Lot plafonné : chaque suppression fait plusieurs requêtes à la base.
+      if (Array.isArray(body?.documentIds)) {
+        const results = [];
+        for (const documentId of body.documentIds.slice(0, 5)) {
+          results.push({ documentId, ...await deleteDocumentVectors(env, { documentId }) });
+        }
+        return jsonResponse({ ok: results.every((item) => item.ok), results }, 200, corsHeaders);
+      }
       const result = await deleteDocumentVectors(env, { documentId: body?.documentId });
       return jsonResponse(result, 200, corsHeaders);
     }

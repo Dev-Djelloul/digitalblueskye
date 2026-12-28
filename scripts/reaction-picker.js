@@ -1,4 +1,5 @@
 // Sélecteur complet : tous les emojis (bibliothèque chargée à la première ouverture), emojis animés, GIF KLIPY et symboles.
+// Sert aux réactions du blog et, avec l'option « icon », aux icônes de projet de l'assistant (stickers en plus, sans publicité).
 (() => {
   const PICKER = "https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.2";
   const DATA = "https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.9.0";
@@ -18,8 +19,8 @@
   const isEnglish = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const text = () =>
     isEnglish()
-      ? { title: "Choose a reaction", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded.", remove: "Remove my reaction", noGif: "No GIF found.", ad: "Advertisement", gifError: "GIFs could not be loaded." }
-      : { title: "Choisir une réaction", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée.", remove: "Retirer ma réaction", noGif: "Aucun GIF trouvé.", ad: "Publicité", gifError: "Les GIF n'ont pas pu être chargés." };
+      ? { title: "Choose a reaction", iconTitle: "Choose an icon", noSticker: "No sticker found.", close: "Close", animated: "Animated", symbols: "Symbols", more: "Show more", error: "The emoji list could not be loaded.", remove: "Remove my reaction", noGif: "No GIF found.", ad: "Advertisement", gifError: "GIFs could not be loaded." }
+      : { title: "Choisir une réaction", iconTitle: "Choisir une icône", noSticker: "Aucun sticker trouvé.", close: "Fermer", animated: "Animés", symbols: "Symboles", more: "Voir plus", error: "La liste des emojis n'a pas pu être chargée.", remove: "Retirer ma réaction", noGif: "Aucun GIF trouvé.", ad: "Publicité", gifError: "Les GIF n'ont pas pu être chargés." };
 
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -58,7 +59,9 @@
   let current = "";
   let onPick = () => {};
   let isLimited = false;
+  let isIcon = false;
   let gifTab = null;
+  let stickerTab = null;
   let gifKey = "";
   let gifKeyRequest = null;
 
@@ -129,6 +132,7 @@
 
   const showGifTab = () => {
     if (gifTab) gifTab.hidden = isLimited || !gifKey;
+    if (stickerTab) stickerTab.hidden = !isIcon || !gifKey;
   };
 
   // Identifiant anonyme demandé par KLIPY, propre à ce navigateur.
@@ -143,7 +147,7 @@
 
   function gifChoice(item) {
     const file = (size) => item.file?.[size]?.webp?.url || item.file?.[size]?.gif?.url || "";
-    const value = file("xs") || file("sm");
+    const value = (isIcon && file("sm")) || file("xs") || file("sm");
     if (!KLIPY_MEDIA.test(value)) return null;
     const button = element("button", "reaction-dialog-choice");
     button.type = "button";
@@ -178,7 +182,7 @@
   }
 
   // KLIPY impose que la recherche parte du navigateur et que le champ affiche « Search KLIPY ».
-  function gifPanel(panel) {
+  function gifPanel(panel, kind = "gifs") {
     const search = element("input", "reaction-dialog-search");
     search.type = "search";
     search.placeholder = "Search KLIPY";
@@ -208,7 +212,7 @@
         content_filter: "high",
       });
       if (query) params.set("q", query);
-      const ads = adsAllowed();
+      const ads = !isIcon && adsAllowed();
       if (ads) {
         // Tailles seules : aucune information sur l'appareil n'est ajoutée.
         params.set("ad-min-width", 50);
@@ -217,7 +221,7 @@
         params.set("ad-max-height", 250);
       }
       try {
-        const response = await fetch(`${KLIPY}/${encodeURIComponent(gifKey)}/gifs/${query ? "search" : "trending"}?${params}`);
+        const response = await fetch(`${KLIPY}/${encodeURIComponent(gifKey)}/${kind}/${query ? "search" : "trending"}?${params}`);
         const data = await response.json();
         if (request !== latest) return;
         if (!data.result) throw new Error("KLIPY");
@@ -227,7 +231,7 @@
         if (next) grid.append(...items);
         else grid.replaceChildren(...items);
         more.hidden = !data.data?.has_next;
-        status.textContent = grid.childElementCount ? "" : text().noGif;
+        status.textContent = grid.childElementCount ? "" : kind === "gifs" ? text().noGif : text().noSticker;
       } catch {
         if (request !== latest) return;
         more.hidden = true;
@@ -253,13 +257,15 @@
   function build() {
     const labels = text();
     dialog = element("dialog", "reaction-dialog");
-    dialog.setAttribute("aria-label", labels.title);
+    dialog.setAttribute("aria-label", isIcon ? labels.iconTitle : labels.title);
+    dialog.classList.toggle("is-icon", isIcon);
     const tabs = element("div", "reaction-dialog-tabs");
     const panels = element("div", "reaction-dialog-panels");
     const entries = [
       ["Emojis", emojiPanel],
       [labels.animated, animatedPanel],
       ["GIF", gifPanel],
+      ["Stickers", (panel) => gifPanel(panel, "stickers")],
       [labels.symbols, symbolPanel],
     ].map(([label, fill]) => {
       const tab = element("button", "reaction-dialog-tab", label);
@@ -285,13 +291,15 @@
     close.addEventListener("click", () => dialog.close());
     tabs.appendChild(close);
     tabList = entries.map((entry) => entry.tab);
-    gifTab = tabList[2];
+    [, , gifTab, stickerTab] = tabList;
     panelBox = panels;
     limitedGrid = element("div", "reaction-dialog-grid is-limited");
     removeButton = element("button", "reaction-dialog-more", labels.remove);
     removeButton.type = "button";
     removeButton.addEventListener("click", () => pick(current));
     dialog.append(tabs, panels, limitedGrid, removeButton);
+    // Échap ne ferme que le sélecteur, pas ce qui se trouve derrière.
+    dialog.addEventListener("keydown", (event) => event.stopPropagation());
     dialog.addEventListener("click", (event) => {
       event.stopPropagation();
       if (event.target === dialog) dialog.close();
@@ -302,8 +310,16 @@
 
   window.ReactionPicker = {
     render,
+    // Adresse de l'image d'une valeur animée (emoji animé, GIF ou sticker), sinon « ».
+    imageUrl(value) {
+      if (KLIPY_MEDIA.test(value)) return value;
+      const code = /^gif:([0-9a-f_]+)$/.exec(value)?.[1];
+      return code ? `${NOTO}/${code}/512.webp` : "";
+    },
     // « limited » réduit le choix à une liste { key, emoji } (commentaires enregistrés sur le serveur).
-    open(callback, selected = "", limited = null) {
+    // « icon » : choix d'une icône de projet.
+    open(callback, selected = "", limited = null, { icon = false } = {}) {
+      isIcon = icon;
       if (dialog && dialog.dataset.lang !== String(isEnglish())) {
         dialog.remove();
         dialog = null;

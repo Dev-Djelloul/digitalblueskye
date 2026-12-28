@@ -1572,7 +1572,7 @@
       name: String(base.name || 'Projet').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Projet',
       description: String(base.description || '').trim().slice(0, 5000),
       icon: cleanProjectIcon(base.icon || String(base.name || 'P').charAt(0)) || 'P',
-      iconImage: String(base.iconImage || '').startsWith('data:image/') && String(base.iconImage || '').length <= maxProjectIconDataUrlLength ? String(base.iconImage) : '',
+      iconImage: cleanProjectIconImage(base.iconImage),
       color: /^#[0-9a-f]{6}$/i.test(String(base.color || '')) ? String(base.color) : '#79e6ff',
       createdAt: Number(base.createdAt) || now,
       updatedAt: Number(base.updatedAt) || Number(base.createdAt) || now,
@@ -1687,6 +1687,14 @@
 
   function getProjectName(projectId) {
     return getProjectById(projectId)?.name || 'Aucun projet';
+  }
+
+  // Image importée, ou adresse d'un sticker, d'un GIF (KLIPY) ou d'un emoji animé (Noto).
+  function cleanProjectIconImage(value) {
+    const image = String(value || '');
+    if (image.startsWith('data:image/')) return image.length <= maxProjectIconDataUrlLength ? image : '';
+    const allowed = /^https:\/\/(static\d?\.klipy\.com?\/[^\s"'<>\\]+|fonts\.gstatic\.com\/s\/e\/notoemoji\/latest\/[0-9a-f_]+\/512\.webp)$/;
+    return image.length <= 300 && allowed.test(image) ? image : '';
   }
 
   // Deux lettres au plus, ou un seul emoji entier (certains comptent plusieurs caractères).
@@ -2582,7 +2590,7 @@
       return;
     }
     project.icon = choice.icon || project.icon;
-    project.iconImage = '';
+    project.iconImage = cleanProjectIconImage(choice.image);
     project.updatedAt = Date.now();
     saveProjectsState();
     renderProjectList();
@@ -5793,7 +5801,7 @@
 
   async function pushDocumentsToServer() {
     if (!canSyncWithServer() || documentSyncInFlight) return;
-    const deletedIds = pendingDeletedDocumentIds.slice();
+    const deletedIds = pendingDeletedDocumentIds.slice(0, 40);
     const changed = (knowledgeLibrary.documents || []).filter((doc) => doc.updatedAt > lastDocumentPushAt);
     if (!changed.length && !deletedIds.length) return;
     const requestStartedAt = Date.now();
@@ -5823,6 +5831,7 @@
         lastDocumentPushAt = requestStartedAt;
         pendingDeletedDocumentIds = pendingDeletedDocumentIds.filter((id) => !deletedIds.includes(id));
         try { localStorage.setItem(documentDeletedIdsStorageKey(), JSON.stringify(pendingDeletedDocumentIds)); } catch (_) { /* no-op */ }
+        if (pendingDeletedDocumentIds.length) scheduleDocumentSync();
       }
     } catch (_) {
       // best-effort : la prochaine synchro reessaiera.
@@ -5875,6 +5884,8 @@
     }
 
     for (const serverDoc of data.documents) {
+      // Supprimé ici, mais le serveur ne l'a pas encore confirmé : ne pas le faire revenir.
+      if (pendingDeletedDocumentIds.includes(serverDoc.id)) continue;
       const local = localById.get(serverDoc.id);
       const originalDataUrl = serverDoc.originalDataUrl || '';
       delete serverDoc.originalDataUrl;
@@ -7719,15 +7730,18 @@
       const confirmed = await showConfirmDialog({
         title: en ? 'Clear the library?' : 'Vider la bibliothèque ?',
         message: en
-          ? 'All its documents and their original files will be removed from this device.'
-          : 'Tous ses documents et leurs fichiers d’origine seront retirés de cet appareil.',
+          ? 'All its documents and their original files will be permanently deleted from this device and from your account.'
+          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de votre compte.',
         confirmLabel: en ? 'Clear' : 'Vider'
       });
       if (!confirmed) return;
+      const removedIds = (knowledgeLibrary.documents || []).map((doc) => doc.id);
+      removedIds.forEach(trackDeletedDocumentId);
       knowledgeLibrary = { version: 1, documents: [] };
       activeLibraryStatus = '';
       await clearKnowledgeOriginalFiles();
       saveKnowledgeLibrary();
+      deleteDocumentsRemotely(removedIds);
     });
   }
   if (libraryGrid) {
@@ -12633,6 +12647,14 @@
     } catch (error) {
       assistantLog('debug', 'rag_index_remote_failed', { reason: error?.message || 'unknown' });
       trackDocumentEvent('document_index_failed', doc, { error: error?.message || 'unknown' });
+    }
+  }
+
+  // Par lots de 5 (plafond du worker) : chaque appel compte dans la limite horaire.
+  async function deleteDocumentsRemotely(documentIds) {
+    for (let start = 0; start < documentIds.length; start += 5) {
+      const result = await callRagRemote({ mode: 'rag_delete', documentIds: documentIds.slice(start, start + 5) });
+      if (!result?.ok) assistantLog('warn', 'rag_delete_batch_failed', { reason: result?.error || 'partial' });
     }
   }
 
