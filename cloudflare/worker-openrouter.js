@@ -23,7 +23,7 @@ import { handleAgentRequest } from './agentRoute.js';
 import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
-import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
+import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams, buildModelChain } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
 import {
   detectCapabilities,
@@ -3171,6 +3171,8 @@ export default {
     }
 
     const primaryModel = env.OPENROUTER_MODEL || DEFAULT_MODEL;
+    // Premier modèle que le routeur doit essayer : pour une demande simple, pas le principal.
+    let preferredModel = primaryModel;
     const dateContext = normalizeDateContext(body?.currentDate);
     const systemPrompt = buildSystemPrompt(language, dateContext);
     const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language);
@@ -3823,7 +3825,7 @@ export default {
             resolved_model: payload?.resolved_model || payload?.model,
             latency_ms: payload?.latency_ms || 0,
             reply_length: payload?.content_length || 0,
-            fallback_model_used: payload?.model !== primaryModel,
+            fallback_model_used: payload?.model !== preferredModel,
             max_tokens: payload?.tokens_requested,
             status_code: payload?.status_code,
             // usage tel que renvoye par OpenRouter (prompt_tokens/completion_tokens/
@@ -3889,6 +3891,8 @@ export default {
       }
     }
 
+    preferredModel = buildModelChain(env, undefined, effectiveModelTier)[0] || primaryModel;
+
     // expectedAnswerLength -> budget de continuations du Completion Guard
     // (DEFAULT_MAX_CONTINUATIONS=2, HARD_MAX_CONTINUATIONS=3, cf.
     // completionGuard.js) : une reponse courte n'a quasiment jamais besoin de
@@ -3949,7 +3953,7 @@ export default {
           provider: 'openrouter',
           model: streamAttempt.model,
           resolved_model: streamAttempt.model,
-          fallback_model_used: streamAttempt.model !== primaryModel,
+          fallback_model_used: streamAttempt.model !== preferredModel,
           streamed: true,
           // Intention detectee par le Prompt Orchestrator (Lot 5+) — additif,
           // consomme cote front pour des suggestions de suivi contextuelles
@@ -3987,7 +3991,7 @@ export default {
                 model: streamAttempt.model,
                 streamed: true,
                 finish_reason: finishReason,
-                fallback: streamAttempt.model !== primaryModel,
+                fallback: streamAttempt.model !== preferredModel,
                 web_search_performed: webSearchPerformed,
                 usage: usage || null
               }
@@ -4471,7 +4475,7 @@ export default {
       provider: resolvedProvider,
       model: resolvedModel,
       resolved_model: resolvedModel,
-      fallback_model_used: resolvedModel !== primaryModel,
+      fallback_model_used: resolvedModel !== preferredModel,
       // Cf. commentaire equivalent sur metaPayload (chemin streaming) plus haut.
       assistant_intent: orchestratorIntent?.primaryIntent || ''
     };
