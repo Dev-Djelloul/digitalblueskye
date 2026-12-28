@@ -78,7 +78,8 @@ wrangler secret put AUTH_SESSION_SECRET   -c cloudflare/wrangler.api.toml
 ```
 
 `AUTH_SESSION_SECRET` : chaîne aléatoire longue (ex. `openssl rand -hex 32`),
-utilisée pour signer le state OAuth (anti-CSRF) et les tokens.
+utilisée seulement pour signer le state OAuth (anti-CSRF). Les sessions sont des
+jetons aléatoires stockés hachés dans D1 : changer ce secret ne déconnecte personne.
 
 ## 5. Fournisseurs définitifs — configuration
 
