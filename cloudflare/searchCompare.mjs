@@ -1,4 +1,5 @@
 // Compare la recherche du banc d'essai (mots, BM25) à celle de l'assistant en ligne (sens, bge-m3).
+// Troisième colonne : l'hybride, qui fusionne les deux classements sur les passages en ligne.
 // Aucun appel au modèle de langage, rien n'est déployé ni écrit en ligne.
 // Usage : node cloudflare/searchCompare.mjs --reel   → calcule les vecteurs chez Cloudflare Workers AI
 //         node cloudflare/searchCompare.mjs          → vecteurs factices, pour vérifier le script seulement
@@ -110,18 +111,39 @@ try {
     DB, VECTOR_INDEX, AI: proxy?.env.AI || fakeAI, RAG_OWNER_ID: 'banc-essai',
     EMBEDDING_MODEL: setting('EMBEDDING_MODEL'), RAG_SIMILARITY_THRESHOLD: setting('RAG_SIMILARITY_THRESHOLD')
   };
+  const onlinePassages = [];
   for (const { name, text } of documents) {
     const chunks = chunkText(text).map((chunk, index) => ({ index, text: chunk, locator: `extrait ${index + 1}` }));
     const result = await indexDocumentChunks(env, { documentId: name, projectId: 'refonte', documentName: name, chunks });
     if (!result.ok || result.skipped) throw new Error(`Indexation de ${name} incomplète : ${result.detail || result.error || `${result.skipped} passage(s) sans vecteur`}`);
+    // Un nom unique par passage : le classement par mots reste brut, sans priorité d'un document sur l'autre.
+    for (const chunk of chunks) onlinePassages.push({ ...chunk, documentName: `${name}::${chunk.index}` });
   }
 
-  const engines = { mots: createLocalSearch(sections), sens: queryRag };
-  const totals = { mots: 0, sens: 0 };
-  const complete = { mots: 0, sens: 0 };
+  // Fusion par rangs réciproques (RRF), avec la constante usuelle 60 : à ne pas ajuster sur ces questions.
+  const searchWords = createLocalSearch(onlinePassages);
+  async function searchHybrid(searchEnv, options) {
+    const bySense = await queryRag(searchEnv, { ...options, maxPassages: 20 });
+    if (!bySense.ok) return bySense;
+    const byWords = await searchWords(searchEnv, { ...options, maxPassages: 20 });
+    const merged = new Map();
+    const add = (id, passage, rank) => {
+      const item = merged.get(id) || { ...passage, score: 0 };
+      item.score += 1 / (60 + rank + 1);
+      merged.set(id, item);
+    };
+    bySense.selected.forEach((item, rank) => add(`${item.documentName}::${item.chunkIndex}`, item, rank));
+    byWords.selected.forEach((item, rank) => add(item.documentName, { ...item, documentName: item.documentName.split('::')[0] }, rank));
+    return { ok: true, selected: [...merged.values()].sort((a, b) => b.score - a.score).slice(0, options.maxPassages) };
+  }
+
+  const engines = { mots: createLocalSearch(sections), sens: queryRag, hybride: searchHybrid };
+  const names = Object.keys(engines);
+  const totals = Object.fromEntries(names.map((name) => [name, 0]));
+  const complete = { ...totals };
   let extracts = 0;
-  console.log(real ? 'VECTEURS RÉELS (bge-m3)' : 'VECTEURS FACTICES : les chiffres « sens » ne veulent rien dire.');
-  console.log(`${sections.length} sections (mots), ${vectors.size} passages (sens), ${MAX_PASSAGES} transmis par recherche.\nRang de chaque extrait attendu, « - » s'il n'est pas transmis.`);
+  console.log(real ? 'VECTEURS RÉELS (bge-m3)' : 'VECTEURS FACTICES : les chiffres « sens » et « hybride » ne veulent rien dire.');
+  console.log(`${sections.length} sections (mots), ${vectors.size} passages (sens et hybride), ${MAX_PASSAGES} transmis par recherche.\nRang de chaque extrait attendu, « - » s'il n'est pas transmis.`);
   for (const [mission, query, expected] of cases) {
     console.log(`\nMission ${mission} : ${query}`);
     extracts += expected.length;
@@ -135,10 +157,10 @@ try {
       if (hits === expected.length) complete[name] += 1;
       console.log(`  ${name} reçoit : ${found.selected.map((item) => `${item.documentName.split('/').pop()} › ${item.locator}${name === 'sens' ? ` (${item.score.toFixed(2)})` : ''}`).join(' | ') || 'rien'}`);
     }
-    expected.forEach((extract, i) => console.log(`  mots ${ranks.mots[i] || '-'} · sens ${ranks.sens[i] || '-'} · ${extract}`));
+    expected.forEach((extract, i) => console.log(`  ${names.map((name) => `${name} ${ranks[name][i] || '-'}`).join(' · ')} · ${extract}`));
   }
-  console.log(`\nExtraits transmis : mots ${totals.mots}/${extracts} · sens ${totals.sens}/${extracts}`);
-  console.log(`Missions complètes : mots ${complete.mots}/${cases.length} · sens ${complete.sens}/${cases.length}`);
+  console.log(`\nExtraits transmis : ${names.map((name) => `${name} ${totals[name]}/${extracts}`).join(' · ')}`);
+  console.log(`Missions complètes : ${names.map((name) => `${name} ${complete[name]}/${cases.length}`).join(' · ')}`);
 } finally {
   await proxy?.dispose();
 }
