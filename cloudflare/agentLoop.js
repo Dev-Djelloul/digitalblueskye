@@ -30,7 +30,7 @@ Si on te demande d'agir, dis d'abord que tu ne peux pas le faire, puis donne le 
 // Le web n'est annoncé au modèle que s'il en a vraiment l'outil.
 const WEB_PROMPT = 'Sers-toi du web seulement si la demande l’exige ou si une information publique manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
 
-const PAGE_PROMPT = 'Pour lire une page, utilise open_page avec une adresse écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue ; n’en compose jamais. Si la demande est de vérifier sur une page, ouvre-la avant de répondre ; ne dis jamais avoir consulté une page que tu n’as pas ouverte. Si une page est introuvable ou refusée, dis-le sans supposer son contenu.';
+const PAGE_PROMPT = 'Pour lire une page, utilise open_page avec une adresse écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue ; n’en compose pas, sauf sur les documentations officielles que l’outil désigne. Si la demande est de vérifier sur une page, ouvre-la avant de répondre ; ne dis jamais avoir consulté une page que tu n’as pas ouverte. Si une page est introuvable ou refusée, dis-le sans supposer son contenu.';
 
 // Une seule question par mission : l'outil n'est plus proposé une fois la réponse reçue.
 const QUESTION_PROMPT = 'Si une information que seul l’utilisateur connaît manque dans les sources et change tout le plan (cible, périmètre, choix entre deux voies), pose une seule question courte avec ask_user avant de planifier. Si tu peux faire un plan utile sans elle, ne demande rien et mets-la dans les questions sans réponse.';

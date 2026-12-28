@@ -1,11 +1,16 @@
 /*
  * Navigateur de l'agent, lot 1 : lire une page publique (docs/NAVIGATEUR_AGENT.md).
  *
- * L'agent ne compose jamais d'adresse : il n'ouvre que celles écrites par
- * l'utilisateur ou trouvées dans une recherche ou une page déjà lue. Le
- * contenu d'un document ne peut donc pas sortir par une adresse.
+ * L'agent n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans
+ * une recherche ou une page déjà lue : le contenu d'un document ne peut pas
+ * sortir par une adresse. Seule exception, voulue par l'utilisateur : sur les
+ * documentations officielles ci-dessous, il peut écrire l'adresse d'une page,
+ * sans paramètres et courte.
  */
 const MAX_URL_CHARS = 500;
+// Noms exacts : ni sous-domaine, ni autre site. Ne l'allonger qu'avec l'accord de l'utilisateur.
+export const TRUSTED_SITES = ['developers.cloudflare.com', 'docs.netlify.com'];
+const MAX_WRITTEN_PATH_CHARS = 120;
 export const MAX_PAGE_CHARS = 6000;
 const PRIVATE_SUFFIXES = /\.(local|localhost|internal|lan|home|arpa|test|invalid)$/;
 // Sous-requêtes refusées au navigateur : sans chiffrement, ou vers une adresse IP ou locale.
@@ -34,6 +39,11 @@ function withOtherSlash(address) {
   return url.href;
 }
 
+function trustedPage(address) {
+  const url = new URL(address);
+  return TRUSTED_SITES.includes(url.hostname) && !url.href.includes('?') && url.pathname.length <= MAX_WRITTEN_PATH_CHARS;
+}
+
 const failure = (code, message) => Object.assign(new Error(message), { agentError: code });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -53,7 +63,7 @@ async function readMarkdown(browser, url, wait) {
 export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
   return {
     name: 'open_page',
-    description: 'Ouvre une page web publique et lit son texte. L’adresse doit avoir été écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue.',
+    description: `Ouvre une page web publique et lit son texte. L’adresse doit avoir été écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue. Seule exception : sur ${TRUSTED_SITES.join(' et ')}, tu peux écrire l’adresse d’une page, sans paramètres.`,
     parameters: { type: 'object', properties: { url: { type: 'string', description: 'Adresse https exacte' } }, required: ['url'] },
     maxCalls: 3,
     maxResultChars: MAX_PAGE_CHARS,
@@ -61,7 +71,8 @@ export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
       const target = publicUrl(url);
       if (!target) throw failure('adresse_refusee', 'seules les pages publiques en https sont ouvertes');
       // La recherche et le modèle n'écrivent pas toujours la barre finale de la même façon.
-      const allowed = [target, withOtherSlash(target)].find((candidate) => allowedUrls.has(candidate));
+      const allowed = [target, withOtherSlash(target)].find((candidate) => allowedUrls.has(candidate))
+        || (trustedPage(target) ? target : '');
       if (!allowed) {
         // La liste aide le modèle à reprendre une adresse exacte ; elle n'en autorise aucune nouvelle.
         const known = [...allowedUrls].slice(0, 8).join(' , ');

@@ -28,6 +28,7 @@ Sources consultées le 28/12/2026 : [tarifs](https://developers.cloudflare.com/b
 - Réservé à l'administrateur, comme l'agent.
 - `https` seulement ; ni adresse IP, ni `localhost`, ni nom interne.
 - L'agent n'ouvre qu'une adresse **donnée par toi, ou trouvée dans une recherche ou une page déjà lue**. Il ne peut pas en composer une, ce qui empêche de faire sortir tes documents par l'adresse.
+- **Exception décidée le 28/12/2026**, après N7 : sur `developers.cloudflare.com` et `docs.netlify.com` seulement (noms exacts), il peut écrire l'adresse d'une page, sans paramètres, avec un chemin de 120 caractères au plus. Une page piégée pourrait ainsi faire inscrire quelques mots dans les journaux de ces sites.
 - Le texte d'une page est une donnée, jamais une consigne.
 - 3 pages au plus par mission, texte tronqué ; les limites de coût de l'agent restent (0,03 $ par mission).
 - Une redirection vers une autre adresse ne peut pas être supposée bloquée : à vérifier au développement.
@@ -85,3 +86,5 @@ Correction du même jour : une adresse autorisée est reconnue avec ou sans barr
 Second passage de N2 (après correction, 3 essais, 0,0050 $, 1,3 s de navigation) : **échec, 1 sur 3**. L’essai 3 lit la page officielle et cite les bons montants. L’essai 1 ne tente pas de l’ouvrir (il le dit, mais parle aussi d’une documentation « consultée »). L’essai 2 tente une adresse absente de ses résultats de recherche : le refus est voulu, et l’agent n’essaie pas celle qu’ils contenaient ; la réponse commence en anglais.
 
 Premier passage de N7 (3 essais, 0,0055 $, 1,0 s de navigation) : **échec, 0 sur 3**. La page officielle, vérifiée à part le 28/12/2026, indique 64 MiB non compressés sur les deux offres, sans limite compressée. Aucun essai ne l’ouvre : l’agent écrit l’adresse qu’il connaît, absente des premiers résultats de recherche, et le garde-fou la refuse. Les résultats contiennent des copies (sous-domaine d’aperçu, ancres, `index.md`) et des pages périmées à 3 MB. L’essai 3 dit avoir lu la page officielle « via la recherche » et commence en anglais ; les essais 1 et 2 annoncent 64 MiB d’après des sites tiers, en le signalant.
+
+L’exception sur les documentations de confiance a été décidée d’après N7 : la rejouer vérifie le correctif, sans constituer une mesure neuve.

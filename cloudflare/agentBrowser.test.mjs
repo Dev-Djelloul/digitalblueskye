@@ -38,6 +38,21 @@ test('ouvre l’adresse de l’utilisateur, puis un lien de la page lue', async 
   assert.equal(opened.length, 2);
 });
 
+test('sur les documentations de confiance seulement, l’agent peut écrire une adresse', async () => {
+  const { open, opened } = setup({ 'https://developers.cloudflare.com/workers/platform/limits/': () => page('64 MiB') });
+  await open('https://developers.cloudflare.com/workers/platform/limits/');
+  for (const url of [
+    'https://developers.cloudflare.com/workers/?d=budget',
+    'https://developers.cloudflare.com/workers/?',
+    'https://apercu.developers.cloudflare.com/workers/',
+    'https://developers.cloudflare.com.pirate.fr/workers/',
+    `https://docs.netlify.com/${'a'.repeat(130)}`
+  ]) {
+    await assert.rejects(open(url), (error) => error.agentError === 'adresse_non_fournie', url);
+  }
+  assert.equal(opened.length, 1);
+});
+
 test('la barre finale ne change pas l’adresse ouverte', async () => {
   const { open, opened, tool } = setup({ 'https://exemple.fr/tarifs': () => page('Tarifs.') });
   await tool('search_web').run({ query: 'tarifs' });
