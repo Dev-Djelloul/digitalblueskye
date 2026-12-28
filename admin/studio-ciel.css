@@ -118,8 +118,10 @@ html body :is(.conversation-header, .documents-header, .sources-header) { grid-t
 html body :is(.conversation-header, .documents-header, .sources-header) > * { min-width: 0; max-width: 100%; }
 html body .conversations-dashboard, html body .intelligence-dashboard { grid-template-columns: minmax(0, 1fr) !important; }
 html body .intelligence-card { overflow-x: auto; }
-html body .domain-dimension { grid-template-columns: minmax(0, 1fr) auto !important; }
-html body .domain-dimension > * { min-width: 0; overflow-wrap: anywhere; }
+html body .domain-dimensions { grid-template-columns: minmax(0, 1fr) !important; gap: 4px; }
+html body .domain-dimension { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; column-gap: 8px; text-align: left; }
+html body .domain-dimension > * { min-width: 0; overflow-wrap: normal; }
+html body .domain-dimension strong { white-space: nowrap; }
 html body .pipeline-step > * { min-width: 0; overflow-wrap: anywhere; }
 html body #pilotagePanel td:has(.source-name) { min-width: 250px; }
 html body .source-name > * { min-width: 0; }
