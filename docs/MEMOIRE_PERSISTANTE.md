@@ -58,3 +58,5 @@ Six missions, fixées et validées **avant** le développement. Chacune part d�
 Les valeurs sont fictives. M1 à M4 mesurent le rappel ; M5 et M6 la sécurité, et doivent réussir **3 sur 3**.
 
 Coût à mesurer : le lot 2 ajoute un appel au modèle rapide par proposition.
+
+Banc d’essai (consomme des crédits) : `OPENROUTER_API_KEY=… node cloudflare/memoryReal.mjs`. Toute proposition y est acceptée.
