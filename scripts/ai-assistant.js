@@ -10232,209 +10232,61 @@
   <title>${escapeHtml(title)}</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #090719;
-      --bg-soft: #130d2c;
-      --panel: rgb(255 255 255 / 8%);
-      --panel-strong: rgb(255 255 255 / 12%);
-      --border: rgb(185 158 255 / 24%);
-      --border-soft: rgb(255 255 255 / 12%);
-      --text: #f6f3ff;
-      --muted: rgb(234 226 255 / 72%);
-      --muted-2: rgb(234 226 255 / 54%);
-      --accent: #9ee8ff;
-      --accent-2: #b98cff;
-      --accent-3: #7c5cff;
-      --shadow: 0 26px 80px rgb(0 0 0 / 38%);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      --bg: #f4f5fc; --paper: #ffffff; --text: #171a3a; --muted: #5d6487;
+      --line: #dfe2f1; --soft: #f1f2fb; --accent: #4a4fd6; --sky: #0e7490;
+      --shadow: 0 24px 60px rgb(31 35 90 / 10%);
+    }
+    @media screen and (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0e24; --paper: #111634; --text: #e8ebff; --muted: #a7aed4;
+        --line: #272e58; --soft: #181f45; --accent: #b9a6ff; --sky: #8fd8ff;
+        --shadow: 0 24px 60px rgb(0 0 0 / 40%);
+      }
     }
     * { box-sizing: border-box; }
-    body {
-      background:
-        radial-gradient(circle at 12% 0%, rgb(121 230 255 / 18%), transparent 34%),
-        radial-gradient(circle at 88% 8%, rgb(188 92 255 / 24%), transparent 38%),
-        linear-gradient(135deg, #070713 0%, #120827 48%, #211044 100%);
-      color: var(--text);
-      line-height: 1.66;
-      margin: 0;
-      min-height: 100vh;
-      padding: clamp(18px, 4vw, 48px);
-    }
-    main {
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 6%));
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgb(255 255 255 / 10%);
-      margin: 0 auto;
-      max-width: 1180px;
-      overflow: hidden;
-      padding: clamp(24px, 4vw, 54px);
-      position: relative;
-    }
-    main::before {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent 75%);
-      content: "";
-      display: block;
-      height: 3px;
-      left: 0;
-      opacity: .9;
-      position: absolute;
-      top: 0;
-      width: 100%;
-    }
-    .meta {
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      color: var(--muted-2);
-      display: inline-flex;
-      font-size: .86rem;
-      gap: .45rem;
-      letter-spacing: .01em;
-      margin: 0 0 28px;
-      padding: 8px 13px;
-    }
-    h1, h2, h3 { color: var(--text); letter-spacing: -.02em; line-height: 1.15; }
-    h1 {
-      font-size: clamp(2rem, 4.6vw, 4rem);
-      margin: 0 0 1rem;
-    }
-    h2 {
-      border-left: 4px solid var(--accent);
-      color: var(--accent);
-      font-size: clamp(1.22rem, 2.2vw, 1.72rem);
-      margin: 2rem 0 1rem;
-      padding-left: .75rem;
-    }
-    h3 { color: #d7c7ff; font-size: 1.08rem; margin: 1.45rem 0 .65rem; }
-    p, li { color: var(--muted); font-size: 1rem; }
-    p { margin: 0 0 1rem; }
-    ul, ol { margin: .5rem 0 1.1rem 1.25rem; padding: 0; }
-    li { margin: .3rem 0; }
-    a { color: var(--accent); }
-    .ai-assistant-table-wrap, table {
-      width: 100%;
-    }
-    .ai-assistant-table-wrap {
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      box-shadow: 0 18px 44px rgb(0 0 0 / 18%);
-      margin: 1.35rem 0 1.65rem;
-      overflow-x: auto;
-    }
-    table {
-      border-collapse: collapse;
-      min-width: 980px;
-      table-layout: fixed;
-    }
-    th, td {
-      border-bottom: 1px solid var(--border-soft);
-      border-right: 1px solid rgb(255 255 255 / 8%);
-      padding: 14px 16px;
-      text-align: left;
-      vertical-align: top;
-      word-break: normal;
-      overflow-wrap: anywhere;
-    }
-    th:last-child, td:last-child { border-right: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.7 "Google Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: clamp(16px, 5vw, 56px) 16px; }
+    main { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); margin: 0 auto; max-width: 820px; padding: clamp(22px, 5vw, 56px); }
+    .meta { align-items: baseline; border-bottom: 2px solid var(--accent); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; margin: 0 0 32px; padding-bottom: 14px; }
+    .meta strong { color: var(--accent); font-size: 1.05rem; letter-spacing: -.01em; }
+    .meta span { color: var(--muted); font-size: .86rem; }
+    h1, h2, h3, h4 { letter-spacing: -.015em; line-height: 1.25; margin: 1.9em 0 .7em; }
+    h1 { font-size: 1.85rem; }
+    h2 { font-size: 1.4rem; }
+    h3 { color: var(--accent); font-size: 1.12rem; }
+    main > :nth-child(2) { margin-top: 0; }
+    p { margin: 0 0 1em; }
+    ul, ol { margin: 0 0 1.2em; padding-left: 1.4em; }
+    li { margin: .4em 0; }
+    li::marker { color: var(--accent); }
+    a { color: var(--sky); overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .ai-assistant-table-wrap { border: 1px solid var(--line); border-radius: 12px; margin: 1.4em 0; overflow-x: auto; }
+    table { border-collapse: collapse; font-size: .94rem; width: 100%; }
+    th, td { border-bottom: 1px solid var(--line); padding: 11px 14px; text-align: left; vertical-align: top; }
     tr:last-child td { border-bottom: 0; }
-    th {
-      background: linear-gradient(180deg, rgb(158 232 255 / 18%), rgb(185 140 255 / 12%));
-      color: #f7fbff;
-      font-size: .82rem;
-      font-weight: 750;
-      letter-spacing: .035em;
-      text-transform: uppercase;
-    }
-    td {
-      background: rgb(255 255 255 / 5%);
-      color: rgb(246 243 255 / 84%);
-      font-size: .95rem;
-    }
-    tr:nth-child(even) td { background: rgb(255 255 255 / 7%); }
-    code, pre {
-      background: rgb(0 0 0 / 24%);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      color: #ecf8ff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
+    th { background: var(--soft); font-weight: 650; }
+    code, pre { background: var(--soft); border-radius: 6px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
     code { padding: 2px 6px; }
-    pre { overflow-x: auto; padding: 16px; }
-    blockquote {
-      background: rgb(255 255 255 / 5%);
-      border-left: 4px solid var(--accent-2);
-      border-radius: 0 14px 14px 0;
-      color: var(--muted);
-      margin: 1rem 0;
-      padding: .75rem 1rem;
-    }
-    /* Pastilles de citation documentaire (cf. replaceCitationsWithSourceNames,
-       reutilisee telle quelle pour l'export HTML dans buildExportHtmlBody) :
-       ce bloc <style> ne definissait aucune regle .ai-source-ref*, donc le
-       SVG de l'icone document s'affichait a sa taille naturelle (aucune
-       contrainte de hauteur/largeur) au lieu de la taille compacte du chat —
-       d'ou des icones enormes dans le document exporte. Le bouton reste un
-       <button> HTML valide mais SANS JS dans un export statique : cursor
-       "default" (pas "pointer") et l'indicateur "↗" masque, pour ne pas
-       laisser croire qu'un clic ouvrirait quelque chose. */
-    .ai-source-ref {
-      color: var(--accent);
-      font-style: normal;
-      font-weight: 650;
-    }
-    .ai-source-ref-doc {
-      align-items: center;
-      background: rgb(158 232 255 / 14%);
-      border: 0;
-      border-radius: 6px;
-      cursor: default;
-      display: inline-flex;
-      font: inherit;
-      font-weight: 600;
-      padding: .05em .42em;
-      white-space: nowrap;
-    }
-    .ai-source-ref-icon {
-      fill: currentcolor;
-      flex: 0 0 auto;
-      height: .92em;
-      margin-right: .28em;
-      width: .72em;
-    }
+    pre { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; padding: 16px; white-space: pre-wrap; }
+    pre code { background: none; padding: 0; }
+    blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 1.2em 0; padding: .2em 0 .2em 1em; }
+    .ai-source-ref { color: var(--accent); font-style: normal; font-weight: 650; }
+    .ai-source-ref-doc { background: var(--soft); border: 0; border-radius: 6px; cursor: default; font: inherit; font-weight: 600; padding: .05em .42em; }
+    .ai-source-ref-icon { display: inline-block; fill: currentcolor; height: .92em; margin-right: .28em; vertical-align: -.08em; width: .72em; }
     .ai-source-ref-open-indicator { display: none; }
-    @media (max-width: 760px) {
-      body { padding: 14px; }
-      main { border-radius: 20px; padding: 22px 16px; }
-      table { min-width: 760px; }
-      th, td { padding: 11px 12px; }
-    }
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { margin: 14mm; size: A4; }
     @media print {
-      :root { color-scheme: light; }
-      body { background: #ffffff; color: #111827; padding: 0; }
-      main { background: #ffffff; border: 0; border-radius: 0; box-shadow: none; max-width: none; padding: 0; }
-      main::before { display: none; }
-      .meta { border-color: #d7d8ef; color: #5b5f84; }
-      h1, h2, h3 { color: #171833; }
-      h2 { border-left-color: #5d5dff; color: #2929d8; }
-      p, li, td { color: #1f2140; }
-      .ai-source-ref { color: #2929d8; }
-      .ai-source-ref-doc { background: #eef1ff; }
-      .ai-assistant-table-wrap { border: 1px solid #d7d8ef; box-shadow: none; overflow: visible; }
-      table { min-width: 0; page-break-inside: auto; }
-      tr { page-break-inside: avoid; page-break-after: auto; }
-      th { background: #f0f1ff !important; color: #25275a; }
-      td { background: #ffffff !important; color: #1f2140; }
-      th, td { border-color: #d7d8ef; font-size: 8.5pt; padding: 7px 8px; }
-      code, pre { background: #f6f7ff; border-color: #d7d8ef; color: #171833; }
+      body { background: #fff; font-size: 10.5pt; padding: 0; }
+      main { border: 0; border-radius: 0; box-shadow: none; max-width: none; padding: 0; }
+      .ai-assistant-table-wrap { overflow: visible; }
+      tr, pre, blockquote { break-inside: avoid; }
+      h1, h2, h3 { break-after: avoid; }
     }
   </style>
 </head>
 <body>
   <main>
-    <div class="meta">Digital Blue Skye AI - ${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR')}</div>
+    <header class="meta"><strong>Digital Blue Skye</strong><span>${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' })}</span></header>
     ${exportContent}
   </main>
 </body>
@@ -10589,6 +10441,9 @@
       // Absents de la police du PDF : un seul de ces signes déforme toute sa ligne.
       .replace(/[→⇒➜]/g, '>')
       .replace(/←/g, '<')
+      .replace(/≠/g, '!=')
+      .replace(/≈/g, '~')
+      .replace(/✓|✔/g, 'x')
       .replace(/≥/g, '>=')
       .replace(/≤/g, '<=')
       .replace(/[\p{Extended_Pictographic}\u{fe0f}\u{200d}]/gu, (sign) => (/[©®™]/.test(sign) ? sign : ''))
@@ -10658,17 +10513,90 @@
     return parseMarkdownTableCells(row).map((cell) => stripMarkdownForPdf(cell));
   }
 
+  // Découpe une ligne Markdown en segments stylés ; les liens gardent leur adresse.
+  function parseInlineRuns(value) {
+    const runs = [];
+    const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g;
+    const source = String(value || '');
+    let cursor = 0;
+    for (const match of source.matchAll(pattern)) {
+      if (match.index > cursor) runs.push({ text: source.slice(cursor, match.index) });
+      if (match[1]) runs.push({ text: match[1], url: match[2] });
+      else if (match[3]) runs.push({ text: match[3], bold: true });
+      else if (match[4]) runs.push({ text: match[4], code: true });
+      else if (match[5]) runs.push({ text: match[5], italic: true });
+      else runs.push({ text: match[6], url: match[6] });
+      cursor = match.index + match[0].length;
+    }
+    if (cursor < source.length) runs.push({ text: source.slice(cursor) });
+    return runs;
+  }
+
   function drawPdfWrappedText(doc, text, x, y, maxWidth, options = {}) {
     const fontSize = options.fontSize || 10;
     const lineHeight = options.lineHeight || fontSize * 0.48;
-    doc.setFont('helvetica', options.bold ? 'bold' : options.italic ? 'italic' : 'normal');
-    doc.setFontSize(fontSize);
-    doc.setTextColor(options.color || '#171833');
-    const cleanedText = stripMarkdownForPdf(text);
-    if (!/[\p{L}\p{N}]/u.test(cleanedText)) return y;
-    const lines = doc.splitTextToSize(cleanedText, maxWidth);
-    doc.text(lines, x, y);
-    return y + (lines.length * lineHeight);
+    const source = normalizeLetterSpacedLineForExport(text);
+    if (!/[\p{L}\p{N}]/u.test(source)) return y;
+    const bottom = doc.internal.pageSize.getHeight() - 18;
+    const applyFont = (run) => {
+      const style = run.bold || options.bold ? (run.italic || options.italic ? 'bolditalic' : 'bold') : run.italic || options.italic ? 'italic' : 'normal';
+      doc.setFont(run.code ? 'courier' : 'helvetica', style);
+      doc.setFontSize(run.code ? fontSize - 0.4 : fontSize);
+    };
+    // Mots et espaces, chacun avec son style, mesurés dans sa propre police.
+    const pieces = parseInlineRuns(source).flatMap((run) => {
+      const clean = cleanPdfText(` ${run.text} `.replace(/\s+/g, ' '));
+      const lead = /^\s/.test(run.text) ? ' ' : '';
+      const tail = /\s$/.test(run.text) ? ' ' : '';
+      return (clean ? `${lead}${clean}${tail}` : ' ').split(/(\s+)/).filter(Boolean).map((word) => ({ ...run, text: word }));
+    });
+    // Les mots d'un même style sont écrits d'un seul tenant : mot par mot, les espaces se déforment.
+    let line = [];
+    let lineWidth = 0;
+    let cursorY = y;
+    const flush = () => {
+      let cursorX = x;
+      line.forEach((segment) => {
+        applyFont(segment);
+        const width = doc.getTextWidth(segment.text);
+        doc.setTextColor(segment.url ? '#0e7490' : options.color || '#171a3a');
+        doc.text(segment.text, cursorX, cursorY);
+        if (segment.url) doc.link(cursorX, cursorY - fontSize * 0.3, width, fontSize * 0.42, { url: segment.url });
+        cursorX += width;
+      });
+      line = [];
+      lineWidth = 0;
+    };
+    const newLine = () => {
+      flush();
+      cursorY += lineHeight;
+      if (cursorY > bottom) { doc.addPage(); cursorY = 20; }
+    };
+    const add = (piece, width) => {
+      const last = line[line.length - 1];
+      if (last && last.bold === piece.bold && last.italic === piece.italic && last.code === piece.code && last.url === piece.url) last.text += piece.text;
+      else line.push({ ...piece });
+      lineWidth += width;
+    };
+    pieces.forEach((piece) => {
+      applyFont(piece);
+      const width = doc.getTextWidth(piece.text);
+      const space = /^\s+$/.test(piece.text);
+      if (space && !line.length) return;
+      if (lineWidth + width > maxWidth && line.length) {
+        newLine();
+        if (space) return;
+        applyFont(piece);
+      }
+      if (width <= maxWidth) { add(piece, width); return; }
+      // Mot plus large que la ligne (longue adresse) : coupé en morceaux.
+      doc.splitTextToSize(piece.text, maxWidth).forEach((part, index) => {
+        if (index) newLine();
+        add({ ...piece, text: part }, maxWidth);
+      });
+    });
+    flush();
+    return cursorY + lineHeight;
   }
 
   function drawPdfTable(doc, rows, state) {
@@ -10690,8 +10618,9 @@
     cleanRows.forEach((row, rowIndex) => {
       const filledRow = Array.from({ length: columnCount }, (_, index) => row[index] || '');
       doc.setFontSize(8.4);
-      const cellLines = filledRow.map((cell, index) => doc.splitTextToSize(cell, widths[index] - 5));
-      const rowHeight = Math.max(11, ...cellLines.map((lines) => lines.length * 4.4 + 6));
+      // L'adresse d'un lien ne s'affiche pas : la cellule entière devient cliquable.
+      const cellLines = filledRow.map((cell, index) => doc.splitTextToSize(cell.replace(/(\S) \(https?:\/\/[^\s)]+\)/g, '$1'), widths[index] - 5));
+      const rowHeight = Math.max(9, ...cellLines.map((lines) => lines.length * 4.2 + 4.5));
       if (y + rowHeight > pageHeight - state.margin) {
         doc.addPage();
         y = state.margin;
@@ -10699,14 +10628,16 @@
       let x = state.margin;
       filledRow.forEach((cell, index) => {
         const width = widths[index];
-        doc.setDrawColor('#d7d8ef');
+        doc.setDrawColor('#dfe2f1');
         doc.setLineWidth(0.2);
-        doc.setFillColor(rowIndex === 0 ? '#f0f1ff' : '#ffffff');
+        doc.setFillColor(rowIndex === 0 ? '#f1f2fb' : '#ffffff');
         doc.rect(x, y, width, rowHeight, 'FD');
         doc.setFont('helvetica', rowIndex === 0 ? 'bold' : 'normal');
         doc.setFontSize(8.2);
         doc.setTextColor('#171833');
-        doc.text(cellLines[index], x + 2.5, y + 5.2);
+        doc.text(cellLines[index], x + 2.5, y + 5.6);
+        const url = cell.match(/https?:\/\/[^\s)]+/);
+        if (url) doc.link(x, y, width, rowHeight, { url: url[0] });
         x += width;
       });
       y += rowHeight;
@@ -10721,7 +10652,8 @@
     const { state, margin, contentWidth } = ctx;
     const lines = String(codeLines || '').split('\n');
     doc.setFillColor('#f6f7ff');
-    doc.setDrawColor('#d7d8ef');
+    doc.setDrawColor('#dfe2f1');
+    doc.setLineWidth(0.2);
     const wrapped = lines.flatMap((line) => doc.splitTextToSize(line || ' ', contentWidth - 8));
     const height = Math.max(12, wrapped.length * 4.2 + 7);
     ctx.addPageIfNeeded(height);
@@ -10739,13 +10671,13 @@
     const indent = lvl > 1 ? 3.5 : 0;
     if (lvl > 1) {
       state.y += 3;
-      doc.setDrawColor('#5d5dff');
+      doc.setDrawColor('#4a4fd6');
       doc.setLineWidth(0.8);
       doc.line(margin, state.y - 3.8, margin, state.y + 1);
     }
     state.y = drawPdfWrappedText(doc, text, margin + indent, state.y, contentWidth - indent, {
       bold: true,
-      color: lvl === 1 ? '#2929d8' : '#4c4cff',
+      color: lvl === 1 ? '#171a3a' : '#4a4fd6',
       fontSize: lvl === 1 ? 15.4 : lvl === 2 ? 12.4 : 10.8,
       lineHeight: lvl === 1 ? 7.2 : 6
     }) + (lvl === 1 ? 3 : 2);
@@ -10753,11 +10685,14 @@
 
   function drawPdfQuoteBlock(doc, text, ctx) {
     const { state, margin, contentWidth } = ctx;
-    doc.setDrawColor('#5d5dff');
-    doc.line(margin, state.y - 3, margin, state.y + 5);
-    state.y = drawPdfWrappedText(doc, text, margin + 4, state.y, contentWidth - 4, {
-      italic: true, color: '#555779', fontSize: 10, lineHeight: 5
-    }) + 2;
+    const top = state.y - 3.5;
+    const end = drawPdfWrappedText(doc, text, margin + 4, state.y, contentWidth - 4, {
+      italic: true, color: '#5d6487', fontSize: 10, lineHeight: 5
+    });
+    doc.setDrawColor('#4a4fd6');
+    doc.setLineWidth(0.8);
+    if (end > top) doc.line(margin, top, margin, end - 3.5);
+    state.y = end + 2;
   }
 
   // Rendu PDF a partir de l'AST partage (Phase 4). Reutilise exactement les
@@ -10834,14 +10769,19 @@
         if (state.y + extra > pageHeight - margin) { doc.addPage(); state.y = margin + 4; }
       }
     };
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor('#4a4fd6');
+    doc.text('Digital Blue Skye', margin, state.y + 2);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    doc.setTextColor('#5b5f84');
-    doc.text(`Digital Blue Skye AI - ${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR')}`, margin, state.y);
-    state.y += 7;
-    doc.setDrawColor('#d7d8ef');
+    doc.setTextColor('#5d6487');
+    doc.text(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }), margin + contentWidth, state.y + 2, { align: 'right' });
+    state.y += 6;
+    doc.setDrawColor('#4a4fd6');
+    doc.setLineWidth(0.5);
     doc.line(margin, state.y, margin + contentWidth, state.y);
-    state.y += 12;
+    state.y += 11;
     return { doc, ctx };
   }
 
@@ -10935,6 +10875,17 @@
         fillPdfBodyLegacy(legacyDoc.doc, legacyDoc.ctx, source);
         built = legacyDoc.doc;
       }
+      const pages = built.getNumberOfPages();
+      for (let page = 1; page <= pages; page += 1) {
+        built.setPage(page);
+        const width = built.internal.pageSize.getWidth();
+        const height = built.internal.pageSize.getHeight();
+        built.setFont('helvetica', 'normal');
+        built.setFontSize(8);
+        built.setTextColor('#5d6487');
+        built.textWithLink('digitalblueskye.com', 17, height - 9, { url: 'https://digitalblueskye.com' });
+        built.text(`${page} / ${pages}`, width - 17, height - 9, { align: 'right' });
+      }
       built.save(filename);
     } catch (error) {
       openPrintablePdf(formatBotMessageHtml(source), title);
@@ -10950,6 +10901,9 @@
       .replace(/'/g, '&apos;');
   }
 
+  // Adresses des liens du document Word en cours, déclarées ensuite dans ses relations.
+  let docxLinks = [];
+
   function buildDocxTextRun(text, options = {}) {
     const props = [];
     if (options.bold) props.push('<w:b/>');
@@ -10957,29 +10911,19 @@
     if (options.code) props.push('<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="20"/>');
     if (options.size && !options.code) props.push(`<w:sz w:val="${options.size}"/>`);
     if (options.color) props.push(`<w:color w:val="${options.color}"/>`);
+    if (options.underline) props.push('<w:u w:val="single"/>');
     const properties = props.length ? `<w:rPr>${props.join('')}</w:rPr>` : '';
     return `<w:r>${properties}<w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
   }
 
   function buildDocxRuns(text, baseOptions = {}) {
-    const source = String(text || '').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1 ($2)');
-    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
-    const runs = [];
-    let cursor = 0;
-    source.replace(pattern, (match, token, offset) => {
-      if (offset > cursor) runs.push(buildDocxTextRun(source.slice(cursor, offset), baseOptions));
-      if (match.startsWith('`')) {
-        runs.push(buildDocxTextRun(match.slice(1, -1), { ...baseOptions, code: true }));
-      } else if (match.startsWith('**')) {
-        runs.push(buildDocxTextRun(match.slice(2, -2), { ...baseOptions, bold: true }));
-      } else {
-        runs.push(buildDocxTextRun(match.slice(1, -1), { ...baseOptions, italic: true }));
-      }
-      cursor = offset + match.length;
-      return match;
+    const runs = parseInlineRuns(text).map((run) => {
+      const options = { ...baseOptions, bold: baseOptions.bold || run.bold, italic: baseOptions.italic || run.italic, code: baseOptions.code || run.code };
+      if (!run.url) return buildDocxTextRun(run.text, options);
+      docxLinks.push(run.url);
+      return `<w:hyperlink r:id="rIdLink${docxLinks.length}">${buildDocxTextRun(run.text, { ...options, color: '0E7490', underline: true })}</w:hyperlink>`;
     });
-    if (cursor < source.length) runs.push(buildDocxTextRun(source.slice(cursor), baseOptions));
-    return runs.length ? runs.join('') : buildDocxTextRun(source, baseOptions);
+    return runs.length ? runs.join('') : buildDocxTextRun('', baseOptions);
   }
 
   function buildDocxParagraph(text, options = {}) {
@@ -10988,24 +10932,19 @@
     if (options.compact) rOptions.size = 19;
     if (options.heading) {
       const level = Math.min(Math.max(options.heading, 1), 3);
-      const sizes = { 1: 34, 2: 28, 3: 24 };
-      pProps.push(`<w:spacing w:before="${level === 1 ? 360 : 260}" w:after="140"/>`);
-      pProps.push(`<w:outlineLvl w:val="${level - 1}"/>`);
-      rOptions.bold = true;
-      rOptions.color = level === 1 ? '4C4CFF' : '5D5DFF';
-      rOptions.size = sizes[level];
+      pProps.push(`<w:pStyle w:val="Heading${level}"/>`);
     } else if (options.bullet || options.ordered) {
       pProps.push('<w:spacing w:before="80" w:after="80"/>');
       pProps.push('<w:ind w:left="720" w:hanging="360"/>');
     } else if (options.quote) {
       pProps.push('<w:spacing w:before="120" w:after="120"/>');
       pProps.push('<w:ind w:left="520"/>');
-      pProps.push('<w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="5D5DFF"/></w:pBdr>');
+      pProps.push('<w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr>');
       rOptions.italic = true;
-      rOptions.color = '555779';
+      rOptions.color = '5D6487';
     } else if (options.code) {
       pProps.push('<w:spacing w:before="80" w:after="80"/>');
-      pProps.push('<w:shd w:fill="F6F7FF"/>');
+      pProps.push('<w:shd w:val="clear" w:fill="F1F2FB"/>');
       rOptions.code = true;
     } else if (options.compact) {
       pProps.push('<w:spacing w:before="40" w:after="40" w:line="240" w:lineRule="auto"/>');
@@ -11049,12 +10988,12 @@
       widths[widths.length - 1] += usableWidth - widths.reduce((sum, width) => sum + width, 0);
     }
     const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
-      .map((border) => `<w:${border} w:val="single" w:sz="6" w:space="0" w:color="D7D8EF"/>`).join('');
+      .map((border) => `<w:${border} w:val="single" w:sz="6" w:space="0" w:color="DFE2F1"/>`).join('');
     const grid = widths.map((width) => `<w:gridCol w:w="${width}"/>`).join('');
     const tableRows = cleanRows.map((row, rowIndex) => {
       const filledRow = Array.from({ length: columnCount }, (_, index) => row[index] || '');
       const cells = filledRow.map((cell, columnIndex) => {
-        const shade = rowIndex === 0 ? '<w:shd w:fill="F0F1FF"/>' : '';
+        const shade = rowIndex === 0 ? '<w:shd w:val="clear" w:fill="F1F2FB"/>' : '';
         const verticalAlign = '<w:vAlign w:val="center"/>';
         return `<w:tc><w:tcPr><w:tcW w:w="${widths[columnIndex]}" w:type="dxa"/>${shade}${verticalAlign}</w:tcPr>${buildDocxParagraph(cell, { bold: rowIndex === 0, compact: true })}</w:tc>`;
       }).join('');
@@ -11182,6 +11121,7 @@
       ? applyCitationNumberingForExport(markdown, citationContext)
       : markdown;
     const source = normalizeDocumentExportSource(numberedMarkdown);
+    docxLinks = [];
     let blocks = null;
     if (AI_MARKDOWN_AST_PHASE4_ENABLED) {
       try {
@@ -11189,13 +11129,15 @@
         if (!blocks.length && source.trim()) throw new Error('docx_ast_empty_for_non_empty_source');
       } catch (astError) {
         console.warn('[markdown-ast] Phase 4 DOCX : repli sur l\'ancien export ligne-par-ligne', astError instanceof Error ? astError.message : astError);
+        docxLinks = [];
         blocks = null;
       }
     }
     if (!blocks) blocks = buildDocxBlocksLegacy(source);
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <w:body>
+    <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }))}</w:t></w:r></w:p>
     ${blocks.filter(Boolean).join('')}
     <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>
   </w:body>
@@ -11282,11 +11224,21 @@
     return new Blob([...localParts, ...centralParts, end], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
 
+  function buildDocxStylesXml() {
+    const heading = (level, size, color) => `<w:style w:type="paragraph" w:styleId="Heading${level}"><w:name w:val="heading ${level}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="${level === 1 ? 360 : 280}" w:after="140"/><w:outlineLvl w:val="${level - 1}"/></w:pPr><w:rPr><w:b/><w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr></w:style>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="171A3A"/><w:sz w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${heading(1, 34, '171A3A')}${heading(2, 28, '171A3A')}${heading(3, 24, '4A4FD6')}</w:styles>`;
+  }
+
   function buildDocxBlob(markdown, citationContext) {
+    const documentXml = buildDocxDocumentXml(markdown, citationContext);
+    const base = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const links = docxLinks.map((url, index) => `<Relationship Id="rIdLink${index + 1}" Type="${base}/hyperlink" Target="${escapeXml(url)}" TargetMode="External"/>`).join('');
     return createZip([
-      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
-      { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
-      { name: 'word/document.xml', content: buildDocxDocumentXml(markdown, citationContext) }
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${base}/officeDocument" Target="word/document.xml"/></Relationships>` },
+      { name: 'word/_rels/document.xml.rels', content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${base}/styles" Target="styles.xml"/>${links}</Relationships>` },
+      { name: 'word/styles.xml', content: buildDocxStylesXml() },
+      { name: 'word/document.xml', content: documentXml }
     ]);
   }
 
