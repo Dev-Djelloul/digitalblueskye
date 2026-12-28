@@ -60,6 +60,7 @@ import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
+import { buildMemoriesBlock } from './userMemories.js';
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
@@ -3776,7 +3777,11 @@ export default {
       }]
       : [];
 
+    const memoriesBlock = buildMemoriesBlock(body?.userMemories, language);
+    const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
+
     const conversationMessages = [
+      ...userMemoriesMessage,
       ...projectMemoryMessage,
       ...memoryMessage,
       ...history,

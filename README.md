@@ -374,6 +374,10 @@ Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparen
 
 Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
 
+### Mémoire persistante (lot 1)
+
+L'onglet « Mémoire » du profil permet d'ajouter, modifier et effacer ce que l'assistant retient d'une conversation à l'autre, pour tous les projets ou un seul. Les souvenirs sont en base (table `ai_memories`, créée au premier appel), lus par l'API pour le compte connecté et transmis en Discussion et en Agent comme des données, jamais des consignes. L'effacement supprime la ligne. Une phrase qui ressemble à un mot de passe ou à une clé est refusée (filtre par motifs, pas infaillible). L'assistant ne propose pas encore de souvenirs : voir [docs/MEMOIRE_PERSISTANTE.md](docs/MEMOIRE_PERSISTANTE.md).
+
 ### Tests
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.

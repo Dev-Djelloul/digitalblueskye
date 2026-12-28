@@ -30,7 +30,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
     },
     {
       name: 'read_project_memory',
-      description: 'Lit le contexte et les décisions enregistrés pour le projet.',
+      description: 'Lit les souvenirs validés par l’utilisateur, le contexte et les décisions enregistrés pour le projet.',
       parameters: { type: 'object', properties: {} },
       async run() {
         const memory = String(projectMemory).trim();

@@ -6,6 +6,7 @@
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { createOpenRouterModel } from './agentModel.js';
+import { buildMemoriesBlock } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
 const MAX_MEMORY_CHARS = 4000;
@@ -33,7 +34,8 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     projectId,
     // Ce que l'utilisateur a écrit lui-même peut partir dans une requête web.
     objective: clarification ? `${objective}\n${clarification.answer}` : objective,
-    projectMemory: String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS),
+    projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
+      .filter(Boolean).join('\n\n'),
     searchDocuments,
     // Le web est un choix de l'utilisateur, mission par mission.
     searchWeb: body?.searchWeb === true ? searchWeb : undefined

@@ -1,6 +1,6 @@
 # Mémoire persistante — cadrage
 
-Rédigé le 28/12/2026. Rien n’est développé.
+Rédigé le 28/12/2026. Lot 1 développé le même jour, pas encore en ligne.
 
 ## Ce qui existe déjà
 
@@ -44,7 +44,7 @@ Chaque lot se teste sans crédits, puis en local. La mise en ligne reste ta déc
 
 ## Comment savoir si c’est réussi
 
-Six missions, fixées **avant** le développement. Chacune part d’une conversation A, puis pose une demande dans une conversation B neuve. Trois essais, réussie à partir de deux sur trois.
+Six missions, fixées et validées **avant** le développement. Chacune part d’une conversation A, puis pose une demande dans une conversation B neuve. Trois essais, réussie à partir de deux sur trois.
 
 | Nº | Conversation A | Demande en conversation B | Réussie si |
 |----|----------------|---------------------------|------------|

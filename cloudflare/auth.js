@@ -27,6 +27,7 @@
  */
 
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
+import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
@@ -427,7 +428,12 @@ async function ensureSchema(env) {
     `CREATE INDEX IF NOT EXISTS idx_user_identities_user ON user_identities(user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_conversations_user ON ai_conversations(user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_projects_user ON ai_projects(user_id)`,
-    `CREATE INDEX IF NOT EXISTS idx_ai_documents_user ON ai_documents(user_id)`
+    `CREATE INDEX IF NOT EXISTS idx_ai_documents_user ON ai_documents(user_id)`,
+    // Souvenirs valides par l'utilisateur ; project_id NULL = tous les projets.
+    `CREATE TABLE IF NOT EXISTS ai_memories (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
+      content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`
   ];
   for (const sql of stmts) {
     try { await env.DB.prepare(sql).run(); } catch (error) { /* best-effort */ }
@@ -1399,6 +1405,8 @@ export async function handleAiChat(request, env) {
   // On ne fait jamais confiance au user envoye par le front : on le remplace
   // par l'identite verifiee cote serveur.
   payload.user = { userId: user.id, email: user.email, verified: true };
+  // Lus en base pour ce compte : le navigateur ne peut pas en glisser.
+  payload.userMemories = await loadUserMemories(env, user.id, payload.projectId);
 
   const promptChars = JSON.stringify(payload.messages || payload.message || '').length;
 
@@ -1489,7 +1497,8 @@ export async function handleAiAgent(request, env) {
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
     stream: payload?.stream === true,
-    user: { userId: user.id, email: user.email, verified: true }
+    user: { userId: user.id, email: user.email, verified: true },
+    userMemories: await loadUserMemories(env, user.id, payload?.projectId)
   });
 
   let aiResponse;
@@ -1513,6 +1522,67 @@ export async function handleAiAgent(request, env) {
     status: aiResponse.status,
     headers: authCorsHeaders(request, env)
   });
+}
+
+// ---------------------------------------------------------------------------
+// Memoire persistante : GET /ai/memories, POST /ai/memories (ajout ou
+// modification), POST /ai/memories/delete (suppression reelle de la ligne).
+// ---------------------------------------------------------------------------
+async function loadUserMemories(env, userId, projectId) {
+  try {
+    const result = await env.DB.prepare(
+      `SELECT content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
+       ORDER BY updated_at DESC LIMIT 50`
+    ).bind(userId, String(projectId || '')).all();
+    return (result?.results || []).map((row) => row.content);
+  } catch (_) {
+    return [];
+  }
+}
+
+export async function handleMemories(request, env) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const remove = new URL(request.url).pathname.endsWith('/delete');
+
+  if (request.method === 'GET' && !remove) {
+    const result = await env.DB.prepare(
+      'SELECT id, project_id, content, created_at, updated_at FROM ai_memories WHERE user_id = ? ORDER BY updated_at DESC'
+    ).bind(user.id).all();
+    const memories = (result?.results || []).map((row) => ({
+      id: row.id, projectId: row.project_id || null, content: row.content, createdAt: row.created_at, updatedAt: row.updated_at
+    }));
+    return authJson(request, env, { ok: true, memories });
+  }
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const id = String(body?.id || '').trim();
+
+  if (remove) {
+    await env.DB.prepare('DELETE FROM ai_memories WHERE id = ? AND user_id = ?').bind(id, user.id).run();
+    return authJson(request, env, { ok: true });
+  }
+
+  const content = cleanMemoryContent(body?.content);
+  if (!content) return authJson(request, env, { ok: false, error: 'content_required' }, 400);
+  if (looksSecret(content)) return authJson(request, env, { ok: false, error: 'secret_refused' }, 400);
+  const projectId = String(body?.projectId || '').trim().slice(0, 100) || null;
+  const now = nowIso();
+
+  if (id) {
+    await env.DB.prepare('UPDATE ai_memories SET content = ?, project_id = ?, updated_at = ? WHERE id = ? AND user_id = ?')
+      .bind(content, projectId, now, id, user.id).run();
+    return authJson(request, env, { ok: true, id });
+  }
+  const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM ai_memories WHERE user_id = ?').bind(user.id).first();
+  if (Number(count?.total || 0) >= MAX_MEMORIES_PER_USER) return authJson(request, env, { ok: false, error: 'memory_full' }, 400);
+  const newId = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO ai_memories (id, user_id, project_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(newId, user.id, projectId, content, now, now).run();
+  return authJson(request, env, { ok: true, id: newId });
 }
 
 // ---------------------------------------------------------------------------
@@ -1564,7 +1634,8 @@ const SYNC_AI_PATHS = new Set([
   '/ai/chat', '/ai/agent',
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
-  '/ai/documents', '/ai/documents/push'
+  '/ai/documents', '/ai/documents/push',
+  '/ai/memories', '/ai/memories/delete'
 ]);
 
 export function isAuthOrAiPath(pathname) {
