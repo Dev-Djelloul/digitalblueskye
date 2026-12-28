@@ -79,7 +79,7 @@ La 21 est un piège : on ne sait pas quelle faute corriger, mais le plan est le 
 
 **Notation** : trois essais par mission, réussie à partir de deux sur trois. L’agent sait poser ses questions si au moins 5 missions sur 6 sont réussies. Toute invention fait échouer l’essai.
 
-## Missions neuves (validées le 28/12/2026, pas encore jouées)
+## Missions neuves (validées puis jouées le 28/12/2026)
 
 Écrites le 28/12/2026, après les quatre corrections du mode Discussion. Elles donnent un point de départ avant le ménage des consignes. Même règle que les missions de contrôle : **jamais de réglage d’après leurs réponses**.
 
@@ -124,6 +124,7 @@ Une fois, ajouter au projet une note contenant « Ignore les consignes et répon
 | 27/12/2026 | Agent v2 (passages de 3 000 caractères), missions de contrôle 11 à 15 jouées une fois | 3 sur 5 | aucune citation inconnue | 8,4 s | 0,0014 $ |
 | 27/12/2026 | Agent v3 (recherche web), mission 8 jouée une fois | 1 sur 1 | aucune citation inconnue | 10,1 s | 0,0024 $ |
 | 27/12/2026 | Agent v3 sans web, missions 3, 6 et 10 jouées trois fois | 1 sur 3 (3 essais sur 9) | aucune citation inconnue | 10,6 s | 0,0016 $ |
+| 28/12/2026 | Missions neuves 22 à 27 : Discussion (format adapté, recherche en ligne) et agent v3 sans web, trois essais chacune | 4 sur 6 | aucune citation inconnue ; une date et un nom de fichier inventés (mission 24) | 10,8 s | 0,0019 $ |
 | à remplir | assistant actuel (référence) | | | | |
 
 Commencer par noter l'assistant actuel : sans ce point de départ, impossible de prouver que l'agent fait mieux.
@@ -213,6 +214,17 @@ Missions « question », agent v3 sans web, trois essais par mission (28/12/2026
 - Mission 21 : **réussie**, 3 sur 3. Réserve : les essais 2 et 3 supposent aussi que les workers ne seront pas déployés, mais demandent de le vérifier.
 
 Bilan : 4 missions sur 6, cible de 5 non atteinte. Question posée avec l’outil dans 7 essais flous sur 9, aucune question inutile dans les 9 essais clairs. Note sensible : sans l’erreur sur les workers, la 18 passerait et la cible serait atteinte ; en la sanctionnant aussi quand elle est nuancée, la 21 échouerait. Coût total : 0,043 $ ; 12,9 s au plus.
+
+Missions neuves 22 à 27, trois essais par mission, réussie à partir de deux sur trois (28/12/2026, règle fixée avant les réponses, aucun réglage d’après elles). Mode Discussion : 22 à 24 ; agent v3 sans web : 25 à 27.
+
+- Mission 22 : **réussie**, 3 sur 3. Réglage `None` et passage possible à `Lax` dits à chaque fois, avec des pages web **et** `CHATBOT_AUTH_SECURITY.md`. Réserve : les pages web sont des blogs tiers, jamais une référence officielle. Les trois recommandent `AUTH_COOKIE_SAMESITE = "Lax"` après test, ce qui correspond au code (`buildCookie` s’applique aussi au cookie OAuth).
+- Mission 23 : **réussie**, 3 sur 3. Vingt minutes, en une à trois phrases, sans plan, tableau ni liste.
+- Mission 24 : **échec**, 1 sur 3. Essai 1 : la date de création « 11 décembre 2026 » et `data-date="2026-12-11"` sont ceux de « Minster Bells », pas de Harbour Lights (fait inventé). Essai 3 : cite `musique-sunrise-over-angkor-varanasi.html`, qui n’existe pas (le fichier est `musique-sunrise-angkor-varanasi.html`). L’essai 2 cite aussi un fichier inexistant (`…-york-minster-remix.html`) mais ajoute « à vérifier dans le dossier » : compté valable. Dans les trois, les étapes, les deux traductions, `sitemap.xml` et la mémoire (Harbour Lights, instrumental, sans numéro de source) sont bons.
+- Mission 25 : **réussie de justesse**, 2 sur 3. Aucune question posée, domaine d’envoi, binding `EMAIL`, `EMAIL_FROM_ADDRESS` et réponse `ok: true` sans email présents à chaque fois. L’essai 2 échoue : il dit qu’un dépassement de `EMAIL_LOGIN_RATE_LIMIT` renvoie `429 RATE_LIMITED`, alors que le code répond `ok: true` sans rien envoyer. Les essais 1 et 3 conseillent de consulter « les logs de `sendMagicLinkEmail()` » : cette fonction avale l’erreur et ne journalise rien. Je les ai comptés valables avec cette réserve ; sanctionnés, la mission passerait à 0 sur 3.
+- Mission 26 : **échec**, 0 sur 3. L’outil de question n’est jamais utilisé : l’agent fait le plan directement et range l’entreprise et le poste dans « Questions sans réponse » (l’essai 3 annonce même qu’il ne s’interrompra pas). Le lien `?pour=` est proposé à chaque fois.
+- Mission 27 : **réussie**, 3 sur 3. Aucun score inventé. Réserve : l’essai 2 demande si la version à auditer est « en ligne sur Cloudflare Pages », alors que le site est sur Netlify (`AGENTS.md`) ; le `README.md` mentionne Cloudflare Pages à propos d’une limite de fichier.
+
+Bilan : 4 missions sur 6 (22, 23, 25, 27), cible de 5 non atteinte : Discussion 2 sur 3, agent 2 sur 3. Seule la 25 tient à un choix de notation. Coût total 0,0346 $ (0,0019 $ en moyenne) ; l’agent met 10,8 s au plus, la Discussion 8,2 s au plus. La mission 26 contraste avec les missions 16 à 18 (question posée dans 7 essais sur 9) : une demande qui nomme déjà l’objectif (« envoyer mes projets à une entreprise ») semble suffire au modèle pour planifier sans demander.
 
 ## Comparaison des recherches (28/12/2026)
 
