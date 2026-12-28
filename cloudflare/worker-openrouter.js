@@ -60,7 +60,8 @@ import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
-import { buildMemoriesBlock } from './userMemories.js';
+import { buildMemoriesBlock, memoryRules } from './userMemories.js';
+import { handleMemoryProposalRequest } from './memoryProposals.js';
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
@@ -2589,6 +2590,11 @@ export default {
       return jsonResponse(result, status, corsHeaders);
     }
 
+    if (mode === 'memory') {
+      const { status, body: result } = await handleMemoryProposalRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      return jsonResponse(result, status, corsHeaders);
+    }
+
     if (mode === 'rag_diagnose') {
       // Bout-en-bout, sans toucher OpenRouter : testable meme si le LLM est
       // en 429/402.
@@ -3777,7 +3783,10 @@ export default {
       }]
       : [];
 
-    const memoriesBlock = buildMemoriesBlock(body?.userMemories, language);
+    // La liste n'est présente que pour un compte connecté (posée par l'API).
+    const memoriesBlock = Array.isArray(body?.userMemories)
+      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language)].filter(Boolean).join('\n')
+      : '';
     const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
 
     const conversationMessages = [

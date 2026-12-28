@@ -1585,6 +1585,47 @@ export async function handleMemories(request, env) {
   return authJson(request, env, { ok: true, id: newId });
 }
 
+// POST /ai/memories/propose : demande au worker IA des souvenirs a valider.
+export async function handleMemoryProposal(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const limit = await checkRateLimit(env, `memory:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 30));
+  if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const rows = (await env.DB.prepare(
+    `SELECT id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
+     ORDER BY updated_at DESC LIMIT 50`
+  ).bind(user.id, String(body?.projectId || '')).all())?.results || [];
+
+  let data;
+  try {
+    const response = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'memory',
+        message: body?.message,
+        existing: rows.map((row) => row.content),
+        user: { userId: user.id, email: user.email, verified: true }
+      })
+    }));
+    data = await response.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!data?.ok) return authJson(request, env, { ok: false, error: 'proposal_failed' }, 502);
+  const proposals = (data.proposals || []).map((proposal) => ({
+    content: proposal.content,
+    replaces: rows[proposal.replaces] ? { id: rows[proposal.replaces].id, content: rows[proposal.replaces].content } : null
+  }));
+  return authJson(request, env, { ok: true, proposals });
+}
+
 // ---------------------------------------------------------------------------
 // Routeur principal. Retourne une Response ou null si le chemin n'est pas gere.
 // ---------------------------------------------------------------------------
@@ -1635,7 +1676,7 @@ const SYNC_AI_PATHS = new Set([
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
-  '/ai/memories', '/ai/memories/delete'
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose'
 ]);
 
 export function isAuthOrAiPath(pathname) {

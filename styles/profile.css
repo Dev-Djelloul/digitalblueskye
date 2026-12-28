@@ -1238,3 +1238,13 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 [data-theme="light"] .pf-app .pf-memory-status.is-error {
   color: #b4233c;
 }
+
+.pf-app .pf-memory-toggle {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 13.5px;
+  font-weight: 500;
+  gap: 10px;
+  margin-bottom: 6px;
+}

@@ -92,6 +92,13 @@
 
     if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}')));
 
+    if (url.pathname === '/ai/memories/propose') {
+      return Promise.resolve(Response.json({ ok: true, proposals: [
+        { content: 'Proposition factice : la page Services présentera trois offres.', replaces: null }
+      ] }));
+    }
+    if (url.pathname === '/ai/memories') return Promise.resolve(Response.json({ ok: true, id: 'demo', memories: [] }));
+
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {
       return Promise.resolve(new Response('{"ok":false,"error":"demo"}', { status: 503, headers: { 'Content-Type': 'application/json' } }));

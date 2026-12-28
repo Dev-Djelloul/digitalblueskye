@@ -1,6 +1,6 @@
 /*
  * Onglet « Mémoire » du profil : les souvenirs que l'assistant reçoit.
- * Le serveur est la seule source de vérité ; rien n'est gardé dans le navigateur.
+ * Le serveur est la seule source de vérité ; aucun souvenir n'est gardé dans le navigateur.
  */
 (function () {
   const panel = document.querySelector('[data-dbs-profile-panel="memory"]');
@@ -164,6 +164,11 @@
     }
   });
   cancel.addEventListener('click', () => startEditing());
+
+  // Seul réglage gardé dans le navigateur (lu par scripts/memory-proposals.js).
+  const proposals = panel.querySelector('[data-memory-proposals]');
+  proposals.checked = localStorage.getItem('dbs_memory_proposals') !== 'off';
+  proposals.addEventListener('change', () => localStorage.setItem('dbs_memory_proposals', proposals.checked ? 'on' : 'off'));
 
   fillScopes();
   // L'onglet devient visible au clic, par l'adresse (#memory) ou après la connexion.

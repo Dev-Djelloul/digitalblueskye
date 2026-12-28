@@ -13107,6 +13107,7 @@
           chatHistory.push({ role: 'assistant', content: altText, isAltReply: true });
         }
         persistActiveConversation();
+        window.DBSMemory?.offer(userText, conversationProject?.id, botBubble);
       } else {
         assistantLog('warn', 'api_error', {
           httpStatus: data.httpStatus || 0,

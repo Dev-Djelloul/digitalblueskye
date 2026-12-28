@@ -117,3 +117,12 @@ test('en Discussion, le modèle reçoit les souvenirs dans un message à part', 
   const memory = messages.find((message) => String(message.content).includes('- La page Services présente trois offres.'));
   assert.equal(memory?.role, 'system');
 });
+
+test('le relais ramène les propositions avec le souvenir qu’elles remplacent', async () => {
+  const { env, call } = await setup();
+  const { id } = await call('alice', '/ai/memories', { content: 'Trois offres.' });
+  env.AI_WORKER = { fetch: async () => Response.json({ ok: true, proposals: [{ content: 'Deux offres.', replaces: 0 }] }) };
+  const answer = await call('alice', '/ai/memories/propose', { message: 'Finalement, deux offres.' });
+  assert.deepEqual(answer.proposals, [{ content: 'Deux offres.', replaces: { id, content: 'Trois offres.' } }]);
+  assert.equal((await call('inconnu', '/ai/memories/propose', { message: 'x' })).status, 401);
+});

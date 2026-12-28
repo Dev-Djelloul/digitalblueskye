@@ -1741,3 +1741,60 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
     justify-content: flex-start;
   }
 }
+
+/* Souvenirs proposés sous une réponse */
+.ai-memory-proposals {
+  align-self: stretch;
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.ai-memory-proposal {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 14px;
+  color: var(--sky-text);
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.ai-memory-proposal-text,
+.ai-memory-proposal-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-memory-proposal-text {
+  font-size: 14px;
+}
+
+.ai-memory-proposal-note {
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+
+.ai-memory-proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-memory-proposal-actions .ai-memory-proposal-btn {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-strong);
+  border-radius: 10px;
+  color: var(--sky-text);
+  font-size: 13px;
+  min-height: 34px;
+  padding: 0 14px;
+}
+
+.ai-memory-proposal-actions .ai-memory-proposal-btn.is-primary {
+  background: var(--sky-grad);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}

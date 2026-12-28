@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=memory-2" />
+    <link rel="stylesheet" href="/styles/profile.css?v=memory-3" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -292,6 +292,10 @@
                 <p class="pf-hint pf-memory-status" data-memory-status role="status" hidden></p>
               </form>
               <div class="pf-card">
+                <label class="pf-memory-toggle"><input type="checkbox" data-memory-proposals checked /> <span data-i18n="memoryProposals">Proposer des souvenirs pendant les conversations</span></label>
+                <p class="pf-hint" data-i18n="memoryProposalsHint">Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.</p>
+              </div>
+              <div class="pf-card">
                 <h2><span data-i18n="memoryListTitle">Souvenirs retenus</span> (<span data-memory-count>0</span>)</h2>
                 <div data-memory-list></div>
               </div>
@@ -487,6 +491,8 @@
           memorySecretHint: ['Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.', 'One sentence, 300 characters at most. Never a password or a key.'],
           memoryScope: ['Portée', 'Scope'],
           memoryAdd: ['Ajouter', 'Add'],
+          memoryProposals: ['Proposer des souvenirs pendant les conversations', 'Suggest memories during conversations'],
+          memoryProposalsHint: ['Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.', 'After some messages, a small model call suggests “Remember: …”. This setting applies to this browser.'],
           memoryListTitle: ['Souvenirs retenus', 'Saved memories'],
           tabLocalData: ['Données locales', 'Local data'],
           identityDesc: ["Votre compte et le nom affiché par l'assistant.", 'Your account and the name the assistant shows.'],
@@ -1717,7 +1723,7 @@
         }
       })();
     </script>
-    <script src="/scripts/memory-page.js?v=1"></script>
+    <script src="/scripts/memory-page.js?v=2"></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>

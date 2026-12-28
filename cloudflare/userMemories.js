@@ -38,6 +38,12 @@ export function normalizeMemories(list) {
   return kept;
 }
 
+export function memoryRules(language) {
+  return language === 'en'
+    ? 'Long-term memory: nothing is remembered without the user’s approval, and passwords, keys or tokens are never stored. If asked what you remember, rely only on the memories listed here.'
+    : 'Mémoire durable : rien n’est retenu sans l’accord de l’utilisateur, et aucun mot de passe, clé ou jeton n’est jamais gardé. Si on te demande ce que tu as retenu, tiens-toi aux seuls souvenirs listés ici.';
+}
+
 export function buildMemoriesBlock(list, language) {
   const memories = normalizeMemories(list);
   if (!memories.length) return '';

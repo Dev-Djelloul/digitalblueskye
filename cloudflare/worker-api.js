@@ -34,6 +34,7 @@ import {
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
   handleMemories,
+  handleMemoryProposal,
   handleDocumentsGet, handleDocumentsPush,
   authOptionsResponse, isAuthOrAiPath, checkSecretToken
 } from './auth.js';
@@ -6957,6 +6958,7 @@ export default {
       if (pathname === "/ai/projects") return await handleProjectsGet(request, env);
       if (pathname === "/ai/projects/push") return await handleProjectsPush(request, env);
       if (pathname === "/ai/memories" || pathname === "/ai/memories/delete") return await handleMemories(request, env);
+      if (pathname === "/ai/memories/propose") return await handleMemoryProposal(request, env);
       if (pathname === "/ai/documents") return await handleDocumentsGet(request, env);
       if (pathname === "/ai/documents/push") return await handleDocumentsPush(request, env);
       if (pathname.startsWith("/auth/")) return await handleAuthRoutes(request, env, url);

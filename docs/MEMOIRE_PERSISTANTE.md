@@ -1,6 +1,6 @@
 # Mémoire persistante — cadrage
 
-Rédigé le 28/12/2026. Lot 1 développé le même jour, pas encore en ligne.
+Rédigé le 28/12/2026. Lots 1 et 2 développés le même jour, pas encore en ligne ; les six missions n’ont pas été jouées.
 
 ## Ce qui existe déjà
 
