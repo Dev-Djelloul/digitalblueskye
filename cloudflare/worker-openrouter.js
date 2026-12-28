@@ -3329,23 +3329,20 @@ export default {
             // actif (conversation autonome), ragSource.js applique deja son
             // propre defaut (recherche globale), independamment de ce flag.
             includeGlobalLibrary: (body?.ragScope || 'project') !== 'project',
-            // Requete liee a un document : la memoire de projet ne doit
-            // jamais servir a repondre au contenu de la question (regle
-            // explicite), seulement l'historique de conversation peut aider
-            // a identifier QUEL document est vise (gere cote frontend).
-            projectMemory: documentBound ? '' : projectMemory,
-            memory: documentBound ? '' : projectMemory,
+            // La memoire du projet a son propre message (projectMemoryMessage) :
+            // ici, elle serait repetee avec un identifiant [Kx] qu'il est
+            // interdit de citer.
+            projectMemory: '',
+            memory: '',
             obsidianVaultId: body?.obsidianVaultId || body?.vaultId || 'vault_1'
           },
           history,
           tokenBudget: Math.max(1200, Math.min(6000, effectiveKnowledgeTokenBudget(body, maxTokens))),
           language,
           // documentBound force sourceFamilies = ['rag'] exactement et
-          // desactive project_memory/tavily/obsidian, sans toucher au
-          // comportement par defaut des autres requetes (sources: null ->
-          // inchangee, includeProjectMemory: true -> inchangee).
+          // desactive tavily/obsidian (sources: null -> inchangees sinon).
           sources: documentBound ? ['rag'] : null,
-          includeProjectMemory: !documentBound,
+          includeProjectMemory: false,
           // Recall RAG elargi pour les requetes documentaires strictes
           // (bibliographie, liste de chercheurs, fin de document) : plus de
           // passages candidats, uniquement dans ce cas precis — comportement

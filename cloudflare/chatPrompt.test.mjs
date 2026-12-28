@@ -97,3 +97,15 @@ test('le format favori n’est demandé que s’il a été choisi', async () => 
   const libre = await ask('Quels sont les jalons ?', { preferences: { favoriteFormat: 'auto' } });
   assert.doesNotMatch(libre.system, /privilegie par defaut/);
 });
+
+test('la mémoire du projet est envoyée une seule fois, sans numéro de source', async () => {
+  const MEMORY = 'Le client préfère un ton sobre.';
+  webResults = [{ title: 'Page web', url: 'https://exemple.test/a', content: 'Extrait venu du web.', score: 0.9 }];
+  for (const message of ['Quel ton adopter pour le lancement ?', 'Fais une recherche web sur le ton du lancement']) {
+    const { reply, system } = await ask(message, { projectMemory: MEMORY });
+    assert.equal(count(system, MEMORY), 1);
+    assert.match(system, /Memoire persistante du projet/);
+    assert.equal(count(system, DOCUMENT), 1);
+    assert.deepEqual(reply.knowledge_citations.map((item) => item.source), ['rag']);
+  }
+});
