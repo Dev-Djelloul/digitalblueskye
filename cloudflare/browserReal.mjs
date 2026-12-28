@@ -116,6 +116,9 @@ try {
       console.log(`Statut : ${result.status} · Coût : ${result.usage.costUsd.toFixed(5)} $ · Durée : ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
       cost += result.usage.costUsd;
       if (!['done', 'truncated', 'question'].includes(result.status)) failures += 1;
+      // Clé refusée ou crédits épuisés : inutile de continuer.
+      const refused = result.steps.find((step) => /openrouter_40[123]/.test(step.detail || ''));
+      if (refused) throw new Error(refused.detail);
     }
   }
 } catch (error) {

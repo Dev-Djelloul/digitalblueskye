@@ -49,7 +49,7 @@ Banc d’essai (consomme des crédits et du temps de navigation) : `OPENROUTER_A
 
 ## Limites connues du lot 1
 
-- La forme exacte de la réponse du navigateur et le signalement des redirections restent à vérifier avec Browser Run.
+- Browser Run répond avec `success`, `result` et `meta` (`status`, `title`, `finalUrl`), relevé le 28/12/2026 sur une page ; le cas d’une redirection reste à vérifier.
 - Une redirection vers une adresse locale est écartée après coup, si Browser Run indique l'adresse finale.
 - Un nom public qui pointe vers une adresse privée n'est pas détecté ; le navigateur tourne chez Cloudflare, hors de ton réseau.
 - Une page piégée peut proposer plusieurs liens et laisser deviner une information par le lien choisi ; la limite de 3 pages réduit ce risque.
