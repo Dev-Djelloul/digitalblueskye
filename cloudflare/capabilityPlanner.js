@@ -201,7 +201,7 @@ export function detectCapabilities({
   // les nouvelles capacites "lourdes" (raisonnement, calculs, code, export).
   let complexity = 'medium';
   if (needsLongAnswer || needsReasoning || needsCode || needsExport) complexity = 'high';
-  else if (!trimmed || wordCount <= 8) complexity = 'low';
+  else if ((!trimmed || wordCount <= 8) && !needsPlanning) complexity = 'low';
   if (complexity === 'high') push('complexity', 'heavy_capability_detected');
   else if (complexity === 'low') push('complexity', 'short_or_empty_message');
   else push('complexity', 'default_medium');
