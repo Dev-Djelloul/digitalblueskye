@@ -1107,3 +1107,64 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
     scroll-behavior: auto;
   }
 }
+
+/* Données locales : textes longs, donc plus d'air entre les blocs. */
+.pf-app .pf-local .pf-lead {
+  margin-bottom: 24px;
+}
+
+.pf-app .pf-local .pf-card {
+  margin-bottom: 18px;
+  padding: 24px;
+}
+
+.pf-app .pf-local .pf-hint {
+  line-height: 1.55;
+}
+
+.pf-app .pf-local .pf-card > .pf-hint {
+  margin: 8px 0 20px;
+}
+
+.pf-app .pf-local .pf-row {
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 0;
+}
+
+.pf-app .pf-local .pf-row:first-child {
+  padding-top: 0;
+}
+
+.pf-app .pf-local .pf-row:last-child {
+  padding-bottom: 0;
+}
+
+.pf-app .pf-local .pf-row strong {
+  margin-bottom: 4px;
+}
+
+.pf-app .pf-local .pf-row > .pf-ico {
+  margin-top: 2px;
+}
+
+.pf-app .pf-local .pf-row-wrap {
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.pf-app .pf-local .pf-btn {
+  flex: none;
+  justify-content: center;
+  min-width: 128px;
+}
+
+@media (width <= 767px) {
+  .pf-app .pf-local .pf-card {
+    padding: 20px 18px;
+  }
+
+  .pf-app .pf-local .pf-row-wrap > div {
+    flex-basis: 100%;
+  }
+}
