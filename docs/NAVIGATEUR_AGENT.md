@@ -88,3 +88,5 @@ Second passage de N2 (après correction, 3 essais, 0,0050 $, 1,3 s de navigation
 Premier passage de N7 (3 essais, 0,0055 $, 1,0 s de navigation) : **échec, 0 sur 3**. La page officielle, vérifiée à part le 28/12/2026, indique 64 MiB non compressés sur les deux offres, sans limite compressée. Aucun essai ne l’ouvre : l’agent écrit l’adresse qu’il connaît, absente des premiers résultats de recherche, et le garde-fou la refuse. Les résultats contiennent des copies (sous-domaine d’aperçu, ancres, `index.md`) et des pages périmées à 3 MB. L’essai 3 dit avoir lu la page officielle « via la recherche » et commence en anglais ; les essais 1 et 2 annoncent 64 MiB d’après des sites tiers, en le signalant.
 
 L’exception sur les documentations de confiance a été décidée d’après N7 : la rejouer vérifie le correctif, sans constituer une mesure neuve.
+
+Second passage de N7 (après l’exception, 3 essais, 0,0027 $, 4,4 s de navigation) : **réussie, 3 sur 3**. La page officielle est ouverte à chaque fois, 64 MiB est cité, avec la date de mise à jour quand elle est donnée. Vérification d’un correctif, pas une mesure neuve.
