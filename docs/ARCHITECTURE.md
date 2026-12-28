@@ -9,14 +9,9 @@
 
 `worker-api.js` et `worker-openrouter.js` communiquent via le binding `[[services]]` défini dans `wrangler.api.toml` (`binding = "AI_WORKER"`, `service = "digitalblueskye-ai"`).
 
-## Fichiers legacy
+## Fichiers retirés
 
-| Fichier | Statut | Détails |
-| --- | --- | --- |
-| `cloudflare/worker1.js` | **Déprécié** | Prototype créé dans le même commit initial que `worker2.js` (`5999843`). Non référencé par `wrangler.api.toml` ni `wrangler.ai.toml`. CORS reflète l'origine sans validation (vulnérabilité non corrigée, car non déployé). Référence en dur l'ancien hébergeur `digitalblueskye.infinityfreeapp.com` (pré-migration Netlify). |
-| `cloudflare/worker2.js` | **Déprécié** | Version intermédiaire monolithique (API + appel OpenRouter dans un seul fichier), avant la scission en deux Workers séparés. Non référencé par aucune config Wrangler. |
-
-Ces deux fichiers n'ont jamais fait l'objet de commits de développement dédiés après leur création — uniquement des remplacements mécaniques globaux (ex. renommage de domaine) qui les ont embarqués incidemment. Ils sont conservés pour mémoire historique mais peuvent être supprimés en toute sécurité après confirmation qu'ils ne servent à aucun rollback prévu.
+`cloudflare/worker1.js` (prototype) et `cloudflare/worker2.js` (version monolithique avant la scission en deux Workers) n'étaient référencés par aucune configuration Wrangler. Ils ont été retirés le 2026-12-28 ; l'historique git les conserve (dernière version : commit `81e3ede`).
 
 ## Base de données D1
 
