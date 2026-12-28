@@ -18,9 +18,12 @@ for (const [mission, , expected] of [...cases, ...newCases]) {
   }
 }
 
+const old = execFileSync('git', ['show', `${BEFORE}:scripts/ai-assistant.js`], { encoding: 'utf8', maxBuffer: 1e8 });
 const variants = {
-  avant: { client: execFileSync('git', ['show', `${BEFORE}:scripts/ai-assistant.js`], { encoding: 'utf8', maxBuffer: 1e8 }), context: false },
-  'après': {}
+  avant: { client: old, context: false },
+  'après': {},
+  'contexte seul': { client: old },
+  'découpage seul': { context: false }
 };
 console.log(real ? 'VECTEURS RÉELS (bge-m3)' : 'VECTEURS FACTICES : les chiffres ne veulent rien dire.');
 const results = {};
@@ -38,10 +41,10 @@ for (const [name, variant] of Object.entries(variants)) {
   }
 }
 
-console.log(`Passages indexés : avant ${results.avant.passages} · après ${results['après'].passages}`);
+console.log(`Passages indexés : ${Object.keys(variants).map((name) => `${name} ${results[name].passages}`).join(' · ')}`);
 for (const [title, set] of [['Questions déjà utilisées', cases], ['Questions neuves', newCases]]) {
   console.log(`\n${title} (rang de l'extrait attendu, « - » s'il n'est pas transmis)`);
-  const totals = { avant: 0, 'après': 0 };
+  const totals = Object.fromEntries(Object.keys(variants).map((name) => [name, 0]));
   let extracts = 0;
   for (const [mission, , expected] of set) {
     expected.forEach((extract, i) => {
@@ -50,5 +53,5 @@ for (const [title, set] of [['Questions déjà utilisées', cases], ['Questions 
       extracts += 1;
     });
   }
-  console.log(`${title} : avant ${totals.avant}/${extracts} · après ${totals['après']}/${extracts}`);
+  console.log(`${title} : ${Object.keys(totals).map((name) => `${name} ${totals[name]}/${extracts}`).join(' · ')}`);
 }
