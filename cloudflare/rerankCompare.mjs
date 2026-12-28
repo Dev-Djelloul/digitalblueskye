@@ -3,13 +3,13 @@
 // Usage : node cloudflare/rerankCompare.mjs --reel   → modèles de Cloudflare Workers AI
 //         node cloudflare/rerankCompare.mjs          → factices, pour vérifier le script
 import { queryRag } from './ragPipeline.js';
-import { cases, newCases, rerankCases } from './searchCases.mjs';
+import { cases, hardCases, newCases, rerankCases } from './searchCases.mjs';
 import { loadDocuments, openSenseSearch } from './senseSearch.mjs';
 
 const real = process.argv.includes('--reel');
 const RERANKER = '@cf/baai/bge-reranker-base';
 const flat = (text) => String(text).replace(/\s+/g, ' ');
-const sets = [['Questions neuves', rerankCases], ['Questions déjà utilisées', [...cases, ...newCases]]];
+const sets = [['Demandes de plan neuves', hardCases], ['Questions déjà utilisées', [...cases, ...newCases, ...rerankCases]]];
 const documents = await loadDocuments();
 const corpus = documents.map((doc) => flat(doc.text));
 for (const [mission, , expected] of sets.flatMap(([, set]) => set)) {

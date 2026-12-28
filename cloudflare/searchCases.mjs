@@ -52,3 +52,17 @@ export const rerankCases = [
   ['R16', 'Que ne doit pas faire la première version de l’agent ?', ['travailler en arrière-plan']],
   ['R17', 'En combien de temps l’agent doit-il répondre ?', ['moins de 60 secondes']]
 ];
+
+// Demandes de plan à plusieurs passages, ajoutées le 28/12/2026 avant toute mesure.
+export const hardCases = [
+  ['H1', 'Prépare le plan pour ajouter un morceau de musique aux carnets et le mettre en ligne.', ['inspirationPages.entries', 'sitemap.xml', 'uniquement sur ma demande explicite']],
+  ['H2', 'Fais le plan pour ajouter une photo de voyage, la tester puis la publier.', ['`data-slug`, `data-country` et `data-date`', 'python3 -m http.server 8099', 'environ 15 crédits par déploiement']],
+  ['H3', 'Je configure la connexion par email sur un nouveau domaine : quelles étapes et quels pièges ?', ['wrangler email sending enable', 'EMAIL_FROM_ADDRESS', 'valable 20 minutes']],
+  ['H4', 'Plan pour mettre en place la connexion GitHub de bout en bout.', ['https://api.digitalblueskye.com/auth/callback/github', 'wrangler secret put GITHUB_CLIENT_SECRET', 'read:user user:email']],
+  ['H5', 'Fais un audit de sécurité du back-office : quelles protections vérifier ?', ['masquage partiel des emails', 'ADMIN_TOKEN', 'Content-Security-Policy']],
+  ['H6', 'Comment fonctionne la protection des documents de chaque utilisateur, et que faut-il contrôler ?', ['détermine le propriétaire des documents', "exigent le jeton administrateur", 'rag-owner.sql']],
+  ['H7', 'Prépare la revue de l’agent : ses limites, ses critères de réussite et ce qu’il ne doit pas faire.', ['6 étapes au maximum', 'aucune source inventée', 'travailler en arrière-plan']],
+  ['H8', 'Plan de correction du thème du Studio, de la modification au déploiement.', ['build-studio-light.py', 'Ne teste pas sur le site en ligne', 'ouvre une Pull Request']],
+  ['H9', 'Que faire avant et après la fusion d’une modification du worker IA ?', ['deploy-ai.yml', '`npm test`', 'uniquement sur ma demande explicite']],
+  ['H10', 'Explique comment une requête de l’assistant est authentifiée et limitée avant d’atteindre le modèle.', ['AI_WORKER', 'AI_RATE_LIMIT_USER', 'seul le SHA-256 du token']]
+];

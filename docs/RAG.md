@@ -66,3 +66,11 @@ Rien n’est changé dans l’assistant : il ne sera branché que si la règle l
 | 37 déjà utilisées | 27 | 29 |
 
 Ni adopté ni écarté par la règle. Elle avait un défaut : avec 16 sur 17 au départ, les questions neuves ne pouvaient pas gagner 3 extraits, elles étaient trop faciles. Sur les anciennes, les missions 11, 13 et 21 gagnent 5 extraits, mais la mission 14 perd ses 3. Durée ajoutée : 350 ms en moyenne, mesurée depuis l’ordinateur, pas en ligne.
+
+### Second passage : demandes de plan (préparé, pas encore mesuré)
+
+10 demandes à 3 passages chacune (H1 à H10, 30 extraits), écrites sans regarder ce que la recherche trouve. Les 54 extraits précédents comptent comme déjà utilisés. Même règle :
+
+- **adopté** s’il gagne au moins 3 extraits sur les 30 neufs, sans perte nette sur les 54 ;
+- **écarté** s’il n’en gagne aucun sur les neufs, ou en perd sur les anciens ;
+- à rediscuter sinon. Si le départ dépasse 27 sur 30, la mesure ne pourra pas conclure.
