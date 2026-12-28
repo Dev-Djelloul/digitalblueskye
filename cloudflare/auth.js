@@ -26,6 +26,8 @@
  * et handleAiChat(). Toute la config vient de env (voir docs/CHATBOT_AUTH_SECURITY.md).
  */
 
+import { ANSWER_LANGUAGES } from './answerLanguages.js';
+
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -63,7 +65,7 @@ const EMAIL_TOKEN_TTL_MS = 20 * 60 * 1000; // 20 minutes
 
 const USER_PREFERENCE_DEFAULTS = Object.freeze({
   projectStyle: 'digital_project_manager',
-  favoriteFormat: 'action_plan',
+  favoriteFormat: 'auto',
   detailLevel: 'balanced',
   preferredLanguage: 'fr',
   tone: 'standard',
@@ -81,9 +83,9 @@ const USER_PREFERENCE_DEFAULTS = Object.freeze({
 
 const USER_PREFERENCE_OPTIONS = Object.freeze({
   projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
-  favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
+  favoriteFormat: ['auto', 'text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
   detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-  preferredLanguage: ['fr', 'en', 'bilingual'],
+  preferredLanguage: [...ANSWER_LANGUAGES.keys()],
   tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
   theme: ['system', 'light', 'dark'],
   companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],
@@ -364,7 +366,7 @@ async function ensureSchema(env) {
     `CREATE TABLE IF NOT EXISTS user_preferences (
       user_id TEXT PRIMARY KEY,
       project_style TEXT DEFAULT 'digital_project_manager',
-      favorite_format TEXT DEFAULT 'action_plan',
+      favorite_format TEXT DEFAULT 'auto',
       detail_level TEXT DEFAULT 'balanced',
       preferred_language TEXT DEFAULT 'fr',
       tone TEXT DEFAULT 'standard',
@@ -403,7 +405,7 @@ async function ensureSchema(env) {
       icon TEXT, icon_image TEXT, color TEXT, memory TEXT,
       rag_scope TEXT, rag_project_ids TEXT, rag_enabled INTEGER DEFAULT 1,
       rag_max_passages INTEGER DEFAULT 5, rag_use_global_library INTEGER DEFAULT 0,
-      rag_citations INTEGER DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      rag_citations INTEGER DEFAULT 1, tasks TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
       deleted_at TEXT)`,
     // Sources (documents de bibliotheque/projet) : synchronise le texte extrait
     // et les chunks (utilises pour le RAG). Le fichier original (voir IndexedDB
@@ -432,7 +434,7 @@ async function ensureSchema(env) {
   }
   const preferenceColumns = [
     ['project_style', "TEXT DEFAULT 'digital_project_manager'"],
-    ['favorite_format', "TEXT DEFAULT 'action_plan'"],
+    ['favorite_format', "TEXT DEFAULT 'auto'"],
     ['detail_level', "TEXT DEFAULT 'balanced'"],
     ['preferred_language', "TEXT DEFAULT 'fr'"],
     ['companion', "TEXT DEFAULT 'skye'"],
@@ -451,6 +453,7 @@ async function ensureSchema(env) {
   // Migration idempotente pour les bases deja deployees avant l'ajout de la
   // synchro du fichier original (colonne absente du CREATE TABLE historique).
   try { await env.DB.prepare('ALTER TABLE ai_documents ADD COLUMN original_data_url TEXT').run(); } catch (error) { /* column already exists */ }
+  try { await env.DB.prepare('ALTER TABLE ai_projects ADD COLUMN tasks TEXT').run(); } catch (error) { /* column already exists */ }
   schemaReady = true;
 }
 
@@ -1033,6 +1036,7 @@ function projectRowToJson(row) {
     ragMaxPassages: Number(row.rag_max_passages) || 5,
     ragUseGlobalLibrary: Boolean(row.rag_use_global_library),
     ragCitations: Boolean(row.rag_citations),
+    tasks: (() => { try { return JSON.parse(row.tasks) || undefined; } catch (_) { return undefined; } })(),
     createdAt: Date.parse(row.created_at) || Date.now(),
     updatedAt: Date.parse(row.updated_at) || Date.now()
   };
@@ -1045,7 +1049,7 @@ export async function handleProjectsGet(request, env) {
 
   const result = await env.DB.prepare(
     `SELECT id, name, description, icon, icon_image, color, memory, rag_scope, rag_project_ids,
-            rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, created_at, updated_at
+            rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, tasks, created_at, updated_at
      FROM ai_projects WHERE user_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC`
   ).bind(user.id).all();
 
@@ -1070,22 +1074,23 @@ export async function handleProjectsPush(request, env) {
     const createdAtIso = Number.isFinite(Number(project?.createdAt)) ? new Date(Number(project.createdAt)).toISOString() : now;
     await env.DB.prepare(
       `INSERT INTO ai_projects (id, user_id, name, description, icon, icon_image, color, memory,
-         rag_scope, rag_project_ids, rag_enabled, rag_max_passages, rag_use_global_library, rag_citations,
+         rag_scope, rag_project_ids, rag_enabled, rag_max_passages, rag_use_global_library, rag_citations, tasks,
          created_at, updated_at, deleted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name, description = excluded.description, icon = excluded.icon,
          icon_image = excluded.icon_image, color = excluded.color, memory = excluded.memory,
          rag_scope = excluded.rag_scope, rag_project_ids = excluded.rag_project_ids,
          rag_enabled = excluded.rag_enabled, rag_max_passages = excluded.rag_max_passages,
          rag_use_global_library = excluded.rag_use_global_library, rag_citations = excluded.rag_citations,
+         tasks = COALESCE(excluded.tasks, ai_projects.tasks),
          updated_at = excluded.updated_at, deleted_at = NULL
        WHERE excluded.updated_at > ai_projects.updated_at AND ai_projects.user_id = ?`
     ).bind(
       id, user.id,
       String(project.name || '').slice(0, 80),
       String(project.description || '').slice(0, 5000),
-      String(project.icon || '').slice(0, 2),
+      String(project.icon || '').slice(0, 16),
       String(project.iconImage || '').slice(0, 2000000),
       String(project.color || '#79e6ff').slice(0, 7),
       String(project.memory || '').slice(0, 10000),
@@ -1095,6 +1100,8 @@ export async function handleProjectsPush(request, env) {
       [3, 5, 8].includes(Number(project.ragMaxPassages)) ? Number(project.ragMaxPassages) : 5,
       project.ragUseGlobalLibrary ? 1 : 0,
       project.ragCitations === false ? 0 : 1,
+      // Une page restée ouverte sur l'ancienne version n'envoie pas de tâches : on garde celles en base.
+      Array.isArray(project.tasks) ? JSON.stringify(project.tasks.slice(0, 100)) : null,
       createdAtIso, updatedAtIso, user.id
     ).run();
   }
@@ -1434,6 +1441,61 @@ export async function handleAiChat(request, env) {
 }
 
 // ---------------------------------------------------------------------------
+// Agent chef de projet : POST /ai/agent. Reserve a l'administrateur, qui doit
+// avoir une session (proprietaire des documents) ET le jeton ADMIN_TOKEN.
+// ---------------------------------------------------------------------------
+export async function handleAiAgent(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+
+  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+  if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+
+  const authorization = request.headers.get('Authorization') || '';
+  if (!env.ADMIN_TOKEN || authorization !== `Bearer ${env.ADMIN_TOKEN}`) {
+    return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
+  }
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let payload = {};
+  try { payload = await request.json(); } catch (_) { payload = {}; }
+  const body = JSON.stringify({
+    mode: 'agent',
+    objective: payload?.objective,
+    projectId: payload?.projectId,
+    projectMemory: payload?.projectMemory,
+    searchWeb: payload?.searchWeb === true,
+    clarification: payload?.clarification,
+    stream: payload?.stream === true,
+    user: { userId: user.id, email: user.email, verified: true }
+  });
+
+  let aiResponse;
+  try {
+    aiResponse = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: authorization },
+      body
+    }));
+  } catch (error) {
+    return authJson(request, env, { ok: false, error: 'ai_fetch_failed' }, 502);
+  }
+  // Le flux d'etapes est relaye sans tampon ; fermer la connexion arrete l'agent.
+  if ((aiResponse.headers.get('Content-Type') || '').includes('text/event-stream')) {
+    return new Response(aiResponse.body, {
+      status: aiResponse.status,
+      headers: { ...authCorsHeaders(request, env, 'text/event-stream; charset=utf-8'), 'Cache-Control': 'no-cache' }
+    });
+  }
+  return new Response(await aiResponse.text(), {
+    status: aiResponse.status,
+    headers: authCorsHeaders(request, env)
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Routeur principal. Retourne une Response ou null si le chemin n'est pas gere.
 // ---------------------------------------------------------------------------
 export async function handleAuthRoutes(request, env, url) {
@@ -1479,7 +1541,7 @@ export function authOptionsResponse(request, env) {
 }
 
 const SYNC_AI_PATHS = new Set([
-  '/ai/chat',
+  '/ai/chat', '/ai/agent',
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push'

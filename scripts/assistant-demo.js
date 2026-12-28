@@ -7,10 +7,10 @@
   const reply = [
     'Réponse **factice** du mode démo, pour vérifier la mise en page.',
     '',
-    '| Phase | Objectif | Livrable |',
-    '|---|---|---|',
-    '| 1. Cadrer | Fixer la direction | Maquette validée |',
-    '| 2. Construire | Habiller l’interface | Feuille de style |',
+    '| Phase | Objectif | Livrable | Coût |',
+    '|---|---|---|---|',
+    '| 1. Cadrer | Fixer la direction | Maquette validée | 120 € |',
+    '| 2. Construire | Habiller l’interface | Feuille de style | 1 450 € |',
     '',
     '### Priorités',
     '- Des réponses lisibles',
@@ -18,13 +18,79 @@
     '',
     '```css',
     ':root { --accent: #79e6ff; }',
+    '```',
+    '',
+    '```python',
+    '# Additionne le coût des missions terminées',
+    'def cout_total(missions):',
+    '    total = 0',
+    '    for mission in missions:',
+    '        if mission["statut"] == "terminée":',
+    '            total += mission["cout"]',
+    '    return round(total, 4)',
     '```'
   ].join('\n');
+
+  // Mission factice : les étapes arrivent une à une, et l'arrêt coupe le flux.
+  const agentReply = (signal, { searchWeb: web, objective = '', clarification }) => {
+    const query = 'règles fusion master';
+    // « Supprime… » déclenche la question factice.
+    const question = { question: 'Quels documents faut-il considérer comme anciens ?', options: ['Ceux d’août', 'Les doublons'] };
+    const events = /supprime/i.test(objective) && !clarification ? [
+      { type: 'step_start', step: 1, tool: 'search_documents', query: objective },
+      { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 AGENTS.md › Sécurité'], costUsd: 0.0003 },
+      { type: 'step', kind: 'question', step: 1, costUsd: 0.0004 },
+      {
+        type: 'result', ok: true, status: 'question', question,
+        answer: `${question.question}\n\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.`,
+        sources: [{ id: 'S1', title: 'AGENTS.md › Sécurité', excerpt: 'Extrait factice.' }]
+      }
+    ] : [
+      { type: 'step_start', step: 1, tool: 'read_project_memory' },
+      { type: 'step', kind: 'tool', step: 1, ok: true, found: ['S1 Mémoire du projet'], costUsd: 0.0002 },
+      { type: 'step_start', step: 2, tool: 'search_documents', query },
+      { type: 'step', kind: 'tool', step: 2, ok: true, found: ['S2 AGENTS.md › Git', 'S3 AGENTS.md › Déploiement'], costUsd: 0.0006 },
+      ...(web ? [
+        { type: 'step_start', step: 3, tool: 'search_web', query: 'contact client secret' },
+        { type: 'step', kind: 'tool', step: 3, ok: false, detail: 'requete_web_bloquee', costUsd: 0.0008 },
+        { type: 'step_start', step: 3, tool: 'search_web', query: 'tarif hébergement Netlify' },
+        { type: 'step', kind: 'tool', step: 3, ok: true, found: ['S4 Tarifs (page factice)'], costUsd: 0.0009 }
+      ] : []),
+      { type: 'step', kind: 'answer', step: web ? 4 : 3, costUsd: 0.001 },
+      {
+        type: 'result', ok: true, status: 'done',
+        answer: 'Réponse **factice** de l’agent.' + (clarification ? ` Ta précision : ${clarification.answer}.` : '') + '\n\n**Actions par priorité**\n\n1. **Tester en local** : avant toute fusion [S2]\n2. **Vérifier le solde Netlify** : déploiement payant [S3]\n3. **Demander la fusion** : sur accord explicite [S2]\n\n**Risques**\n\n- Dépense de crédits [S3]\n' + (web ? '- Tarif public, page consultée aujourd’hui [S4]\n' : '') + '\nAgent en lecture seule : rien n’a été modifié, supprimé ni déployé.',
+        sources: [
+          { id: 'S1', title: 'Mémoire du projet', excerpt: 'Extrait factice.' },
+          { id: 'S2', title: 'AGENTS.md › Git', excerpt: 'Extrait factice sur la fusion.' },
+          { id: 'S3', title: 'AGENTS.md › Déploiement', excerpt: 'Extrait factice sur le coût.' },
+          ...(web ? [{ id: 'S4', title: 'Tarifs (page factice)', url: 'https://example.com/tarifs', excerpt: 'Extrait factice d’une page web.' }] : [])
+        ]
+      }
+    ];
+    const encoder = new TextEncoder();
+    let timer;
+    const stream = new ReadableStream({
+      start(controller) {
+        const next = () => {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(events.shift())}\n\n`));
+          if (events.length) timer = setTimeout(next, 900);
+          else controller.close();
+        };
+        timer = setTimeout(next, 300);
+        signal?.addEventListener('abort', () => { clearTimeout(timer); controller.error(new DOMException('Aborted', 'AbortError')); });
+      }
+    });
+    return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+  };
 
   window.fetch = (resource, options) => {
     const url = new URL(resource instanceof Request ? resource.url : resource, window.location.href);
     const isServer = /(\.workers\.dev|^api\.digitalblueskye\.com)$/.test(url.hostname);
-    if (!isServer) return realFetch(resource, options);
+    // Clé publique du sélecteur d'icônes (stickers et GIF) : lecture seule, sans coût.
+    if (!isServer || url.pathname === '/gifs/config') return realFetch(resource, options);
+
+    if (url.pathname === '/ai/agent') return Promise.resolve(agentReply(options?.signal, JSON.parse(options?.body || '{}')));
 
     const isChat = url.hostname.startsWith('digitalblueskye-ai') && url.pathname === '/' && options?.method === 'POST';
     if (!isChat) {

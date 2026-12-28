@@ -41,7 +41,7 @@
   const DEFAULT_ASSISTANT_PREFERENCES = Object.freeze({
     schemaVersion: 1,
     projectStyle: 'digital_project_manager',
-    favoriteFormat: 'action_plan',
+    favoriteFormat: 'auto',
     detailLevel: 'balanced',
     preferredLanguage: 'fr',
     tone: 'standard',
@@ -59,9 +59,8 @@
 
   const PREFERENCE_OPTIONS = Object.freeze({
     projectStyle: ['general', 'digital_project_manager', 'technical', 'product_strategy', 'marketing_content', 'watch_benchmark', 'portfolio_career'],
-    favoriteFormat: ['text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
+    favoriteFormat: ['auto', 'text', 'table', 'checklist', 'action_plan', 'roadmap', 'synthesis', 'html_deliverable'],
     detailLevel: ['concise', 'balanced', 'detailed', 'expert'],
-    preferredLanguage: ['fr', 'en', 'bilingual'],
     tone: ['standard', 'pedagogical', 'direct', 'expert', 'creative', 'strategic'],
     companion: ['skye', 'pilot', 'builder', 'scout', 'muse', 'guardian'],
     voiceLanguage: ['auto', 'fr', 'en'],
@@ -102,6 +101,9 @@
       const value = String(fromSource[key] || '').trim();
       if (PREFERENCE_OPTIONS[key].includes(value)) clean[key] = value;
     });
+    // Le serveur valide la liste (scripts/answer-languages.js) : ici, seule la forme du code compte.
+    const language = String(fromSource.preferredLanguage || '').trim();
+    if (/^(?:[a-z]{2,3}|bilingual)$/.test(language)) clean.preferredLanguage = language;
     const aiVoice = String(fromSource.aiVoice || '').trim();
     if (aiVoice && aiVoice.length <= 160) clean.aiVoice = aiVoice;
     BOOLEAN_PREFERENCE_KEYS.forEach((key) => {
@@ -379,6 +381,17 @@
 
   function loginWithProvider(provider) {
     window.location.href = `${API_BASE}/auth/login/${encodeURIComponent(provider)}`;
+  }
+
+  async function requestLogout() {
+    const en = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    if (window.DBSDialog && !await window.DBSDialog.confirm({
+      title: en ? 'Sign out?' : 'Se déconnecter ?',
+      message: en ? 'You will need to sign in again to use your assistant.' : 'Il faudra vous reconnecter pour utiliser votre assistant.',
+      confirmLabel: en ? 'Sign out' : 'Se déconnecter'
+    })) return;
+    await logout();
+    if (document.body.classList.contains('chat-page')) window.location.href = '/index.html';
   }
 
   async function logout() {
@@ -676,27 +689,12 @@
     return isEnglish() ? 'Language' : 'Langue';
   }
 
-  // Reutilise le bouton existant
-  // de translator.js quand il est present (index.html), sinon bascule
-  // directement la langue et recharge (chat.html/profile.html ne chargent
-  // pas translator.js, mais lisent tous deux localStorage 'language').
-  function toggleLanguageFromAccount() {
-    const isFr = !isEnglish();
-    const switchButton = document.getElementById(isFr ? 'switch-to-en' : 'switch-to-fr');
-    if (switchButton) { switchButton.click(); return; }
-    const next = isFr ? 'en' : 'fr';
-    try { localStorage.setItem('language', next); } catch (_) { /* no-op */ }
-    try { document.cookie = `language=${next}; max-age=${180 * 24 * 60 * 60}; path=/; samesite=lax`; } catch (_) { /* no-op */ }
-    document.documentElement.lang = next;
-    window.location.reload();
-  }
-
   function accountUrl(hash = '') {
     return `/profile.html${hash ? `#${hash}` : ''}`;
   }
 
   function ensureAccountPopover(slot) {
-    let popover = slot.querySelector('#dbs-account-popover');
+    let popover = document.getElementById('dbs-account-popover');
     if (popover) return popover;
     const labels = accountPopoverI18nLabels(isEnglish());
     popover = document.createElement('div');
@@ -706,16 +704,27 @@
     popover.setAttribute('aria-hidden', 'true');
     popover.setAttribute('role', 'menu');
     popover.innerHTML = `
-      <div class="dbs-account-popover-header">
-        <img class="dbs-account-popover-avatar" src="${AVATAR_FALLBACK}" alt="" aria-hidden="true">
-        <div class="dbs-account-popover-id">
-          <strong class="dbs-account-popover-name"></strong>
-        </div>
-      </div>
+      <a class="dbs-account-popover-brand" href="/index.html"><img src="/assets/images/logo/Robot.png" alt="" aria-hidden="true">Digital Blue Skye</a>
+      <button class="sky-icon-btn dbs-account-popover-collapse" type="button" data-dbs-account-action="close" aria-label="${labels.collapse}">
+        <svg class="sky-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16"/></svg>
+      </button>
+      <button class="dbs-account-popover-back" type="button" data-dbs-account-action="close">
+        <span aria-hidden="true">←</span> <span data-dbs-account-i18n="back">${labels.back}</span>
+      </button>
       <div class="dbs-account-popover-actions">
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupAccount">${labels.groupAccount}</p>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('identity')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-dark-67.png" alt="" aria-hidden="true">
-          <span data-dbs-account-i18n="profile">${labels.profile}</span>
+          <span data-dbs-account-i18n="identity">${labels.identity}</span>
+        </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('security')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="security">${labels.security}</span>
+        </a>
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupAssistant">${labels.groupAssistant}</p>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('companion')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/logo/Robot-icon.webp" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="companion">${labels.companion}</span>
         </a>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('preferences')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" aria-hidden="true">
@@ -725,41 +734,45 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="aiSettings">${labels.aiSettings}</span>
         </a>
-        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('security')}">
-          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
-          <span data-dbs-account-i18n="security">${labels.security}</span>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('usage')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-conversation-64.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="usage">${labels.usage}</span>
         </a>
+        <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupApp">${labels.groupApp}</p>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('appearance')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="appearance">${labels.appearance}</span>
         </a>
-        <button class="dbs-account-popover-action" type="button" role="menuitem" data-dbs-account-action="language">
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('language')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-language-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-language-label>${languageActionLabel()}</span>
-        </button>
-        <button class="dbs-account-popover-action dbs-account-popover-danger" type="button" role="menuitem" data-dbs-account-action="logout">
-          <span data-dbs-account-i18n="logout">${labels.logout}</span>
-        </button>
+        </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('local-data')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-files-64.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="localData">${labels.localData}</span>
+        </a>
+      </div>
+      <button class="dbs-account-popover-action dbs-account-popover-danger" type="button" role="menuitem" data-dbs-account-action="logout">
+        <span data-dbs-account-i18n="logout">${labels.logout}</span>
+      </button>
+      <div class="dbs-account-popover-header">
+        <img class="dbs-account-popover-avatar" src="${AVATAR_FALLBACK}" alt="" aria-hidden="true">
+        <div class="dbs-account-popover-id">
+          <strong class="dbs-account-popover-name"></strong>
+          <small data-dbs-account-i18n="connected">${labels.connected}</small>
+        </div>
       </div>`;
-    slot.appendChild(popover);
+    document.body.appendChild(popover);
     popover.addEventListener('click', async (event) => {
       const action = event.target.closest('[data-dbs-account-action]');
       if (!action) return;
-      if (action.dataset.dbsAccountAction === 'language') {
-        toggleLanguageFromAccount();
-        updateAccountPopover(getCachedUser());
+      if (action.dataset.dbsAccountAction === 'close') {
+        closeAccountPopover();
         return;
       }
       if (action.dataset.dbsAccountAction === 'logout') {
         closeAccountPopover();
-        // Sur chat.html, afficher la modale de confirmation de déconnexion
-        const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-        if (confirmation && document.body.classList.contains('chat-page')) {
-          confirmation.classList.add('is-visible');
-          confirmation.setAttribute('aria-hidden', 'false');
-          return;
-        }
-        await logout();
+        await requestLogout();
       }
     });
     return popover;
@@ -781,11 +794,20 @@
   // figes dans l'ancienne langue.
   function accountPopoverI18nLabels(en) {
     return {
-      profile: en ? 'My profile' : 'Mon profil',
+      groupAccount: en ? 'Account' : 'Compte',
+      groupAssistant: 'Assistant',
+      groupApp: 'Application',
+      identity: en ? 'Identity' : 'Identité',
+      companion: en ? 'Companion' : 'Compagnon',
+      usage: en ? 'Usage' : 'Utilisation',
+      localData: en ? 'Local data' : 'Données locales',
       preferences: en ? 'Answers' : 'Réponses',
       aiSettings: en ? 'Voice and display' : 'Voix et affichage',
       security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
       appearance: en ? 'Appearance' : 'Apparence',
+      back: en ? 'Back to the assistant' : 'Retour à l’assistant',
+      collapse: en ? 'Hide menu' : 'Masquer le menu',
+      connected: en ? 'Signed in' : 'Compte connecté',
       logout: en ? 'Sign out' : 'Se déconnecter'
     };
   }
@@ -800,45 +822,12 @@
     setTextIfChanged(nameEl, displayName);
     setTextIfChanged(languageEl, languageActionLabel());
     const labels = accountPopoverI18nLabels(isEnglish());
+    setAttrIfChanged(popover.querySelector('.dbs-account-popover-collapse'), 'aria-label', labels.collapse);
     popover.querySelectorAll('[data-dbs-account-i18n]').forEach((el) => {
       const key = el.dataset.dbsAccountI18n;
       if (labels[key]) setTextIfChanged(el, labels[key]);
     });
   }
-
-  // La pop-up est en position:fixed (voir style.css) : son ancre (le rail de
-  // l'assistant) est une colonne etroite positionnee en absolute, donc tout
-  // positionnement CSS relatif a ce conteneur (left/right fixes) peut la
-  // pousser hors du viewport des que la fenetre est etroite (mobile). On
-  // calcule ici sa position en coordonnees viewport, avec des marges de
-  // securite, et on la reajuste au resize tant qu'elle est ouverte.
-  function positionAccountPopover(button, popover) {
-    const margin = 12;
-    const rect = button.getBoundingClientRect();
-    const popRect = popover.getBoundingClientRect();
-    const width = popRect.width || 240;
-    const height = popRect.height || 260;
-
-    let left = rect.right - width;
-    left = Math.min(left, window.innerWidth - width - margin);
-    left = Math.max(left, margin);
-
-    let top = rect.top - height - 8;
-    if (top < margin) top = rect.bottom + 8;
-    top = Math.min(top, window.innerHeight - height - margin);
-    top = Math.max(top, margin);
-
-    popover.style.left = `${left}px`;
-    popover.style.top = `${top}px`;
-  }
-
-  function repositionOpenAccountPopover() {
-    const popover = document.getElementById('dbs-account-popover');
-    const button = document.querySelector('.dbs-profile-rail-avatar[aria-expanded="true"]');
-    if (!popover || popover.hidden || !button) return;
-    positionAccountPopover(button, popover);
-  }
-  window.addEventListener('resize', repositionOpenAccountPopover);
 
   function openAccountPopover(button) {
     const user = getCachedUser();
@@ -851,7 +840,6 @@
     popover.setAttribute('aria-hidden', 'false');
     button.setAttribute('aria-expanded', 'true');
     void popover.offsetWidth;
-    positionAccountPopover(button, popover);
     popover.classList.add('is-open');
     setTimeout(() => popover.querySelector('.dbs-account-popover-action')?.focus(), 30);
   }
@@ -987,6 +975,7 @@
     loginWithProvider,
     requestEmailLogin,
     logout,
+    requestLogout,
     updateProfile,
     requireAuthBeforeChat,
     openAuthModal,

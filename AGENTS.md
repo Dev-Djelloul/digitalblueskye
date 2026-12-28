@@ -12,8 +12,8 @@
 - Fusion dans `master` uniquement sur ma demande explicite.
 
 ## Déploiement
-- Hébergement principal : Cloudflare Pages, parfois Netlify.
-- Cloudflare Pages : déploiement avec wrangler (`npm run deploy` ou `npx wrangler pages deploy dist --project-name <projet>`). Une branche = preview ; production = `master`, uniquement sur ma demande explicite.
+- Site : hébergé sur Netlify, qui publie la racine du dépôt (pas de dossier `dist`).
+- API et IA : Cloudflare Workers (`digitalblueskye-api` et `digitalblueskye-ai`), déployés automatiquement à chaque push sur `master`. Production = `master`, uniquement sur ma demande explicite.
 - Netlify (crédits payants, environ 15 crédits par déploiement de production) : jamais de déploiement de production sans mon accord explicite. Ne pousse jamais sur la branche de production : pousse sur une branche et ouvre une Pull Request pour utiliser Deploy Preview. Vérifie en local (build, tests) avant tout push.
 
 ## Tests en local
@@ -21,7 +21,7 @@
 - Ne teste pas sur le site en ligne : les visites consomment des crédits Netlify.
 
 ## Sécurité
-- Jamais de secrets (clés API) dans le code, le dépôt ou les commits. Cloudflare : `wrangler pages secret`.
+- Jamais de secrets (clés API) dans le code, le dépôt ou les commits. Cloudflare : `wrangler secret put <NOM> -c cloudflare/wrangler.api.toml` (ou `wrangler.ai.toml`).
 - Demande avant toute action destructrice (suppression, force push).
 
 ## Coûts

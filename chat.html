@@ -46,9 +46,10 @@
     </script>
     <script src="/scripts/ambiance.js?v=ciel-3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&family=Indie+Flower&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
+    <link rel="stylesheet" href="/styles/style.css?v=icon-1" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/assistant.css?v=ciel-5" />
+    <link rel="stylesheet" href="/styles/assistant.css?v=lib-7" />
+    <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -65,19 +66,6 @@
       <button type="button" class="dbs-profile-save" data-chat-gate-signin>Se connecter</button>
     </div>
 
-    <!-- Modale de confirmation de déconnexion -->
-    <div class="chat-logout-confirmation" data-chat-logout-confirmation aria-hidden="true">
-      <div class="chat-logout-confirmation-backdrop" data-chat-logout-close></div>
-      <div class="chat-logout-confirmation-panel" role="dialog" aria-modal="true" aria-labelledby="chat-logout-title">
-        <h2 id="chat-logout-title" data-chat-logout-title>Êtes-vous sûr de vouloir vous déconnecter ?</h2>
-        <p data-chat-logout-desc>Vous serez déconnecté de votre compte.</p>
-        <div class="chat-logout-confirmation-actions">
-          <button type="button" class="chat-logout-confirmation-yes" data-chat-logout-confirm data-chat-logout-yes>Oui</button>
-          <button type="button" class="chat-logout-confirmation-no" data-chat-logout-close data-chat-logout-no>Non</button>
-        </div>
-      </div>
-    </div>
-
     <!--
       Note technique : dbs-auth.js et ai-assistant.js injectent tout le reste
       du DOM (rail, panneau, etc.) dynamiquement, exactement comme sur les
@@ -85,10 +73,14 @@
       doit ouvrir + maximizer le panneau automatiquement (au lieu du mode
       bulle flottante) une fois la session confirmee. Voir docs/CHATBOT_AUTH_SECURITY.md.
     -->
-    <script src="/scripts/assistant-demo.js"></script>
-    <script src="/scripts/dbs-auth.js?v=ciel-4"></script>
-    <script src="/scripts/ai-assistant.js?v=ciel-4"></script>
-    <script src="/scripts/assistant-ui.js?v=ciel-1"></script>
+    <script src="/scripts/assistant-demo.js?v=icon-1"></script>
+    <script src="/scripts/sky-dialog.js?v=3"></script>
+    <script src="/scripts/dbs-auth.js?v=format-1"></script>
+    <script src="/scripts/agent-missions.js?v=tasks-1"></script>
+    <script src="/scripts/code-highlight.js?v=rendu-1"></script>
+    <script src="/scripts/ai-assistant.js?v=lib-6"></script>
+    <script src="/scripts/assistant-ui.js?v=peek-3"></script>
+    <script src="/scripts/agent-mode.js?v=missions-1"></script>
     <script>
       (function () {
         const gate = document.querySelector('[data-chat-gate]');
@@ -96,8 +88,8 @@
         const signInBtn = document.querySelector('[data-chat-gate-signin]');
 
         // chat.html ne charge pas scripts/translator.js (voir commentaire en
-        // tete de fichier) : ces quelques textes statiques (porte d'acces et
-        // modale de deconnexion) doivent donc etre traduits ici a la main,
+        // tete de fichier) : ces quelques textes statiques (porte
+        // d'acces) doivent donc etre traduits ici a la main,
         // a partir de document.documentElement.lang deja pose plus haut.
         function isEnglish() {
           return (document.documentElement.lang || '').toLowerCase().startsWith('en');
@@ -118,14 +110,6 @@
           }
           const gateTitle = document.querySelector('[data-chat-gate] h1');
           if (gateTitle) gateTitle.textContent = en ? 'AI Assistant Digital Blue Skye' : 'Assistant IA Digital Blue Skye';
-          const logoutTitle = document.querySelector('[data-chat-logout-title]');
-          const logoutDesc = document.querySelector('[data-chat-logout-desc]');
-          const logoutYes = document.querySelector('[data-chat-logout-yes]');
-          const logoutNo = document.querySelector('[data-chat-logout-no]');
-          if (logoutTitle) logoutTitle.textContent = en ? 'Are you sure you want to sign out?' : 'Êtes-vous sûr de vouloir vous déconnecter ?';
-          if (logoutDesc) logoutDesc.textContent = en ? 'You will be signed out of your account.' : 'Vous serez déconnecté de votre compte.';
-          if (logoutYes) logoutYes.textContent = en ? 'Yes' : 'Oui';
-          if (logoutNo) logoutNo.textContent = en ? 'No' : 'Non';
         }
         translateStaticTexts();
 

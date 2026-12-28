@@ -60,7 +60,7 @@
         drivePickerFailed: 'Unable to open Google Drive picker.',
         driveDownloadFailed: 'Unable to import file from Google Drive:',
         historyLabel: 'Conversations',
-        historyToggle: 'Conversation history',
+        historyToggle: 'Show sidebar',
         searchConversations: 'Search',
         newChat: 'New conversation',
         projects: 'Projects',
@@ -77,20 +77,18 @@
         libraryClearTitle: 'Clear local library',
         libraryImportFailed: 'Unable to index document:',
         libraryContextUsed: 'Local library context used',
-        libraryMediaTitle: 'Media contents',
+        libraryMediaTitle: 'Library',
         libraryImportAction: 'Import media',
         libraryEmptyView: 'Choose a local file to add it to the library.',
-        libraryImportSuccessView: 'Content imported into the library.',
         libraryImportErrorView: 'Import failed. Try another file or check the console diagnostics.',
         libraryLayoutGrid: 'Grid',
         libraryLayoutList: 'List',
-        libraryStoredLocally: 'Stored locally',
         libraryShowInChat: 'Show in chat',
         libraryShownInChat: 'Displayed from the library',
         libraryShare: 'Share',
         libraryDownload: 'Download',
         libraryCopy: 'Copy',
-        libraryCopied: 'Copied.',
+        libraryCopied: 'Copied',
         libraryCopyFailed: 'Unable to copy this media.',
         libraryDelete: 'Remove from library',
         libraryDeleted: 'Content removed from the library.',
@@ -200,7 +198,7 @@
       drivePickerFailed: "Impossible d'ouvrir le sélecteur Google Drive.",
       driveDownloadFailed: "Impossible d'importer le fichier Google Drive :",
       historyLabel: 'Conversations',
-      historyToggle: 'Historique des conversations',
+      historyToggle: 'Afficher la barre latérale',
       searchConversations: 'Rechercher',
       newChat: 'Nouvelle discussion',
       projects: 'Projets',
@@ -217,20 +215,18 @@
       libraryClearTitle: 'Vider la bibliothèque locale',
       libraryImportFailed: "Impossible d'indexer le document :",
       libraryContextUsed: 'Contexte bibliothèque locale utilisé',
-      libraryMediaTitle: 'Contenus multimédias',
+      libraryMediaTitle: 'Bibliothèque',
       libraryImportAction: 'Importer des contenus',
       libraryEmptyView: 'Choisissez un fichier local pour l’ajouter à la bibliothèque.',
-      libraryImportSuccessView: 'Contenu importé dans la bibliothèque.',
       libraryImportErrorView: "L'import a échoué. Essayez un autre fichier ou consultez les diagnostics console.",
       libraryLayoutGrid: 'Grille',
       libraryLayoutList: 'Liste',
-      libraryStoredLocally: 'Stocké localement',
       libraryShowInChat: 'Afficher dans le chat',
       libraryShownInChat: 'Affiché depuis la bibliothèque',
       libraryShare: 'Partager',
       libraryDownload: 'Télécharger',
       libraryCopy: 'Copier',
-      libraryCopied: 'Copié.',
+      libraryCopied: 'Copié',
       libraryCopyFailed: 'Impossible de copier ce média.',
       libraryDelete: 'Supprimer de la bibliothèque',
       libraryDeleted: 'Contenu supprimé de la bibliothèque.',
@@ -540,6 +536,8 @@
           </div>
           <div id="ai-assistant-project-tabs" class="ai-assistant-project-tabs" role="tablist" aria-label="${en ? 'Project sections' : 'Sections projet'}">
             <button type="button" data-project-tab="conversations">${en ? 'Conversations' : 'Conversations'}</button>
+            ${window.DBSMissions ? '<button type="button" data-project-tab="missions">Missions</button>' : ''}
+            ${window.DBSMissions ? `<button type="button" data-project-tab="tasks">${en ? 'Tasks' : 'Tâches'}</button>` : ''}
             <button type="button" data-project-tab="sources">${en ? 'Sources' : 'Sources'}</button>
             <button type="button" data-project-tab="memory">${en ? 'Memory' : 'Mémoire'}</button>
             <button type="button" data-project-tab="rag">RAG</button>
@@ -562,22 +560,6 @@
           <div id="ai-assistant-settings-sections" class="ai-assistant-settings-sections"></div>
         </div>
       </section>`;
-  }
-
-  function createProjectDeleteDialogMarkup() {
-    const en = currentLanguage === 'en';
-    return `
-      <div id="ai-assistant-project-delete-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
-        <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-project-delete-title">
-          <h3 id="ai-assistant-project-delete-title">${en ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?'}</h3>
-          <p id="ai-assistant-project-delete-summary"></p>
-          <p class="ai-assistant-project-delete-note">${en ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.'}</p>
-          <div class="ai-assistant-project-delete-actions">
-            <button id="ai-assistant-project-delete-cancel" type="button">${en ? 'Cancel' : 'Annuler'}</button>
-            <button id="ai-assistant-project-delete-confirm" type="button">${en ? 'Delete' : 'Supprimer'}</button>
-          </div>
-        </div>
-      </div>`;
   }
 
   function createSourcesPanelMarkup() {
@@ -870,12 +852,10 @@
           ${createLibraryViewMarkup()}
           ${createProjectViewMarkup()}
           ${createSettingsViewMarkup()}
-          ${createProjectDeleteDialogMarkup()}
           ${createSourcesPanelMarkup()}
           <button id="ai-assistant-scroll-bottom" class="ai-assistant-scroll-bottom" type="button" title="${i18n.scrollBottom}" aria-label="${i18n.scrollBottom}" aria-hidden="true">
             <span aria-hidden="true"></span>
           </button>
-          <div id="ai-assistant-quick-actions" class="ai-assistant-quick-actions"></div>
           <form id="ai-assistant-form" class="ai-assistant-form">
             <div id="ai-assistant-attachment-preview-tray" class="ai-assistant-attachment-preview-tray" hidden></div>
             ${createAttachControlsMarkup()}
@@ -969,10 +949,6 @@
       const library = document.getElementById('ai-assistant-library-view');
       if (projectView) projectView.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
       else if (library) library.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
-    }
-
-    if (!document.getElementById('ai-assistant-project-delete-dialog')) {
-      panel.insertAdjacentHTML('beforeend', createProjectDeleteDialogMarkup().trim());
     }
 
     if (!document.getElementById('ai-assistant-media-preview')) {
@@ -1069,7 +1045,7 @@
   const STREAMING_ENABLED = window.DBS_AI_STREAMING !== false;
   // Comparaison multi-modele (Phase Bonus) : reglage LOCAL au navigateur
   // uniquement — jamais synchronise via DBSAuth.saveAssistantPreferences()/
-  // D1 (contrairement a showSuggestions, chatDensity, etc.), pour eviter
+  // D1 (contrairement a chatDensity, etc.), pour eviter
   // toute migration de schema cote base. Toggle dans Parametres IA
   // (profile.html, attribut data-dbs-compare-models-toggle), lu ici a
   // chaque envoi de message (pas de cache module-level comme
@@ -1172,10 +1148,6 @@
   const projectContent = document.getElementById('ai-assistant-project-content');
   const settingsView = document.getElementById('ai-assistant-settings-view');
   const settingsSections = document.getElementById('ai-assistant-settings-sections');
-  const projectDeleteDialog = document.getElementById('ai-assistant-project-delete-dialog');
-  const projectDeleteSummary = document.getElementById('ai-assistant-project-delete-summary');
-  const projectDeleteCancelButton = document.getElementById('ai-assistant-project-delete-cancel');
-  const projectDeleteConfirmButton = document.getElementById('ai-assistant-project-delete-confirm');
   const ragStatus = document.getElementById('ai-assistant-rag-status');
   const sourcesPanel = document.getElementById('ai-assistant-sources-panel');
   const sourcesPanelBody = document.getElementById('ai-assistant-sources-panel-body');
@@ -1199,7 +1171,6 @@
   const webSearchButton = document.getElementById('ai-assistant-web-search');
   const stopButton = document.getElementById('ai-assistant-stop');
   const assistantSendButton = document.querySelector('#ai-assistant-form .ai-assistant-send-btn');
-  const quickActionsContainer = document.getElementById('ai-assistant-quick-actions');
   let fileInput = document.getElementById('ai-assistant-file-input');
   let chatHistory = [];
   let sourcesPanelMessageCounter = 0;
@@ -1229,12 +1200,10 @@
   // applyAssistantUiPreferences() des que DBSAuth est disponible.
   let voiceLanguagePreference = 'auto';
   let showSourcesPreferenceEnabled = true;
-  let showSuggestionsPreferenceEnabled = true;
   let isListening = false;
   let activeAssistantRequestController = null;
   let activeContextSessionId = '';
   let activeContextProjectId = '';
-  let pendingDeleteProjectId = '';
   let isSidebarResizing = false;
   let isLibraryImportMode = false;
   let pendingKnowledgeImportProjectId = null;
@@ -1437,7 +1406,7 @@
   const maxProjectIconDataUrlLength = 2000000;
   const libraryImagePreviewSize = 720;
   const libraryDocumentPreviewSize = 760;
-  const simplifiedPreviewVersion = 2;
+  const libraryPreviewVersion = 3;
   const legacySeededProjectIds = new Set(['safe', 'digital-blue-skye', 'openclassrooms', 'personnel']);
   function isAssistantDebugEnabled() {
     try { return localStorage.getItem(assistantDebugStorageKey) === 'true'; } catch (error) { return false; }
@@ -1580,6 +1549,17 @@
     applySidebarSectionState();
   }
 
+  function normalizeTasks(tasks) {
+    return (Array.isArray(tasks) ? tasks : [])
+      .map((task) => ({
+        title: String(task?.title || '').trim().slice(0, 200),
+        detail: String(task?.detail || '').slice(0, 500),
+        done: Boolean(task?.done)
+      }))
+      .filter((task) => task.title)
+      .slice(0, 100);
+  }
+
   function normalizeProject(project, fallback = {}) {
     const base = { ...fallback, ...(project || {}) };
     const now = Date.now();
@@ -1587,8 +1567,8 @@
       id: String(base.id || buildProjectId(base.name || 'project')).slice(0, 80),
       name: String(base.name || 'Projet').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Projet',
       description: String(base.description || '').trim().slice(0, 5000),
-      icon: String(base.icon || String(base.name || 'P').charAt(0) || 'P').slice(0, 2).toUpperCase(),
-      iconImage: String(base.iconImage || '').startsWith('data:image/') && String(base.iconImage || '').length <= maxProjectIconDataUrlLength ? String(base.iconImage) : '',
+      icon: cleanProjectIcon(base.icon || String(base.name || 'P').charAt(0)) || 'P',
+      iconImage: cleanProjectIconImage(base.iconImage),
       color: /^#[0-9a-f]{6}$/i.test(String(base.color || '')) ? String(base.color) : '#79e6ff',
       createdAt: Number(base.createdAt) || now,
       updatedAt: Number(base.updatedAt) || Number(base.createdAt) || now,
@@ -1598,7 +1578,8 @@
       ragEnabled: base.ragEnabled !== false,
       ragMaxPassages: [3, 5, 8].includes(Number(base.ragMaxPassages)) ? Number(base.ragMaxPassages) : 5,
       ragUseGlobalLibrary: Boolean(base.ragUseGlobalLibrary),
-      ragCitations: base.ragCitations !== false
+      ragCitations: base.ragCitations !== false,
+      tasks: normalizeTasks(base.tasks)
     };
   }
 
@@ -1702,6 +1683,24 @@
 
   function getProjectName(projectId) {
     return getProjectById(projectId)?.name || 'Aucun projet';
+  }
+
+  // Image importée, ou adresse d'un sticker, d'un GIF (KLIPY) ou d'un emoji animé (Noto).
+  function cleanProjectIconImage(value) {
+    const image = String(value || '');
+    if (image.startsWith('data:image/')) return image.length <= maxProjectIconDataUrlLength ? image : '';
+    const allowed = /^https:\/\/(static\d?\.klipy\.com?\/[^\s"'<>\\]+|fonts\.gstatic\.com\/s\/e\/notoemoji\/latest\/[0-9a-f_]+\/512\.webp)$/;
+    return image.length <= 300 && allowed.test(image) ? image : '';
+  }
+
+  // Deux lettres au plus, ou un seul emoji entier (certains comptent plusieurs caractères).
+  function cleanProjectIcon(value) {
+    const text = String(value || '').trim();
+    const symbols = window.Intl?.Segmenter
+      ? Array.from(new Intl.Segmenter().segment(text), (part) => part.segment)
+      : Array.from(text);
+    const letters = symbols.slice(0, 2).every((symbol) => symbol.length === 1);
+    return symbols.slice(0, letters ? 2 : 1).join('').slice(0, 16).toUpperCase();
   }
 
   function renderProjectIcon(project, container) {
@@ -1876,12 +1875,16 @@
     return true;
   }
 
-  function renameProject(projectId) {
+  async function renameProject(projectId) {
     const project = getProjectById(projectId);
     if (!project) return;
-    const nextName = window.prompt('Nouveau nom du projet', project.name);
-    if (nextName === null) return;
-    const cleanName = nextName.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const en = currentLanguage === 'en';
+    const cleanName = await window.DBSDialog?.prompt({
+      title: en ? 'Rename project' : 'Renommer le projet',
+      label: en ? 'Project name' : 'Nom du projet',
+      value: project.name,
+      maxLength: 80
+    });
     if (!cleanName) return;
     project.name = cleanName;
     project.icon = project.icon || cleanName.charAt(0).toUpperCase();
@@ -2060,13 +2063,13 @@
       <div class="grid">
         <div class="card"><span>Conversations</span><strong>${stats.conversations}</strong></div>
         <div class="card"><span>Sources</span><strong>${stats.documents}</strong></div>
-        <div class="card"><span>Chunks documentaires</span><strong>${stats.chunks}</strong></div>
+        <div class="card"><span>Extraits de documents</span><strong>${stats.chunks}</strong></div>
         <div class="card"><span>Perimetre RAG</span><strong>${escapeHtml(getProjectRagScopeLabel(rag.scope))}</strong></div>
       </div>
     </header>
     <section><h2>Mémoire projet</h2><p>${escapeHtml(project.memory || 'Aucune mémoire projet renseignee.')}</p></section>
     <section><h2>Conversations associees</h2><table><thead><tr><th>Conversation</th><th>Messages</th><th>Activite</th></tr></thead><tbody>${conversationRows}</tbody></table></section>
-    <section><h2>Sources associees</h2><table><thead><tr><th>Source</th><th>Type</th><th>Chunks</th><th>Taille</th></tr></thead><tbody>${documentRows}</tbody></table></section>
+    <section><h2>Sources associees</h2><table><thead><tr><th>Source</th><th>Type</th><th>Extraits</th><th>Taille</th></tr></thead><tbody>${documentRows}</tbody></table></section>
     <section><h2>Prochaines etapes recommandees</h2><ul>${nextSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ul></section>
   </main>
 </body>
@@ -2082,7 +2085,7 @@
       `- Type: ${document?.type || document?.kind || 'Document'}`,
       `- Taille: ${fileSizeLabel(document?.size || 0)}`,
       `- Projet IDs: ${getDocumentProjectIds(document).join(', ') || 'aucun'}`,
-      `- Chunks: ${chunks.length}`,
+      `- Extraits : ${chunks.length}`,
       `- Fichier original disponible: ${document?.hasOriginalFile ? 'oui' : 'non'}`,
       '',
       '## Texte extrait',
@@ -2092,7 +2095,7 @@
       lines.push('Aucun texte extrait disponible.', '');
     } else {
       chunks.forEach((chunk, index) => {
-        lines.push(`### Chunk ${index + 1}`, '', String(chunk || '').trim() || '[chunk vide]', '');
+        lines.push(`### Extrait ${index + 1}`, '', String(chunk || '').trim() || '[extrait vide]', '');
       });
     }
     return lines.join('\n').trim() + '\n';
@@ -2165,7 +2168,7 @@
       'Statistiques:',
       `- Conversations: ${stats.conversations || 0}`,
       `- Documents: ${stats.documents || 0}`,
-      `- Chunks documentaires: ${stats.chunks || 0}`,
+      `- Extraits de documents: ${stats.chunks || 0}`,
       `- Perimetre RAG: ${getProjectRagScopeLabel(project?.ragScope || 'project')}`,
       '',
       'Structure du ZIP:',
@@ -2173,7 +2176,7 @@
       '- project-report.html: rapport lisible pour consultation humaine.',
       '- conversations/: conversations en Markdown, reutilisables dans un autre chatbot IA.',
       '- documents/: fichiers sources disponibles depuis le navigateur.',
-      '- extracted-text/: texte extrait et chunks par document.',
+      '- extracted-text/: texte extrait de chaque document.',
       '- documents-metadata.json: inventaire des documents et statut d export.',
       '- rag-context.json: contexte portable pour reconstruire un futur RAG.',
       '',
@@ -2323,7 +2326,7 @@
       `* Description : ${project.description || 'Non renseignee'}`,
       `* Conversations associees : ${stats.conversations}`,
       `* Sources associees : ${stats.documents}`,
-      `* Chunks documentaires : ${stats.chunks}`,
+      `* Extraits de documents : ${stats.chunks}`,
       `* Perimetre RAG : ${getProjectRagScopeLabel(project.ragScope || 'project')}`,
       '',
       'Ce projet regroupe les elements de travail, documents et conversations utiles a son suivi.',
@@ -2345,6 +2348,7 @@
         });
         return;
       } catch (error) {
+        if (error?.name === 'AbortError') return;
         assistantLog('warn', 'project_share_failed', { reason: error?.message || 'share_failed' });
       }
     }
@@ -2572,50 +2576,43 @@
   async function changeProjectAppearance(projectId) {
     const project = getProjectById(projectId);
     if (!project) return;
-    const nextIcon = window.prompt('Icône du projet : tapez une lettre/emoji, ou "image" pour importer une image locale.', project.icon || project.name.charAt(0).toUpperCase());
-    if (nextIcon === null) return;
-    if (nextIcon.trim().toLowerCase() === 'image') {
+    const choice = await window.DBSDialog?.projectIcon({
+      icon: project.icon || project.name.charAt(0).toUpperCase(),
+      image: project.iconImage,
+      cleanIcon: cleanProjectIcon
+    });
+    if (!choice) return;
+    if (choice.importImage) {
       await importProjectIconImage(project);
       return;
     }
-    project.icon = String(nextIcon || project.icon || 'P').slice(0, 2).toUpperCase();
-    if (nextIcon.trim()) project.iconImage = '';
+    project.icon = choice.icon || project.icon;
+    project.iconImage = cleanProjectIconImage(choice.image);
     project.updatedAt = Date.now();
     saveProjectsState();
     renderProjectList();
     if (project.id === projectsState.activeProjectId) renderProjectWorkspace();
   }
 
-  function closeProjectDeleteDialog() {
-    if (!projectDeleteDialog) return;
-    projectDeleteDialog.hidden = true;
-    projectDeleteDialog.setAttribute('aria-hidden', 'true');
-    pendingDeleteProjectId = '';
-  }
-
-  function requestProjectDeletion(projectId) {
+  async function requestProjectDeletion(projectId) {
     const project = getProjectById(projectId);
-    if (!project || !projectDeleteDialog) return;
+    if (!project) return;
     const stats = getProjectStats(projectId);
-    pendingDeleteProjectId = projectId;
-    if (projectDeleteSummary) {
-      const en = currentLanguage === 'en';
-      const memories = countProjectMemories(project);
-      projectDeleteSummary.textContent = en
-        ? [
-            `${stats.conversations} conversation${stats.conversations > 1 ? 's' : ''}`,
-            `${stats.documents} source${stats.documents > 1 ? 's' : ''}`,
-            `${memories} associated memor${memories > 1 ? 'ies' : 'y'}`
-          ].join(' • ')
-        : [
-            `${stats.conversations} conversation${stats.conversations > 1 ? 's' : ''}`,
-            `${stats.documents} source${stats.documents > 1 ? 's' : ''}`,
-            `${memories} mémoire${memories > 1 ? 's' : ''} associee${memories > 1 ? 's' : ''}`
-          ].join(' • ');
-    }
-    projectDeleteDialog.hidden = false;
-    projectDeleteDialog.setAttribute('aria-hidden', 'false');
-    projectDeleteCancelButton?.focus?.();
+    const memories = countProjectMemories(project);
+    const en = currentLanguage === 'en';
+    const count = (value, one, many) => `${value} ${value > 1 ? many : one}`;
+    const confirmed = await showConfirmDialog({
+      title: en ? `Permanently delete “${project.name}”?` : `Supprimer définitivement « ${project.name} » ?`,
+      message: (en
+        ? [count(stats.conversations, 'conversation', 'conversations'), count(stats.documents, 'source', 'sources'), count(memories, 'associated memory', 'associated memories')]
+        : [count(stats.conversations, 'conversation', 'conversations'), count(stats.documents, 'source', 'sources'), count(memories, 'mémoire associée', 'mémoires associées')]
+      ).join(' · '),
+      note: en
+        ? 'Its memory and tasks will be lost. Its conversations and documents are kept, outside the project.'
+        : 'Sa mémoire et ses tâches seront perdues. Ses conversations et ses documents sont conservés, hors du projet.',
+      confirmLabel: en ? 'Delete' : 'Supprimer'
+    });
+    if (confirmed) deleteProjectConfirmed(projectId);
   }
 
   function deleteProjectConfirmed(projectId) {
@@ -2642,7 +2639,6 @@
     setWorkspaceView(projectsState.activeProjectId ? 'project' : 'chat');
     renderSessionOptions();
     renderProjectList();
-    closeProjectDeleteDialog();
   }
 
   function handleProjectMenuAction(action, projectId) {
@@ -3078,6 +3074,36 @@
   // Cette fonction prepare l'historique pour la persistance locale, jamais
   // pour le payload OpenRouter (voir askAI : payload.history ne garde que
   // {role, content}).
+  // Question laissée en suspens par l'agent : elle doit survivre au rechargement de la page.
+  function normalizeAgentQuestion(value) {
+    if (!value?.objective || !value?.question) return null;
+    return {
+      objective: String(value.objective).slice(0, 2000),
+      question: String(value.question).slice(0, 300),
+      options: (Array.isArray(value.options) ? value.options : []).slice(0, 4).map((option) => String(option).slice(0, 80))
+    };
+  }
+
+  // Trace d'une mission de l'agent : elle suit la conversation (synchronisation, sauvegarde, suppression).
+  function normalizeAgentRun(value) {
+    if (!value?.objective || !Array.isArray(value.steps)) return null;
+    return {
+      objective: String(value.objective).slice(0, 2000),
+      answer: String(value.answer || '').slice(0, 1000),
+      status: String(value.status || '').slice(0, 20),
+      at: Number(value.at) || Date.now(),
+      seconds: Number(value.seconds) || 0,
+      costUsd: Number(value.costUsd) || 0,
+      steps: value.steps.slice(0, 12).map((step) => ({
+        tool: String(step?.tool || '').slice(0, 40),
+        query: String(step?.query || '').slice(0, 200),
+        ok: step?.ok !== false,
+        detail: String(step?.detail || '').slice(0, 60),
+        found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
+      }))
+    };
+  }
+
   function normalizeHistory(history) {
     if (!Array.isArray(history)) return [];
     return history
@@ -3090,6 +3116,10 @@
           if (ragSourcesUsed.length) normalized.ragSourcesUsed = ragSourcesUsed;
           const webSourcesUsed = normalizeWebSourcesUsed(entry?.webSourcesUsed);
           if (webSourcesUsed.length) normalized.webSourcesUsed = webSourcesUsed;
+          const agentQuestion = normalizeAgentQuestion(entry?.agentQuestion);
+          if (agentQuestion) normalized.agentQuestion = agentQuestion;
+          const agentRun = normalizeAgentRun(entry?.agentRun);
+          if (agentRun) normalized.agentRun = agentRun;
         }
         return normalized;
       })
@@ -3391,140 +3421,42 @@
     });
   }
 
-  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-    const lines = [];
-    let line = '';
-    words.forEach((word) => {
-      const testLine = line ? `${line} ${word}` : word;
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = testLine;
-      }
-    });
-    if (line) lines.push(line);
-    lines.slice(0, maxLines).forEach((item, index) => {
-      const suffix = index === maxLines - 1 && lines.length > maxLines ? '...' : '';
-      ctx.fillText(`${item}${suffix}`, x, y + index * lineHeight);
-    });
-    return Math.min(lines.length, maxLines) * lineHeight;
+  const documentSheetColors = {
+    pdf: '#ff6b6b', excel: '#22b573', powerpoint: '#f0793a', docx: '#4b8dff',
+    html: '#ff9b45', text: '#38b6d8', project_memory: '#a06bff', document: '#a06bff'
+  };
+
+  // Document sans image : une feuille avec son format, sans répéter le titre.
+  function createDocumentSheet(type, kind) {
+    const label = String(type || 'DOC').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7) || 'DOC';
+    const color = documentSheetColors[kind] || documentSheetColors.document;
+    const template = document.createElement('template');
+    template.innerHTML = `<svg class="ai-assistant-doc-sheet" viewBox="0 0 64 80" aria-hidden="true">
+      <path class="ai-assistant-doc-sheet-page" d="M10 2h30l20 20v50a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/>
+      <path class="ai-assistant-doc-sheet-fold" d="M40 2v14a6 6 0 0 0 6 6h14"/>
+      <path class="ai-assistant-doc-sheet-lines" d="M14 32h36M14 40h26"/>
+      <rect x="4" y="51" width="56" height="18" fill="${color}"/>
+      <text x="32" y="64.5" text-anchor="middle" font-size="${label.length > 5 ? 10.5 : 13}">${label}</text>
+    </svg>`;
+    return template.content.firstElementChild;
   }
 
-  function createDocumentCanvasPreview({ title, type, kind, text }) {
-    const canvas = document.createElement('canvas');
-    canvas.width = libraryDocumentPreviewSize;
-    canvas.height = libraryDocumentPreviewSize;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-
-    const gradients = {
-      pdf: ['#ff776b', '#6d2cff'],
-      excel: ['#1fb779', '#4f7cff'],
-      powerpoint: ['#f06b31', '#a837ff'],
-      docx: ['#3f8cff', '#763cff'],
-      html: ['#ff9b45', '#5f7dff'],
-      text: ['#65d6ff', '#7a4dff'],
-      document: ['#65d6ff', '#c35cff']
-    };
-    const kindLabels = {
-      excel: 'EXCEL',
-      powerpoint: 'PRESENTATION',
-      docx: 'DOCUMENT',
-      html: 'PAGE WEB',
-      text: 'TEXTE',
-      pdf: 'PDF',
-      document: 'DOCUMENT',
-      project_memory: 'MÉMOIRE'
-    };
-    const formatDescriptions = {
-      excel: 'TABLEUR EXCEL',
-      powerpoint: 'PRESENTATION POWERPOINT',
-      html: 'PAGE WEB HTML',
-      project_memory: 'MÉMOIRE PROJET'
-    };
-    const isSimplifiedPreview = shouldUseSimplifiedDocumentPreview(kind, type);
-    const [start, end] = gradients[kind] || gradients.document;
-    const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    bg.addColorStop(0, '#202840');
-    bg.addColorStop(0.45, '#2d2559');
-    bg.addColorStop(1, '#161029');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const accent = ctx.createLinearGradient(120, 100, 640, 640);
-    accent.addColorStop(0, start);
-    accent.addColorStop(1, end);
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.26;
-    ctx.beginPath();
-    ctx.roundRect?.(64, 64, 632, 632, 46);
-    if (!ctx.roundRect) ctx.rect(64, 64, 632, 632);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(72, 72, 616, 616);
-
-    ctx.fillStyle = '#f7f7ff';
-    ctx.font = isSimplifiedPreview
-      ? '800 86px system-ui, -apple-system, BlinkMacSystemFont, sans-serif'
-      : '700 64px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    const mainText = String(type || 'DOC').toUpperCase().slice(0, 5);
-    const mainY = isSimplifiedPreview ? 300 : 185;
-    ctx.fillText(mainText, 380, mainY);
-
-    ctx.fillStyle = '#79e6ff';
-    ctx.font = isSimplifiedPreview
-      ? '800 34px system-ui, -apple-system, BlinkMacSystemFont, sans-serif'
-      : '700 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    const subtextY = isSimplifiedPreview ? 352 : 228;
-    const kindLabel = kindLabels[kind] || String(kind || 'DOCUMENT').toUpperCase();
-    ctx.fillText(kindLabel, 380, subtextY);
-
-    if (isSimplifiedPreview) {
-      ctx.fillStyle = 'rgba(247,247,255,0.76)';
-      ctx.font = '650 28px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(formatDescriptions[kind] || String(type || 'DOCUMENT').toUpperCase(), 380, 430);
-    } else {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 34px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      wrapCanvasText(ctx, title, 120, 330, 520, 42, 3);
-
-      ctx.fillStyle = 'rgba(235,240,255,0.78)';
-      ctx.font = '500 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      wrapCanvasText(ctx, text, 120, 480, 520, 34, 5);
-    }
-
+  // Pages, Keynote et Numbers embarquent souvent une image de la première page.
+  async function createIworkPreviewDataUrl(file) {
     try {
-      return canvas.toDataURL('image/jpeg', 0.84);
+      const JSZip = await loadJsZipLibrary();
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const entry = ['preview.jpg', 'preview-web.jpg', 'QuickLook/Thumbnail.jpg'].map((name) => zip.file(name)).find(Boolean);
+      if (!entry) return '';
+      return await createImageThumbnailDataUrl(`data:image/jpeg;base64,${await entry.async('base64')}`);
     } catch (error) {
+      assistantLog('warn', 'library_iwork_preview_failed', { reason: error?.message || 'iwork_preview_failed' });
       return '';
     }
   }
 
-  function createHtmlCanvasPreview({ title, text }) {
-    const cleaned = String(text || '')
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return createDocumentCanvasPreview({
-      title,
-      type: 'HTML',
-      kind: 'html',
-      text: cleaned || 'Page HTML conservée dans la bibliothèque locale.'
-    });
+  function isIworkType(type) {
+    return ['PAGES', 'KEY', 'NUMBERS'].includes(String(type || '').toUpperCase());
   }
 
   async function createPdfPreviewDataUrl(file) {
@@ -4290,10 +4222,10 @@
         : '';
       return `${currentLanguage === 'en' ? 'sheet' : 'feuille'} ${sheetMatch[1].trim()}${rowLabel}`;
     }
-    if (lowerKind === 'pdf') return `${currentLanguage === 'en' ? 'PDF chunk' : 'extrait PDF'} ${chunkIndex + 1}`;
-    if (lowerKind === 'powerpoint') return `${currentLanguage === 'en' ? 'slide chunk' : 'extrait diaporama'} ${chunkIndex + 1}`;
-    if (lowerKind === 'excel') return `${currentLanguage === 'en' ? 'workbook chunk' : 'extrait classeur'} ${chunkIndex + 1}`;
-    return `${currentLanguage === 'en' ? 'chunk' : 'extrait'} ${chunkIndex + 1}`;
+    if (lowerKind === 'pdf') return `${currentLanguage === 'en' ? 'PDF excerpt' : 'extrait PDF'} ${chunkIndex + 1}`;
+    if (lowerKind === 'powerpoint') return `${currentLanguage === 'en' ? 'slide excerpt' : 'extrait diaporama'} ${chunkIndex + 1}`;
+    if (lowerKind === 'excel') return `${currentLanguage === 'en' ? 'workbook excerpt' : 'extrait classeur'} ${chunkIndex + 1}`;
+    return `${currentLanguage === 'en' ? 'excerpt' : 'extrait'} ${chunkIndex + 1}`;
   }
 
   function buildKnowledgeRagIndex(chunks, doc = {}) {
@@ -4367,8 +4299,9 @@
               ? doc.chunks.map((chunk) => String(chunk || '').slice(0, knowledgeChunkSize + 200)).filter(Boolean).slice(0, maxKnowledgeChunksPerDocument)
               : []
           };
-          if (shouldUseSimplifiedDocumentPreview(normalizedDoc.kind, normalizedDoc.type) && normalizedDoc.previewVersion < simplifiedPreviewVersion) {
-            normalizedDoc.previewDataUrl = '';
+          if (normalizedDoc.previewVersion < libraryPreviewVersion) {
+            if (!['pdf', 'image'].includes(normalizedDoc.kind)) normalizedDoc.previewDataUrl = '';
+            normalizedDoc.previewVersion = libraryPreviewVersion;
           }
           normalizedDoc.ragIndex = normalizeKnowledgeRagIndex(doc?.ragIndex, normalizedDoc.chunks, normalizedDoc);
           return normalizedDoc;
@@ -4408,61 +4341,84 @@
     return (knowledgeLibrary.documents || []).find((doc) => doc.id === docId) || null;
   }
 
-  function shouldUseSimplifiedDocumentPreview(kind, type) {
-    const normalizedKind = String(kind || '').toLowerCase();
-    const normalizedType = String(type || '').toLowerCase();
-    return normalizedKind === 'excel'
-      || normalizedKind === 'powerpoint'
-      || normalizedKind === 'html'
-      || normalizedKind === 'project_memory'
-      || normalizedType === 'html';
+  // Les images restent visibles sans texte ; pour un autre fichier, c'est à signaler.
+  function isDocumentUnreadable(doc) {
+    return !doc?.textLength && doc?.kind !== 'image';
   }
 
   function getLibraryDocumentMeta(doc) {
+    const en = currentLanguage === 'en';
     const projectIds = getDocumentProjectIds(doc);
     const association = projectIds.length > 1
-      ? `${projectIds.length} projets`
+      ? `${projectIds.length} ${en ? 'projects' : 'projets'}`
       : projectIds.length === 1
-        ? `Projet : ${getProjectName(projectIds[0])}`
-        : 'Non associé';
-    return [doc.type, fileSizeLabel(doc.size), association, i18n.libraryStoredLocally].filter(Boolean).join(' · ');
+        ? getProjectName(projectIds[0])
+        : '';
+    const type = doc.kind === 'image' ? 'Image' : doc.type;
+    return [type, fileSizeLabel(doc.size), association].filter(Boolean).join(' · ');
   }
 
-  function getLibraryDocumentPreviewText(doc) {
-    return doc.previewText || truncateText(doc.chunks?.[0] || '', 150);
+  function getLibraryDocumentAddedLabel(doc) {
+    const date = new Date(doc?.importedAt || NaN);
+    if (Number.isNaN(date.getTime())) return '';
+    const en = currentLanguage === 'en';
+    const locale = en ? 'en-GB' : 'fr-FR';
+    const options = { day: 'numeric', month: 'short' };
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+    const day = date.toLocaleDateString(locale, options);
+    const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    return en ? `Added ${day} at ${time}` : `Ajouté le ${day} à ${time}`;
   }
 
-  function ensureKnowledgeDocumentPreview(doc) {
-    if (!doc || doc.previewDataUrl) return;
-    if (doc.kind === 'image') return;
-    const type = doc.type || 'Document';
-    const kind = doc.kind || 'document';
-    const previewText = getLibraryDocumentPreviewText(doc);
-    doc.previewDataUrl = kind === 'html' || String(type).toLowerCase() === 'html'
-      ? createHtmlCanvasPreview({ title: doc.name, text: (doc.chunks || []).join('\n\n') || previewText })
-      : createDocumentCanvasPreview({ title: doc.name, type, kind, text: previewText });
-    if (shouldUseSimplifiedDocumentPreview(kind, type)) doc.previewVersion = simplifiedPreviewVersion;
+  function getLibraryDocumentText(doc) {
+    if (isDocumentUnreadable(doc)) {
+      return currentLanguage === 'en'
+        ? 'The assistant cannot read the text of this file. Export it as PDF or Word, then import it again.'
+        : 'L’assistant ne peut pas lire le texte de ce fichier. Exporte-le en PDF ou en Word, puis importe-le à nouveau.';
+    }
+    const text = (doc.chunks || []).join('\n\n');
+    if (doc.kind !== 'html') return text;
+    const page = new DOMParser().parseFromString(text, 'text/html');
+    page.querySelectorAll('script, style').forEach((node) => node.remove());
+    return String(page.body?.textContent || '').replace(/\s*\n\s*/g, '\n').trim();
+  }
+
+  const iworkPreviewAttempts = new Set();
+
+  // Documents importés avant la prise en charge de l'aperçu Pages, Keynote et Numbers.
+  async function restoreIworkPreview(doc, container) {
+    if (doc.previewDataUrl || !doc.hasOriginalFile || !isIworkType(doc.type) || iworkPreviewAttempts.has(doc.id)) return;
+    iworkPreviewAttempts.add(doc.id);
+    const original = await getKnowledgeOriginalFile(doc);
+    const previewDataUrl = original?.blob ? await createIworkPreviewDataUrl(original.blob) : '';
+    const current = getKnowledgeDocumentById(doc.id);
+    if (!previewDataUrl || !current) return;
+    current.previewDataUrl = previewDataUrl;
+    saveKnowledgeLibrary();
+    if (container.isConnected) renderLibraryDocumentThumb(current, container);
   }
 
   function renderLibraryDocumentThumb(doc, container) {
     container.innerHTML = '';
-    ensureKnowledgeDocumentPreview(doc);
     container.classList.toggle('has-preview', Boolean(doc.previewDataUrl));
-    if (doc.previewDataUrl) {
-      const image = document.createElement('img');
-      image.src = doc.previewDataUrl;
-      image.alt = doc.name;
-      image.loading = 'lazy';
-      container.appendChild(image);
+    if (!doc.previewDataUrl) {
+      container.appendChild(createDocumentSheet(doc.kind === 'image' ? 'IMG' : doc.type, doc.kind));
+      restoreIworkPreview(doc, container);
       return;
     }
-    const icon = document.createElement('img');
-    icon.src = doc.kind === 'image' ? filesIconUrl : libraryIconUrl;
-    icon.alt = '';
-    icon.setAttribute('aria-hidden', 'true');
-    const type = document.createElement('span');
-    type.textContent = doc.type || 'Document';
-    container.append(icon, type);
+    const image = document.createElement('img');
+    image.className = 'ai-assistant-doc-image';
+    image.src = doc.previewDataUrl;
+    image.alt = '';
+    image.loading = 'lazy';
+    container.appendChild(image);
+  }
+
+  function createUnreadableWarning() {
+    const warning = document.createElement('span');
+    warning.className = 'ai-assistant-media-card-warning';
+    warning.textContent = currentLanguage === 'en' ? 'Text not readable' : 'Texte non lisible';
+    return warning;
   }
 
   function createLibraryDocumentCard(doc) {
@@ -4483,9 +4439,15 @@
     title.textContent = doc.name;
 
     const meta = document.createElement('span');
+    meta.className = 'ai-assistant-media-card-meta';
     meta.textContent = getLibraryDocumentMeta(doc);
 
-    body.append(title, meta);
+    const added = document.createElement('span');
+    added.className = 'ai-assistant-media-card-meta';
+    added.textContent = getLibraryDocumentAddedLabel(doc);
+
+    body.append(title, meta, added);
+    if (isDocumentUnreadable(doc)) body.appendChild(createUnreadableWarning());
     card.append(thumb, body);
     return card;
   }
@@ -4518,8 +4480,7 @@
       return;
     }
     if (libraryPanel) libraryPanel.hidden = false;
-    const chunkCount = docs.reduce((sum, doc) => sum + doc.chunks.length, 0);
-    if (libraryCount) libraryCount.textContent = `${docs.length} doc${docs.length > 1 ? 's' : ''} · ${chunkCount} chunks`;
+    if (libraryCount) libraryCount.textContent = `${docs.length} document${docs.length > 1 ? 's' : ''}`;
     if (libraryClearButton) libraryClearButton.hidden = false;
     renderKnowledgeLibraryView();
   }
@@ -4575,12 +4536,7 @@
       type,
       kind,
       text: '',
-      previewDataUrl: createDocumentCanvasPreview({
-        title: name,
-        type,
-        kind,
-        text: reason || 'Fichier conservé dans la bibliothèque locale.'
-      }),
+      previewDataUrl: '',
       downloadDataUrl: '',
       importWarning: reason
     };
@@ -4593,7 +4549,6 @@
       `Document importé dans la bibliothèque locale: ${extracted?.name || file?.name || 'document'}`,
       `Type: ${extracted?.type || getKnowledgeFileTypeLabel(file)}`,
       extracted?.size ? `Taille: ${fileSizeLabel(extracted.size)}` : '',
-      extracted?.importWarning ? `Note technique: ${extracted.importWarning}` : '',
       !text ? 'Aucun texte exploitable n’a été extrait, mais le contenu reste disponible dans la galerie.' : ''
     ].filter(Boolean).join('\n');
     const chunks = chunkKnowledgeText(text || fallbackText);
@@ -4610,9 +4565,7 @@
       mimeType: extracted?.mimeType || String(file?.type || ''),
       size: Number(extracted?.size) || Number(file?.size) || 0,
       hasOriginalFile: Boolean(extracted?.hasOriginalFile),
-      previewVersion: shouldUseSimplifiedDocumentPreview(extracted?.kind || getKnowledgeFileKind(file), extracted?.type || getKnowledgeFileTypeLabel(file))
-        ? simplifiedPreviewVersion
-        : 1,
+      previewVersion: libraryPreviewVersion,
       previewText: truncateText(text || fallbackText, 220),
       previewDataUrl: extracted?.previewDataUrl || '',
       downloadDataUrl: extracted?.downloadDataUrl || '',
@@ -4641,7 +4594,7 @@
           type: 'PDF',
           kind: 'pdf',
           text: '',
-          previewDataUrl: previewDataUrl || createDocumentCanvasPreview({ title: name, type: 'PDF', kind: 'pdf', text: 'PDF conservé dans la bibliothèque locale.' })
+          previewDataUrl
         };
       }
     }
@@ -4652,12 +4605,11 @@
           ...base,
           type: 'DOCX',
           kind: 'docx',
-          text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type: 'DOCX', kind: 'docx', text })
+          text
         };
       } catch (error) {
         assistantLog('warn', 'library_docx_extract_failed', { fileName: name, reason: error?.message || 'docx_extract_failed' });
-        return { ...base, type: 'DOCX', kind: 'docx', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type: 'DOCX', kind: 'docx', text: 'Document Word conservé dans la bibliothèque locale.' }) };
+        return { ...base, type: 'DOCX', kind: 'docx', text: '' };
       }
     }
     if (isExcelFile(file)) {
@@ -4668,13 +4620,12 @@
           ...base,
           type,
           kind: 'excel',
-          text: result.text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'excel', text: result.text })
+          text: result.text
         };
       } catch (error) {
         assistantLog('warn', 'library_excel_extract_failed', { fileName: name, reason: error?.message || 'excel_extract_failed' });
         const type = getFileExtension(name).toUpperCase() || 'Excel';
-        return { ...base, type, kind: 'excel', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'excel', text: 'Classeur conservé dans la bibliothèque locale.' }) };
+        return { ...base, type, kind: 'excel', text: '' };
       }
     }
     if (isPowerPointFile(file)) {
@@ -4685,12 +4636,11 @@
           ...base,
           type,
           kind: 'powerpoint',
-          text: result.text,
-          previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'powerpoint', text: result.text || `${result.slideCount || 0} diapositives` })
+          text: result.text
         };
       } catch (error) {
         assistantLog('warn', 'library_pptx_extract_failed', { fileName: name, reason: error?.message || 'pptx_extract_failed' });
-        return { ...base, type, kind: 'powerpoint', text: '', previewDataUrl: createDocumentCanvasPreview({ title: name, type, kind: 'powerpoint', text: 'Présentation conservée dans la bibliothèque locale.' }) };
+        return { ...base, type, kind: 'powerpoint', text: '' };
       }
     }
     if (isImageFile(file)) {
@@ -4719,13 +4669,12 @@
         ...base,
         type,
         kind,
-        text,
-        previewDataUrl: kind === 'html'
-          ? createHtmlCanvasPreview({ title: name, text })
-          : createDocumentCanvasPreview({ title: name, type, kind, text })
+        text
       };
     }
-    return buildFallbackKnowledgeExtraction(file, new Error('unsupported_library_file'));
+    const extracted = buildFallbackKnowledgeExtraction(file, new Error('unsupported_library_file'));
+    if (isIworkType(extracted.type)) extracted.previewDataUrl = await createIworkPreviewDataUrl(file);
+    return extracted;
   }
 
   async function importFilesToKnowledgeLibrary(files, projectId = null) {
@@ -4806,7 +4755,7 @@
       storedDocuments: knowledgeLibrary.documents?.length || 0
     });
     activeLibraryStatus = importedNames.length
-      ? `${i18n.libraryImportSuccessView} ${importedNames.join(', ')}${targetProject ? ` · attaché à ${targetProject.name}` : ''}`
+      ? ''
       : i18n.libraryImportErrorView;
     renderKnowledgeLibrary();
     if (targetProject && panel?.classList.contains('is-project-view')) renderProjectWorkspace();
@@ -5269,6 +5218,7 @@
     const projectTabLabels = {
       conversations: 'Conversations',
       sources: 'Sources',
+      tasks: currentLanguage === 'en' ? 'Tasks' : 'Tâches',
       memory: currentLanguage === 'en' ? 'Memory' : 'Mémoire',
       rag: 'RAG',
       stats: currentLanguage === 'en' ? 'Statistics' : 'Statistiques',
@@ -5284,15 +5234,6 @@
     const projectView = document.getElementById('ai-assistant-project-view');
     if (projectView) projectView.setAttribute('aria-label', currentLanguage === 'en' ? 'Project' : 'Projet');
     if (getActiveProject()) renderProjectWorkspace();
-
-    // Rafraichit aussi la boite de suppression de projet (creee une seule fois
-    // au demarrage avec le texte fige dans la langue d'alors).
-    const deleteTitle = document.getElementById('ai-assistant-project-delete-title');
-    const deleteNote = document.querySelector('.ai-assistant-project-delete-note');
-    if (deleteTitle) deleteTitle.textContent = currentLanguage === 'en' ? 'Permanently delete this project?' : 'Supprimer définitivement ce projet ?';
-    if (deleteNote) deleteNote.textContent = currentLanguage === 'en' ? 'The physical documents remain in the global library.' : 'Les documents physiques restent dans la bibliothèque globale.';
-    if (projectDeleteCancelButton) projectDeleteCancelButton.textContent = currentLanguage === 'en' ? 'Cancel' : 'Annuler';
-    if (projectDeleteConfirmButton) projectDeleteConfirmButton.textContent = currentLanguage === 'en' ? 'Delete' : 'Supprimer';
   }
 
   function buildSessionId() { return `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
@@ -5776,7 +5717,7 @@
 
   async function pushDocumentsToServer() {
     if (!canSyncWithServer() || documentSyncInFlight) return;
-    const deletedIds = pendingDeletedDocumentIds.slice();
+    const deletedIds = pendingDeletedDocumentIds.slice(0, 40);
     const changed = (knowledgeLibrary.documents || []).filter((doc) => doc.updatedAt > lastDocumentPushAt);
     if (!changed.length && !deletedIds.length) return;
     const requestStartedAt = Date.now();
@@ -5806,6 +5747,7 @@
         lastDocumentPushAt = requestStartedAt;
         pendingDeletedDocumentIds = pendingDeletedDocumentIds.filter((id) => !deletedIds.includes(id));
         try { localStorage.setItem(documentDeletedIdsStorageKey(), JSON.stringify(pendingDeletedDocumentIds)); } catch (_) { /* no-op */ }
+        if (pendingDeletedDocumentIds.length) scheduleDocumentSync();
       }
     } catch (_) {
       // best-effort : la prochaine synchro reessaiera.
@@ -5858,6 +5800,8 @@
     }
 
     for (const serverDoc of data.documents) {
+      // Supprimé ici, mais le serveur ne l'a pas encore confirmé : ne pas le faire revenir.
+      if (pendingDeletedDocumentIds.includes(serverDoc.id)) continue;
       const local = localById.get(serverDoc.id);
       const originalDataUrl = serverDoc.originalDataUrl || '';
       delete serverDoc.originalDataUrl;
@@ -6219,6 +6163,8 @@
     projectContent.innerHTML = '';
     if (activeProjectTab === 'documents') activeProjectTab = 'sources';
     if (activeProjectTab === 'conversations') renderProjectConversations(project, projectContent);
+    else if (activeProjectTab === 'missions' && window.DBSMissions) window.DBSMissions.renderTab(projectContent, getProjectMissions(project.id));
+    else if (activeProjectTab === 'tasks' && window.DBSMissions) window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
     else if (activeProjectTab === 'sources') renderProjectSources(project, projectContent);
     else if (activeProjectTab === 'memory') renderProjectMemory(project, projectContent);
     else if (activeProjectTab === 'rag') renderProjectRag(project, projectContent);
@@ -6232,6 +6178,47 @@
     empty.className = 'ai-assistant-project-empty';
     empty.textContent = text;
     container.appendChild(empty);
+  }
+
+  function saveProjectTasks(projectId, tasks) {
+    const project = getProjectById(projectId);
+    if (!project) return;
+    project.tasks = normalizeTasks(tasks);
+    project.updatedAt = Date.now();
+    saveProjectsState();
+    renderProjectWorkspace();
+  }
+
+  // Relie une réponse à sa mission : export du plan et passage de ses actions en tâches du projet.
+  function attachAgentRun(bubble, run, answer) {
+    if (!bubble || !run) return;
+    Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
+    const projectId = getActiveSession()?.projectId;
+    const tasks = ['done', 'truncated'].includes(run.status) ? window.DBSMissions?.extractTasks(answer) || [] : [];
+    if (!tasks.length || !getProjectById(projectId)) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sky-add-tasks';
+    button.textContent = currentLanguage === 'en' ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`;
+    button.addEventListener('click', () => {
+      const current = getProjectById(projectId)?.tasks || [];
+      const known = new Set(current.map((task) => task.title.toLowerCase()));
+      saveProjectTasks(projectId, [...current, ...tasks.filter((task) => !known.has(task.title.toLowerCase()))]);
+      activeProjectTab = 'tasks';
+      projectsState.activeProjectId = projectId;
+      setWorkspaceView('project');
+      renderProjectWorkspace();
+    });
+    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
+  }
+
+  function getProjectMissions(projectId) {
+    return (sessionsState.sessions || [])
+      .filter((session) => getSessionProjectId(session) === projectId)
+      .flatMap((session) => normalizeHistory(session.history)
+        .filter((entry) => entry.agentRun)
+        .map((entry) => ({ run: entry.agentRun, sessionId: session.id })))
+      .sort((a, b) => b.run.at - a.run.at);
   }
 
   function renderProjectConversations(project, container) {
@@ -6294,7 +6281,10 @@
       button.addEventListener('click', handler);
       actions.appendChild(button);
     });
-    container.appendChild(actions);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'ai-assistant-project-source-toolbar';
+    toolbar.appendChild(actions);
+    container.appendChild(toolbar);
 
     const docs = getProjectDocuments(project.id).sort((a, b) => b.importedAt - a.importedAt);
     if (!docs.length) {
@@ -6303,6 +6293,26 @@
         : 'Aucune source attachée à ce projet. Les documents restent disponibles dans la Bibliothèque globale.');
       return;
     }
+
+    // Même choix Grille / Liste que dans la bibliothèque.
+    const layoutToggle = document.createElement('div');
+    layoutToggle.className = 'ai-assistant-library-layout-toggle';
+    layoutToggle.setAttribute('role', 'group');
+    layoutToggle.setAttribute('aria-label', en ? 'Source layout' : 'Affichage des sources');
+    [['grid', i18n.libraryLayoutGrid], ['list', i18n.libraryLayoutList]].forEach(([mode, label]) => {
+      const button = document.createElement('button');
+      const active = libraryLayoutMode === mode;
+      button.type = 'button';
+      button.textContent = label;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => {
+        setKnowledgeLibraryLayout(mode);
+        renderProjectWorkspace();
+      });
+      layoutToggle.appendChild(button);
+    });
+    toolbar.appendChild(layoutToggle);
 
     // Classement par anciennete (Aujourd'hui / Cette semaine / Plus ancien),
     // chaque groupe conservant le tri du plus recent au plus ancien.
@@ -6320,14 +6330,28 @@
       container.appendChild(heading);
 
       const list = document.createElement('div');
-      list.className = 'ai-assistant-project-list';
+      list.className = `ai-assistant-project-list ${libraryLayoutMode === 'list' ? 'is-list' : 'is-grid'}`;
       groupDocs.forEach((doc) => {
         const row = document.createElement('div');
-        row.className = 'ai-assistant-project-row';
-        const addedLabel = doc.importedAt
-          ? (currentLanguage === 'en' ? `Added ${formatProjectDateTime(doc.importedAt)}` : `Ajouté le ${formatProjectDateTime(doc.importedAt)}`)
-          : '';
-        row.innerHTML = `<strong>${escapeHtml(doc.name)}</strong><span>${escapeHtml(doc.type)} · ${getKnowledgeDocChunks(doc).length} chunks · ${escapeHtml(fileSizeLabel(doc.size))}${addedLabel ? ` · ${escapeHtml(addedLabel)}` : ''}</span>`;
+        row.className = 'ai-assistant-project-row ai-assistant-project-source-row';
+        const thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.className = `ai-assistant-media-card-thumb ai-assistant-media-card-thumb-${doc.kind || 'document'}`;
+        thumb.setAttribute('aria-label', `${en ? 'Preview' : 'Aperçu'} : ${doc.name}`);
+        renderLibraryDocumentThumb(doc, thumb);
+        thumb.addEventListener('click', () => openKnowledgeDocumentPreview(doc));
+        const body = document.createElement('div');
+        body.className = 'ai-assistant-project-source-body';
+        const title = document.createElement('strong');
+        title.className = 'ai-assistant-project-source-name';
+        title.textContent = doc.name;
+        const meta = document.createElement('span');
+        meta.textContent = [doc.type, fileSizeLabel(doc.size)].filter(Boolean).join(' · ');
+        const added = document.createElement('span');
+        added.textContent = getLibraryDocumentAddedLabel(doc);
+        body.append(title, meta, added);
+        if (isDocumentUnreadable(doc)) body.appendChild(createUnreadableWarning());
+        row.append(thumb, body);
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'ai-assistant-project-row-action';
@@ -6370,13 +6394,6 @@
       : 'Le RAG (Retrieval-Augmented Generation) permet à l\'assistant de rechercher automatiquement les passages pertinents dans les sources de ce projet avant de répondre, pour des réponses plus précises et sourcées plutôt que fondées uniquement sur ses connaissances générales.';
     container.appendChild(description);
 
-    const chunkDescription = document.createElement('p');
-    chunkDescription.className = 'ai-assistant-rag-description';
-    chunkDescription.textContent = en
-      ? 'A chunk is a text fragment automatically split out of each source document. This smaller, targeted unit is what the RAG searches and retrieves to build a relevant answer, instead of scanning the whole document.'
-      : 'Un chunk est un fragment de texte découpé automatiquement dans chaque document source. C\'est cette unité, plus petite et ciblée, que le RAG recherche et retrouve pour construire une réponse pertinente, plutôt que de parcourir le document entier.';
-    container.appendChild(chunkDescription);
-
     const toggleRow = document.createElement('div');
     toggleRow.className = 'ai-assistant-project-rag-toggle';
     toggleRow.innerHTML = `
@@ -6397,7 +6414,6 @@
     block.className = 'ai-assistant-project-rag';
     block.innerHTML = `
       <div><span>${en ? 'Sources used' : 'Sources utilisées'}</span><strong>${sources.length} document${sources.length > 1 ? 's' : ''}</strong></div>
-      <div><span>${en ? 'Chunks available' : 'Chunks disponibles'}</span><strong>${stats.chunks}</strong></div>
       <div><span>${en ? 'Global library included' : 'Bibliothèque globale incluse'}</span><strong>${project.ragUseGlobalLibrary ? (en ? 'Yes' : 'Oui') : (en ? 'No' : 'Non')}</strong></div>`;
     container.appendChild(block);
 
@@ -6410,12 +6426,10 @@
       list.appendChild(empty);
     } else {
       sources.forEach((doc) => {
-        const chunkCount = getKnowledgeDocChunks(doc).length;
         const row = document.createElement('div');
         row.className = 'ai-assistant-rag-doc-row';
         row.innerHTML = `
           <span class="ai-assistant-rag-doc-name"></span>
-          <span class="ai-assistant-rag-doc-chunks">${chunkCount} chunk${chunkCount > 1 ? 's' : ''}</span>
           <button type="button" class="ai-assistant-rag-doc-reindex">${en ? 'Re-index' : 'Ré-indexer'}</button>`;
         row.querySelector('.ai-assistant-rag-doc-name').textContent = doc.name;
         row.querySelector('.ai-assistant-rag-doc-reindex').addEventListener('click', async (event) => {
@@ -6459,7 +6473,6 @@
     block.className = 'ai-assistant-project-rag';
     block.innerHTML = `
       <div><span>📄 ${en ? 'Sources' : 'Sources'}</span><strong>${stats.documents}</strong></div>
-      <div><span>🧩 ${en ? 'Indexed chunks' : 'Chunks indexes'}</span><strong>${stats.chunks}</strong></div>
       <div><span>💾 ${en ? 'Indexed size' : 'Taille indexée'}</span><strong>${fileSizeFromChars(stats.indexedSize)}</strong></div>
       <div><span>🕓 ${en ? 'Last activity' : 'Dernière activité'}</span><strong>${stats.lastActivity ? formatProjectDate(stats.lastActivity) : '-'}</strong></div>`;
     container.appendChild(block);
@@ -6520,62 +6533,8 @@
   }
 
 
-  // Modale de confirmation stylisee, remplace window.confirm() pour les actions
-  // de la Zone de danger (coherence visuelle avec le reste de l'assistant).
-  let confirmDialogResolve = null;
-
-  function ensureConfirmDialog() {
-    if (document.getElementById('ai-assistant-confirm-dialog')) return;
-    const host = document.getElementById('ai-assistant-panel') || document.body;
-    host.insertAdjacentHTML('beforeend', `
-      <div id="ai-assistant-confirm-dialog" class="ai-assistant-project-delete-dialog" aria-hidden="true" hidden>
-        <div class="ai-assistant-project-delete-panel" role="dialog" aria-modal="true" aria-labelledby="ai-assistant-confirm-dialog-title">
-          <h3 id="ai-assistant-confirm-dialog-title"></h3>
-          <p id="ai-assistant-confirm-dialog-message"></p>
-          <div class="ai-assistant-project-delete-actions">
-            <button id="ai-assistant-confirm-dialog-cancel" type="button">Annuler</button>
-            <button id="ai-assistant-confirm-dialog-confirm" type="button">Confirmer</button>
-          </div>
-        </div>
-      </div>`);
-    document.getElementById('ai-assistant-confirm-dialog').addEventListener('click', (event) => {
-      if (event.target.id === 'ai-assistant-confirm-dialog') resolveConfirmDialog(false);
-    });
-  }
-
-  function resolveConfirmDialog(result) {
-    const dialog = document.getElementById('ai-assistant-confirm-dialog');
-    if (dialog) {
-      dialog.hidden = true;
-      dialog.setAttribute('aria-hidden', 'true');
-    }
-    if (confirmDialogResolve) {
-      const resolve = confirmDialogResolve;
-      confirmDialogResolve = null;
-      resolve(result);
-    }
-  }
-
-  function showConfirmDialog({ title, message, confirmLabel, danger = true }) {
-    ensureConfirmDialog();
-    if (confirmDialogResolve) resolveConfirmDialog(false);
-    const en = currentLanguage === 'en';
-    const dialog = document.getElementById('ai-assistant-confirm-dialog');
-    document.getElementById('ai-assistant-confirm-dialog-title').textContent = title;
-    document.getElementById('ai-assistant-confirm-dialog-message').textContent = message;
-    const cancelBtn = document.getElementById('ai-assistant-confirm-dialog-cancel');
-    const confirmBtn = document.getElementById('ai-assistant-confirm-dialog-confirm');
-    cancelBtn.textContent = en ? 'Cancel' : 'Annuler';
-    confirmBtn.textContent = confirmLabel || (en ? 'Confirm' : 'Confirmer');
-    confirmBtn.id = 'ai-assistant-confirm-dialog-confirm';
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-danger', danger !== false);
-    confirmBtn.classList.toggle('ai-assistant-confirm-dialog-confirm-neutral', danger === false);
-    cancelBtn.onclick = () => resolveConfirmDialog(false);
-    confirmBtn.onclick = () => resolveConfirmDialog(true);
-    dialog.hidden = false;
-    dialog.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => cancelBtn.focus(), 30);
-    return new Promise((resolve) => { confirmDialogResolve = resolve; });
+  function showConfirmDialog({ danger = true, ...options }) {
+    return window.DBSDialog ? window.DBSDialog.confirm({ danger, ...options }) : Promise.resolve(false);
   }
 
   function showProjectSettingsFeedback(container, message) {
@@ -7102,11 +7061,14 @@
     chatHistory = active?.history ? [...active.history] : [];
     if (!chatHistory.length) { addMessage('bot', i18n.greeting); return; }
     for (const msg of chatHistory) {
+      if (msg.agentRun && window.DBSMissions) messagesContainer.append(window.DBSMissions.card(normalizeAgentRun(msg.agentRun)));
       const restoredBubble = addMessage(msg.role === 'assistant' ? 'bot' : 'user', msg.content, { ragSourcesUsed: msg.ragSourcesUsed, webSourcesUsed: msg.webSourcesUsed });
       // Seules les vraies entrées assistant de l'historique sont
       // régénérables (jamais le message d'accueil ni les notices, qui ne
       // figurent pas dans chatHistory).
-      if (msg.role === 'assistant') markBubbleRegenerable(restoredBubble);
+      // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
+      attachAgentRun(restoredBubble, normalizeAgentRun(msg.agentRun), msg.content);
+      if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
 
@@ -7174,13 +7136,16 @@
     renderSessionOptions();
   }
 
-  function renameSessionById(sessionId) {
+  async function renameSessionById(sessionId) {
     const session = getSessionById(sessionId);
     if (!session) return;
     const currentTitle = getSessionDisplayTitle(session);
-    const nextTitle = window.prompt(i18n.renameDiscussionPrompt, currentTitle);
-    if (nextTitle === null) return;
-    const cleanTitle = nextTitle.replace(/\s+/g, ' ').trim().slice(0, 120);
+    const cleanTitle = await window.DBSDialog?.prompt({
+      title: currentLanguage === 'en' ? 'Rename conversation' : 'Renommer la discussion',
+      label: i18n.renameDiscussionPrompt,
+      value: currentTitle,
+      maxLength: 120
+    });
     if (!cleanTitle) return;
     session.title = cleanTitle;
     session.customTitle = true;
@@ -7318,8 +7283,19 @@
     if (wasActive) renderCurrentConversation();
   }
 
-  function deleteActiveSession() {
-    deleteSessionById(sessionsState.activeSessionId);
+  async function requestSessionDeletion(sessionId) {
+    const session = getSessionById(sessionId);
+    if (!session) return;
+    const en = currentLanguage === 'en';
+    // Une discussion vide n'a rien à perdre : pas de confirmation.
+    const confirmed = !normalizeHistory(session.history).length || await showConfirmDialog({
+      title: en ? 'Delete this conversation?' : 'Supprimer cette discussion ?',
+      message: en
+        ? `“${getSessionDisplayTitle(session)}” and its messages will be permanently deleted.`
+        : `« ${getSessionDisplayTitle(session)} » et ses messages seront définitivement supprimés.`,
+      confirmLabel: en ? 'Delete' : 'Supprimer'
+    });
+    if (confirmed) deleteSessionById(sessionId);
   }
 
   function getStoredVoicePreferences() {
@@ -7500,7 +7476,7 @@
   if (sessionSelect) sessionSelect.addEventListener('change', () => switchSession(sessionSelect.value));
   if (sessionNewButton) sessionNewButton.addEventListener('click', () => createNewSession());
   if (sessionExportButton) sessionExportButton.addEventListener('click', () => exportActiveConversation());
-  if (sessionDeleteButton) sessionDeleteButton.addEventListener('click', () => deleteActiveSession());
+  if (sessionDeleteButton) sessionDeleteButton.addEventListener('click', () => requestSessionDeletion(sessionsState.activeSessionId));
   if (sessionSearchInput) sessionSearchInput.addEventListener('input', () => renderSessionOptions());
   if (projectsToggleButton) {
     projectsToggleButton.addEventListener('click', () => {
@@ -7682,17 +7658,6 @@
       handleProjectMenuAction(action, projectId);
     });
   }
-  if (projectDeleteCancelButton) projectDeleteCancelButton.addEventListener('click', () => closeProjectDeleteDialog());
-  if (projectDeleteConfirmButton) {
-    projectDeleteConfirmButton.addEventListener('click', () => {
-      if (pendingDeleteProjectId) deleteProjectConfirmed(pendingDeleteProjectId);
-    });
-  }
-  if (projectDeleteDialog) {
-    projectDeleteDialog.addEventListener('click', (event) => {
-      if (event.target === projectDeleteDialog) closeProjectDeleteDialog();
-    });
-  }
   if (libraryImportButton) {
     libraryImportButton.addEventListener('click', () => {
       activeLibraryStatus = '';
@@ -7703,10 +7668,22 @@
   if (libraryLayoutListButton) libraryLayoutListButton.addEventListener('click', () => setKnowledgeLibraryLayout('list'));
   if (libraryClearButton) {
     libraryClearButton.addEventListener('click', async () => {
+      const en = currentLanguage === 'en';
+      const confirmed = await showConfirmDialog({
+        title: en ? 'Clear the library?' : 'Vider la bibliothèque ?',
+        message: en
+          ? 'All its documents and their original files will be permanently deleted from this device and from your account.'
+          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de votre compte.',
+        confirmLabel: en ? 'Clear' : 'Vider'
+      });
+      if (!confirmed) return;
+      const removedIds = (knowledgeLibrary.documents || []).map((doc) => doc.id);
+      removedIds.forEach(trackDeletedDocumentId);
       knowledgeLibrary = { version: 1, documents: [] };
       activeLibraryStatus = '';
       await clearKnowledgeOriginalFiles();
       saveKnowledgeLibrary();
+      deleteDocumentsRemotely(removedIds);
     });
   }
   if (libraryGrid) {
@@ -7739,8 +7716,18 @@
   if (libraryMenuDeleteButton) {
     libraryMenuDeleteButton.addEventListener('click', async () => {
       const docId = activeLibraryMenuDocId;
+      const doc = getKnowledgeDocumentById(docId);
       closeLibraryCardMenu();
-      await deleteKnowledgeDocument(docId);
+      if (!doc) return;
+      const en = currentLanguage === 'en';
+      const confirmed = await showConfirmDialog({
+        title: en ? 'Delete this document?' : 'Supprimer ce document ?',
+        message: en
+          ? `“${doc.name}” will be permanently deleted from the library and from the projects that use it.`
+          : `« ${doc.name} » sera définitivement supprimé de la bibliothèque et des projets qui l’utilisent.`,
+        confirmLabel: en ? 'Delete' : 'Supprimer'
+      });
+      if (confirmed) await deleteKnowledgeDocument(docId);
     });
   }
   if (libraryView) {
@@ -7792,7 +7779,7 @@
   }
   if (sessionMenuDeleteButton) {
     sessionMenuDeleteButton.addEventListener('click', () => {
-      if (activeContextSessionId) deleteSessionById(activeContextSessionId);
+      if (activeContextSessionId) requestSessionDeletion(activeContextSessionId);
       closeSessionContextMenu();
     });
   }
@@ -7808,7 +7795,6 @@
       if (event.key === 'Escape') {
         closeLibraryCardMenu();
         closeMediaPreview();
-        closeProjectDeleteDialog();
         closeSourcesPanel();
       }
     });
@@ -8506,7 +8492,7 @@
 
     function stashCodeBlock(_, lang, code) {
       const language = String(lang || '').trim().toLowerCase().replace(/[^a-z0-9+#.-]/g, '');
-      const highlighted = highlightCode(code, language);
+      const highlighted = highlightCodeForAst(code, language);
       const label = language || 'code';
       codeBlocks.push(
         `<figure class="ai-assistant-code-block">
@@ -8519,32 +8505,6 @@
 
     function restoreCodeBlocks(html) {
       return html.replace(/__AI_CODE_BLOCK_(\d+)__/g, (_, idx) => codeBlocks[Number(idx)] || '');
-    }
-
-    function highlightCode(code, language) {
-      let output = escapeHtml(String(code || '').replace(/\n$/, ''));
-      const lang = language.toLowerCase();
-      if (/^(js|javascript|ts|typescript)$/.test(lang)) {
-        output = output
-          .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
-          .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
-          .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
-          .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
-      } else if (/^(html|xml)$/.test(lang)) {
-        output = output
-          .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
-          .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
-      } else if (/^(css|scss)$/.test(lang)) {
-        output = output
-          .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-          .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
-      } else if (/^(json)$/.test(lang)) {
-        output = output
-          .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-          .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
-          .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
-      }
-      return output;
     }
 
     function linkifyLine(text) {
@@ -8571,132 +8531,6 @@
       output = output.replace(/__AI_LINK_(\d+)__/g, (_, idx) => preservedAnchors[Number(idx)] || '');
       return output;
     }
-
-  function injectTableStyles() {
-      if (document.getElementById('ai-assistant-table-styles')) return;
-      const style = document.createElement('style');
-      style.id = 'ai-assistant-table-styles';
-      style.textContent = `
-        .ai-assistant-message-content .ai-assistant-table-wrap {
-          width: 100%;
-          max-width: 100%;
-          overflow-x: auto;
-          overflow-y: visible;
-          margin: 14px 0 18px;
-          border: 1px solid rgba(158,232,255,0.16);
-          border-radius: 14px;
-          box-shadow: 0 18px 40px rgba(0,0,0,0.14);
-          -webkit-overflow-scrolling: touch;
-          overscroll-behavior-x: contain;
-          scrollbar-gutter: stable;
-          contain: inline-size paint;
-          position: relative;
-        }
-        /* Approche ChatGPT : la table epouse son contenu (table-layout: auto)
-           et s'etire jusqu'a 100% de la largeur dispo. Petite table -> remplit
-           sans vide a droite ; grande table -> deborde et le conteneur
-           .ai-assistant-table-wrap defile horizontalement. Aucune largeur de
-           colonne forcee. */
-        .ai-assistant-message-content .ai-assistant-table {
-          border-collapse: collapse;
-          width: 100%;
-          table-layout: auto;
-          font-size: 0.9em;
-        }
-        .ai-assistant-message-content .ai-assistant-table th,
-        .ai-assistant-message-content .ai-assistant-table td {
-          border: 1px solid rgba(255,255,255,0.13);
-          padding: 9px 14px;
-          text-align: left;
-          vertical-align: top;
-          line-height: 1.5;
-          word-break: normal;
-          overflow-wrap: break-word;
-          hyphens: manual;
-          white-space: normal;
-        }
-        .ai-assistant-message-content .ai-assistant-table th:first-child,
-        .ai-assistant-message-content .ai-assistant-table td:first-child {
-          font-weight: 650;
-        }
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-6 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-6 td,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-7 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-7 td,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-8 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-8 td {
-          padding: 9px 12px;
-          font-size: 0.88em;
-        }
-        .ai-assistant-message-content .ai-assistant-table th {
-          background: linear-gradient(180deg, rgba(158,232,255,0.15), rgba(185,140,255,0.11));
-          color: rgba(247,251,255,0.96);
-          -webkit-text-fill-color: rgba(247,251,255,0.96);
-          font-weight: 700;
-          letter-spacing: 0.015em;
-        }
-        .ai-assistant-message-content .ai-assistant-table td {
-          background: rgba(255,255,255,0.035);
-          color: rgba(238,232,255,0.94);
-          -webkit-text-fill-color: rgba(238,232,255,0.94);
-        }
-        .ai-assistant-message-content .ai-assistant-table td *,
-        .ai-assistant-message-content .ai-assistant-table td strong,
-        .ai-assistant-message-content .ai-assistant-table td span {
-          color: inherit;
-          -webkit-text-fill-color: currentColor;
-        }
-        .ai-assistant-message-content .ai-assistant-table tr:nth-child(even) td { background: rgba(255,255,255,0.055); }
-        .ai-assistant-message-content .ai-assistant-table tr:hover td { background: rgba(158,232,255,0.07); }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table th {
-          background: linear-gradient(180deg, rgba(124,92,255,0.12), rgba(158,232,255,0.11));
-          color: rgba(31,24,64,0.95);
-          -webkit-text-fill-color: rgba(31,24,64,0.95);
-        }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table td {
-          background: rgba(255,255,255,0.68);
-          color: rgba(35,30,68,0.92);
-          -webkit-text-fill-color: rgba(35,30,68,0.92);
-        }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table tr:nth-child(even) td { background: rgba(246,242,255,0.78); }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table tr:hover td { background: rgba(124,92,255,0.10); }
-        .ai-assistant-message-content .ai-assistant-table-wrap::-webkit-scrollbar { height: 9px; }
-        .ai-assistant-message-content .ai-assistant-table-wrap::-webkit-scrollbar-thumb {
-          background: rgba(158,232,255,0.35);
-          border-radius: 999px;
-        }
-        @media (max-width: 780px) {
-          /* Sur mobile, la table ne doit plus etre FORCEE a width:100% (regle
-             de base ci-dessus) : avec table-layout:auto, un width:100% sur un
-             conteneur etroit (ex. iPhone XS, ~300px utiles) oblige chaque
-             colonne a se tasser sous sa largeur naturelle, jusqu'a casser le
-             texte lettre par lettre malgre word-break:normal. On repasse la
-             table en largeur naturelle (width:auto) et on donne un plancher
-             par cellule : la table garde alors sa taille d'origine (ou
-             s'etire a 100% si elle est naturellement plus etroite, via
-             min-width:100%) et c'est .ai-assistant-table-wrap qui defile
-             horizontalement (overflow-x:auto + -webkit-overflow-scrolling:
-             touch deja definis plus haut) au lieu de la comprimer. Approche
-             volontairement independante du nombre de colonnes : robuste quel
-             que soit le tableau genere par l'IA. */
-          .ai-assistant-message-content .ai-assistant-table {
-            min-width: 100%;
-            width: auto;
-          }
-          .ai-assistant-message-content .ai-assistant-table th,
-          .ai-assistant-message-content .ai-assistant-table td {
-            min-width: 120px;
-          }
-          .ai-assistant-message-content .ai-assistant-table th:first-child,
-          .ai-assistant-message-content .ai-assistant-table td:first-child {
-            min-width: 96px;
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    injectTableStyles();
 
     // rawText est deja passe par normalizeAssistantMarkdown() chez tous les
     // appelants (addMessage, addStreamingBotMessage, normalizeDocumentExportSource) :
@@ -8881,31 +8715,9 @@
     return output;
   }
 
-  // Copie exacte de highlightCode() (interne a formatBotMessageHtml).
+  // Coloration partagee par tous les moteurs de rendu (scripts/code-highlight.js, charge par chat.html).
   function highlightCodeForAst(code, language) {
-    let output = escapeHtml(String(code || '').replace(/\n$/, ''));
-    const lang = String(language || '').toLowerCase();
-    if (/^(js|javascript|ts|typescript)$/.test(lang)) {
-      output = output
-        .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
-        .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
-        .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
-        .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
-    } else if (/^(html|xml)$/.test(lang)) {
-      output = output
-        .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
-        .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
-    } else if (/^(css|scss)$/.test(lang)) {
-      output = output
-        .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-        .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
-    } else if (/^(json)$/.test(lang)) {
-      output = output
-        .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-        .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
-        .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
-    }
-    return output;
+    return window.DBSCode?.highlight(code, language) ?? escapeHtml(String(code || '').replace(/\n$/, ''));
   }
 
   // Equivalent du traitement inline applique globalement dans
@@ -10255,45 +10067,65 @@
     if (file?.blob) downloadBlob(file.blob, file.filename);
   }
 
+  // Le presse-papiers des navigateurs n'accepte que le PNG.
+  async function convertImageToPng(blob) {
+    if (blob.type === 'image/png') return blob;
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((png) => png ? resolve(png) : reject(new Error('png_conversion_failed')), 'image/png');
+    });
+  }
+
   async function copyKnowledgeDocument(doc) {
     if (!doc) return false;
-    const file = await getKnowledgeDownloadBlob(doc);
-    const blob = file?.blob || null;
-    if (blob && doc.kind === 'image' && window.ClipboardItem && navigator.clipboard?.write) {
+    let image = null;
+    if (doc.kind === 'image') image = (await getKnowledgeDownloadBlob(doc))?.blob;
+    else if (isDocumentUnreadable(doc) && doc.previewDataUrl) image = dataUrlToBlob(doc.previewDataUrl);
+    if (image && window.ClipboardItem && navigator.clipboard?.write) {
       try {
-        await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': await convertImageToPng(image) })]);
         return true;
       } catch (error) {
         assistantLog('warn', 'library_image_copy_failed', { reason: error?.message || 'clipboard_image_unavailable' });
       }
     }
-    return copyTextToClipboard(getKnowledgeFallbackText(doc));
+    if (isDocumentUnreadable(doc)) return false;
+    return copyTextToClipboard(doc.kind === 'image' ? getKnowledgeFallbackText(doc) : getLibraryDocumentText(doc));
   }
 
   async function shareKnowledgeDocument(doc) {
     if (!doc) return false;
     const fileData = await getKnowledgeDownloadBlob(doc);
-    const blob = fileData?.blob || null;
-    if (blob && navigator.canShare && navigator.share) {
+    if (!fileData?.blob) return false;
+    const { blob, filename } = fileData;
+    const candidates = [new File([blob], filename, { type: blob.type || doc.mimeType || 'application/octet-stream' })];
+    // Les navigateurs refusent par exemple le .md, mais acceptent le même texte en .txt.
+    if (doc.kind === 'text') candidates.push(new File([blob], `${filename}.txt`, { type: 'text/plain' }));
+    const file = navigator.share ? candidates.find((item) => navigator.canShare?.({ files: [item] })) : null;
+    if (file) {
       try {
-        const file = new File([blob], fileData.filename || getKnowledgeDownloadFilename(doc), { type: blob.type || doc.mimeType || 'application/octet-stream' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: doc.name, files: [file] });
-          return true;
-        }
+        await navigator.share({ title: doc.name, files: [file] });
+        return true;
       } catch (error) {
+        if (error?.name === 'AbortError' || error?.name === 'InvalidStateError') return false;
         assistantLog('warn', 'library_file_share_failed', { reason: error?.message || 'share_file_unavailable' });
       }
     }
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: doc.name, text: getKnowledgeFallbackText(doc) });
-        return true;
-      } catch (error) {
-        assistantLog('warn', 'library_text_share_failed', { reason: error?.message || 'share_text_unavailable' });
-      }
-    }
-    return copyKnowledgeDocument(doc);
+    const en = currentLanguage === 'en';
+    const confirmed = await showConfirmDialog({
+      danger: false,
+      title: en ? 'Share this document' : 'Partager ce document',
+      message: en
+        ? `Your browser cannot send “${doc.name}” directly. Download it, then attach it to your message.`
+        : `Ton navigateur ne peut pas envoyer « ${doc.name} » directement. Télécharge-le, puis joins-le à ton message.`,
+      confirmLabel: i18n.libraryDownload
+    });
+    if (confirmed) downloadBlob(blob, filename);
+    return confirmed;
   }
 
   function addLibraryDocumentMessage(doc) {
@@ -10319,7 +10151,7 @@
     const meta = document.createElement('span');
     meta.textContent = getLibraryDocumentMeta(doc);
     const text = document.createElement('p');
-    text.textContent = getLibraryDocumentPreviewText(doc);
+    text.textContent = truncateText(getLibraryDocumentText(doc), 150);
     body.append(title, meta, text);
 
     const actions = document.createElement('div');
@@ -10361,11 +10193,18 @@
     if (doc.previewDataUrl) {
       const image = document.createElement('img');
       image.src = doc.previewDataUrl;
+      image.className = 'ai-assistant-media-preview-image';
       image.alt = doc.name;
       mediaPreviewBody.appendChild(image);
+      if (isDocumentUnreadable(doc)) {
+        const note = document.createElement('p');
+        note.className = 'ai-assistant-media-preview-note';
+        note.textContent = getLibraryDocumentText(doc);
+        mediaPreviewBody.appendChild(note);
+      }
     } else {
       const pre = document.createElement('pre');
-      pre.textContent = getKnowledgeFallbackText(doc);
+      pre.textContent = getLibraryDocumentText(doc);
       mediaPreviewBody.appendChild(pre);
     }
     mediaPreview.hidden = false;
@@ -10747,6 +10586,12 @@
 
   function cleanPdfText(value) {
     return String(value || '')
+      // Absents de la police du PDF : un seul de ces signes déforme toute sa ligne.
+      .replace(/[→⇒➜]/g, '>')
+      .replace(/←/g, '<')
+      .replace(/≥/g, '>=')
+      .replace(/≤/g, '<=')
+      .replace(/[\p{Extended_Pictographic}\u{fe0f}\u{200d}]/gu, (sign) => (/[©®™]/.test(sign) ? sign : ''))
       .replace(/\u202f|\u00a0/g, ' ')
       .replace(/[“”]/g, '"')
       .replace(/[‘’]/g, "'")
@@ -10757,7 +10602,7 @@
   function normalizeLetterSpacedLineForExport(line) {
     const source = String(line || '');
     const compactSingleCharacterRuns = (value) => String(value || '').replace(
-      /(^|[^\p{L}\p{N}])((?:[\p{L}\p{N}]\s+){1,}[\p{L}\p{N}])(?=$|[^\p{L}\p{N}])/gu,
+      /(^|[^\p{L}\p{N}])((?:[\p{L}\p{N}]\s+){3,}[\p{L}\p{N}])(?=$|[^\p{L}\p{N}])/gu,
       (match, prefix, sequence) => {
         const tokens = sequence.trim().split(/\s+/).filter(Boolean);
         if (tokens.length < 2 || !tokens.every((token) => /^[\p{L}\p{N}]$/u.test(token))) return match;
@@ -10891,12 +10736,14 @@
   function drawPdfHeadingBlock(doc, level, text, ctx) {
     const { state, margin, contentWidth } = ctx;
     const lvl = Math.min(level, 3);
+    const indent = lvl > 1 ? 3.5 : 0;
     if (lvl > 1) {
+      state.y += 3;
       doc.setDrawColor('#5d5dff');
       doc.setLineWidth(0.8);
-      doc.line(margin, state.y - 2.4, margin, state.y + 4.8);
+      doc.line(margin, state.y - 3.8, margin, state.y + 1);
     }
-    state.y = drawPdfWrappedText(doc, text, margin, state.y, contentWidth, {
+    state.y = drawPdfWrappedText(doc, text, margin + indent, state.y, contentWidth - indent, {
       bold: true,
       color: lvl === 1 ? '#2929d8' : '#4c4cff',
       fontSize: lvl === 1 ? 15.4 : lvl === 2 ? 12.4 : 10.8,
@@ -11494,13 +11341,36 @@
       button.title = label;
       button.setAttribute('aria-label', label);
     });
-    const codeCopyButtons = messagesContainer.querySelectorAll('.ai-assistant-code-copy-btn');
-    codeCopyButtons.forEach((button) => {
-      const isCopied = button.dataset.state === 'copied';
-      const label = isCopied ? i18n.copied : i18n.copy;
-      button.title = label;
-      button.setAttribute('aria-label', label);
+    messagesContainer.querySelectorAll('.ai-assistant-block-copy').forEach(setBlockCopyLabel);
+    messagesContainer.querySelectorAll('.ai-assistant-table-figure').forEach((figure) => { figure.dataset.label = tableLabel(); });
+  }
+
+  const tableLabel = () => (currentLanguage === 'en' ? 'Table' : 'Tableau');
+
+  // Le libelle visible passe par data-label (CSS) : il ne s'ajoute ni au texte exporte ni a la lecture vocale.
+  function setBlockCopyLabel(button) {
+    const label = button.dataset.state === 'copied' ? i18n.copied : i18n.copy;
+    button.dataset.label = label;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  }
+
+  function createBlockCopyButton(className, copy) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `ai-assistant-block-copy ${className}`;
+    button.innerHTML = '<svg class="sky-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="is-idle" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="is-done" d="m5 13 4 4L19 7"/></svg>';
+    setBlockCopyLabel(button);
+    button.addEventListener('click', async () => {
+      if (!await copy()) return;
+      button.dataset.state = 'copied';
+      setBlockCopyLabel(button);
+      setTimeout(() => {
+        button.dataset.state = '';
+        setBlockCopyLabel(button);
+      }, 1400);
     });
+    return button;
   }
 
   function enhanceCodeBlocks(root) {
@@ -11511,27 +11381,9 @@
       const caption = block.querySelector('figcaption');
       const code = block.querySelector('pre code');
       if (!caption || !code) return;
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'ai-assistant-code-copy-btn';
-      copyBtn.innerHTML = `<img src="${copyPasteIconUrl}" alt="" aria-hidden="true">`;
-      copyBtn.title = i18n.copy;
-      copyBtn.setAttribute('aria-label', i18n.copy);
-      copyBtn.addEventListener('click', async () => {
-        const ok = await copyTextToClipboard(code.innerText || code.textContent || '');
-        if (!ok) return;
-        copyBtn.dataset.state = 'copied';
-        copyBtn.classList.add('is-copied');
-        copyBtn.title = i18n.copied;
-        copyBtn.setAttribute('aria-label', i18n.copied);
-        setTimeout(() => {
-          copyBtn.dataset.state = '';
-          copyBtn.classList.remove('is-copied');
-          copyBtn.title = i18n.copy;
-          copyBtn.setAttribute('aria-label', i18n.copy);
-        }, 1400);
-      });
-      caption.appendChild(copyBtn);
+      const language = caption.textContent.trim();
+      caption.textContent = window.DBSCode?.label(language) || language;
+      caption.appendChild(createBlockCopyButton('ai-assistant-code-copy-btn', () => copyTextToClipboard(code.innerText || code.textContent || '')));
     });
   }
 
@@ -11554,27 +11406,17 @@
       wrap.parentNode.insertBefore(figure, wrap);
       figure.appendChild(wrap);
 
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'ai-assistant-table-copy-btn';
-      copyBtn.innerHTML = `<img src="${copyPasteIconUrl}" alt="" aria-hidden="true">`;
-      copyBtn.title = i18n.copy;
-      copyBtn.setAttribute('aria-label', i18n.copy);
-      copyBtn.addEventListener('click', async () => {
-        const ok = await copyTableToClipboard(table);
-        if (!ok) return;
-        copyBtn.dataset.state = 'copied';
-        copyBtn.classList.add('is-copied');
-        copyBtn.title = i18n.copied;
-        copyBtn.setAttribute('aria-label', i18n.copied);
-        setTimeout(() => {
-          copyBtn.dataset.state = '';
-          copyBtn.classList.remove('is-copied');
-          copyBtn.title = i18n.copy;
-          copyBtn.setAttribute('aria-label', i18n.copy);
-        }, 1400);
+      figure.dataset.label = tableLabel();
+      figure.appendChild(createBlockCopyButton('ai-assistant-table-copy-btn', () => copyTableToClipboard(table)));
+
+      // Les colonnes de chiffres s'alignent a droite, comme dans un tableur.
+      const rows = Array.from(table.rows).slice(1);
+      Array.from(table.rows[0]?.cells || []).forEach((_, column) => {
+        const values = rows.map((row) => row.cells[column]?.textContent.trim() || '');
+        const isNumeric = column > 0 && values.some((value) => /\d/.test(value))
+          && values.every((value) => /^[~<>≤≥≈+−–—-]?[\s\d.,]*(?:[%€$£]|[kKM]?€)?$/.test(value) || /^[$€£]\s?[\d.,]+$/.test(value));
+        if (isNumeric) Array.from(table.rows).forEach((row) => row.cells[column]?.classList.add('is-numeric'));
       });
-      figure.appendChild(copyBtn);
     });
   }
 
@@ -11667,11 +11509,23 @@
     enhanceTables(content);
     const rawText = String(bubble._assistantRawText || content.innerText || '').trim();
     const getLiveExportText = () => String(bubble._assistantRawText || rawText || content.innerText || '').trim();
+    // Plan de l'agent : le document exporté a un titre, un contexte et ses sources numérotées.
+    const getAgentPlan = () => (['done', 'truncated'].includes(bubble._agentRun?.status)
+      ? window.DBSMissions?.exportPlan({
+        run: bubble._agentRun,
+        // Le texte de la bulle porte déjà une liste de sources : on part de la réponse d'origine.
+        answer: bubble._agentAnswer,
+        ...bubble._sourcesPayload,
+        projectName: getProjectById(getActiveSession()?.projectId)?.name
+      })
+      : '');
+    const getExportText = () => getAgentPlan() || getLiveExportText();
+    const getExportSources = () => (getAgentPlan() ? null : bubble._sourcesPayload);
     if (rawText.length > 80) {
       const exportActions = document.createElement('div');
       exportActions.className = 'ai-assistant-export-actions';
       exportActions.setAttribute('aria-label', i18n.exportDocument);
-      const baseName = slugifyDocumentTitle(rawText);
+      const getBaseName = () => slugifyDocumentTitle(getAgentPlan() ? bubble._agentRun.objective : rawText);
       const exports = [
         {
           label: 'MD',
@@ -11679,7 +11533,7 @@
           title: i18n.downloadMd,
           // Phase 3 : Markdown re-serialise depuis l'AST (texte normalise),
           // repli automatique sur le texte brut dans buildMarkdownExportText.
-          action: () => downloadBlob(new Blob([buildMarkdownExportText(getLiveExportText())], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`)
+          action: () => downloadBlob(new Blob([buildMarkdownExportText(getExportText())], { type: 'text/markdown;charset=utf-8' }), `${getBaseName()}.md`)
         },
         {
           label: 'HTML',
@@ -11689,8 +11543,9 @@
           // reappliquees), repli automatique sur le DOM live dans
           // buildExportHtmlBody.
           action: () => {
-            const { html, alreadyClean } = buildExportHtmlBody(bubble, content);
-            downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+            const plan = getAgentPlan();
+            const { html, alreadyClean } = buildExportHtmlBody(plan ? { _assistantRawText: plan } : bubble, content);
+            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
           }
         },
         {
@@ -11700,7 +11555,7 @@
           // Phase 4 : PDF construit depuis l'AST partage, citations numerotees
           // comme le chat via bubble._sourcesPayload ; repli automatique sur
           // l'ancien export PDF dans downloadPdfDocument.
-          action: () => downloadPdfDocument(getLiveExportText(), baseName, bubble._sourcesPayload)
+          action: () => downloadPdfDocument(getExportText(), getBaseName(), getExportSources())
         },
         {
           label: 'DOCX',
@@ -11708,13 +11563,14 @@
           title: i18n.downloadDocx,
           // Phase 4 : DOCX construit depuis l'AST partage (memes citations) ;
           // repli automatique sur l'ancien export DOCX dans buildDocxDocumentXml.
-          action: () => downloadBlob(buildDocxBlob(getLiveExportText(), bubble._sourcesPayload), `${baseName}.docx`)
+          action: () => downloadBlob(buildDocxBlob(getExportText(), getExportSources()), `${getBaseName()}.docx`)
         }
       ];
       exports.forEach((item) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai-assistant-export-btn';
+        button.dataset.format = item.label;
         button.innerHTML = `<img src="${item.icon}" alt="" aria-hidden="true"><span>${item.label}</span>`;
         button.title = item.title;
         button.setAttribute('aria-label', item.title);
@@ -11769,144 +11625,8 @@
 
     voiceLanguagePreference = ['fr', 'en'].includes(prefs.voiceLanguage) ? prefs.voiceLanguage : 'auto';
     showSourcesPreferenceEnabled = prefs.showSourcesWhenAvailable !== false;
-    showSuggestionsPreferenceEnabled = prefs.showSuggestions !== false;
-    if (!showSuggestionsPreferenceEnabled && quickActionsContainer) quickActionsContainer.innerHTML = '';
 
     if (panel) panel.classList.toggle('is-density-compact', prefs.chatDensity === 'compact');
-  }
-
-  // Suggestions de questions de suivi (case "Suggestions" de Parametres IA).
-  // Priorite 1 : intention detectee cote serveur par le Prompt Orchestrator
-  // (assistant_intent, cf. worker-openrouter.js) — des suggestions propres
-  // au TYPE de demande (revue de code, audit securite, comparaison...) au
-  // lieu de deviner uniquement sur la FORME de la reponse. Corrige le
-  // probleme des memes 3 suggestions generiques quel que soit le sujet (ex.
-  // "Ajoute un critère de comparaison" affiche sur une bio LinkedIn parce
-  // que le texte contenait accidentellement un "|" et un "---").
-  const INTENT_FOLLOWUPS = {
-    code_review: {
-      fr: ['Corrige le problème le plus critique', 'Génère des tests pour ce code', "Explique pourquoi c'est un problème"],
-      en: ['Fix the most critical issue', 'Generate tests for this code', 'Explain why this is a problem']
-    },
-    security_audit: {
-      fr: ['Corrige la faille la plus critique', "Vérifie si d'autres endpoints sont concernés", 'Priorise les correctifs par urgence'],
-      en: ['Fix the most critical flaw', 'Check if other endpoints are affected', 'Prioritize fixes by urgency']
-    },
-    performance_audit: {
-      fr: ['Applique le correctif le plus impactant', 'Chiffre le gain de performance attendu', 'Vérifie le reste du code'],
-      en: ['Apply the most impactful fix', 'Estimate the expected performance gain', 'Check the rest of the code']
-    },
-    architecture_analysis: {
-      fr: ['Propose un plan de refactoring', 'Détaille le problème le plus critique', 'Compare avec une architecture alternative'],
-      en: ['Propose a refactoring plan', 'Detail the most critical issue', 'Compare with an alternative architecture']
-    },
-    debug_assistance: {
-      fr: ['Donne un code de reproduction minimal', "Comment éviter ce bug à l'avenir ?", "Vérifie s'il y a des cas similaires"],
-      en: ['Give a minimal reproduction case', 'How to avoid this bug in the future?', 'Check for similar cases']
-    },
-    test_generation: {
-      fr: ['Ajoute des cas limites supplémentaires', "Génère aussi des tests d'intégration", 'Explique ce que couvre chaque test'],
-      en: ['Add more edge cases', 'Also generate integration tests', 'Explain what each test covers']
-    },
-    code_documentation: {
-      fr: ["Documente aussi les cas d'erreur", "Ajoute des exemples d'usage", 'Génère un README complet'],
-      en: ['Also document error cases', 'Add usage examples', 'Generate a full README']
-    },
-    comparison: {
-      fr: ['Ajoute un autre critère de comparaison', 'Donne ta recommandation finale', 'Résume en 3 points'],
-      en: ['Add another comparison criterion', 'Give your final recommendation', 'Summarize in 3 points']
-    },
-    planning: {
-      fr: ['Priorise ces actions', 'Transforme en checklist', 'Estime le temps nécessaire'],
-      en: ['Prioritize these actions', 'Turn this into a checklist', 'Estimate the time needed']
-    },
-    document_generation: {
-      fr: ['Résume en 3 points', 'Propose une version plus courte', 'Adapte le ton pour LinkedIn'],
-      en: ['Summarize in 3 points', 'Suggest a shorter version', 'Adapt the tone for LinkedIn']
-    },
-    summary: {
-      fr: ['Développe le point le plus important', 'Donne un exemple concret', 'Résume encore plus court'],
-      en: ['Expand on the most important point', 'Give a concrete example', 'Summarize even shorter']
-    },
-    project_analysis: {
-      fr: ['Priorise les risques identifiés', "Propose un plan d'action", "Compare avec la dernière analyse"],
-      en: ['Prioritize the identified risks', 'Propose an action plan', 'Compare with the last analysis']
-    },
-    rag_query: {
-      fr: ['Cite la source exacte', 'Résume en 3 points', 'Compare avec une autre source du projet'],
-      en: ['Cite the exact source', 'Summarize in 3 points', 'Compare with another project source']
-    },
-    web_research: {
-      fr: ['Donne plus de détails', 'Vérifie une autre source', 'Résume en 3 points'],
-      en: ['Give more details', 'Check another source', 'Summarize in 3 points']
-    },
-    creative: {
-      fr: ['Propose une autre version', 'Rends-le plus court', 'Change le ton'],
-      en: ['Suggest another version', 'Make it shorter', 'Change the tone']
-    },
-    technical_help: {
-      fr: ['Donne un exemple concret', 'Explique étape par étape', 'Quels sont les risques ou limites ?'],
-      en: ['Give a concrete example', 'Explain step by step', 'What are the risks or limitations?']
-    },
-    refactoring: {
-      fr: ['Vérifie que le comportement est identique', 'Génère des tests pour cette version', 'Explique le changement le plus important'],
-      en: ['Verify the behavior is identical', 'Generate tests for this version', 'Explain the most important change']
-    },
-    git_assistant: {
-      fr: ['Propose une autre formulation', 'Adapte au format Conventional Commits', 'Raccourcis la première ligne'],
-      en: ['Suggest another wording', 'Adapt to Conventional Commits format', 'Shorten the first line']
-    }
-  };
-
-  function buildFollowUpSuggestions(replyText, intent) {
-    const text = String(replyText || '');
-    const isEn = currentLanguage === 'en';
-    const langKey = isEn ? 'en' : 'fr';
-
-    const mapped = intent && INTENT_FOLLOWUPS[intent];
-    if (mapped) return mapped[langKey].slice(0, 3);
-
-    // Repli : heuristique de forme (intention absente ou non mappee —
-    // orchestrateur desactive, historique ancien sans assistant_intent, ou
-    // intentions generiques comme "question"/"unknown").
-    const hasTable = /\|.+\|/.test(text) && /\n\s*\|?\s*:?-{2,}/.test(text);
-    const hasList = /(^|\n)\s*(\d+[.)]|[-*])\s+/.test(text);
-    const isLong = text.length > 900;
-    const suggestions = [];
-
-    if (hasTable) suggestions.push(isEn ? 'Add another comparison criterion' : 'Ajoute un autre critère de comparaison');
-    if (hasList) suggestions.push(isEn ? 'Expand on point 2' : 'Développe le point 2');
-    if (isLong) suggestions.push(isEn ? 'Summarize in 3 points' : 'Résume en 3 points');
-    suggestions.push(isEn ? 'Give a concrete example' : 'Donne un exemple concret');
-    suggestions.push(isEn ? 'What are the risks or limitations?' : 'Quels sont les risques ou limites ?');
-
-    return Array.from(new Set(suggestions)).slice(0, 3);
-  }
-
-  function clearFollowUpSuggestions() {
-    if (quickActionsContainer) quickActionsContainer.innerHTML = '';
-  }
-
-  function renderFollowUpSuggestions(replyText, intent) {
-    if (!quickActionsContainer) return;
-    quickActionsContainer.innerHTML = '';
-    if (!showSuggestionsPreferenceEnabled) return;
-    buildFollowUpSuggestions(replyText, intent).forEach((label) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'ai-assistant-quick-action';
-      chip.textContent = label;
-      chip.addEventListener('click', () => {
-        if (!input) return;
-        clearFollowUpSuggestions();
-        input.value = label;
-        resizeAssistantComposer();
-        const form = document.getElementById('ai-assistant-form');
-        if (form?.requestSubmit) form.requestSubmit();
-        else form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      });
-      quickActionsContainer.appendChild(chip);
-    });
   }
 
   function sanitizeTextForSpeech(rawText) {
@@ -11943,17 +11663,26 @@
     return text;
   }
 
+  // Les nettoyages de texte ne doivent jamais toucher aux blocs de code (indentation, tableau[1], commentaires #).
+  function outsideCode(text, transform) {
+    return window.DBSCode ? window.DBSCode.outside(text, transform) : transform(String(text || ''));
+  }
+
   function cleanAssistantReplyText(rawText) {
-    return stripModelScratchPreamble(rawText)
+    return outsideCode(rawText, (text) => stripModelScratchPreamble(text)
       .replace(/<\/?(assistant|user|system)\s*>/gi, '')
       .split('\n')
       .map((line) => normalizeLetterSpacedLineForExport(line))
       .join('\n')
       .replace(/[●•◦▪▫]/g, '').replace(/[ \t]{2,}/g, ' ')
-      .replace(/\n{3,}/g, '\n\n').trim();
+      .replace(/\n{3,}/g, '\n\n').trim());
   }
 
-  function stripModelSourcesSection(rawText) {
+  function stripModelSourcesSection(replyText) {
+    return outsideCode(replyText, stripSourcesLines);
+  }
+
+  function stripSourcesLines(rawText) {
     const lines = String(rawText || '').replace(/\r/g, '').split('\n');
     const sourceHeadingPattern = /^\s{0,3}(?:#{1,6}\s*)?(?:\*\*)?\s*(sources?|références?|references?)\s*:?\s*(?:\*\*)?\s*$/i;
     const sourceIntroPattern = /^\s{0,3}(?:sources?|références?|references?)\s+(?:trouvées?|found)\s*:?\s*$/i;
@@ -11979,28 +11708,28 @@
   // en blocs du Markdown.
   function stripUnsupportedCitationMarkers(rawText, maxSourceIndex = 0) {
     const maxIndex = Math.max(0, Number(maxSourceIndex) || 0);
-    return String(rawText || '')
+    return outsideCode(rawText, (text) => text
       .replace(/[ \t]*\[(\d{1,3})\]/g, (match, rawIndex) => {
         const index = Number(rawIndex);
         return index >= 1 && index <= maxIndex ? match : '';
       })
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/\n[ \t]+/g, '\n')
-      .trim();
+      .trim());
   }
 
   // Meme regle que stripUnsupportedCitationMarkers ci-dessus : on ne collapse
   // que les espaces/tabulations d'une ligne, jamais les sauts de ligne.
   function stripUnsupportedRagCitationMarkers(rawText, validIds = []) {
     const validSet = new Set((validIds || []).map((id) => Number(id)).filter(Number.isFinite));
-    return String(rawText || '')
+    return outsideCode(rawText, (text) => text
       .replace(/[ \t]*\[S(\d{1,3})\]/gi, (match, rawIndex) => {
         const index = Number(rawIndex);
         return validSet.has(index) ? match : '';
       })
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/\n[ \t]+/g, '\n')
-      .trim();
+      .trim());
   }
 
   function extractCitedSourceIds(text) {
@@ -12108,11 +11837,6 @@
     domainEl.className = 'ai-source-domain';
     domainEl.textContent = domain || source.link;
     head.appendChild(domainEl);
-    const openIndicator = document.createElement('span');
-    openIndicator.className = 'ai-source-open-indicator';
-    openIndicator.setAttribute('aria-hidden', 'true');
-    openIndicator.textContent = '↗';
-    head.appendChild(openIndicator);
     contentWrapper.appendChild(head);
 
     const titleEl = document.createElement('strong');
@@ -12259,12 +11983,11 @@
   // - Document present dans knowledgeLibrary (localDoc non-null) : reutilise
   //   TEL QUEL renderLibraryDocumentThumb (meme fonction que la grille de la
   //   Bibliotheque) — vrai rendu de 1ere page PDF genere/mis en cache a
-  //   l'import, ou mockup canvas colore par type. Meme langage visuel partout
+  //   l'import, ou feuille coloree par type. Meme langage visuel partout
   //   ou un document indexe est represente dans l'app.
   // - Sinon (source RAG jamais mise en cache dans ce navigateur — cas frequent
   //   pour les documents projet, cf. commentaire dans openRagSourceDocument) :
-  //   mockup genere a la volee a partir des SEULES donnees de la citation
-  //   (nom, extrait si fourni), sans jamais dependre de knowledgeLibrary.
+  //   feuille coloree d'apres le seul nom du document cite.
   function buildRagSourceThumb(source, localDoc) {
     const thumb = document.createElement('span');
     const isProjectMemory = source?.documentType === 'project_memory';
@@ -12274,23 +11997,7 @@
       renderLibraryDocumentThumb(localDoc, thumb);
       return thumb;
     }
-    const dataUrl = kind === 'html'
-      ? createHtmlCanvasPreview({ title: source.documentName, text: source.excerpt || '' })
-      : createDocumentCanvasPreview({ title: source.documentName, type: 'DOC', kind, text: source.excerpt || '' });
-    if (dataUrl) {
-      const img = document.createElement('img');
-      img.src = dataUrl;
-      img.alt = '';
-      img.loading = 'lazy';
-      thumb.appendChild(img);
-      thumb.classList.add('has-preview');
-    } else {
-      const icon = document.createElement('img');
-      icon.src = kind === 'image' ? filesIconUrl : libraryIconUrl;
-      icon.alt = '';
-      icon.setAttribute('aria-hidden', 'true');
-      thumb.appendChild(icon);
-    }
+    thumb.appendChild(createDocumentSheet(getFileExtension(source.documentName) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
     return thumb;
   }
 
@@ -12299,10 +12006,14 @@
     const isGlobal = source.sourceScope === 'global';
     const doc = getKnowledgeDocumentById(source.documentId);
     const card = document.createElement('article');
-    card.className = `ai-source-card ai-source-card-openable ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
+    // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
+    const openable = Boolean(source.documentId);
+    card.className = `ai-source-card ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
+    if (openable) {
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
+    }
 
     // Conteneur gauche pour le contenu textuel
     const contentWrapper = document.createElement('div');
@@ -12323,18 +12034,19 @@
     titleEl.className = `ai-source-title ${isProjectMemory ? 'ai-source-title-centered' : ''}`;
     titleEl.textContent = source.documentName;
     head.appendChild(titleEl);
-    const openIndicator = document.createElement('img');
-    openIndicator.className = 'ai-source-open-indicator';
-    openIndicator.src = '/assets/images/chatbot/icons8-arrow-64.png';
-    openIndicator.alt = '';
-    openIndicator.setAttribute('aria-hidden', 'true');
-    head.appendChild(openIndicator);
     contentWrapper.appendChild(head);
 
     const meta = document.createElement('span');
     meta.className = 'ai-source-meta';
     meta.textContent = (source.locators || []).join(', ');
     contentWrapper.appendChild(meta);
+
+    if (source.excerpt) {
+      const snippet = document.createElement('p');
+      snippet.className = 'ai-source-snippet';
+      snippet.textContent = source.excerpt;
+      contentWrapper.appendChild(snippet);
+    }
 
     // Date et heure d'ajout (tracabilite) depuis l'import du document.
     const added = Number(doc?.importedAt) || 0;
@@ -12362,8 +12074,10 @@
     // Conteneur droit pour la vignette
     const thumbWrapper = document.createElement('div');
     thumbWrapper.className = 'ai-source-card-thumb-wrapper';
-    thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
-    card.appendChild(thumbWrapper);
+    if (doc) {
+      thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
+      card.appendChild(thumbWrapper);
+    }
 
     // Clic / Entrée -> ouvre le document local dans un nouvel onglet (fichier
     // original si disponible, sinon apercu). Cf. openRagSourceDocument,
@@ -12394,6 +12108,7 @@
       const opened = await openRagCitationTarget(source);
       if (!opened) showUnavailableFeedback();
     };
+    if (!openable) return card;
     card.addEventListener('click', openDocument);
     card.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDocument(); }
@@ -12682,7 +12397,6 @@
         voiceLanguage: preferences.voiceLanguage,
         showMicrophone: preferences.showMicrophone,
         chatDensity: preferences.chatDensity,
-        showSuggestions: preferences.showSuggestions,
         showSourcesWhenAvailable: preferences.showSourcesWhenAvailable
       };
     }
@@ -12888,6 +12602,14 @@
     }
   }
 
+  // Par lots de 5 (plafond du worker) : chaque appel compte dans la limite horaire.
+  async function deleteDocumentsRemotely(documentIds) {
+    for (let start = 0; start < documentIds.length; start += 5) {
+      const result = await callRagRemote({ mode: 'rag_delete', documentIds: documentIds.slice(start, start + 5) });
+      if (!result?.ok) assistantLog('warn', 'rag_delete_batch_failed', { reason: result?.error || 'partial' });
+    }
+  }
+
   async function deleteDocumentRemotely(documentId) {
     if (!documentId) return;
     try {
@@ -12924,6 +12646,8 @@
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node?.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        // Un bloc de code ne se lit pas a voix haute, et le decouper casserait sa mise en forme.
+        if (node.parentElement?.closest('.ai-assistant-code-block')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -13055,7 +12779,6 @@
   }
 
   async function askAI(userText, fileContext = '', attachments = [], uploadMetadata = []) {
-    clearFollowUpSuggestions();
     const loading = addTypingMessage();
     const requestController = new AbortController();
     activeAssistantRequestController = requestController;
@@ -13241,7 +12964,6 @@
         attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
         markBubbleRegenerable(botBubble);
         speakText(cleanedReply, botBubble);
-        renderFollowUpSuggestions(cleanedReply, data.assistant_intent);
         chatHistory.push({
           role: 'assistant',
           content: cleanedReply,
@@ -13356,6 +13078,50 @@
     input.style.height = `${Math.max(34, nextHeight)}px`;
   }
 
+  window.DBSAssistantProject = () => getProjectById(getActiveSession()?.projectId) || null;
+
+  window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
+
+  // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
+  async function askAgent(objective) {
+    const session = getActiveSession();
+    const project = window.DBSAssistantProject();
+    // Le message envoyé juste après une question de l'agent est sa réponse.
+    const pending = chatHistory.at(-2)?.agentQuestion || null;
+    const controller = new AbortController();
+    activeAssistantRequestController = controller;
+    setAssistantRequestRunning(true);
+    try {
+      const outcome = project
+        ? await window.DBSAgent.run({
+          objective: pending?.objective || objective,
+          clarification: pending ? { question: pending.question, answer: objective } : undefined,
+          project,
+          controller
+        })
+        : { error: currentLanguage === 'en' ? 'Open a chat inside a project: the agent reads its documents.' : 'Ouvre une discussion dans un projet : l’agent lit ses documents.' };
+      const entry = { role: 'assistant', content: outcome.error || outcome.answer };
+      if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
+      if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
+      // Mission interrompue après la réponse : la question reste ouverte pour réessayer.
+      const question = outcome.question || (outcome.error ? pending : null);
+      if (question) entry.agentQuestion = question;
+      if (outcome.run) entry.agentRun = outcome.run;
+      if (getActiveSession()?.id === session?.id) {
+        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
+        attachAgentRun(bubble, outcome.run, entry.content);
+        chatHistory.push(entry);
+        persistActiveConversation();
+      } else if (session) {
+        session.history = normalizeHistory([...session.history, entry]);
+        saveSessionsState();
+      }
+    } finally {
+      if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
+      setAssistantRequestRunning(false);
+    }
+  }
+
   document.getElementById('ai-assistant-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (activeAssistantRequestController) return;
@@ -13388,7 +13154,8 @@
     pendingVisionAttachments = [];
     renderPendingAttachmentPreviews();
     if (fileInput) fileInput.value = '';
-    askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    if (window.DBSAgent?.isActive()) askAgent(submission.promptText);
+    else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
   });
 
   if (input) {
@@ -13665,47 +13432,13 @@
   if (closeButton && panel) {
     closeButton.addEventListener('click', () => {
       if (isChatPage) {
-        const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-        if (confirmation) {
-          confirmation.classList.add('is-visible');
-          confirmation.setAttribute('aria-hidden', 'false');
-        }
+        window.DBSAuth?.requestLogout?.();
         return;
       }
       setAssistantExpanded(false);
       setAssistantPanelOpen(false);
       updateScrollBottomButton();
     });
-  }
-
-  // Modale de confirmation de déconnexion sur chat.html
-  if (isChatPage) {
-    const confirmation = document.querySelector('[data-chat-logout-confirmation]');
-    if (confirmation) {
-      const confirmBtn = confirmation.querySelector('[data-chat-logout-confirm]');
-      const closeButtons = confirmation.querySelectorAll('[data-chat-logout-close]');
-
-      const closeModal = () => {
-        confirmation.classList.remove('is-visible');
-        confirmation.setAttribute('aria-hidden', 'true');
-      };
-
-      if (confirmBtn) {
-        confirmBtn.addEventListener('click', async () => {
-          closeModal();
-          try { await window.DBSAuth?.logout?.(); } catch (_) { /* no-op */ }
-          window.location.href = '/index.html';
-        });
-      }
-
-      closeButtons.forEach((btn) => {
-        btn.addEventListener('click', closeModal);
-      });
-
-      confirmation.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeModal();
-      });
-    }
   }
 
   if (isChatPage) {

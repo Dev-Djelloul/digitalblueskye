@@ -1,0 +1,289 @@
+/* Fenêtres de scripts/sky-dialog.js. Les couleurs viennent de styles/ambiance.css. */
+
+.sky-dialog {
+  background: transparent;
+  border: 0;
+  color: var(--sky-text);
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  max-width: none;
+  overflow: visible;
+  padding: 0;
+  width: min(440px, calc(100vw - 32px));
+}
+
+.sky-dialog::backdrop {
+  backdrop-filter: blur(3px);
+  background: rgb(6 7 20 / 58%);
+}
+
+[data-theme="light"] .sky-dialog::backdrop {
+  background: rgb(30 26 60 / 32%);
+}
+
+.sky-dialog-panel {
+  background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas;
+  border: 1px solid var(--sky-strong);
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgb(3 5 20 / 45%);
+  color-scheme: dark;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+}
+
+[data-theme="light"] .sky-dialog-panel {
+  box-shadow: 0 24px 70px rgb(60 50 120 / 22%);
+  color-scheme: light;
+}
+
+.sky-dialog .sky-dialog-title {
+  color: var(--sky-text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.sky-dialog .sky-dialog-message,
+.sky-dialog .sky-dialog-note {
+  color: var(--sky-muted);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.sky-dialog .sky-dialog-note {
+  font-size: 13px;
+}
+
+.sky-dialog-field {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+.sky-dialog-field span {
+  color: var(--sky-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.sky-dialog-field input {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-strong);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: var(--sky-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  margin: 0;
+  padding: 11px 14px;
+  width: 100%;
+}
+
+.sky-dialog-field input:focus {
+  border-color: var(--sky-accent);
+  outline: 2px solid var(--sky-glow);
+}
+
+.sky-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.sky-dialog .sky-dialog-btn {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-strong);
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--sky-text);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  margin: 0;
+  min-height: 42px;
+  padding: 0 18px;
+  transition: background 0.15s, filter 0.15s;
+}
+
+.sky-dialog .sky-dialog-btn:hover {
+  background: var(--sky-hover);
+}
+
+.sky-dialog .sky-dialog-btn.is-primary {
+  background: var(--sky-grad, linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0));
+  border-color: transparent;
+  color: #fff;
+}
+
+.sky-dialog .sky-dialog-btn.is-danger {
+  background: #c92f55;
+  border-color: transparent;
+  color: #fff;
+}
+
+.sky-dialog .sky-dialog-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.sky-dialog .sky-dialog-btn:is(.is-primary, .is-danger):hover:enabled {
+  filter: brightness(1.1);
+}
+
+.sky-dialog button:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+/* Icône de projet */
+.sky-dialog-icon {
+  display: grid;
+  gap: 14px;
+}
+
+.sky-dialog-icon-row {
+  align-items: end;
+  display: flex;
+  gap: 14px;
+}
+
+.sky-dialog-icon-preview {
+  align-items: center;
+  background: var(--sky-chip);
+  border: 1px solid var(--sky-strong);
+  border-radius: 16px;
+  display: flex;
+  flex: none;
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 600;
+  height: 68px;
+  justify-content: center;
+  overflow: hidden;
+  width: 68px;
+}
+
+.sky-dialog-icon-preview img {
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+
+.sky-dialog-emojis {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.sky-dialog .sky-dialog-emojis button {
+  background: var(--sky-soft);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  font-size: 20px;
+  height: 40px;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+}
+
+.sky-dialog .sky-dialog-emojis button:hover {
+  background: var(--sky-hover);
+}
+
+.sky-dialog .sky-dialog-emojis button[aria-pressed="true"] {
+  background: var(--sky-chip);
+  border-color: var(--sky-accent);
+}
+
+/* Sélecteur d'emojis, stickers et GIF (scripts/reaction-picker.js) ouvert depuis l'assistant. */
+.reaction-dialog.is-icon {
+  background: linear-gradient(var(--sky-surface), var(--sky-surface)), Canvas;
+  border-color: var(--sky-strong);
+  box-shadow: 0 24px 70px rgb(3 5 20 / 45%);
+  color: var(--sky-text);
+  color-scheme: dark;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  max-width: none;
+  padding: 16px;
+  width: min(440px, calc(100vw - 32px));
+}
+
+[data-theme="light"] .reaction-dialog.is-icon {
+  color-scheme: light;
+}
+
+.is-icon .reaction-dialog-tabs {
+  flex-wrap: wrap;
+}
+
+.is-icon :is(.reaction-dialog-tab, .reaction-dialog-close, .reaction-dialog-more) {
+  background: var(--sky-soft);
+  border-color: var(--sky-strong);
+  border-radius: 10px;
+  min-height: 34px;
+  padding: 0 11px;
+}
+
+.is-icon .reaction-dialog-tab[aria-pressed="true"] {
+  background: var(--sky-chip);
+  border-color: var(--sky-accent);
+  color: var(--sky-text);
+}
+
+.reaction-dialog.is-icon emoji-picker {
+  --background: transparent;
+  --border-color: var(--sky-line);
+  --button-active-background: var(--sky-chip);
+  --button-hover-background: var(--sky-hover);
+  --category-font-color: var(--sky-muted);
+  --indicator-color: var(--sky-accent);
+  --input-border-color: var(--sky-strong);
+  --input-border-radius: 12px;
+  --input-font-color: var(--sky-text);
+  --input-font-size: 16px;
+  --input-padding: 8px 12px;
+  --input-placeholder-color: var(--sky-muted);
+  --outline-color: var(--sky-accent);
+}
+
+.is-icon .reaction-dialog-search {
+  background: var(--sky-soft);
+  border-color: var(--sky-strong);
+  border-radius: 12px;
+  color: var(--sky-text);
+  font-size: 16px;
+}
+
+.is-icon .reaction-dialog-credit {
+  color: var(--sky-muted);
+}
+
+/* Stickers et emojis animés : jamais rognés. */
+.is-icon .reaction-dialog-grid.is-gifs .reaction-gif,
+.sky-dialog-icon-preview img[src^="https:"] {
+  object-fit: contain;
+}

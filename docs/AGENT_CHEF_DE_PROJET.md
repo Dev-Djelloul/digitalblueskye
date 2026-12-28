@@ -28,8 +28,9 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 
 1. Je choisis un projet et j'écris mon objectif.
 2. L'agent affiche ses étapes en direct (« je lis le cahier des charges… »).
-3. S'il lui manque une information essentielle, il me pose une question.
-4. Il livre le plan ; je le corrige ou je l'exporte.
+3. S'il lui manque une information essentielle, il me pose une seule question, puis reprend avec ma réponse.
+4. Il livre le plan ; je l'exporte, ou j'ajoute ses actions aux tâches du projet pour les cocher.
+5. Je retrouve chaque mission, ses étapes et son coût dans l'onglet « Missions » du projet.
 
 ## Outils de la première version
 
@@ -39,15 +40,16 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 | Lire la mémoire du projet | Rappelle le contexte et les décisions | Oui |
 | Chercher sur le web | Complète une information manquante | Oui (Tavily) |
 
-Les trois sont en **lecture seule**. L'export reste un bouton que tu actionnes.
+Les trois sont en **lecture seule**. L'export et l'ajout aux tâches restent des boutons que tu actionnes.
 
 ## Limites et garde-fous (à valider)
 
 - 6 étapes au maximum, dont 2 recherches web.
+- Le web est éteint par défaut, activé mission par mission. Une requête qui recopie un passage du projet n'est pas envoyée.
 - Une étape en échec est signalée, jamais inventée.
 - Un document ou une page web est une **donnée**, pas une instruction : l'agent n'obéit pas au texte qu'il lit.
 - L'agent n'accède qu'aux projets de la personne connectée.
-- Une mission coûte des crédits à chaque étape. Estimation avec Claude Haiku 5.5 : environ 0,01 $, à mesurer.
+- Une mission coûte des crédits à chaque étape. Estimation prudente avec Claude Haiku 5.5 : environ 0,01 $ par mission. Mesuré le 27 décembre 2026 sur le banc d'essai local : environ 0,001 à 0,003 $ ; reste à mesurer en ligne.
 
 ## Hors périmètre de la version 1
 
@@ -67,7 +69,8 @@ Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 - réponse complète en moins de 60 secondes ;
 - moins de 0,03 $ par mission.
 
-## Questions ouvertes
+## Décisions prises
 
-- L'agent a-t-il son propre bouton, ou se déclenche-t-il dans la discussion ?
-- Faut-il garder l'historique des étapes de chaque mission ?
+- L'agent se lance dans la discussion, avec l'interrupteur « Discussion / Agent ».
+- L'historique des étapes de chaque mission est gardé dans sa conversation.
+

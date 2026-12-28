@@ -92,6 +92,15 @@ assert.equal(count('docA'), 0);
 assert.equal((await call({ mode: 'rag_delete', documentId: 'docB' }, { token: 'jeton-admin' })).ok, true);
 assert.equal(count('docB'), 0);
 
+// Suppression par lot (« Vider la bibliothèque ») : seulement ses propres documents.
+await index('alice', 'docC', 'c');
+await index('alice', 'docD', 'd');
+await index('bob', 'docE', 'e');
+const batch = await call({ mode: 'rag_delete', documentIds: ['docC', 'docD', 'docE'] }, { user: 'alice' });
+assert.equal(batch.ok, false);
+assert.deepEqual(batch.results.map((item) => item.ok), [true, true, false]);
+assert.deepEqual(['docC', 'docD', 'docE'].map(count), [0, 0, 1]);
+
 // Diagnostics : administrateur uniquement, même pour un utilisateur connecté.
 for (const mode of ['rag_diagnose', 'openai_diagnose', 'openrouter_key_diagnose']) {
   assert.equal((await call({ mode }, { user: 'alice' })).status, 401, mode);

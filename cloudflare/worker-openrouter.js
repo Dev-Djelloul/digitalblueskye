@@ -19,6 +19,8 @@
  * - TAVILY_API_KEY (secret) - for real-time web search capability
  */
 
+import { handleAgentRequest } from './agentRoute.js';
+import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
@@ -225,11 +227,8 @@ function buildCompanionPromptBlock(companion, language) {
 // favoriteFormat, detailLevel, preferredLanguage, tone. Meme logique que le
 // Compagnon IA — chaque dimension ajoute une instruction courte au prompt
 // systeme, jamais un remplacement des garde-fous de base. Les valeurs par
-// defaut (digital_project_manager / balanced / fr / standard) n'ajoutent
+// defaut (digital_project_manager / auto / balanced / fr / standard) n'ajoutent
 // aucun bloc : ce sont deja le comportement neutre du prompt de base.
-// favoriteFormat fait exception et s'applique toujours (y compris sa valeur
-// par defaut), car sans lui le modele n'a aucun format de repli explicite
-// quand l'utilisateur ne precise rien dans son message.
 const PROJECT_STYLE_BLOCKS = {
   fr: {
     general: "Reste generaliste : n'adopte aucune posture metier predefinie, adapte-toi uniquement au sujet apporte par l'utilisateur.",
@@ -294,6 +293,15 @@ const PREFERRED_LANGUAGE_BLOCKS = {
   }
 };
 
+function buildAnswerLanguageBlock(code, lang) {
+  if (PREFERRED_LANGUAGE_BLOCKS[lang][code]) return PREFERRED_LANGUAGE_BLOCKS[lang][code];
+  if (code === 'fr' || !ANSWER_LANGUAGES.has(code)) return '';
+  const name = answerLanguageName(code, lang);
+  return lang === 'en'
+    ? `Always reply in ${name}, whatever language the message is written in, unless it explicitly requests otherwise. This overrides the language rule given earlier in this prompt.`
+    : `Reponds toujours en ${name}, quelle que soit la langue du message, sauf demande explicite contraire. Ceci prime sur la regle de langue donnee plus haut dans ce prompt.`;
+}
+
 const TONE_BLOCKS = {
   fr: {
     pedagogical: 'Ton pedagogique : explique les concepts, illustre avec des exemples, vulgarise sans etre condescendant.',
@@ -331,7 +339,8 @@ function buildPreferencesPromptBlock(preferences, language) {
   if (DETAIL_LEVEL_BLOCKS[lang][detailLevel]) parts.push(DETAIL_LEVEL_BLOCKS[lang][detailLevel]);
 
   const preferredLanguage = String(prefs.preferredLanguage || '').trim().toLowerCase();
-  if (PREFERRED_LANGUAGE_BLOCKS[lang][preferredLanguage]) parts.push(PREFERRED_LANGUAGE_BLOCKS[lang][preferredLanguage]);
+  const languageBlock = buildAnswerLanguageBlock(preferredLanguage, lang);
+  if (languageBlock) parts.push(languageBlock);
 
   const tone = String(prefs.tone || '').trim().toLowerCase();
   if (TONE_BLOCKS[lang][tone]) parts.push(TONE_BLOCKS[lang][tone]);
@@ -588,7 +597,7 @@ export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete
   return { readable: upstreamBody.pipeThrough(transform) };
 }
 
-function buildWebContextPrompt(language, searchResults, query, answer = '') {
+function buildWebContextPrompt(language, searchResults, query, answer = '', { hasProjectPassages = false } = {}) {
   const sources = searchResults.map((r, i) => `${i + 1}. ${r.title || r.link} - ${r.link}`);
   const snippets = searchResults.map((r, i) => `${i + 1}. "${extractSnippet(r)}"`).join('\n');
   const answerBlock = answer ? `\nInternal synthesized search answer:\n${answer}\n` : '';
@@ -608,6 +617,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '') {
       'The final answer must be produced from these data.',
       'You may cite sources by identifier such as [1] only when useful; never print the URLs.',
       'Use only the source identifiers present in the internal source index below. If there are 3 sources, valid citations are only [1], [2], and [3].',
+      hasProjectPassages ? 'The project passages provided above remain valid: use them too and cite them with their own identifiers, such as [K1].' : '',
       `Query: ${query}`,
       answerBlock,
       '',
@@ -633,6 +643,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '') {
     'La reponse finale doit etre produite a partir de ces donnees.',
     'Tu peux citer les sources par identifiant comme [1] uniquement lorsque cela apporte de la valeur ; ne reproduis jamais les URLs.',
     'Utilise uniquement les identifiants présents dans l’index interne des sources ci-dessous. S’il y a 3 sources, les seules citations valides sont [1], [2] et [3].',
+    hasProjectPassages ? 'Les passages du projet fournis plus haut restent valables : utilise-les aussi et cite-les avec leurs propres identifiants, comme [K1].' : '',
     `Requete : ${query}`,
     answerBlock,
     '',
@@ -1693,6 +1704,18 @@ function detectedHealthEnvNames(env) {
     .sort();
 }
 
+// Etat des interrupteurs qui changent la consigne envoyee au modele : vrai ou
+// faux, jamais une valeur secrete.
+function buildPromptFlags(env) {
+  return {
+    prompt_orchestrator: isOrchestratorEnabled(env),
+    capability_planner: isCapabilityPlannerEnabled(env),
+    source_planner: isSourcePlannerEnabled(env),
+    execution_planner: isExecutionPlannerEnabled(env),
+    tool_planner: isToolPlannerEnabled(env)
+  };
+}
+
 function buildHealthDiagnostics(request, env, authMode) {
   return {
     worker: 'digitalblueskye-ai',
@@ -1992,6 +2015,7 @@ async function buildAiHealthPayload(request, env, authMode) {
     worker_build: WORKER_BUILD,
     versioning: buildAiWorkerVersioning(env, checkedAt),
     health_diagnostics: buildHealthDiagnostics(request, env, authMode),
+    prompt_flags: buildPromptFlags(env),
     knowledge_orchestrator: {
       enabled: knowledgeEnabled,
       obsidian_enabled: isObsidianEnabled(env),
@@ -2558,6 +2582,12 @@ export default {
       return jsonResponse({ ok: false, error: adminAuthStatus === 401 ? 'missing_token' : 'invalid_token' }, adminAuthStatus, corsHeaders);
     }
 
+    if (mode === 'agent') {
+      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env), searchWeb: (query) => performWebSearch(query, env) });
+      if (stream) return new Response(stream, { status, headers: { ...corsHeaders, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
+      return jsonResponse(result, status, corsHeaders);
+    }
+
     if (mode === 'rag_diagnose') {
       // Bout-en-bout, sans toucher OpenRouter : testable meme si le LLM est
       // en 429/402.
@@ -2593,6 +2623,14 @@ export default {
     }
 
     if (mode === 'rag_delete') {
+      // Lot plafonné : chaque suppression fait plusieurs requêtes à la base.
+      if (Array.isArray(body?.documentIds)) {
+        const results = [];
+        for (const documentId of body.documentIds.slice(0, 5)) {
+          results.push({ documentId, ...await deleteDocumentVectors(env, { documentId }) });
+        }
+        return jsonResponse({ ok: results.every((item) => item.ok), results }, 200, corsHeaders);
+      }
       const result = await deleteDocumentVectors(env, { documentId: body?.documentId });
       return jsonResponse(result, 200, corsHeaders);
     }
@@ -3304,23 +3342,20 @@ export default {
             // actif (conversation autonome), ragSource.js applique deja son
             // propre defaut (recherche globale), independamment de ce flag.
             includeGlobalLibrary: (body?.ragScope || 'project') !== 'project',
-            // Requete liee a un document : la memoire de projet ne doit
-            // jamais servir a repondre au contenu de la question (regle
-            // explicite), seulement l'historique de conversation peut aider
-            // a identifier QUEL document est vise (gere cote frontend).
-            projectMemory: documentBound ? '' : projectMemory,
-            memory: documentBound ? '' : projectMemory,
+            // La memoire du projet a son propre message (projectMemoryMessage) :
+            // ici, elle serait repetee avec un identifiant [Kx] qu'il est
+            // interdit de citer.
+            projectMemory: '',
+            memory: '',
             obsidianVaultId: body?.obsidianVaultId || body?.vaultId || 'vault_1'
           },
           history,
           tokenBudget: Math.max(1200, Math.min(6000, effectiveKnowledgeTokenBudget(body, maxTokens))),
           language,
           // documentBound force sourceFamilies = ['rag'] exactement et
-          // desactive project_memory/tavily/obsidian, sans toucher au
-          // comportement par defaut des autres requetes (sources: null ->
-          // inchangee, includeProjectMemory: true -> inchangee).
+          // desactive tavily/obsidian (sources: null -> inchangees sinon).
           sources: documentBound ? ['rag'] : null,
-          includeProjectMemory: !documentBound,
+          includeProjectMemory: false,
           // Recall RAG elargi pour les requetes documentaires strictes
           // (bibliographie, liste de chercheurs, fin de document) : plus de
           // passages candidats, uniquement dans ce cas precis — comportement
@@ -3680,11 +3715,13 @@ export default {
         result1: webSearchResults[0] ? { title: webSearchResults[0].title, link: webSearchResults[0].link } : null,
         result2: webSearchResults[1] ? { title: webSearchResults[1].title, link: webSearchResults[1].link } : null
       });
+      const projectPassages = knowledgeResult?.contextBlock || '';
       if (webSearchPerformed) {
         finalSystemPrompt = [
           promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
-          buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer)
-        ].join('\n\n');
+          projectPassages,
+          buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer, { hasProjectPassages: Boolean(projectPassages) })
+        ].filter(Boolean).join('\n\n');
         safeLogJson('WEB_CONTEXT', {
           performed: true,
           query: webSearchResolvedQuery,
@@ -3701,10 +3738,11 @@ export default {
       } else {
         finalSystemPrompt = [
           promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          projectPassages,
           language === 'en'
             ? `Live web search was requested, but it did not return usable results. Technical status: ${webSearchError || 'no_results'}. Be transparent about this search failure; do not invent current facts.`
             : `Une recherche web temps reel a ete demandee, mais elle n'a pas retourne de resultats exploitables. Statut technique : ${webSearchError || 'no_results'}. Sois transparent sur cet echec de recherche ; n'invente pas de faits recents.`
-        ].join('\n\n');
+        ].filter(Boolean).join('\n\n');
         safeLogJson('WEB_CONTEXT', {
           performed: false,
           query: webSearchResolvedQuery,

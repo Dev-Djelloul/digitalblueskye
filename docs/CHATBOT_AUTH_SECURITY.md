@@ -34,12 +34,12 @@ future.
 - ✅ Migration D1 : `cloudflare/d1/auth-schema.sql` (+ création idempotente au runtime).
 - ✅ Front : `scripts/dbs-auth.js` interroge `/auth/me`, modale OAuth, fallback dev localhost.
 - ✅ `profile.html` : session serveur (avatar, provider, préférences, paramètres IA, logout).
-- ⏳ **À faire par l'exploitant** : créer les apps OAuth, poser les secrets, appliquer la migration, (optionnel) basculer le front sur le proxy `/ai/chat`.
+- ✅ En ligne : apps OAuth, secrets et migration en place ; `chat.html` passe par le proxy
+  `/ai/chat` et le Worker IA n'a plus d'adresse publique (voir §7).
 
-Tant que les secrets OAuth ne sont pas posés, `/auth/providers` renvoie tous les
-providers à `false`, la modale l'indique, et le fallback dev reste utilisable en
-localhost. **Rien n'est cassé** : l'endpoint IA direct historique reste actif par
-défaut (voir §7).
+Si un secret OAuth manque, `/auth/providers` renvoie ce provider à `false` et la
+modale l'indique. En localhost, le fallback dev ouvre l'interface sans vraie
+session : il ne peut pas appeler l'IA. Pour tester sans compte, `chat.html?demo`.
 
 ## 3. Routes backend (Worker API)
 
@@ -59,6 +59,7 @@ défaut (voir §7).
 | `/auth/sessions/revoke` | POST | `{ sessionId }` → révoque une session précise (jamais la session courante) |
 | `/auth/sessions/revoke-others` | POST | Révoque toutes les sessions sauf la session courante |
 | `/ai/chat` | POST | Proxy IA protégé (401 `AUTH_REQUIRED` si non connecté) |
+| `/ai/agent` | POST | Agent « Chef de projet » en lecture seule : session et jeton administrateur exigés |
 
 ## 4. Variables & secrets Cloudflare (Worker API)
 
@@ -77,7 +78,8 @@ wrangler secret put AUTH_SESSION_SECRET   -c cloudflare/wrangler.api.toml
 ```
 
 `AUTH_SESSION_SECRET` : chaîne aléatoire longue (ex. `openssl rand -hex 32`),
-utilisée pour signer le state OAuth (anti-CSRF) et les tokens.
+utilisée seulement pour signer le state OAuth (anti-CSRF). Les sessions sont des
+jetons aléatoires stockés hachés dans D1 : changer ce secret ne déconnecte personne.
 
 ## 5. Fournisseurs définitifs — configuration
 
@@ -137,11 +139,13 @@ Tables : `users`, `user_identities`, `user_sessions`, `user_preferences`,
 OAuth brut ni mot de passe n'est stocké** (si un stockage devient nécessaire,
 prévoir un chiffrement).
 
-## 7. Sécuriser les appels IA (bascule progressive)
+## 7. Sécuriser les appels IA
 
-Par défaut, `scripts/ai-assistant.js` appelle encore le Worker IA en direct
-(non régressif). Pour activer l'**enforcement serveur** une fois OAuth prêt,
-définir dans les pages (avant `ai-assistant.js`) :
+Le Worker IA n'a plus d'adresse publique (`workers_dev = false` et
+`preview_urls = false` dans `cloudflare/wrangler.ai.toml`) : seul le Worker API
+l'appelle, par service binding. `chat.html`, où vit l'assistant (la bulle des
+autres pages y renvoie), passe donc par le proxy, défini avant
+`ai-assistant.js` :
 
 ```html
 <script>
@@ -152,11 +156,6 @@ définir dans les pages (avant `ai-assistant.js`) :
 Le front passe alors en `credentials: 'include'` ; le Worker API vérifie la
 session, applique le rate limit, journalise, puis relaie via `AI_WORKER`. Un
 `401 AUTH_REQUIRED` rouvre automatiquement la modale de connexion.
-
-> **Durcissement complémentaire recommandé** : une fois le proxy en place,
-> restreindre le Worker IA `digitalblueskye-ai` pour qu'il n'accepte QUE les
-> appels du service binding (ex. en-tête partagé secret vérifié), afin de fermer
-> l'accès direct résiduel.
 
 ## 7bis. Paramètres IA centralisés
 
@@ -169,15 +168,14 @@ La fenêtre de conversation doit rester centrée sur les actions immédiates :
 doivent plus être ajoutés dans cette barre ; si un ancien contrôle reste visible
 pour compatibilité, il doit être considéré comme transitoire.
 
-En V1, les paramètres voix/audio/chat sont stockés localement dans
-`dbs_profile_preferences_cache` via `window.DBSAuth.getAssistantPreferences()`
-et `window.DBSAuth.saveAssistantPreferences()`. Ils pourront être migrés plus
-tard vers D1 `user_preferences`.
+Les préférences sont enregistrées dans D1 (`user_preferences`) par
+`/auth/preferences`, avec une copie locale dans `dbs_profile_preferences_cache`.
+Le front y accède par `window.DBSAuth.getAssistantPreferences()` et
+`window.DBSAuth.saveAssistantPreferences()`.
 
 Les badges de profil sont indicatifs côté UX : “Compte connecté” et “Session
-active” ne s'affichent que dans l'état authentifié. Les métriques d'usage,
-l'historique détaillé et certains statuts restent à brancher à la télémétrie
-serveur.
+active” ne s'affichent que dans l'état authentifié. Les quotas viennent de
+`/auth/usage` et l'historique des sessions de `/auth/sessions`.
 
 ## 7ter. Architecture des paramètres Digital Blue Skye AI
 
@@ -206,13 +204,13 @@ options produit sont Google, GitHub et email générique par magic link.
 
 - CORS credentials : `Access-Control-Allow-Origin: <FRONTEND_ORIGIN exact>` +
   `Access-Control-Allow-Credentials: true`, réponse `OPTIONS` dédiée.
-- Cookie de session : `HttpOnly`, `Secure` (prod), `SameSite=None` (front et
-  Worker sur domaines différents), `Path=/`, `Max-Age` = durée de session (7 j).
+- Cookie de session : `HttpOnly`, `Secure` (prod), `SameSite=None` (valeur par
+  défaut), `Path=/`, `Max-Age` = durée de session (7 j).
 - En localhost (http), repli automatique `SameSite=Lax` sans `Secure`.
 
-> **Recommandation** : à terme, un domaine API *same-site*
-> (`api.digitalblueskye.fr`) permettrait `SameSite=Lax` (plus robuste vis-à-vis
-> des navigateurs qui restreignent les cookies tiers).
+> **Recommandation** : l'API est maintenant sur le même site que le front
+> (`api.digitalblueskye.com`). `AUTH_COOKIE_SAMESITE = "Lax"` devient possible,
+> et plus robuste face aux navigateurs qui restreignent les cookies tiers.
 
 ## 9. Rate limiting
 
@@ -222,10 +220,8 @@ Dépassement → `429 RATE_LIMITED`. Fail-open si D1 indisponible.
 
 ## 10. Limites restantes
 
-- L'endpoint IA direct reste accessible tant que le Worker IA n'est pas fermé
-  au public (voir §7).
 - `payload.user` envoyé par le front est ignoré côté proxy (identité réinjectée
-  serveur), mais reste indicatif sur l'appel direct.
+  serveur).
 - Pas de refresh token / rotation de session (session unique 7 j).
 
 ## 11. À ne jamais faire

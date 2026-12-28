@@ -1,0 +1,127 @@
+// Consigne réellement envoyée au modèle en mode Discussion : le worker entier
+// tourne, seuls le modèle, le web, D1 et Vectorize sont simulés.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import worker from './worker-openrouter.js';
+
+console.log = console.warn = () => {};
+
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(readFileSync(new URL('./d1/schema.sql', import.meta.url), 'utf8'));
+const DB = {
+  prepare(sql) {
+    let binds = [];
+    return {
+      bind(...values) { binds = values.map((v) => (v === undefined ? null : v)); return this; },
+      async all() { return { results: sqlite.prepare(sql).all(...binds) }; },
+      async first() { return sqlite.prepare(sql).get(...binds) ?? null; },
+      async run() { return sqlite.prepare(sql).run(...binds); }
+    };
+  }
+};
+const vectors = new Map();
+const env = {
+  DB,
+  OPENROUTER_API_KEY: 'sk-or-factice',
+  OPENROUTER_MODEL: 'modele/factice',
+  HEALTH_CHECK_TOKEN: 'jeton-de-sante',
+  TAVILY_API_KEY: 'tvly-factice',
+  KNOWLEDGE_ORCHESTRATOR_ENABLED: 'true',
+  RESPONSE_QUALITY_CONTROLLER_ENABLED: 'false',
+  // La recherche dans les documents dépend des planificateurs.
+  CAPABILITY_PLANNER_ENABLED: 'true',
+  SOURCE_PLANNER_ENABLED: 'true',
+  EXECUTION_PLANNER_ENABLED: 'true',
+  TOOL_PLANNER_ENABLED: 'true',
+  AI: { async run(_model, input) { return { data: (input.text || ['x']).map(() => [0.1, 0.2]) }; } },
+  VECTOR_INDEX: {
+    async upsert(items) { items.forEach((item) => vectors.set(item.id, item)); },
+    async query() { return { matches: [...vectors.values()].map((v) => ({ id: v.id, score: 0.9, metadata: v.metadata })) }; }
+  }
+};
+
+let webResults = [];
+let sent = [];
+globalThis.fetch = async (url, options) => {
+  if (String(url).includes('tavily')) return Response.json({ results: webResults });
+  sent.push(JSON.parse(options.body));
+  return Response.json({ choices: [{ message: { content: 'Réponse de test.' }, finish_reason: 'stop' }] });
+};
+
+async function call(body) {
+  const response = await worker.fetch(new Request('https://ai.test/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ language: 'fr', projectId: 'p1', user: { userId: 'alice', verified: true }, ...body })
+  }), env, { waitUntil() {} });
+  return response.json();
+}
+
+async function ask(message, extra = {}) {
+  sent = [];
+  const reply = await call({ message, sessionId: `s-${message}`, ...extra });
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.equal(sent.length, 1);
+  const system = sent[0].messages.filter((item) => item.role === 'system').map((item) => item.content).join('\n');
+  return { reply, system };
+}
+
+const count = (text, part) => text.split(part).length - 1;
+const DOCUMENT = 'Le lancement est fixé au 14 mars.';
+await call({ mode: 'rag_index', documentId: 'd1', documentName: 'cadrage.md', chunks: [{ index: 0, text: DOCUMENT }] });
+
+test('sans web, les documents du projet sont transmis', async () => {
+  const { system } = await ask('Quelle est la date du lancement ?');
+  assert.equal(count(system, DOCUMENT), 1);
+});
+
+test('une recherche web garde les documents du projet', async () => {
+  webResults = [{ title: 'Page web', url: 'https://exemple.test/a', content: 'Extrait venu du web.', score: 0.9 }];
+  const { system } = await ask('Fais une recherche web sur la date du lancement');
+  assert.ok(system.includes('Extrait venu du web.'));
+  assert.equal(count(system, DOCUMENT), 1);
+  assert.match(system, /passages du projet[^.]*\[K1\]/);
+});
+
+test('une recherche web sans résultat garde les documents du projet', async () => {
+  webResults = [];
+  const { system } = await ask('Fais une recherche web sur le lancement du projet');
+  assert.match(system, /pas retourne de resultats exploitables/);
+  assert.equal(count(system, DOCUMENT), 1);
+});
+
+test('le format favori n’est demandé que s’il a été choisi', async () => {
+  const choisi = await ask('Quels sont les risques ?', { preferences: { favoriteFormat: 'table' } });
+  assert.match(choisi.system, /privilegie par defaut : un tableau Markdown/);
+  const libre = await ask('Quels sont les jalons ?', { preferences: { favoriteFormat: 'auto' } });
+  assert.doesNotMatch(libre.system, /privilegie par defaut/);
+});
+
+test('la mémoire du projet est envoyée une seule fois, sans numéro de source', async () => {
+  const MEMORY = 'Le client préfère un ton sobre.';
+  webResults = [{ title: 'Page web', url: 'https://exemple.test/a', content: 'Extrait venu du web.', score: 0.9 }];
+  for (const message of ['Quel ton adopter pour le lancement ?', 'Fais une recherche web sur le ton du lancement']) {
+    const { reply, system } = await ask(message, { projectMemory: MEMORY });
+    assert.equal(count(system, MEMORY), 1);
+    assert.match(system, /Memoire persistante du projet/);
+    assert.equal(count(system, DOCUMENT), 1);
+    assert.deepEqual(reply.knowledge_citations.map((item) => item.source), ['rag']);
+  }
+});
+
+test('le contrôle de santé dit quels interrupteurs de consigne sont allumés, sans valeur secrète', async () => {
+  const health = async (extra = {}, headers = { 'X-Health-Check-Token': 'jeton-de-sante' }) => {
+    const reply = await worker.fetch(new Request('https://ai.test/admin/health', { headers }), { ...env, ...extra }, { waitUntil() {} });
+    return { status: reply.status, body: await reply.json() };
+  };
+  const allume = await health();
+  assert.equal(allume.status, 200);
+  assert.deepEqual(allume.body.prompt_flags, { prompt_orchestrator: true, capability_planner: true, source_planner: true, execution_planner: true, tool_planner: true });
+  const eteint = await health({ SOURCE_PLANNER_ENABLED: undefined, TOOL_PLANNER_ENABLED: 'false', PROMPT_ORCHESTRATOR_ENABLED: 'false' });
+  assert.deepEqual(eteint.body.prompt_flags, { prompt_orchestrator: false, capability_planner: true, source_planner: false, execution_planner: true, tool_planner: false });
+  const refuse = await health({}, {});
+  assert.equal(refuse.status, 401);
+  assert.equal(refuse.body.prompt_flags, undefined);
+});

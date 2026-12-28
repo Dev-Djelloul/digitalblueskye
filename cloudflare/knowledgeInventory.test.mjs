@@ -68,7 +68,7 @@ function fakeDb(rowsByQuery) {
           return {
             async all() {
               // listIndexedDocuments filtre par project_id quand fourni.
-              const isProjectScoped = /WHERE project_id/.test(sql);
+              const isProjectScoped = /project_id = \?/.test(sql);
               return { results: isProjectScoped ? rowsByQuery.project : rowsByQuery.global };
             }
           };
@@ -93,7 +93,7 @@ const rows = {
   ]
 };
 
-const envWithDb = { DB: fakeDb(rows) };
+const envWithDb = { DB: fakeDb(rows), RAG_OWNER_ID: 'utilisateur-test' };
 
 const blockProjet = await buildKnowledgeInventoryBlock(envWithDb, {
   projectId: 'p_test',
@@ -131,6 +131,7 @@ check('sans DB : ne lève pas et reste exploitable', typeof blockSansDb === 'str
 
 if (failures) {
   console.error(`\n${failures} échec(s).`);
+  process.exitCode = 1;
 } else {
   console.log('\nTous les tests knowledgeInventory passent.');
 }

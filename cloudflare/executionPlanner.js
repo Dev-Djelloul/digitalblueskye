@@ -97,7 +97,7 @@ export function buildExecutionIntent({
   else if (caps?.needsCode) { answerMode = 'technical'; push('answerMode', 'capability_needs_code'); }
   else if (caps?.needsTable || caps?.needsComparison) { answerMode = 'structured'; push('answerMode', 'capability_needs_table_or_comparison'); }
   else if (evidence && ['required', 'mandatory'].includes(evidence.evidenceNeed)) { answerMode = 'source_grounded'; push('answerMode', 'source_planner_evidence_required'); }
-  else if (caps?.complexity === 'low' || words <= 6) { answerMode = 'short'; push('answerMode', 'low_complexity_or_short_message'); }
+  else if (caps?.complexity === 'low' || (words <= 6 && !caps?.needsPlanning)) { answerMode = 'short'; push('answerMode', 'low_complexity_or_short_message'); }
   else { push('answerMode', 'default_standard'); }
 
   // ── evidenceMode ─────────────────────────────────────────────────────

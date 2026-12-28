@@ -21,7 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=ciel-3" />
+    <link rel="stylesheet" href="/styles/profile.css?v=local-1" />
+    <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -63,7 +64,6 @@
           <symbol id="pf-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/></symbol>
           <symbol id="pf-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></symbol>
           <symbol id="pf-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-          <symbol id="pf-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
           <symbol id="pf-clip" viewBox="0 0 24 24"><path d="m20 11-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.8 6.6"/></symbol>
           <symbol id="pf-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></symbol>
           <symbol id="pf-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
@@ -73,21 +73,23 @@
         </svg>
 
         <aside class="pf-side">
-          <div class="pf-brand"><img src="/assets/images/logo/Robot.png" alt="" /><span>Digital Blue Skye</span></div>
+          <a class="pf-brand" href="/index.html"><img src="/assets/images/logo/Robot.png" alt="" /><span>Digital Blue Skye</span></a>
           <a class="pf-back" href="/chat.html"><svg class="pf-ico" aria-hidden="true"><use href="#pf-back"/></svg><span data-i18n="backToAssistant">Retour à l'assistant</span></a>
           <nav class="pf-nav" data-i18n-aria-label="profileSectionsAria" aria-label="Sections du profil">
             <p class="pf-group" data-i18n="groupAccount">Compte</p>
-            <button type="button" class="pf-link" id="dbs-tab-identity" aria-controls="dbs-panel-identity" data-dbs-profile-tab="identity"><svg class="pf-ico" aria-hidden="true"><use href="#pf-user"/></svg><span data-i18n="tabIdentity">Identité</span></button>
-            <button type="button" class="pf-link" id="dbs-tab-security" aria-controls="dbs-panel-security" data-dbs-profile-tab="security"><svg class="pf-ico" aria-hidden="true"><use href="#pf-shield"/></svg><span data-i18n="tabSecurity">Sécurité et connexions</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-identity" aria-controls="dbs-panel-identity" data-dbs-profile-tab="identity"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-dark-67.png" alt="" width="20" height="20"><span data-i18n="tabIdentity">Identité</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-security" aria-controls="dbs-panel-security" data-dbs-profile-tab="security"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" width="20" height="20"><span data-i18n="tabSecurity">Sécurité et connexions</span></button>
             <p class="pf-group" data-i18n="groupAssistant">Assistant</p>
-            <button type="button" class="pf-link" id="dbs-tab-companion" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion"><svg class="pf-ico" aria-hidden="true"><use href="#pf-compass"/></svg><span data-i18n="tabCompanion">Compagnon</span></button>
-            <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sliders"/></svg><span data-i18n="tabPreferences">Réponses</span></button>
-            <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sound"/></svg><span data-i18n="tabAiSettings">Voix et affichage</span></button>
-            <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><svg class="pf-ico" aria-hidden="true"><use href="#pf-chart"/></svg><span data-i18n="tabUsage">Utilisation</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-companion" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion"><img class="pf-ico pf-ico-img" src="/assets/images/logo/Robot-icon.webp" alt="" width="20" height="20"><span data-i18n="tabCompanion">Compagnon</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabPreferences">Réponses</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabAiSettings">Voix et affichage</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-conversation-64.png" alt="" width="20" height="20"><span data-i18n="tabUsage">Utilisation</span></button>
             <p class="pf-group" data-i18n="groupApp">Application</p>
-            <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><svg class="pf-ico" aria-hidden="true"><use href="#pf-star"/></svg><span data-i18n="tabAppearance">Apparence</span></button>
-            <button type="button" class="pf-link" id="dbs-tab-local-data" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><span data-i18n="tabLocalData">Données locales</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="20" height="20"><span data-i18n="tabAppearance">Apparence</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-language" aria-controls="dbs-panel-language" data-dbs-profile-tab="language"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-language-94.png" alt="" width="20" height="20"><span data-i18n="menuLanguage">Langue</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-local-data" aria-controls="dbs-panel-local-data" data-dbs-profile-tab="local-data"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-files-64.png" alt="" width="20" height="20"><span data-i18n="tabLocalData">Données locales</span></button>
           </nav>
+          <button type="button" class="pf-link pf-link-danger" data-pf-logout><span data-i18n="menuLogout">Se déconnecter</span></button>
           <div class="pf-account">
             <img data-dbs-profile-avatar src="/assets/images/portrait/my-notion-face-transparent.webp" alt="" />
             <div><strong data-dbs-profile-display-label>Digitalblueskye</strong><small data-i18n="accountConnected">Compte connecté</small></div>
@@ -192,7 +194,7 @@
                 </div>
                 <div class="pf-choice">
                   <h2 id="pf-label-preferredLanguage" data-i18n="preferredLanguage">Langue préférée</h2>
-                  <div class="pf-pills" role="group" aria-labelledby="pf-label-preferredLanguage" data-pf-pills="preferredLanguage"></div>
+                  <a class="pf-btn" href="#language" aria-labelledby="pf-label-preferredLanguage" data-pf-language-link></a>
                   <select id="dbs-pref-language" data-dbs-pref="preferredLanguage" hidden></select>
                 </div>
                 <div class="pf-choice">
@@ -254,11 +256,6 @@
                     </select>
                   </div>
                   <div class="pf-row">
-                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-bulb"/></svg>
-                    <div><strong><span id="dbs-ai-suggestions-label" data-i18n="suggestions">Suggestions</span></strong><p class="pf-hint" data-i18n="suggestionsHint">Proposer 2-3 questions de suivi cliquables après chaque réponse.</p></div>
-                    <input type="checkbox" class="pf-switch" data-dbs-ai-pref="showSuggestions" aria-labelledby="dbs-ai-suggestions-label" />
-                  </div>
-                  <div class="pf-row">
                     <svg class="pf-ico" aria-hidden="true"><use href="#pf-clip"/></svg>
                     <div><strong><span id="dbs-ai-sources-label" data-i18n="availableSources">Sources disponibles</span></strong><p class="pf-hint" data-i18n="availableSourcesHint">Afficher le bloc « Sources utilisées » (documents projet et résultats web) sous les réponses.</p></div>
                     <input type="checkbox" class="pf-switch" data-dbs-ai-pref="showSourcesWhenAvailable" aria-labelledby="dbs-ai-sources-label" />
@@ -317,17 +314,47 @@
                     <button type="button" class="pf-pill" data-pf-theme="system" data-i18n="themeSystem">Système</button>
                   </div>
                 </div>
-                <div class="pf-choice">
-                  <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
-                  <div class="pf-pills" role="group" aria-labelledby="pf-label-language">
-                    <button type="button" class="pf-pill" data-pf-language="fr" lang="fr">Français</button>
-                    <button type="button" class="pf-pill" data-pf-language="en" lang="en">English</button>
-                  </div>
-                </div>
               </div>
             </section>
 
-            <section class="pf-panel" id="dbs-panel-local-data" aria-labelledby="pf-title-local-data" data-dbs-profile-panel="local-data" hidden>
+            <section class="pf-panel" id="dbs-panel-language" aria-labelledby="pf-title-language" data-dbs-profile-panel="language" hidden>
+              <h1 id="pf-title-language" data-i18n="menuLanguage">Langue</h1>
+              <p class="pf-lead" data-i18n="languageDesc">Choisissez la langue de l'interface et celle des réponses.</p>
+              <div class="pf-card pf-lang-card">
+                <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
+                <p class="pf-hint" data-i18n="interfaceLanguageHint">S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.</p>
+                <div class="pf-ui-choices" role="group" aria-labelledby="pf-label-language">
+                  <button type="button" class="pf-ui-choice" data-pf-language="fr" lang="fr"><strong>Français</strong><small>Bonjour</small></button>
+                  <button type="button" class="pf-ui-choice" data-pf-language="en" lang="en"><strong>English</strong><small>Hello</small></button>
+                </div>
+              </div>
+              <div class="pf-card pf-lang-card">
+                <h2 data-i18n="answerLanguage">Langue des réponses</h2>
+                <p class="pf-hint" data-i18n="answerLanguageHint">L'assistant répondra dans cette langue, quelle que soit celle de votre message.</p>
+                <div class="pf-hello" aria-live="polite">
+                  <p class="pf-hello-word" data-pf-hello></p>
+                  <p class="pf-hello-name" data-pf-hello-name></p>
+                </div>
+                <input type="search" class="pf-lang-search" data-pf-lang-search autocomplete="off" data-i18n-placeholder="searchLanguage" data-i18n-aria-label="searchLanguage" placeholder="Rechercher une langue…" aria-label="Rechercher une langue…" />
+                <div class="pf-regions" role="group" data-i18n-aria-label="regions" aria-label="Régions">
+                  <button type="button" class="pf-pill" data-pf-region="europeLanguages" data-i18n="europeLanguages">Europe</button>
+                  <button type="button" class="pf-pill" data-pf-region="slavicLanguages" data-i18n="slavicLanguages">Slaves</button>
+                  <button type="button" class="pf-pill" data-pf-region="asiaLanguages" data-i18n="asiaLanguages">Asie</button>
+                  <button type="button" class="pf-pill" data-pf-region="eastLanguages" data-i18n="eastLanguages">Moyen-Orient et Asie centrale</button>
+                  <button type="button" class="pf-pill" data-pf-region="africaLanguages" data-i18n="africaLanguages">Afrique</button>
+                  <button type="button" class="pf-pill" data-pf-region="americasLanguages" data-i18n="americasLanguages">Amériques</button>
+                  <button type="button" class="pf-pill" data-pf-region="oceaniaLanguages" data-i18n="oceaniaLanguages">Océanie</button>
+                </div>
+                <div class="pf-ribbon-wrap">
+                  <button type="button" class="pf-ribbon-nav" data-pf-scroll-ribbon="-1" data-i18n-aria-label="previousLanguages" aria-label="Langues précédentes">‹</button>
+                  <div class="pf-ribbon" data-pf-ribbon></div>
+                  <button type="button" class="pf-ribbon-nav" data-pf-scroll-ribbon="1" data-i18n-aria-label="nextLanguages" aria-label="Langues suivantes">›</button>
+                </div>
+                <p class="pf-saved" data-pf-language-status role="status" hidden></p>
+              </div>
+            </section>
+
+            <section class="pf-panel pf-local" id="dbs-panel-local-data" aria-labelledby="pf-title-local-data" data-dbs-profile-panel="local-data" hidden>
               <h1 id="pf-title-local-data" data-i18n="tabLocalData">Données locales</h1>
               <p class="pf-lead" data-i18n="localDataDesc">Ces actions ne concernent que ce navigateur, jamais votre compte serveur.</p>
               <div class="pf-card">
@@ -378,7 +405,9 @@
       connecte. L'etat par defaut visible (avant tout script) est la carte
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
-    <script src="/scripts/dbs-auth.js?v=ciel-4"></script>
+    <script src="/scripts/answer-languages.js?v=2"></script>
+    <script src="/scripts/sky-dialog.js?v=3"></script>
+    <script src="/scripts/dbs-auth.js?v=format-1"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -402,6 +431,26 @@
           emailLinkSent: ['Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.', 'Check your inbox: a sign-in link has just been sent to you.'],
           receiveLoginLink: ['Recevoir le lien de connexion', 'Receive sign-in link'],
           accountConnected: ['Compte connecté', 'Account connected'],
+          menuLanguage: ['Langue', 'Language'],
+          languageDesc: ["Choisissez la langue de l'interface et celle des réponses.", 'Choose the language of the interface and of the answers.'],
+          interfaceLanguageHint: ["S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.", 'Applies to the site, the assistant and your profile, in this browser. The page reloads.'],
+          answerLanguage: ['Langue des réponses', 'Answer language'],
+          answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de votre message.", 'The assistant will reply in this language, whatever language you write in.'],
+          europeLanguages: ['Europe', 'Europe'],
+          slavicLanguages: ['Slaves', 'Slavic'],
+          africaLanguages: ['Afrique', 'Africa'],
+          americasLanguages: ['Amériques', 'Americas'],
+          oceaniaLanguages: ['Océanie', 'Oceania'],
+          searchLanguage: ['Rechercher une langue…', 'Search for a language…'],
+          noLanguageFound: ['Aucune langue trouvée.', 'No language found.'],
+          regions: ['Régions', 'Regions'],
+          previousLanguages: ['Langues précédentes', 'Previous languages'],
+          nextLanguages: ['Langues suivantes', 'Next languages'],
+          languageNotKept: ["Cette langue n'est pas encore acceptée par le serveur : elle le sera après la prochaine mise en ligne.", 'The server does not accept this language yet: it will after the next release.'],
+          asiaLanguages: ['Asie', 'Asia'],
+          eastLanguages: ['Moyen-Orient et Asie centrale', 'Middle East and Central Asia'],
+          edit: ['Modifier', 'Edit'],
+          menuLogout: ['Se déconnecter', 'Sign out'],
           profileSectionsAria: ['Sections du profil', 'Profile sections'],
           tabIdentity: ['Identité', 'Identity'],
           tabPreferences: ['Réponses', 'Answers'],
@@ -453,8 +502,6 @@
           chatDensityHint: ["Compacte resserre l'espacement entre les bulles et les paragraphes.", 'Compact tightens the spacing between bubbles and paragraphs.'],
           comfortable: ['Confortable', 'Comfortable'],
           compact: ['Compacte', 'Compact'],
-          suggestions: ['Suggestions', 'Suggestions'],
-          suggestionsHint: ['Proposer 2-3 questions de suivi cliquables après chaque réponse.', 'Offer 2-3 clickable follow-up questions after each response.'],
           availableSources: ['Sources disponibles', 'Available sources'],
           availableSourcesHint: ['Afficher le bloc « Sources utilisées » (documents projet et résultats web) sous les réponses.', 'Show the "Sources used" block (project documents and web results) under responses.'],
           aiSettingsSaved: ['Paramètres enregistrés.', 'Settings saved.'],
@@ -520,6 +567,13 @@
           clearLocalPreferencesDesc: ["Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.", 'Clears only the AI preferences cache to restore defaults on this device. Your profile photo and theme stay unchanged. Useful if your preferences seem stuck on old values.'],
           resetProfileExperience: ["Réinitialiser l'expérience profil", 'Reset profile experience'],
           resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen mood, theme and language. Your account, your server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
+          revokeOthersConfirm: ['Terminer les autres sessions ?', 'Sign out other sessions?'],
+          revokeOthersConfirmDesc: ['Vos autres appareils et navigateurs devront se reconnecter.', 'Your other devices and browsers will need to sign in again.'],
+          revokeOthersAction: ['Terminer', 'Sign out'],
+          clearLocalConfirm: ['Supprimer les préférences locales ?', 'Clear local preferences?'],
+          clearLocalConfirmDesc: ['Vos préférences IA reviendront aux réglages par défaut sur cet appareil.', 'Your AI preferences will return to their defaults on this device.'],
+          resetConfirm: ["Réinitialiser l'expérience profil ?", 'Reset profile experience?'],
+          resetConfirmDesc: ['Préférences IA, photo, ambiance, thème et langue seront effacés de cet appareil. Votre compte reste intact.', 'AI preferences, photo, mood, theme and language will be cleared from this device. Your account stays intact.'],
           localDataCleared: ['Préférences locales supprimées.', 'Local preferences cleared.'],
           profileExperienceReset: ["Expérience profil réinitialisée sur cet appareil.", 'Profile experience reset on this device.'],
           close: ['Fermer', 'Close'],
@@ -593,12 +647,141 @@
           google: '/assets/images/ui/icons8-google-50.png',
           github: '/assets/images/ui/icons8-github-96.png'
         };
-        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'local-data'];
+        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'language', 'local-data'];
         const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';
         // 256px suffisait pour le petit avatar circulaire, mais le rendait flou
         // une fois agrandi dans le lightbox (600px+). 768px reste largement
         // acceptable pour localStorage (~150-250 Ko en base64) et net a l'agrandissement.
         const AVATAR_MAX_DIMENSION = 768;
+
+        const LANGUAGE_GROUPS = window.DBS_ANSWER_LANGUAGES.map(([group, list]) => [group, list.map(([code]) => code)]);
+        // Code → [nom dans la langue, bonjour, mots-clés]
+        const LANGUAGES = new Map(window.DBS_ANSWER_LANGUAGES.flatMap(([, list]) => list.map(([code, ...info]) => [code, info])));
+        const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'ug'];
+        const nativeName = (code) => LANGUAGES.get(code)[0];
+
+        function languageName(code, locale = EN ? 'en' : 'fr') {
+          if (code === 'bilingual') return EN ? 'Bilingual FR/EN' : 'Bilingue FR/EN';
+          const name = new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }).of(code)
+            || window.DBS_ANSWER_LANGUAGE_NAMES[code]?.[locale === 'en' ? 1 : 0]
+            || nativeName(code);
+          return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+        }
+
+        function answerLanguageOptions() {
+          return [...LANGUAGES.keys()].map((code) => [code, languageName(code)]);
+        }
+
+        let shownAnswer = '';
+        let answerRegion = 'europeLanguages';
+
+        const plain = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+        function scriptAttributes(code) {
+          return `${code === 'bilingual' ? '' : `lang="${code}" `}dir="${RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr'}"`;
+        }
+
+        function findLanguages(query) {
+          const q = plain(query);
+          return answerLanguageOptions()
+            .map(([code]) => {
+              const names = [nativeName(code), languageName(code), code === 'bilingual' ? 'bilingual' : languageName(code, 'en')].map(plain);
+              const keywords = plain(LANGUAGES.get(code)[2] || '').split(' ');
+              const rank = code === q ? 0
+                : names.some((name) => name.startsWith(q)) ? 1
+                  : names.some((name) => name.includes(q)) ? 2
+                    : keywords.some((word) => word && word.startsWith(q)) ? 3 : -1;
+              return [code, rank];
+            })
+            .filter(([, rank]) => rank >= 0)
+            .sort((a, b) => a[1] - b[1])
+            .map(([code]) => code);
+        }
+
+        function renderRibbon() {
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          const query = document.querySelector('[data-pf-lang-search]').value.trim();
+          const region = LANGUAGE_GROUPS.find(([key]) => key === answerRegion)[1];
+          const codes = query ? findLanguages(query) : region;
+          ribbon.innerHTML = codes.length ? codes.map((code) => `
+            <button type="button" class="pf-lang" data-pf-answer="${code}" aria-pressed="${code === shownAnswer}">
+              <span ${scriptAttributes(code)}>${escapeHtml(LANGUAGES.get(code)[1])}</span>
+              <strong>${escapeHtml(nativeName(code))}</strong>
+              <small>${escapeHtml(languageName(code))}</small>
+            </button>`).join('') : `<p class="pf-hint">${escapeHtml(t('noLanguageFound'))}</p>`;
+          document.querySelectorAll('[data-pf-region]').forEach((btn) => btn.setAttribute('aria-pressed', String(!query && btn.dataset.pfRegion === answerRegion)));
+          centerAnswerLanguage();
+        }
+
+        function centerAnswerLanguage() {
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          const card = ribbon?.querySelector('[aria-pressed="true"]');
+          if (!ribbon) return;
+          const region = document.querySelector('[data-pf-region][aria-pressed="true"]');
+          if (region) region.parentElement.scrollLeft = region.offsetLeft - (region.parentElement.clientWidth - region.offsetWidth) / 2;
+          ribbon.scrollLeft = card ? card.offsetLeft - (ribbon.clientWidth - card.offsetWidth) / 2 : 0;
+          const overflows = ribbon.scrollWidth > ribbon.clientWidth;
+          document.querySelectorAll('[data-pf-scroll-ribbon]').forEach((btn) => { btn.style.visibility = overflows ? '' : 'hidden'; });
+        }
+
+        function showAnswerLanguage(code) {
+          const hello = document.querySelector('[data-pf-hello]');
+          if (!hello || !LANGUAGES.has(code) || code === shownAnswer) return;
+          shownAnswer = code;
+          answerRegion = LANGUAGE_GROUPS.find(([, codes]) => codes.includes(code))?.[0] || 'europeLanguages';
+          hello.textContent = LANGUAGES.get(code)[1];
+          hello.dir = RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr';
+          hello.lang = code === 'bilingual' ? '' : code;
+          setText('[data-pf-hello-name]', [...new Set([nativeName(code), languageName(code)])].join(' · '));
+          const cards = document.querySelectorAll('[data-pf-answer]');
+          if (![...cards].some((card) => card.dataset.pfAnswer === code)) {
+            renderRibbon();
+            return;
+          }
+          cards.forEach((card) => card.setAttribute('aria-pressed', String(card.dataset.pfAnswer === code)));
+          centerAnswerLanguage();
+        }
+
+        async function chooseAnswerLanguage(code) {
+          const select = document.querySelector('[data-dbs-pref="preferredLanguage"]');
+          try {
+            const result = await window.DBSAuth.saveAssistantPreferences({ preferredLanguage: code });
+            // Un serveur pas encore à jour ignore les nouveaux codes : on affiche ce qui est réellement gardé.
+            const kept = result?.preferences?.preferredLanguage || code;
+            select.value = kept;
+            syncPills();
+            setText('[data-pf-language-status]', t('languageNotKept'));
+            setStatus('[data-pf-language-status]', kept !== code);
+          } catch (error) {
+            console.warn('[profile] answer language save failed', error);
+            setText('[data-pf-language-status]', t('saveFailed'));
+            setStatus('[data-pf-language-status]', true);
+          }
+        }
+
+        function wireAnswerLanguages() {
+          const search = document.querySelector('[data-pf-lang-search]');
+          const ribbon = document.querySelector('[data-pf-ribbon]');
+          if (!search || !ribbon) return;
+          search.addEventListener('input', renderRibbon);
+          search.addEventListener('keydown', (event) => {
+            const first = ribbon.querySelector('[data-pf-answer]');
+            if (event.key === 'Enter' && search.value.trim() && first) chooseAnswerLanguage(first.dataset.pfAnswer);
+          });
+          ribbon.addEventListener('click', (event) => {
+            const card = event.target.closest('[data-pf-answer]');
+            if (card) chooseAnswerLanguage(card.dataset.pfAnswer);
+          });
+          document.querySelectorAll('[data-pf-region]').forEach((btn) => btn.addEventListener('click', () => {
+            search.value = '';
+            answerRegion = btn.dataset.pfRegion;
+            renderRibbon();
+          }));
+          document.querySelectorAll('[data-pf-scroll-ribbon]').forEach((btn) => btn.addEventListener('click', () => {
+            ribbon.scrollBy({ left: Number(btn.dataset.pfScrollRibbon) * ribbon.clientWidth * 0.8 });
+          }));
+          renderRibbon();
+        }
 
         const PREF_OPTIONS = EN ? {
           projectStyle: [
@@ -611,6 +794,7 @@
             ['portfolio_career', 'Portfolio / career']
           ],
           favoriteFormat: [
+            ['auto', 'Adapted to the request'],
             ['text', 'Structured text'],
             ['table', 'Table'],
             ['checklist', 'Checklist'],
@@ -625,11 +809,7 @@
             ['detailed', 'Detailed'],
             ['expert', 'Expert']
           ],
-          preferredLanguage: [
-            ['fr', 'French'],
-            ['en', 'English'],
-            ['bilingual', 'Bilingual FR/EN']
-          ],
+          preferredLanguage: answerLanguageOptions(),
           tone: [
             ['standard', 'Standard'],
             ['pedagogical', 'Educational'],
@@ -649,6 +829,7 @@
             ['portfolio_career', 'Portfolio / carrière']
           ],
           favoriteFormat: [
+            ['auto', 'Adapté à la demande'],
             ['text', 'Texte structuré'],
             ['table', 'Tableau'],
             ['checklist', 'Checklist'],
@@ -663,11 +844,7 @@
             ['detailed', 'Approfondi'],
             ['expert', 'Expert']
           ],
-          preferredLanguage: [
-            ['fr', 'Français'],
-            ['en', 'Anglais'],
-            ['bilingual', 'Bilingue FR/EN']
-          ],
+          preferredLanguage: answerLanguageOptions(),
           tone: [
             ['standard', 'Standard'],
             ['pedagogical', 'Pédagogique'],
@@ -688,14 +865,14 @@
           showSourcesWhenAvailable: true
         };
         const COMPANIONS = EN ? [
-          { key: 'skye', name: 'Skye', icon: '🧭', desc: 'Balanced general assistant for everyday conversations.', tags: ['Versatile', 'Everyday', 'Balanced'], example: 'Help me organize my work day on the SAFE project.' },
+          { key: 'skye', name: 'Skye', icon: '🧭', desc: 'Balanced general assistant for everyday conversations.', tags: ['Versatile', 'Everyday', 'Balanced'], example: 'Help me organize my work day on my project.' },
           { key: 'pilot', name: 'Pilot', icon: '🗂️', desc: 'Project manager mode: priorities, risks, decisions, deliverables, roadmap.', tags: ['Priorities', 'Risks', 'Roadmap'], example: 'Prioritize the 3 critical actions for the next two weeks on my project.' },
           { key: 'builder', name: 'Builder', icon: '🛠️', desc: 'Technical mode: code, architecture, debugging, integration, robustness.', tags: ['Code', 'Architecture', 'Debug'], example: 'Review my backend architecture and flag the technical risks.' },
           { key: 'scout', name: 'Scout', icon: '🔍', desc: 'Watch mode: benchmarking, trends, research, competitive analysis.', tags: ['Watch', 'Benchmark', 'Trends'], example: 'Compare competing solutions in the social matching market.' },
           { key: 'muse', name: 'Muse', icon: '✍️', desc: 'Writing mode: storytelling, portfolio, articles, professional materials.', tags: ['Writing', 'Storytelling', 'Portfolio'], example: 'Write a punchy hook for my digital project manager portfolio.' },
           { key: 'guardian', name: 'Guardian', icon: '🛡️', desc: 'Security mode: authentication, compliance, resilience, best practices.', tags: ['Security', 'Compliance', 'Best practices'], example: 'Audit my OAuth authentication and flag the security risks.' }
         ] : [
-          { key: 'skye', name: 'Skye', icon: '🧭', desc: 'Assistant général équilibré pour accompagner les échanges du quotidien.', tags: ['Polyvalent', 'Quotidien', 'Équilibré'], example: 'Aide-moi à organiser ma journée de travail sur le projet SAFE.' },
+          { key: 'skye', name: 'Skye', icon: '🧭', desc: 'Assistant général équilibré pour accompagner les échanges du quotidien.', tags: ['Polyvalent', 'Quotidien', 'Équilibré'], example: 'Aide-moi à organiser ma journée de travail sur mon projet.' },
           { key: 'pilot', name: 'Pilot', icon: '🗂️', desc: 'Mode chef de projet : priorités, risques, décisions, livrables, roadmap.', tags: ['Priorités', 'Risques', 'Roadmap'], example: 'Priorise les 3 actions critiques des deux prochaines semaines sur mon projet.' },
           { key: 'builder', name: 'Builder', icon: '🛠️', desc: 'Mode technique : code, architecture, debug, intégration, robustesse.', tags: ['Code', 'Architecture', 'Debug'], example: 'Revois l’architecture de mon backend et signale les risques techniques.' },
           { key: 'scout', name: 'Scout', icon: '🔍', desc: 'Mode veille : benchmark, tendances, recherche, analyse concurrentielle.', tags: ['Veille', 'Benchmark', 'Tendances'], example: 'Compare les solutions concurrentes sur le marché du matching social.' },
@@ -731,6 +908,7 @@
           const scroller = document.querySelector('[data-pf-scroll]');
           if (scroller) scroller.scrollTop = 0;
           updateSaveBar();
+          if (name === 'language') centerAnswerLanguage();
           if (name === 'usage') loadUsageTab(false);
           if (name === 'security') loadHistoryTab(false);
         }
@@ -783,6 +961,10 @@
         }
 
         function syncPills() {
+          const answer = document.querySelector('[data-dbs-pref="preferredLanguage"]')?.value;
+          showAnswerLanguage(answer);
+          const link = document.querySelector('[data-pf-language-link]');
+          if (link && answer) link.textContent = languageName(answer);
           document.querySelectorAll('[data-pf-pills]').forEach((group) => {
             const value = document.querySelector(`[data-dbs-pref="${group.dataset.pfPills}"]`)?.value;
             group.querySelectorAll('[data-value]').forEach((pill) => pill.setAttribute('aria-pressed', String(pill.dataset.value === value)));
@@ -1295,6 +1477,12 @@
               if (savedEl) { savedEl.textContent = t('usageDevNote'); savedEl.hidden = false; }
               return;
             }
+            if (!await window.DBSDialog.confirm({
+              title: t('revokeOthersConfirm'),
+              message: t('revokeOthersConfirmDesc'),
+              confirmLabel: t('revokeOthersAction'),
+              danger: true
+            })) return;
             btn.disabled = true;
             try {
               const result = await window.DBSAuth?.revokeOtherSessions?.();
@@ -1311,7 +1499,13 @@
           });
 
 
-          document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', () => {
+          document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', async () => {
+            if (!await window.DBSDialog.confirm({
+              title: t('clearLocalConfirm'),
+              message: t('clearLocalConfirmDesc'),
+              confirmLabel: t('remove'),
+              danger: true
+            })) return;
             try {
               dirtyForms.clear();
               window.DBSAuth?.clearLocalProfileData?.();
@@ -1328,7 +1522,13 @@
           // est necessaire car le theme/la langue ne sont appliques qu'au
           // chargement de la page (bootstrap en tete de fichier), pas de
           // maniere reactive ensuite.
-          document.querySelector('[data-dbs-reset-experience]')?.addEventListener('click', () => {
+          document.querySelector('[data-dbs-reset-experience]')?.addEventListener('click', async () => {
+            if (!await window.DBSDialog.confirm({
+              title: t('resetConfirm'),
+              message: t('resetConfirmDesc'),
+              confirmLabel: t('reset'),
+              danger: true
+            })) return;
             try {
               window.DBSAuth?.resetLocalProfileExperience?.();
               window.location.reload();
@@ -1411,6 +1611,7 @@
         }
 
         function wireShell() {
+          document.querySelector('[data-pf-logout]')?.addEventListener('click', () => window.DBSAuth.requestLogout());
           document.querySelector('[data-pf-menu]')?.addEventListener('click', () => setDrawer(true));
           document.querySelector('[data-pf-scrim]')?.addEventListener('click', () => setDrawer(false));
           document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setDrawer(false); });
@@ -1465,6 +1666,7 @@
 
         try {
           applyStaticTranslations();
+          wireAnswerLanguages();
           fillPreferenceOptions();
           fillAiVoiceOptions('auto');
           try { window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (!dirtyForms.has(aiSettingsForm())) renderAiSettings(window.DBSAuth?.getAssistantPreferences?.()); }); } catch (_) { /* no-op */ }

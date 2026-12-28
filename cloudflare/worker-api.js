@@ -30,7 +30,7 @@ import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import { computeServiceHealthScore } from './serviceHealth.js';
 import { BUILD_INFO } from './build-info.js';
 import {
-  handleAuthRoutes, handleAiChat,
+  handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
   handleDocumentsGet, handleDocumentsPush,
@@ -5051,6 +5051,7 @@ async function buildAdminHealthPayload(request, env) {
     tavily_usage: tavilyUsage,
     rag_usage: ragUsage,
     knowledge_orchestrator: knowledgeOrchestrator,
+    prompt_flags: aiHealthResult.payload?.prompt_flags || null,
     services: servicesWithRealStatus,
     statistics,
     recent_activity: {
@@ -6951,6 +6952,7 @@ export default {
     try {
       // Authentification serveur OAuth + proxy IA protege (cf. cloudflare/auth.js).
       if (pathname === "/ai/chat") return await handleAiChat(request, env);
+      if (pathname === "/ai/agent") return await handleAiAgent(request, env);
       if (pathname === "/ai/conversations") return await handleConversationsGet(request, env);
       if (pathname === "/ai/conversations/push") return await handleConversationsPush(request, env);
       if (pathname === "/ai/projects") return await handleProjectsGet(request, env);

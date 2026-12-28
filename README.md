@@ -332,9 +332,9 @@ Le front-end du site est hébergé sur Netlify :
 
 https://digitalblueskye.com
 
-Le backend API est hébergé sur Cloudflare Workers :
+Le backend est hébergé sur Cloudflare Workers :
 
-digitalblueskye-api
+digitalblueskye-api (API) et digitalblueskye-ai (assistant IA)
 
 La base de données utilisée est Cloudflare D1 :
 
@@ -379,7 +379,7 @@ DigitalBlueSkye est à la fois mon portfolio, mon carnet de bord, mon terrain d�
 
 ### Assistant IA et profil : habillage « Ciel »
 
-`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. `profile.html` reprend le même langage avec `styles/profile.css` : barre latérale, huit sections et barre d'enregistrement. L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
+`chat.html` a son propre habillage : `styles/assistant.css` (mise en page) et `scripts/assistant-ui.js` (accueil, suggestions, icônes). Il couvre la conversation, la bibliothèque, les projets et les paramètres. Barre latérale fermée, le survol de son symbole ou du bord gauche la montre en entier en décalant la page et un clic l'épingle ; l'avatar, visible seulement dans cette barre, ouvre le menu du compte. Dans les réponses, tableaux et blocs de code partagent la même carte ; `scripts/code-highlight.js` colore le code et le protège des nettoyages de texte (indentation, `liste[1]`). Les confirmations et saisies passent par `scripts/sky-dialog.js` (`DBSDialog.confirm`, `prompt`, `projectIcon`), jamais par les fenêtres du navigateur. L’icône d’un projet se choisit avec le sélecteur du blog (`reaction-picker.js`, option `icon`) : emojis, emojis animés, stickers et GIF KLIPY, sans publicité. `profile.html` reprend le même langage avec `styles/profile.css` : barre latérale, neuf sections et barre d'enregistrement. Dans l'assistant, l'avatar ouvre la même barre latérale (`scripts/dbs-auth.js`). La section « Langue » règle la langue de l'interface (français ou anglais) et celle des réponses (149 langues, plus le bilingue FR/EN). La liste vit dans le seul fichier `scripts/answer-languages.js`, lu par la page profil et par les workers (`cloudflare/answerLanguages.js`) : pour ajouter une langue, on y ajoute une ligne. Les workers la reprennent au prochain déploiement. L'ancienne adresse `#history` ouvre la section « Sécurité et connexions ».
 
 Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparence et valent pour l'assistant et le profil. Leurs couleurs sont dans `styles/ambiance.css` ; `scripts/ambiance.js` mémorise le choix (`dbs_ambiance`, Ciel par défaut) et gère le thème « Système ». Les autres pages ne chargent pas ces fichiers.
 
@@ -389,9 +389,17 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.
 
+### Agent « Chef de projet » (en construction)
+
+`cloudflare/agentLoop.js` contient la boucle (le modèle choisit un outil, lit le résultat, puis continue ou répond) et `cloudflare/agentTools.js` ses trois outils en lecture seule. Le code ajoute à chaque réponse la mention que rien n'a été modifié. `POST /ai/agent` (API) le réserve à l'administrateur : session connectée et `Authorization: Bearer <ADMIN_TOKEN>`, avec `objective`, `projectId` et, en option, `projectMemory` ; la recherche porte sur les documents indexés de ce compte, avec 20 missions par heure. La recherche web (Tavily, deux requêtes au plus) reste éteinte sauf si la demande contient `"searchWeb": true`, ce que fait le bouton globe du mode Agent ; `cloudflare/agentWebGuard.js` bloque une requête qui recopie un passage du projet ou contient une adresse, un numéro ou une clé, mais pas un nom isolé. Dans `chat.html`, l'interrupteur « Discussion / Agent » (`scripts/agent-mode.js`) n'apparaît qu'après une connexion à `/admin` dans le même onglet ; les étapes arrivent en direct (`"stream": true`, flux SSE) et la mission peut être arrêtée. Pour l'essayer sans serveur ni crédits : `chat.html?demo` en local, puis une discussion dans un projet. Pour le voir tourner avec un modèle simulé, sans réseau ni crédits : `node cloudflare/agentDemo.mjs`. `cloudflare/agentModel.js` la relie à Claude Haiku 5.5 (OpenRouter), avec un coût plafonné à 0,03 $ par mission. Essai réel sur les documents du dépôt, qui consomme des crédits : `OPENROUTER_API_KEY=… node cloudflare/agentReal.mjs`, avec `TAVILY_API_KEY=…` en plus pour le web (ne jamais enregistrer la clé dans le dépôt). Cet essai utilise la même recherche par sens que l'assistant en ligne (`cloudflare/senseSearch.mjs`), avec le compte Cloudflare connecté dans Wrangler ; `AGENT_SEARCH=mots` revient à la recherche par mots, et `AGENT_SEARCH=factice` évite l'appel à Cloudflare. Avant le premier appel au modèle, le code cherche lui-même les mots de la demande dans les documents, et un passage relu garde son numéro de source. S'il manque une information essentielle, l'agent met la mission en pause et pose une seule question (`ask_user`, dans `agentLoop.js`) ; la réponse relance une mission complète, avec son propre plafond de coût. En démo, « Supprime les anciens documents » déclenche une question factice. Chaque mission (étapes, passages trouvés, durée, coût) est gardée dans sa conversation et listée dans l'onglet « Missions » du projet (`scripts/agent-missions.js`) ; elle suit donc la synchronisation, la sauvegarde et la suppression de la conversation. L'export d'un plan (Markdown, HTML, PDF, Word) ajoute un titre, le projet, la date et les seules sources citées, numérotées dans l'ordre. « Ajouter aux tâches » transforme les actions du plan en liste à cocher dans l'onglet « Tâches » du projet, synchronisée avec le compte (colonne `ai_projects.tasks`, créée par l'API à son premier appel).
+
+Pour essayer le mode Discussion sur les mêmes documents, `cloudflare/discussionReal.mjs` fait tourner le vrai worker sur l'ordinateur, sans rien déployer : `OPENROUTER_API_KEY=… node cloudflare/discussionReal.mjs "demande"` (consomme des crédits ; `TAVILY_API_KEY=…` en plus pour le web, `DISCUSSION_MEMORY=…` pour la mémoire du projet). `DISCUSSION_MODE=factice` simule le modèle, le web et les vecteurs, sans clé ni réseau. Les planificateurs, dont le réglage en ligne n'est pas visible, sont supposés allumés ; `DISCUSSION_PLANNERS=non` les éteint. Le modèle de secours de Cloudflare est désactivé.
+
+Pour comparer la recherche par mots du banc d'essai à la recherche par sens de l'assistant en ligne et à une fusion des deux, sur 14 missions et sans modèle de langage : `node cloudflare/searchCompare.mjs` (vecteurs factices, hors ligne) ou, avec `--reel`, les vrais vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler). Rien n'est déployé, ni D1 ni Vectorize ne sont touchés.
+
 ### Déploiement automatique des workers
 
-Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne.
+Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne. Cloudflare Workers Builds les déploie aussi à chaque push sur `master`, et publie une version non déployée à chaque push sur une autre branche.
 
 ### Contrôle des liens et des images
 
