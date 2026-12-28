@@ -138,6 +138,8 @@ Le thème clair (`admin/studio-clair.css`) est généré : après une modificati
 
 L’accès opérationnel est protégé par un token administrateur configuré côté Cloudflare Worker via ADMIN_TOKEN.
 
+Les sources que la page peut charger ou appeler sont listées dans `netlify.toml` (`Content-Security-Policy`), et la mise en cadre est interdite. Chart.js est verrouillé par une empreinte : changer de version demande de mettre à jour l’empreinte et l’adresse dans les deux fichiers.
+
 ⸻
 
 🔒 Sécurité et confidentialité

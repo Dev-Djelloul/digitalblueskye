@@ -59,3 +59,30 @@ test('le jeton d’export suit la même limite', async () => {
   for (let i = 0; i < 20; i += 1) assert.equal((await essai(`faux-${i}`)).status, 403);
   assert.equal((await essai('le-jeton-export')).status, 429);
 });
+
+const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+const studio = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
+
+test('le Studio est servi avec une politique de sécurité et ne peut pas être mis en cadre', () => {
+  for (const chemin of ['/admin', '/admin/*']) {
+    const bloc = toml.split('[[headers]]').find((b) => b.includes(`for = "${chemin}"\n`));
+    assert.ok(bloc, `en-têtes manquants pour ${chemin}`);
+    assert.match(bloc, /X-Frame-Options = "DENY"/);
+    const csp = bloc.match(/Content-Security-Policy = "([^"]+)"/)[1];
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /default-src 'self'/);
+    assert.match(csp, /connect-src 'self' https:\/\/api\.digitalblueskye\.com /);
+    for (const [, src] of studio.matchAll(/<script[^>]* src="(https:[^"]+)"/g)) {
+      assert.ok(csp.includes(src), `script non autorisé : ${src}`);
+    }
+  }
+});
+
+test('tout script externe du Studio est verrouillé par une empreinte', () => {
+  const externes = [...studio.matchAll(/<script[^>]* src="https:[^>]*>/g)].map(([balise]) => balise);
+  assert.ok(externes.length > 0);
+  for (const balise of externes) {
+    assert.match(balise, /integrity="sha(256|384|512)-[^"]+"/);
+    assert.match(balise, /crossorigin="anonymous"/);
+  }
+});
