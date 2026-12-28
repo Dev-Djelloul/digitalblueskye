@@ -289,8 +289,16 @@ body.chat-page .ai-assistant-message-user {
   border: 0 !important;
   border-radius: 18px 18px 5px !important;
   box-shadow: none !important;
+  margin-right: 42px;
   max-width: 82%;
   padding: 10px 15px;
+}
+
+/* Les deux avatars restent dans la largeur du champ de saisie. */
+body.chat-page .ai-assistant-message-user::before {
+  height: 30px;
+  right: -42px;
+  width: 30px;
 }
 
 body.chat-page .ai-assistant-message-bot {
@@ -1731,12 +1739,5 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 @media (width <= 768px) {
   body.chat-page #ai-assistant-rail {
     justify-content: flex-start;
-  }
-}
-
-/* Fenêtre étroite : l'avatar placé à droite de la bulle reste visible. */
-@media (width > 768px) {
-  body.chat-page #ai-assistant-panel:not(.is-home) > #ai-assistant-messages {
-    padding-right: max(52px, var(--sky-pad)) !important;
   }
 }
