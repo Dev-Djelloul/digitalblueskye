@@ -45,3 +45,15 @@ Fixée avant la mesure, `cloudflare/chunkCompare.mjs` mesurant l’ancien et le 
 - Le vecteur est calculé avec le nom du document et les titres parents ; le texte enregistré ne change pas.
 - Les documents déjà indexés gardent l’ancien découpage : une réindexation ajoute le contexte, seul un nouvel import redécoupe.
 - Les PDF sans titres Markdown profitent seulement de la coupe entre les mots et du nom du document.
+
+## Point 2 : second tri (préparé, pas encore mesuré)
+
+`cloudflare/rerankCompare.mjs` prend les 20 premiers passages de la recherche par sens, les reclasse avec `@cf/baai/bge-reranker-base` et en garde 6, sur le découpage actuel. 17 questions neuves (R1 à R17) ont été écrites avant toute mesure.
+
+Règle fixée d’avance :
+
+- **adopté** s’il gagne au moins 3 extraits sur les 17 neufs, sans perte nette sur les 37 déjà utilisés ;
+- **écarté** s’il n’en gagne aucun sur les neufs, ou en perd sur les anciens ;
+- à rediscuter sinon.
+
+Rien n’est changé dans l’assistant : il ne sera branché que si la règle le permet. La durée ajoutée par réponse est aussi affichée.

@@ -31,3 +31,24 @@ export const newCases = [
   ['N6', 'Dans quelles tables sont rangés les comptes et les sessions ?', ['`users`, `user_identities`, `user_sessions`']],
   ['N7', 'Changer le secret de signature déconnecte-t-il les utilisateurs ?', ['changer ce secret ne déconnecte personne']]
 ];
+
+// Ajoutées le 28/12/2026 pour le second tri, avant toute mesure.
+export const rerankCases = [
+  ['R1', 'Quels modèles prennent le relais quand le modèle principal ne répond pas ?', ['GPT-6 Luna et Mistral Small']],
+  ['R2', 'Comment les adresses des visiteurs sont-elles protégées dans le back-office ?', ['masquage partiel des emails']],
+  ['R3', 'Dans quelle table sont rangés les messages du formulaire de contact ?', ['contact_messages']],
+  ['R4', 'Comment régénérer le thème clair du Studio ?', ['build-studio-light.py']],
+  ['R5', 'Comment un commentaire de blog est-il modéré ?', ['approved, pending ou hidden']],
+  ['R6', 'Combien de fiches affiche chaque carnet par page ?', ['12 fiches par page']],
+  ['R7', 'Que faut-il renseigner sur la carte d’une nouvelle inspiration ?', ['`data-slug`, `data-country` et `data-date`']],
+  ['R8', 'Comment écouter la musique tout en continuant à parcourir le site ?', ['pages/lecteur.html']],
+  ['R9', 'Que dois-je modifier pour ajouter un nouveau morceau ?', ['inspirationPages.entries']],
+  ['R10', 'Combien de temps le lien de connexion reçu par email reste-t-il valable ?', ['valable 20 minutes']],
+  ['R11', 'Quelle adresse de retour saisir pour l’application GitHub ?', ['https://api.digitalblueskye.com/auth/callback/github']],
+  ['R12', 'Où sont enregistrées les préférences de l’assistant ?', ['`user_preferences`']],
+  ['R13', 'Que manque-t-il si aucun email de connexion ne part ?', ['le binding ou le domaine ne sont pas prêts']],
+  ['R14', 'Que se passe-t-il pour les documents indexés avant le cloisonnement ?', ["restent invisibles tant qu'ils ne sont pas attribués"]],
+  ['R15', 'À qui s’adresse l’agent en premier ?', ['product builder junior']],
+  ['R16', 'Que ne doit pas faire la première version de l’agent ?', ['travailler en arrière-plan']],
+  ['R17', 'En combien de temps l’agent doit-il répondre ?', ['moins de 60 secondes']]
+];

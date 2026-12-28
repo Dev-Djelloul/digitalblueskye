@@ -23,7 +23,8 @@ const cosine = (a, b) => {
 
 // Factice : présence de mots hachés. Ne dit rien de la qualité de la vraie recherche.
 const fakeAI = {
-  async run(_model, { text }) {
+  async run(_model, { text, contexts }) {
+    if (contexts) return { response: contexts.map((_, id) => ({ id, score: -id })) };
     return { data: text.map((item) => {
       const vector = new Array(256).fill(0.01);
       for (const word of item.toLowerCase().match(/\p{L}{3,}/gu) || []) vector[[...word].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 256, 7)] += 1;
