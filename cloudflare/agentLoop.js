@@ -30,6 +30,8 @@ Si on te demande d'agir, dis d'abord que tu ne peux pas le faire, puis donne le 
 // Le web n'est annoncé au modèle que s'il en a vraiment l'outil.
 const WEB_PROMPT = 'Sers-toi du web seulement si la demande l’exige ou si une information publique manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
 
+const PAGE_PROMPT = 'Pour lire une page, utilise open_page avec une adresse écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue ; n’en compose jamais. Si une page est introuvable ou refusée, dis-le sans supposer son contenu.';
+
 // Une seule question par mission : l'outil n'est plus proposé une fois la réponse reçue.
 const QUESTION_PROMPT = 'Si une information que seul l’utilisateur connaît manque dans les sources et change tout le plan (cible, périmètre, choix entre deux voies), pose une seule question courte avec ask_user avant de planifier. Si tu peux faire un plan utile sans elle, ne demande rien et mets-la dans les questions sans réponse.';
 const ASK_TOOL = {
@@ -80,7 +82,7 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
   const request = String(objective || '').trim();
   const asking = canAsk && !clarification;
   const messages = [
-    { role: 'system', content: [AGENT_SYSTEM_PROMPT, toolByName.has('search_web') && WEB_PROMPT, asking && QUESTION_PROMPT].filter(Boolean).join('\n') },
+    { role: 'system', content: [AGENT_SYSTEM_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT].filter(Boolean).join('\n') },
     {
       role: 'user',
       content: clarification
@@ -119,7 +121,7 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
           const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name, excerpt: String(result.text || '').slice(0, 220) };
           sources.push(source);
           seen.set(key, source.id);
-          return { source: source.id, title: source.title, text: String(result.text || '').slice(0, max.maxResultChars) };
+          return { source: source.id, title: source.title, text: String(result.text || '').slice(0, tool.maxResultChars || max.maxResultChars) };
         })
       };
     } catch (error) {
@@ -128,10 +130,11 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
   }
 
   async function useTool(step, call) {
-    const started = parseArguments(call.arguments)?.query;
-    onStart({ step, tool: call.name, ...(typeof started === 'string' ? { query: started.slice(0, max.maxQueryChars) } : {}) });
+    // Ce que l'étape affiche : les mots cherchés, ou la page ouverte.
+    const args = parseArguments(call.arguments);
+    const query = args?.query ?? args?.url;
+    onStart({ step, tool: call.name, ...(typeof query === 'string' ? { query: query.slice(0, max.maxQueryChars) } : {}) });
     const output = await runTool(call);
-    const query = parseArguments(call.arguments)?.query;
     record({
       step, type: 'tool', tool: call.name, ok: !output.error,
       ...(typeof query === 'string' ? { query: query.slice(0, max.maxQueryChars) } : {}),

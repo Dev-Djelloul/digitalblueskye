@@ -1,0 +1,73 @@
+/*
+ * Navigateur de l'agent, lot 1 : lire une page publique (docs/NAVIGATEUR_AGENT.md).
+ *
+ * L'agent ne compose jamais d'adresse : il n'ouvre que celles écrites par
+ * l'utilisateur ou trouvées dans une recherche ou une page déjà lue. Le
+ * contenu d'un document ne peut donc pas sortir par une adresse.
+ */
+const MAX_URL_CHARS = 500;
+export const MAX_PAGE_CHARS = 6000;
+const PRIVATE_SUFFIXES = /\.(local|localhost|internal|lan|home|arpa|test|invalid)$/;
+// Sous-requêtes refusées au navigateur : sans chiffrement, ou vers une adresse IP ou locale.
+const BLOCKED_REQUESTS = ['^http:', '^https?://(localhost|[0-9]{1,3}(\\.[0-9]{1,3}){3}|\\[)'];
+
+// Adresse normalisée, ou chaîne vide si elle n'est pas une page publique en https.
+export function publicUrl(raw) {
+  let url;
+  try { url = new URL(String(raw || '').trim()); } catch (_) { return ''; }
+  const host = url.hostname.replace(/\.$/, '');
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
+  if (!host.includes('.') || host.startsWith('[') || /^[0-9.]+$/.test(host) || PRIVATE_SUFFIXES.test(host)) return '';
+  url.hash = '';
+  return url.href.length > MAX_URL_CHARS ? '' : url.href;
+}
+
+export function urlsIn(text) {
+  return (String(text || '').match(/https?:\/\/[^\s<>"'«»`]+/g) || [])
+    .map((found) => publicUrl(found.replace(/[.,;:!?)\]]+$/, '')))
+    .filter(Boolean);
+}
+
+const failure = (code, message) => Object.assign(new Error(message), { agentError: code });
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function readMarkdown(browser, url, wait) {
+  const ask = () => browser.quickAction('markdown', { url, rejectRequestPattern: BLOCKED_REQUESTS, gotoOptions: { timeout: 20000 } });
+  let response = await ask();
+  // L'offre gratuite accepte une lecture toutes les dix secondes.
+  if (response?.status === 429) {
+    await wait(10000);
+    response = await ask();
+  }
+  if (typeof response?.json !== 'function') return response;
+  if (!response.ok) throw failure('page_illisible', `lecture refusée (${response.status})`);
+  return response.json();
+}
+
+export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
+  return {
+    name: 'open_page',
+    description: 'Ouvre une page web publique et lit son texte. L’adresse doit avoir été écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue.',
+    parameters: { type: 'object', properties: { url: { type: 'string', description: 'Adresse https exacte' } }, required: ['url'] },
+    maxCalls: 3,
+    maxResultChars: MAX_PAGE_CHARS,
+    async run({ url }) {
+      const target = publicUrl(url);
+      if (!target) throw failure('adresse_refusee', 'seules les pages publiques en https sont ouvertes');
+      if (!allowedUrls.has(target)) throw failure('adresse_non_fournie', 'cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue');
+      const data = await readMarkdown(browser, target, wait);
+      if (data?.success === false || typeof data?.result !== 'string') throw failure('page_illisible', 'aucun texte reçu');
+      const status = Number(data.meta?.status) || 200;
+      if (status >= 400) throw failure('page_introuvable', `le site répond ${status}`);
+      const finalUrl = data.meta?.finalUrl ? publicUrl(data.meta.finalUrl) : target;
+      if (!finalUrl) throw failure('adresse_refusee', 'la page redirige vers une adresse non publique');
+      // Les liens relatifs deviennent complets ; seuls ceux du texte transmis peuvent être suivis.
+      const text = data.result.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {
+        try { return `](${new URL(path, finalUrl).href}`; } catch (_) { return match; }
+      }).slice(0, MAX_PAGE_CHARS);
+      for (const link of urlsIn(text)) allowedUrls.add(link);
+      const title = String(data.meta?.title || data.result.match(/^title:\s*(.+)$/m)?.[1] || new URL(finalUrl).hostname).slice(0, 200);
+      return [{ title, url: finalUrl, text: `Consulté le ${new Date().toISOString().slice(0, 10)}.\n${text}` }];
+    }
+  };
+}

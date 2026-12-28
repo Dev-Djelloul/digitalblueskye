@@ -392,6 +392,8 @@ Pour essayer le mode Discussion sur les mêmes documents, `cloudflare/discussion
 
 Pour comparer la recherche par mots du banc d'essai à la recherche par sens de l'assistant en ligne et à une fusion des deux, sur 14 missions et sans modèle de langage : `node cloudflare/searchCompare.mjs` (vecteurs factices, hors ligne) ou, avec `--reel`, les vrais vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler). Rien n'est déployé, ni D1 ni Vectorize ne sont touchés.
 
+**Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer. Pas encore essayé avec le vrai navigateur. Voir `docs/NAVIGATEUR_AGENT.md`.
+
 ### Déploiement automatique des workers
 
 Un push sur `master` qui modifie notamment `cloudflare/` ou `package.json` lance les workflows GitHub Actions `deploy-ai.yml` et `deploy-api.yml` : fusionner suffit donc à mettre les workers en ligne. Cloudflare Workers Builds les déploie aussi à chaque push sur `master`, et publie une version non déployée à chaque push sur une autre branche.

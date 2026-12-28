@@ -38,7 +38,8 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
       .filter(Boolean).join('\n\n'),
     searchDocuments,
     // Le web est un choix de l'utilisateur, mission par mission.
-    searchWeb: body?.searchWeb === true ? searchWeb : undefined
+    searchWeb: body?.searchWeb === true ? searchWeb : undefined,
+    browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
   const run = async (hooks) => {
     const result = await runAgent({ objective, clarification, canAsk: true, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });

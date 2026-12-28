@@ -14,7 +14,8 @@
   const toolLabel = (tool) => ({
     search_documents: t('Recherche dans les documents', 'Searching documents'),
     read_project_memory: t('Lecture de la mémoire du projet', 'Reading project memory'),
-    search_web: t('Recherche sur le web', 'Searching the web')
+    search_web: t('Recherche sur le web', 'Searching the web'),
+    open_page: t('Lecture d’une page', 'Reading a page')
   })[tool] || tool;
 
   const statusLabel = (status) => ({

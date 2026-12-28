@@ -102,6 +102,10 @@ database_id = "eeb9d1b0-26ed-48a1-beb3-b0a944765174"
 # Worker -> teste embedding + upsert + query + delete et renvoie le detail de
 # chaque etape (utile si le LLM est en 429/402 et qu'on veut juste valider le
 # pipeline RAG).
+# Navigateur de l'agent (Browser Run), sans jeton.
+[browser]
+binding = "BROWSER"
+
 [ai]
 binding = "AI"
 
