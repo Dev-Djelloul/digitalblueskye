@@ -43,6 +43,45 @@ async function isOwnedByAnother(env, documentId, ownerId) {
   return Boolean(row);
 }
 
+// Texte vectorisé : le nom du document et les titres parents du passage le précèdent.
+// Le texte enregistré reste inchangé. Les passages doivent être dans l'ordre du document.
+export function contextualTexts(documentName, texts) {
+  const trail = [];
+  let fenced = false;
+  return texts.map((value) => {
+    const text = String(value).trim();
+    const level = text.match(/^(#{1,6}) /)?.[1].length;
+    const parents = trail.slice(0, level ? level - 1 : undefined).filter(Boolean);
+    text.split('\n').forEach((line) => {
+      if (/^\s*```/.test(line)) { fenced = !fenced; return; }
+      const heading = !fenced && line.match(/^(#{1,6}) +(.+)/);
+      if (!heading) return;
+      trail.length = heading[1].length - 1;
+      trail.push(heading[2].trim());
+    });
+    const context = [documentName, ...parents].filter(Boolean).join(' > ');
+    return context ? `Document : ${context}\n${text}` : text;
+  });
+}
+
+// Même contexte lors d'une réindexation, à partir des lignes de D1.
+async function contextualRows(db, rows) {
+  const byDocument = new Map();
+  rows.forEach((row) => byDocument.set(row.document_id, [...(byDocument.get(row.document_id) || []), row]));
+  const texts = new Map();
+  for (const [documentId, group] of byDocument) {
+    group.sort((a, b) => Number(a.chunk_index) - Number(b.chunk_index));
+    const first = Number(group[0].chunk_index);
+    // Un lot peut commencer au milieu d'un document : on relit les titres précédents.
+    const previous = first > 0
+      ? (await db.prepare('SELECT text FROM rag_chunks WHERE document_id = ? AND chunk_index < ? ORDER BY chunk_index').bind(documentId, first).all())?.results || []
+      : [];
+    const all = contextualTexts(group[0].document_name || '', [...previous, ...group].map((row) => row.text));
+    group.forEach((row, index) => texts.set(row.id, all[previous.length + index]));
+  }
+  return rows.map((row) => texts.get(row.id));
+}
+
 /**
  * Indexe les chunks d'un document : embedding + upsert vectoriel (metadata
  * légère) + texte complet en D1 (le vector store ne stocke jamais de texte
@@ -65,7 +104,7 @@ export async function indexDocumentChunks(env, { documentId, projectId, document
   // l'indexation d'un long document passait par autant d'appels Workers AI
   // sequentiels que de chunks.
   const embeddableChunks = chunks.filter((chunk) => String(chunk?.text || '').trim());
-  const vectors = await embedTexts(env, embeddableChunks.map((chunk) => String(chunk.text).trim()));
+  const vectors = await embedTexts(env, contextualTexts(documentName, embeddableChunks.map((chunk) => chunk.text)));
   for (let i = 0; i < embeddableChunks.length; i += 1) {
     const chunk = embeddableChunks[i];
     const text = String(chunk.text).trim();
@@ -522,7 +561,7 @@ export async function reindexSingleDocument(env, { documentId }) {
     ).bind(documentId).all();
     const chunks = (rows?.results || []).filter((row) => String(row.text || '').trim());
     if (!chunks.length) return { ok: false, error: 'document_not_found' };
-    const vectors = await embedTexts(env, chunks.map((row) => String(row.text).trim()));
+    const vectors = await embedTexts(env, await contextualRows(env.DB, chunks));
     const items = [];
     let failed = 0;
     chunks.forEach((row, index) => {
@@ -586,7 +625,7 @@ export async function reindexChunksBatch(env, { cursor, limit } = {}) {
       return { ok: true, processed: 0, indexed: 0, failed: 0, failedIds: [], total, nextCursor: safeCursor, done: true, duration_ms: Date.now() - startedAt };
     }
     const chunks = pageRows.filter((row) => String(row.text || '').trim());
-    const vectors = await embedTexts(env, chunks.map((row) => String(row.text).trim()));
+    const vectors = await embedTexts(env, await contextualRows(env.DB, chunks));
     const items = [];
     const failedIds = [];
     chunks.forEach((row, index) => {

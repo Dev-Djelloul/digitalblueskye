@@ -33,17 +33,18 @@ const fakeAI = {
 };
 
 // Le découpage est lu dans ai-assistant.js, pour rester celui du site.
-async function readChunker() {
-  const client = await read('scripts/ai-assistant.js');
+export async function readChunker(source) {
+  const client = source || await read('scripts/ai-assistant.js');
   const constants = client.match(/^ {2}const (?:maxKnowledgeCharsPerDocument|maxKnowledgeChunksPerDocument|knowledgeChunkSize|knowledgeChunkOverlap) = \d+;$/gm) || [];
-  const functions = ['normalizeKnowledgeText', 'chunkKnowledgeText'].map((name) => client.match(new RegExp(`^ {2}function ${name}\\([\\s\\S]*?^ {2}\\}$`, 'm'))?.[0]);
-  if (constants.length !== 4 || functions.some((source) => !source)) throw new Error('Découpage introuvable dans scripts/ai-assistant.js.');
+  // splitKnowledgeSection n'existe pas dans l'ancien découpage (chunkCompare.mjs).
+  const functions = ['normalizeKnowledgeText', 'chunkKnowledgeText', 'splitKnowledgeSection'].map((name) => client.match(new RegExp(`^ {2}function ${name}\\([\\s\\S]*?^ {2}\\}$`, 'm'))?.[0] || '');
+  if (constants.length !== 4 || !functions[0] || !functions[1]) throw new Error('Découpage introuvable dans scripts/ai-assistant.js.');
   return new Function(`${[...constants, ...functions].join('\n')}\nreturn chunkKnowledgeText;`)();
 }
 
 /** real : vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler) ; sinon vecteurs factices, hors ligne. */
-export async function openSenseSearch(documents, { real }) {
-  const chunkText = await readChunker();
+export async function openSenseSearch(documents, { real, client, context = true }) {
+  const chunkText = await readChunker(client);
   // Vraie chaîne du worker (ragPipeline.js) ; seuls D1 et Vectorize sont remplacés, en mémoire.
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(await read('cloudflare/d1/schema.sql'));
@@ -78,8 +79,10 @@ export async function openSenseSearch(documents, { real }) {
     proxy = await getPlatformProxy({ configPath: new URL('./searchCompare.toml', import.meta.url).pathname, persist: false });
   }
   const dispose = async () => { await proxy?.dispose(); };
+  const AI = proxy?.env.AI || fakeAI;
+  // context : false retire la ligne « Document : … » pour mesurer l'ancien vecteur.
   const env = {
-    DB, VECTOR_INDEX, AI: proxy?.env.AI || fakeAI, RAG_OWNER_ID: 'banc-essai',
+    DB, VECTOR_INDEX, AI: context ? AI : { run: (model, { text }) => AI.run(model, { text: text.map((item) => item.replace(/^Document : .*\n/, '')) }) }, RAG_OWNER_ID: 'banc-essai',
     EMBEDDING_MODEL: setting('EMBEDDING_MODEL'), RAG_SIMILARITY_THRESHOLD: setting('RAG_SIMILARITY_THRESHOLD')
   };
   const passages = [];

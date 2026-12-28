@@ -33,4 +33,15 @@ Chaque changement est mesuré seul avec `cloudflare/searchCompare.mjs`, avec une
 
 ## Règle pour le point 1
 
-Adopté à partir de **24 extraits sur 29**, écarté à **21 ou moins**, à rediscuter entre les deux.
+Fixée avant la mesure, `cloudflare/chunkCompare.mjs` mesurant l’ancien et le nouveau découpage sur les mêmes documents (ils ont changé depuis le 21 sur 29) :
+
+- **adopté** s’il gagne au moins 3 extraits sur les 29 déjà utilisés sans en perdre sur les 8 neufs ;
+- **écarté** s’il n’en gagne aucun ;
+- à rediscuter sinon.
+
+## Point 1 développé (non adopté tant qu’il n’est pas mesuré)
+
+- Un passage par section Markdown ; les sections de moins de 600 caractères sont réunies avec la suivante. Une section trop longue est coupée sur un paragraphe, une ligne, une phrase ou un mot, jamais au début d’un mot.
+- Le vecteur est calculé avec le nom du document et les titres parents ; le texte enregistré ne change pas.
+- Les documents déjà indexés gardent l’ancien découpage : une réindexation ajoute le contexte, seul un nouvel import redécoupe.
+- Les PDF sans titres Markdown profitent seulement de la coupe entre les mots et du nom du document.

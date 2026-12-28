@@ -4160,19 +4160,60 @@
     return `k_${Date.now().toString(36)}_${String(fileName || 'doc').replace(/[^a-z0-9]+/gi, '-').slice(0, 24).toLowerCase()}_${Math.random().toString(36).slice(2, 6)}`;
   }
 
+  // Un passage par section Markdown ; les sections courtes sont réunies.
   function chunkKnowledgeText(text) {
     const source = normalizeKnowledgeText(text).slice(0, maxKnowledgeCharsPerDocument);
+    const sections = [''];
+    let fenced = false;
+    source.split('\n').forEach((line) => {
+      if (/^\s*```/.test(line)) fenced = !fenced;
+      else if (!fenced && /^#{1,6} /.test(line)) sections.push('');
+      sections[sections.length - 1] += `${line}\n`;
+    });
+    const pack = (minimum) => {
+      const chunks = [];
+      let buffer = '';
+      sections.map((section) => section.trim()).filter(Boolean).forEach((section) => {
+        if (buffer && (buffer.length >= minimum || buffer.length + section.length + 2 > knowledgeChunkSize)) {
+          chunks.push(buffer);
+          buffer = '';
+        }
+        const joined = buffer ? `${buffer}\n\n${section}` : section;
+        if (section.length <= knowledgeChunkSize) {
+          buffer = joined;
+        } else {
+          chunks.push(...splitKnowledgeSection(joined));
+          buffer = '';
+        }
+      });
+      if (buffer) chunks.push(buffer);
+      return chunks;
+    };
+    let chunks = pack(600);
+    // Un long document fait de courtes sections ne doit pas dépasser la limite de passages.
+    if (chunks.length > maxKnowledgeChunksPerDocument) chunks = pack(knowledgeChunkSize);
+    return chunks.slice(0, maxKnowledgeChunksPerDocument);
+  }
+
+  // Coupe une section trop longue sur un paragraphe, une ligne, une phrase ou un mot.
+  function splitKnowledgeSection(section) {
     const chunks = [];
     let start = 0;
-    while (start < source.length && chunks.length < maxKnowledgeChunksPerDocument) {
-      const hardEnd = Math.min(start + knowledgeChunkSize, source.length);
-      let end = hardEnd;
-      const nextBreak = source.slice(start, hardEnd).lastIndexOf('\n\n');
-      if (nextBreak > 520) end = start + nextBreak;
-      const chunk = source.slice(start, end).trim();
+    while (start < section.length) {
+      let end = section.length;
+      if (end - start > knowledgeChunkSize) {
+        const window = section.slice(start, start + knowledgeChunkSize);
+        const cut = ['\n\n', '\n', '. ', ' ']
+          .map((mark) => window.lastIndexOf(mark) + (mark === '. ' ? 1 : 0))
+          .find((position) => position > 520);
+        end = start + (cut || knowledgeChunkSize);
+      }
+      const chunk = section.slice(start, end).trim();
       if (chunk) chunks.push(chunk);
-      if (end >= source.length) break;
-      start = Math.max(end - knowledgeChunkOverlap, start + 1);
+      if (end >= section.length) break;
+      const overlap = Math.max(end - knowledgeChunkOverlap, start + 1);
+      const space = section.slice(overlap, end).search(/\s/);
+      start = space >= 0 ? overlap + space + 1 : end;
     }
     return chunks;
   }
