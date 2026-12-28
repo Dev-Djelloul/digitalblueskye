@@ -128,10 +128,11 @@ message
 
 **Digital Blue Skye Studio** (`admin/index.html`) pilote le site et l’assistant.
 
-* **Suivi** : score de maturité, activité jour par jour (calendrier façon GitHub), sessions, modèles, temps de réponse et erreurs ;
+* **Suivi** : score de maturité, activité jour par jour (calendrier façon GitHub, nombre de contributions au survol), sessions, modèles, temps de réponse et erreurs ;
 * **Données** : conversations, documents, sources de recherche, exports, commentaires, messages de contact et consentements ;
 * **Journaux en clair** : chaque événement technique est traduit en français, le code d’origine restant visible ;
 * **Habillage** : thème sombre ou clair et trois ambiances (Ciel, Aurore, Calme), au choix en bas du menu.
+* **Menu** : replié, il s’ouvre au survol ; l’épingle le garde ouvert (sur écran tactile, il se replie au clic).
 
 Le thème clair (`admin/studio-clair.css`) est généré : après une modification des couleurs de `admin/index.html`, lancer `python3 scripts/build-studio-light.py`.
 

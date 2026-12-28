@@ -145,3 +145,19 @@
   }).observe(app, { childList: true, subtree: true });
   refresh();
 })();
+
+// Calendrier d'activité : le nombre du jour s'affiche dès le survol.
+(() => {
+  let tip;
+  document.addEventListener("mouseover", (event) => {
+    const cell = event.target.closest?.(".cal-cell[data-tip]");
+    if (!cell) { tip?.remove(); tip = null; return; }
+    if (!tip) tip = document.body.appendChild(Object.assign(document.createElement("div"), { className: "cal-tip" }));
+    tip.textContent = cell.dataset.tip;
+    const box = cell.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    tip.style.left = `${Math.min(Math.max(box.left + box.width / 2, half + 8), window.innerWidth - half - 8)}px`;
+    tip.style.top = `${box.top - 8}px`;
+  });
+  window.addEventListener("scroll", () => { tip?.remove(); tip = null; }, true);
+})();

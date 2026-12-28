@@ -6889,7 +6889,7 @@
     }
   </style>
   <link rel="stylesheet" href="studio-clair.css?v=2">
-  <link rel="stylesheet" href="studio-ciel.css?v=10">
+  <link rel="stylesheet" href="studio-ciel.css?v=12">
 </head>
 <body>
   <a class="back-link" href="/" aria-label="Retour au site" title="Retour au site">
@@ -9063,12 +9063,12 @@
       const data = globalThis.DBSStudio.calendar(rows);
       const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
       return `
-        <p class="cal-total">${escapeHtml(premiumNumber(data.total, "0"))} actions sur les 12 derniers mois</p>
+        <p class="cal-total">${escapeHtml(premiumNumber(data.total, "0"))} contribution${data.total > 1 ? "s" : ""} sur les 12 derniers mois</p>
         <div class="cal-scroll">
           <div class="cal" style="--weeks:${data.weeks.length};">
             ${data.months.map((m) => `<span class="cal-month" style="grid-column:${m.week + 2};">${months[m.month]}</span>`).join("")}
             ${["Lun", "Mer", "Ven"].map((label, i) => `<span class="cal-day" style="grid-row:${3 + i * 2};">${label}</span>`).join("")}
-            ${data.weeks.map((week, w) => week.map((cell, d) => `<span class="cal-cell" data-level="${cell.level}" style="grid-column:${w + 2};grid-row:${d + 2};" title="${escapeHtml(cell.count)} action(s) le ${escapeHtml(day(cell.date))}"></span>`).join("")).join("")}
+            ${data.weeks.map((week, w) => week.map((cell, d) => `<span class="cal-cell" data-level="${cell.level}" style="grid-column:${w + 2};grid-row:${d + 2};" data-tip="${escapeHtml(cell.count ? `${cell.count} contribution${cell.count > 1 ? "s" : ""}` : "Aucune contribution")} le ${escapeHtml(day(cell.date))}"></span>`).join("")).join("")}
           </div>
         </div>
         <p class="cal-legend">Moins ${[0, 1, 2, 3, 4].map((level) => `<span class="cal-cell" data-level="${level}"></span>`).join("")} Plus</p>
@@ -12446,7 +12446,7 @@
       return `
         <div class="intel-radial-panel">
           <div class="intel-radial" style="--radial-value:${safePercent ?? 0}%; --radial-color:${color};" role="img" aria-label="${escapeHtml(label)} ${escapeHtml(displayValue)}">
-            <div class="intel-radial-value"><strong>${escapeHtml(displayValue)}</strong><span>${escapeHtml(label)}</span></div>
+            <div class="intel-radial-value"><strong${displayValue.length > 6 ? ' class="is-text"' : ""}>${escapeHtml(displayValue)}</strong><span>${escapeHtml(label)}</span></div>
           </div>
           <div class="intel-radial-copy">
             <strong>${escapeHtml(safePercent === null ? "Aucune progression mesurée" : `${Math.round(safePercent)}%`)}</strong>
@@ -12871,7 +12871,7 @@
       const tavily = health?.tavily_usage || {};
       const rag = health?.rag_usage || {};
       const docs = Array.isArray(health?.documents) ? health.documents : [];
-      const docCount = (format) => docs.find((item) => String(item.format || "").toUpperCase() === format)?.max_tested_size || "non mesuré";
+      const docCount = (format) => docs.find((item) => String(item.format || "").toUpperCase() === format)?.max_tested_size?.toString().replace(/\s*document\(s\) traité\(s\)/, "") || "non mesuré";
       const tools = [
         ["Tool Planner", plannerCount(tool, ["plans_created_count"]), "#7c5cff"],
         ["Web Search", tavily.searches_executed, "#4fd1ff"],
@@ -12894,7 +12894,7 @@
               <div class="intel-tool-row">
                 <span>${escapeHtml(label)}</span>
                 <div class="intel-tool-bar ${Number.isFinite(Number(value)) ? "" : "is-empty"}"><span style="--tool-value:${percentFromCount(value, numericMax)}%; --tool-color:${color};"></span></div>
-                <strong>${escapeHtml(value === null || value === undefined || value === "" ? "signal absent" : String(value))}</strong>
+                <strong>${escapeHtml(value === null || value === undefined || value === "" ? "non mesuré" : String(value))}</strong>
               </div>
             `).join("")}
           </div>
@@ -12909,14 +12909,14 @@
       const healthPercent = knowledge.health_score == null ? null : Number(knowledge.health_score);
       return `
         <article class="intelligence-card">
-          <header><h2>Knowledge Orchestrator</h2><span>${renderIntelBadge(knowledge.enabled ? "actif" : "inactif")}</span></header>
+          <header><h2>Gestion des connaissances</h2><span>${renderIntelBadge(knowledge.enabled ? "actif" : "inactif")}</span></header>
           <div class="intelligence-visual-layout">
-            ${renderIntelRadial("Santé documentaire", knowledge.health_score == null ? "non mesuré" : `${knowledge.health_score}%`, healthPercent, "#4fd1ff", "Knowledge Orchestrator")}
+            ${renderIntelRadial("Santé documentaire", knowledge.health_score == null ? "non mesuré" : `${knowledge.health_score}%`, healthPercent, "#4fd1ff", "Vos documents")}
             <div class="intel-progress-list">
               ${renderIntelProgressRow("Connecteurs actifs", sources.length ? `${activeSources} / ${sources.length}` : "aucune donnée", sources.length ? (activeSources / sources.length) * 100 : null, "#30d158")}
               ${renderIntelProgressRow("Documents", measuredNumber(knowledge.documents_count), knowledge.documents_count ? 100 : null, "#7c5cff")}
-              ${renderIntelProgressRow("Chunks", measuredNumber(knowledge.chunks_count), knowledge.chunks_count ? 100 : null, "#4fd1ff")}
-              ${renderIntelProgressRow("Embeddings", measuredNumber(knowledge.chunks_count), knowledge.chunks_count ? 100 : null, "#ffb547")}
+              ${renderIntelProgressRow("Extraits", measuredNumber(knowledge.chunks_count), knowledge.chunks_count ? 100 : null, "#4fd1ff")}
+              ${renderIntelProgressRow("Extraits indexés", measuredNumber(knowledge.chunks_count), knowledge.chunks_count ? 100 : null, "#ffb547")}
               ${renderIntelProgressRow("Erreurs", measuredNumber((knowledge.errors || []).length), (knowledge.errors || []).length ? 100 : 0, (knowledge.errors || []).length ? "#ff5f6d" : "#30d158")}
               ${renderIntelProgressRow("Dernière synchro", formatDate(knowledge.last_sync_at) || "aucune donnée", knowledge.last_sync_at ? 100 : null, "#a66cff")}
             </div>
@@ -12924,9 +12924,9 @@
           <div class="intel-tool-list">
             ${sources.length ? sources.map((source) => `
               <div class="intel-tool-row">
-                <span>${escapeHtml(source.source || source.type || "source")}</span>
+                <span>${escapeHtml({ rag: "Recherche dans les documents", project_memory: "Mémoire de projet" }[source.source || source.type] || source.source || source.type || "source")}</span>
                 <div class="intel-tool-bar ${source.ok ? "" : "is-empty"}"><span style="--tool-value:${source.ok ? 100 : 0}%; --tool-color:${source.ok ? "#30d158" : "#8b95a7"};"></span></div>
-                <strong>${escapeHtml(source.status || (source.ok ? "disponible" : "non mesuré"))}</strong>
+                <strong>${escapeHtml({ available: "disponible", operational: "opérationnel", active: "actif", ephemeral: "temporaire", unavailable: "indisponible" }[source.status] || source.status || (source.ok ? "disponible" : "non mesuré"))}</strong>
               </div>
             `).join("") : `<div class="intel-tool-row"><span>Sources</span><div class="intel-tool-bar is-empty"><span></span></div><strong>aucune donnée</strong></div>`}
           </div>
@@ -12996,7 +12996,7 @@
               ${renderIntelProgressRow("Erreurs critiques", services.length || pipelineErrors ? premiumNumber(critical + pipelineErrors, "0") : "non mesuré", issuePercent, "#ff5f6d")}
               ${renderIntelProgressRow("Avertissements", services.length ? premiumNumber(warnings, "0") : "non mesuré", services.length ? (warnings / services.length) * 100 : null, "#ffb547")}
               ${renderIntelProgressRow("Logs", measuredNumber(health?.recent_activity?.items?.length), events.length ? percentFromCount(events.length, Math.max(events.length, 1)) : null, "#4fd1ff")}
-              ${renderIntelProgressRow("État pipeline", pipelineErrors ? "dégradé" : (events.length ? "sain" : "signal absent"), events.length ? (pipelineErrors ? 42 : 100) : null, pipelineErrors ? "#ffb547" : "#30d158")}
+              ${renderIntelProgressRow("État pipeline", pipelineErrors ? "dégradé" : (events.length ? "sain" : "non mesuré"), events.length ? (pipelineErrors ? 42 : 100) : null, pipelineErrors ? "#ffb547" : "#30d158")}
               ${renderIntelMiniBars([operational, warnings, critical, pipelineErrors, events.length], "#ffb547")}
             </div>
           </div>
@@ -14073,7 +14073,7 @@
       $("#appView").classList.remove("hidden");
       $("#scrollTopBtn").classList.add("hidden");
       $("#apiLabel").textContent = state.apiBase;
-      applySidebarState(localStorage.getItem("dbs_sidebar_collapsed") === "true");
+      initialSidebarState();
       setActiveTab(state.tab);
     }
 
@@ -14892,6 +14892,14 @@
       }
     });
 
+    const sidebarHoverQuery = window.matchMedia("(hover: hover) and (min-width: 769px)");
+    const sidebarPinned = () => localStorage.getItem("dbs_sidebar_pinned") === "true";
+
+    function initialSidebarState() {
+      document.body.classList.toggle("sidebar-hover", sidebarHoverQuery.matches);
+      applySidebarState(sidebarHoverQuery.matches ? !sidebarPinned() : localStorage.getItem("dbs_sidebar_collapsed") === "true");
+    }
+
     function applySidebarState(collapsed) {
       document.body.classList.toggle("sidebar-collapsed", collapsed);
       const sidebar = document.querySelector(".premium-sidebar");
@@ -14909,11 +14917,16 @@
       }
       const button = $("#sidebarToggle");
       if (button) {
-        button.textContent = collapsed ? "›" : "‹";
-        button.setAttribute("aria-label", collapsed ? "Déplier la sidebar" : "Replier la sidebar");
-        button.title = collapsed ? "Déplier la sidebar" : "Replier la sidebar";
+        const hover = sidebarHoverQuery.matches;
+        const label = hover ? (sidebarPinned() ? "Ne plus garder le menu ouvert" : "Garder le menu ouvert") : (collapsed ? "Déplier le menu" : "Replier le menu");
+        if (hover) button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>';
+        else button.textContent = collapsed ? "›" : "‹";
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        if (hover) button.setAttribute("aria-pressed", String(sidebarPinned()));
+        else button.removeAttribute("aria-pressed");
       }
-      localStorage.setItem("dbs_sidebar_collapsed", collapsed ? "true" : "false");
+      if (!sidebarHoverQuery.matches) localStorage.setItem("dbs_sidebar_collapsed", collapsed ? "true" : "false");
     }
 
     $("#sidebarToggle").addEventListener("click", () => {
@@ -14921,8 +14934,24 @@
         closeMobileSidebar();
         return;
       }
+      if (sidebarHoverQuery.matches) {
+        localStorage.setItem("dbs_sidebar_pinned", String(!sidebarPinned()));
+        applySidebarState(false);
+        return;
+      }
       applySidebarState(!document.body.classList.contains("sidebar-collapsed"));
     });
+
+    function previewSidebar(open) {
+      if (!sidebarHoverQuery.matches || sidebarPinned() || document.body.classList.contains("premium-sidebar-is-resizing")) return;
+      applySidebarState(!open);
+    }
+    const premiumSidebar = document.querySelector(".premium-sidebar");
+    premiumSidebar.addEventListener("mouseenter", () => previewSidebar(true));
+    premiumSidebar.addEventListener("mouseleave", () => previewSidebar(false));
+    premiumSidebar.addEventListener("focusin", (event) => { if (event.target.matches(":focus-visible")) previewSidebar(true); });
+    premiumSidebar.addEventListener("focusout", (event) => { if (!premiumSidebar.contains(event.relatedTarget) && !premiumSidebar.matches(":hover")) previewSidebar(false); });
+    sidebarHoverQuery.addEventListener("change", initialSidebarState);
 
     function openMobileSidebar() {
       document.body.classList.add("sidebar-mobile-open");
@@ -15033,6 +15062,6 @@
   </div>
 
   <script src="/scripts/translator.js"></script>
-  <script src="studio-ciel.js?v=2"></script>
+  <script src="studio-ciel.js?v=3"></script>
 </body>
 </html>

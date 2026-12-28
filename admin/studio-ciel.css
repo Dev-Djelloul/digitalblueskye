@@ -81,7 +81,7 @@ html body .nav-icon svg { width: 18px; height: 18px; fill: none; stroke: current
 html body :is(button, a, .realtime-badge, .intel-badge) { max-width: 100%; }
 html body :is(.premium-dashboard-header, .dashboard-header-actions, .toolbar, .panel-head, .actions, .filters,
   .conversation-toolbar, .documents-toolbar, .sources-toolbar, .bulk-toolbar, .health-section-toolbar) { flex-wrap: wrap; min-width: 0; row-gap: 8px; }
-html body :is(h1, h2, h3, p, li, td, strong, .sidebar-footer-label, .notice) { overflow-wrap: anywhere; }
+html body :is(h1, h2, h3, p, li, td, strong, .sidebar-footer-label, .notice) { overflow-wrap: break-word; }
 html body .nav-label, html body .premium-nav .nav-icon { overflow-wrap: normal; }
 html body pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 html body img, html body canvas, html body svg { max-width: 100%; }
@@ -260,3 +260,24 @@ html body .digest-title { margin: 16px 0 6px; font-size: 13px; color: var(--mute
 html body .digest-steps code { padding: 0; border: 0; background: none; }
 html body .rag-live-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; min-width: 0; }
 html body .rag-live-row > strong { min-width: 0; margin-left: auto; white-space: normal; text-align: right; }
+
+/* « anywhere » laissait ces valeurs se réduire à une lettre par ligne. */
+html body :is(.intel-progress-row, .intel-tool-row) :is(span, strong) { overflow-wrap: break-word; }
+
+/* Menu au survol : replié, il ne montre que la navigation ; le reste apparaît en l'ouvrant. */
+html body.sidebar-hover.sidebar-collapsed .premium-sidebar-footer,
+html body.sidebar-hover.sidebar-collapsed .sidebar-toggle { display: none !important; }
+body.sidebar-hover .sidebar-toggle { display: grid; place-items: center; }
+body.sidebar-hover .sidebar-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body.sidebar-hover .sidebar-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+@media (min-width: 769px) and (max-height: 820px) {
+  html body .premium-sidebar { gap: 8px; }
+  html body .premium-nav { gap: 2px !important; }
+  html body .premium-nav .tab, html body .premium-context { height: 34px !important; min-height: 34px !important; }
+  html body:not(.sidebar-collapsed) .premium-sidebar-footer > #viewLogsBtn,
+  html body:not(.sidebar-collapsed) .premium-sidebar-footer > #logoutBtn { flex: 1 1 0; }
+}
+
+/* Calendrier : infobulle au survol d'un jour. */
+.cal-tip { position: fixed; z-index: 1000; transform: translate(-50%, -100%); padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 12px; white-space: nowrap; pointer-events: none; }
+html body .intel-radial-value strong.is-text { font-size: 13px; line-height: 1.25; overflow-wrap: normal; }
