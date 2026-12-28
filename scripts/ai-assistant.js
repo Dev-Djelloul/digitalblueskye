@@ -10224,60 +10224,86 @@
     // spans legitimes du rendu AST (emoji, citations, coloration de code).
     // Par defaut (ancien chemin DOM live), on nettoie comme avant.
     const exportContent = options.alreadyClean ? String(content || '') : cleanExportHtmlContent(content);
+    const heading = String(options.heading || '').trim() || (currentLanguage === 'en' ? 'Assistant answer' : "Réponse de l'assistant");
     return `<!doctype html>
 <html lang="${currentLanguage === 'en' ? 'en' : 'fr'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Google+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f4f5fc; --paper: #ffffff; --text: #171a3a; --muted: #5d6487;
-      --line: #dfe2f1; --soft: #f1f2fb; --accent: #4a4fd6; --sky: #0e7490;
-      --shadow: 0 24px 60px rgb(31 35 90 / 10%);
-    }
-    @media screen and (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0a0e24; --paper: #111634; --text: #e8ebff; --muted: #a7aed4;
-        --line: #272e58; --soft: #181f45; --accent: #b9a6ff; --sky: #8fd8ff;
-        --shadow: 0 24px 60px rgb(0 0 0 / 40%);
-      }
+      color-scheme: dark;
+      --text: #f5f0ff; --muted: #c0b8dd; --line: rgb(121 230 255 / 16%); --soft: rgb(255 255 255 / 6%);
+      --accent: #79e6ff; --violet: #c8a2ff; --panel: rgb(17 20 48 / 74%);
+      --grad: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
+      --title: "Cormorant Garamond", Gelasio, Georgia, serif;
     }
     * { box-sizing: border-box; }
-    body { background: var(--bg); color: var(--text); font: 16px/1.7 "Google Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: clamp(16px, 5vw, 56px) 16px; }
-    main { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); margin: 0 auto; max-width: 820px; padding: clamp(22px, 5vw, 56px); }
-    .meta { align-items: baseline; border-bottom: 2px solid var(--accent); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; margin: 0 0 32px; padding-bottom: 14px; }
-    .meta strong { color: var(--accent); font-size: 1.05rem; letter-spacing: -.01em; }
-    .meta span { color: var(--muted); font-size: .86rem; }
-    h1, h2, h3, h4 { letter-spacing: -.015em; line-height: 1.25; margin: 1.9em 0 .7em; }
-    h1 { font-size: 1.85rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { color: var(--accent); font-size: 1.12rem; }
-    main > :nth-child(2) { margin-top: 0; }
+    html { background: #0c0b12; }
+    body { background: linear-gradient(180deg, #0b284c 0, #241049 520px, #17122c 1100px, #0c0b12 100%); color: var(--text); font: 16px/1.75 "Google Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; padding: clamp(12px, 4vw, 48px) 12px; }
+    .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 30px 90px rgb(0 0 0 / 45%); margin: 0 auto; max-width: 880px; overflow: hidden; }
+    .hero { isolation: isolate; overflow: hidden; padding: clamp(24px, 6vw, 58px) clamp(20px, 6vw, 60px) clamp(28px, 5vw, 48px); position: relative; }
+    .hero::before { background: radial-gradient(70% 90% at 88% 0, rgb(227 95 208 / 34%), transparent 70%), radial-gradient(60% 80% at 8% 0, rgb(93 123 255 / 42%), transparent 70%); content: ""; inset: 0; position: absolute; z-index: -2; }
+    .hero::after { background: var(--grad); bottom: 0; content: ""; height: 3px; left: 0; position: absolute; right: 0; }
+    .sky { height: 100%; position: absolute; right: 0; top: 0; width: min(62%, 460px); z-index: -1; }
+    .brand { align-items: center; color: var(--accent); display: flex; font-size: .76rem; font-weight: 700; gap: 10px; letter-spacing: .18em; margin: 0 0 clamp(22px, 5vw, 46px); text-transform: uppercase; }
+    .hero h1 { font: 700 clamp(2rem, 6vw, 3.3rem)/1.08 var(--title); margin: 0 0 14px; max-width: 17em; overflow-wrap: anywhere; text-wrap: balance; }
+    .date { color: var(--muted); font-size: .9rem; margin: 0; }
+    main { padding: clamp(24px, 5vw, 48px) clamp(20px, 6vw, 60px); }
+    main > :first-child { margin-top: 0; }
+    main > p:first-child { color: #fff; font-size: 1.14rem; }
+    h1, h2, h3, h4 { line-height: 1.2; margin: 2em 0 .7em; }
+    main h1, h2 { font: 700 1.85rem/1.15 var(--title); }
+    h3 { align-items: center; color: var(--accent); display: flex; font-size: 1.08rem; gap: 12px; }
+    h3::before { background: var(--grad); border-radius: 4px; content: ""; flex: none; height: 1.1em; width: 4px; }
     p { margin: 0 0 1em; }
-    ul, ol { margin: 0 0 1.2em; padding-left: 1.4em; }
-    li { margin: .4em 0; }
-    li::marker { color: var(--accent); }
-    a { color: var(--sky); overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-    .ai-assistant-table-wrap { border: 1px solid var(--line); border-radius: 12px; margin: 1.4em 0; overflow-x: auto; }
+    strong { color: #fff; }
+    em { color: var(--violet); }
+    ul, ol { margin: 0 0 1.3em; padding-left: 1.4em; }
+    li { margin: .45em 0; padding-left: .25em; }
+    li::marker { color: var(--accent); font-weight: 700; }
+    a { color: var(--accent); overflow-wrap: anywhere; text-decoration-color: rgb(121 230 255 / 40%); text-underline-offset: 3px; }
+    .ai-assistant-table-wrap { border: 1px solid var(--line); border-radius: 16px; margin: 1.5em 0; overflow-x: auto; }
     table { border-collapse: collapse; font-size: .94rem; width: 100%; }
-    th, td { border-bottom: 1px solid var(--line); padding: 11px 14px; text-align: left; vertical-align: top; }
+    th, td { border-bottom: 1px solid var(--line); padding: 13px 16px; text-align: left; vertical-align: top; }
     tr:last-child td { border-bottom: 0; }
-    th { background: var(--soft); font-weight: 650; }
-    code, pre { background: var(--soft); border-radius: 6px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+    th { background: linear-gradient(180deg, rgb(121 230 255 / 16%), rgb(155 92 246 / 14%)); font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; }
+    tbody tr:nth-child(even) td { background: var(--soft); }
+    code, pre { background: rgb(8 10 28 / 66%); border-radius: 7px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
     code { padding: 2px 6px; }
-    pre { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; padding: 16px; white-space: pre-wrap; }
+    pre { border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; padding: 18px 20px; white-space: pre-wrap; }
     pre code { background: none; padding: 0; }
-    blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 1.2em 0; padding: .2em 0 .2em 1em; }
+    figure { margin: 1.5em 0; }
+    figcaption { color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 6px 4px; text-transform: uppercase; }
+    figure pre { margin: 0; }
+    figcaption button { display: none; }
+    .ai-token-keyword { color: var(--violet); }
+    .ai-token-string { color: #9ff2ca; }
+    .ai-token-comment { color: #98a1c4; font-style: italic; }
+    .ai-token-literal, .ai-token-function { color: var(--accent); }
+    blockquote { background: var(--soft); border-left: 3px solid var(--violet); border-radius: 0 14px 14px 0; color: var(--muted); margin: 1.4em 0; padding: 14px 20px; }
     .ai-source-ref { color: var(--accent); font-style: normal; font-weight: 650; }
     .ai-source-ref-doc { background: var(--soft); border: 0; border-radius: 6px; cursor: default; font: inherit; font-weight: 600; padding: .05em .42em; }
     .ai-source-ref-icon { display: inline-block; fill: currentcolor; height: .92em; margin-right: .28em; vertical-align: -.08em; width: .72em; }
     .ai-source-ref-open-indicator { display: none; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; flex-wrap: wrap; font-size: .82rem; gap: 6px 16px; justify-content: space-between; padding: 18px clamp(20px, 6vw, 60px) 24px; }
+    @media (max-width: 560px) { .sky { opacity: .4; } }
     @page { margin: 14mm; size: A4; }
     @media print {
-      body { background: #fff; font-size: 10.5pt; padding: 0; }
-      main { border: 0; border-radius: 0; box-shadow: none; max-width: none; padding: 0; }
+      .ai-token { color: inherit; }
+      :root { color-scheme: light; --text: #171a3a; --muted: #5d6487; --line: #dfe2f1; --soft: #f1f2fb; --accent: #4a4fd6; --violet: #5b45d6; }
+      html, body { background: #fff; }
+      body { font-size: 10.5pt; min-height: 0; padding: 0; }
+      .sheet { background: none; border: 0; border-radius: 0; box-shadow: none; max-width: none; overflow: visible; }
+      .hero { padding: 0 0 16px; }
+      .hero::before, .sky { display: none; }
+      main { padding: 22px 0; }
+      footer { padding: 12px 0; }
+      main > p:first-child, strong { color: var(--text); }
+      th, code, pre { background: #f1f2fb; }
       .ai-assistant-table-wrap { overflow: visible; }
       tr, pre, blockquote { break-inside: avoid; }
       h1, h2, h3 { break-after: avoid; }
@@ -10285,10 +10311,23 @@
   </style>
 </head>
 <body>
-  <main>
-    <header class="meta"><strong>Digital Blue Skye</strong><span>${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' })}</span></header>
-    ${exportContent}
-  </main>
+  <div class="sheet">
+    <header class="hero">
+      <svg class="sky" viewBox="0 0 460 260" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+        <g fill="none" stroke="#79e6ff" stroke-opacity=".34" stroke-width="1"><path d="M118 62 186 38 242 84 318 58 372 112 432 80M242 84 274 150 372 112"/></g>
+        <g fill="#fff"><circle cx="118" cy="62" r="2.6"/><circle cx="186" cy="38" r="1.8"/><circle cx="242" cy="84" r="3.4"/><circle cx="318" cy="58" r="2.2"/><circle cx="372" cy="112" r="3"/><circle cx="432" cy="80" r="2"/><circle cx="274" cy="150" r="2.2"/></g>
+        <g fill="#fff" fill-opacity=".55"><circle cx="40" cy="30" r="1"/><circle cx="92" cy="140" r="1.3"/><circle cx="150" cy="112" r=".9"/><circle cx="208" cy="180" r="1"/><circle cx="300" cy="26" r="1.2"/><circle cx="344" cy="186" r=".9"/><circle cx="406" cy="160" r="1.3"/><circle cx="448" cy="28" r="1"/><circle cx="228" cy="22" r=".8"/></g>
+        <g fill="#79e6ff" fill-opacity=".18"><circle cx="242" cy="84" r="11"/><circle cx="372" cy="112" r="10"/></g>
+      </svg>
+      <p class="brand">Digital Blue Skye · ${currentLanguage === 'en' ? 'AI assistant' : 'Assistant IA'}</p>
+      <h1>${escapeHtml(heading)}</h1>
+      <p class="date">${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' })}</p>
+    </header>
+    <main>
+      ${exportContent}
+    </main>
+    <footer><span>${currentLanguage === 'en' ? 'Generated by the Digital Blue Skye assistant' : "Généré par l'assistant Digital Blue Skye"}</span><a href="https://digitalblueskye.com">digitalblueskye.com</a></footer>
+  </div>
 </body>
 </html>`;
   }
@@ -11497,7 +11536,7 @@
           action: () => {
             const plan = getAgentPlan();
             const { html, alreadyClean } = buildExportHtmlBody(plan ? { _assistantRawText: plan } : bubble, content);
-            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
+            downloadBlob(new Blob([buildExportHtml(html, getBaseName(), { alreadyClean, heading: getAgentPlan() ? bubble._agentRun.objective : [getActiveSession()?.title].find((title) => title !== i18n.sessionDefault) })], { type: 'text/html;charset=utf-8' }), `${getBaseName()}.html`);
           }
         },
         {
