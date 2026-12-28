@@ -73,13 +73,27 @@ export async function openSenseSearch(documents, { real, client, context = true 
 
   const config = await read('cloudflare/wrangler.ai.toml');
   const setting = (name) => config.match(new RegExp(`^${name} = "([^"]+)"`, 'm'))?.[1];
-  let proxy;
+  let worker;
   if (real) {
-    const { getPlatformProxy } = await import('wrangler');
-    proxy = await getPlatformProxy({ configPath: new URL('./searchCompare.toml', import.meta.url).pathname, persist: false });
+    // Préversion entièrement distante : la liaison AI depuis l'ordinateur tombait en panne.
+    const { unstable_startWorker } = await import('wrangler');
+    worker = await unstable_startWorker({
+      config: new URL('./searchCompare.toml', import.meta.url).pathname,
+      dev: { remote: true, server: { port: 0 }, inspector: false, logLevel: 'error' }
+    });
   }
-  const dispose = async () => { await proxy?.dispose(); };
-  const AI = proxy?.env.AI || fakeAI;
+  const dispose = async () => { await worker?.dispose(); };
+  const AI = !worker ? fakeAI : {
+    async run(model, input) {
+      for (let attempt = 1; ; attempt += 1) {
+        const response = await worker.fetch('http://banc/', { method: 'POST', body: JSON.stringify({ model, input }) });
+        const output = await response.json().catch(() => ({ error: `réponse ${response.status}` }));
+        if (response.ok) return output;
+        if (attempt >= 4) throw new Error(output.error);
+        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+      }
+    }
+  };
   // context : false retire la ligne « Document : … » pour mesurer l'ancien vecteur.
   const env = {
     DB, VECTOR_INDEX, AI: context ? AI : { run: (model, { text }) => AI.run(model, { text: text.map((item) => item.replace(/^Document : .*\n/, '')) }) }, RAG_OWNER_ID: 'banc-essai',
