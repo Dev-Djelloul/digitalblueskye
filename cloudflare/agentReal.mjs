@@ -1,15 +1,16 @@
 // Essai réel de l'agent sur les documents du dépôt (consomme des crédits OpenRouter).
-// Ces documents sont envoyés à OpenRouter.
+// Ces documents sont envoyés à OpenRouter et, pour la recherche par sens, à Cloudflare Workers AI.
 // Usage : OPENROUTER_API_KEY=… [TAVILY_API_KEY=…] node cloudflare/agentReal.mjs ["objectif"]
+// AGENT_SEARCH : « sens » (défaut, comme en ligne), « mots » (ancien banc d'essai) ou « factice » (hors ligne).
 // Avec une clé Tavily, l'agent peut aussi chercher sur le web (deux recherches au plus).
 // Si l'agent pose une question, sa réponse se tape dans le terminal : la mission reprend.
 // AGENT_ANSWER fixe cette réponse d'avance ; vide, la mission s'arrête à la question.
-import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { createLocalSearch } from './agentLocalSearch.js';
 import { runAgent } from './agentLoop.js';
 import { createOpenRouterModel } from './agentModel.js';
 import { createAgentTools } from './agentTools.js';
+import { loadDocuments, openSenseSearch, splitSections } from './senseSearch.mjs';
 
 const apiKey = process.env.OPENROUTER_API_KEY?.trim();
 // Évite d'envoyer à OpenRouter un autre secret resté dans le presse-papiers.
@@ -18,16 +19,13 @@ if (!apiKey?.startsWith('sk-or-')) {
   process.exit(1);
 }
 
-// Les documents des missions types (docs/AGENT_MISSIONS_TYPES.md).
-const files = ['README.md', 'AGENTS.md', 'docs/AGENT_CHEF_DE_PROJET.md', 'docs/CHATBOT_AUTH_SECURITY.md'];
-const passages = [];
-for (const file of files) {
-  const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-  for (const part of text.split(/\n(?=#{1,3} )/)) {
-    const heading = part.split('\n')[0].replace(/^#+\s*/, '').slice(0, 60);
-    passages.push({ documentName: file, locator: heading, text: part });
-  }
+const searchMode = process.env.AGENT_SEARCH || 'sens';
+if (!['sens', 'mots', 'factice'].includes(searchMode)) {
+  console.error('AGENT_SEARCH doit valoir « sens », « mots » ou « factice ». Rien n’a été envoyé.');
+  process.exit(1);
 }
+const documents = await loadDocuments();
+const sense = searchMode === 'mots' ? null : await openSenseSearch(documents, { real: searchMode === 'sens' });
 
 const objective = process.argv[2] || 'Prépare le plan pour mettre la refonte en ligne.';
 const tavilyKey = process.env.TAVILY_API_KEY?.trim();
@@ -42,16 +40,15 @@ async function searchWeb(query) {
 }
 
 const makeTools = (written) => createAgentTools({
-  env: {},
+  env: sense?.env || {},
   projectId: 'refonte',
   objective: written,
   searchWeb: tavilyKey?.startsWith('tvly-') ? searchWeb : undefined,
   projectMemory: 'Projet : refonte du site Digital Blue Skye. Une seule personne le mène.',
-  // Recherche locale par mots communs, à la place de la recherche vectorielle en ligne.
-  searchDocuments: createLocalSearch(passages)
+  searchDocuments: sense ? undefined : createLocalSearch(splitSections(documents))
 });
 
-console.log(`Mission : ${objective}\n`);
+console.log(`Mission : ${objective}\nRecherche : ${searchMode}\n`);
 const startedAt = Date.now();
 const mission = (clarification) => runAgent({
   objective,
@@ -92,3 +89,4 @@ console.log(`\nStatut : ${result.status}`);
 console.log(`Citations inconnues : ${result.unknownCitations.join(', ') || 'aucune'}`);
 console.log(`Tokens : ${result.usage.inputTokens} envoyés, ${result.usage.outputTokens} reçus`);
 console.log(`Coût : ${result.usage.costUsd.toFixed(5)} $ · Durée : ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
+await sense?.dispose();
