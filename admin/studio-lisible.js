@@ -128,5 +128,28 @@
     }).join(' ');
   };
 
-  globalThis.DBSStudio = { event, value, line, project, dailyCounts, spark };
+  // Calendrier d'activité sur 53 semaines, du dimanche au samedi (UTC).
+  const calendar = (rows, now = new Date()) => {
+    const DAY = 86400000;
+    const byDay = new Map((rows || []).map((row) => [row.date, Number(row.total ??
+      ((row.messages || 0) + (row.responses || 0) + (row.web_searches || 0) + (row.rag_queries || 0)))]));
+    const today = Math.floor(now.getTime() / DAY);
+    const start = today - new Date(today * DAY).getUTCDay() - 52 * 7;
+    const max = Math.max(1, ...byDay.values());
+    const weeks = [];
+    const months = [];
+    let total = 0;
+    for (let day = start; day <= today; day += 1) {
+      const date = new Date(day * DAY).toISOString().slice(0, 10);
+      const count = byDay.get(date) || 0;
+      if ((day - start) % 7 === 0) weeks.push([]);
+      if (date.endsWith('-01')) months.push({ week: weeks.length - 1, month: Number(date.slice(5, 7)) - 1 });
+      total += count;
+      // Échelle en racine carrée : un jour exceptionnel n'efface pas les autres.
+      weeks[weeks.length - 1].push({ date, count, level: count ? Math.max(1, Math.ceil(Math.sqrt(count / max) * 4)) : 0 });
+    }
+    return { weeks, months, total };
+  };
+
+  globalThis.DBSStudio = { event, value, line, project, dailyCounts, spark, calendar };
 })();

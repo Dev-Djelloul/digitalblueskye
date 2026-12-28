@@ -126,26 +126,14 @@ message
 
 🔐 Back-office d’administration
 
-Un back-office global a été créé pour administrer les données principales du site.
+**Digital Blue Skye Studio** (`admin/index.html`) pilote le site et l’assistant.
 
-Il permet de consulter et gérer :
+* **Suivi** : score de maturité, activité jour par jour (calendrier façon GitHub), sessions, modèles, temps de réponse et erreurs ;
+* **Données** : conversations, documents, sources de recherche, exports, commentaires, messages de contact et consentements ;
+* **Journaux en clair** : chaque événement technique est traduit en français, le code d’origine restant visible ;
+* **Habillage** : thème sombre ou clair et trois ambiances (Ciel, Aurore, Calme), au choix en bas du menu.
 
-* les commentaires ;
-* les messages de contact ;
-* les consentements ;
-* les logs liés à l’assistant IA.
-
-Fonctionnalités prévues ou disponibles :
-
-* connexion par token administrateur ;
-* tableau de bord avec compteurs ;
-* filtres par table ;
-* consultation des données ;
-* masquage partiel des emails et adresses IP ;
-* export JSON ;
-* actions de modération ;
-* suppression ciblée de certaines données ;
-* consultation des logs techniques.
+Le thème clair (`admin/studio-clair.css`) est généré : après une modification des couleurs de `admin/index.html`, lancer `python3 scripts/build-studio-light.py`.
 
 L’accès opérationnel est protégé par un token administrateur configuré côté Cloudflare Worker via ADMIN_TOKEN.
 
@@ -352,17 +340,15 @@ digitalblueskye
 
 🧭 Évolution prévue
 
-Le projet est en amélioration continue. Les prochaines évolutions possibles incluent :
+Déjà en place : connexion par compte (e-mail, Google, GitHub, Facebook), assistant IA avec projets, documents et mode Agent, recherche web, exports et refonte du back-office.
 
-* amélioration du back-office ;
-* ajout d’une authentification plus robuste ;
-* meilleure gestion des rôles administrateur ;
-* amélioration de l’assistant IA ;
-* ajout de fonctionnalités de recherche ;
+Prochaines évolutions possibles :
+
+* gestion des rôles administrateur ;
+* événements du mode Agent visibles dans le back-office ;
 * enrichissement du blog ;
 * optimisation SEO ;
 * renforcement RGPD ;
-* création d’exports avancés ;
 * documentation technique plus détaillée.
 
 ⸻

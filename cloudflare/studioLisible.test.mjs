@@ -4,7 +4,7 @@ import test from 'node:test';
 import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import '../admin/studio-lisible.js';
 
-const { line, project, dailyCounts, spark } = globalThis.DBSStudio;
+const { line, project, dailyCounts, spark, calendar } = globalThis.DBSStudio;
 const studio = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
 
 test('un code de journal devient une phrase, le code reste disponible', () => {
@@ -32,6 +32,16 @@ test('les courbes suivent les données au lieu d’un dessin figé', () => {
   assert.notEqual(spark(counts), spark([2, 0, 1]));
   assert.equal(spark([0, 0, 0]), '');
   assert.doesNotMatch(studio, /points="2,18 |Tendance stable/);
+});
+
+test('le calendrier d’activité couvre 53 semaines et compte chaque jour', () => {
+  const rows = [{ date: '2026-12-28', total: 9 }, { date: '2026-12-01', messages: 1, responses: 1, errors: 40 }, { date: '2024-01-01', total: 5 }];
+  const { weeks, months, total } = calendar(rows, new Date('2026-12-28T12:00:00Z'));
+  assert.equal(weeks.length, 53);
+  assert.equal(total, 11);
+  assert.deepEqual(weeks.at(-1).at(-1), { date: '2026-12-28', count: 9, level: 4 });
+  assert.equal(weeks.flat().find((cell) => cell.date === '2026-12-01').level, 2);
+  assert.ok(months.length >= 12);
 });
 
 test('l’évolution du score a un point par jour suffisamment mesuré', () => {

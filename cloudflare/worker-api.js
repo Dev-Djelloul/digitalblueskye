@@ -3110,8 +3110,9 @@ export function buildAnalyticsActivitySeries(rows, days = 30) {
   eventRows.forEach((row) => {
     const day = String(row.created_at || "").slice(0, 10);
     if (!day) return;
-    if (!byDay.has(day)) byDay.set(day, { date: day, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
+    if (!byDay.has(day)) byDay.set(day, { date: day, total: 0, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
     const entry = byDay.get(day);
+    entry.total += 1;
     if (row.event_type === "user_message") entry.messages += 1;
     if (row.event_type === "assistant_response") entry.responses += 1;
     if (row.event_type === "rag_query") entry.rag_queries += 1;
@@ -6643,7 +6644,7 @@ async function handleAdminAnalyticsActivity(request, env, url) {
   if (request.method !== "GET") {
     return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
   }
-  const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days")) || 30));
+  const days = Math.min(366, Math.max(1, Number(url.searchParams.get("days")) || 30));
   const rows = await fetchRecentAnalyticsEvents(env);
   return jsonResponse(request, env, {
     ok: true,

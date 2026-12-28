@@ -5987,139 +5987,6 @@
       }
     }
 
-    @media (max-width: 720px) {
-      body:has(#appView:not(.hidden)) .back-link {
-        display: none;
-      }
-
-      .premium-sidebar {
-        position: fixed;
-        width: min(286px, calc(100vw - 28px));
-        margin-bottom: 0;
-        border-right: 1px solid rgba(79, 209, 255, 0.12);
-        border-bottom: 0;
-      }
-
-      .premium-nav {
-        grid-template-columns: 1fr;
-      }
-
-      .premium-nav .premium-context {
-        grid-column: auto;
-      }
-
-      .shell:has(#appView:not(.hidden)) {
-        padding: 0 14px 20px;
-      }
-
-      #appView .topbar,
-      #appView #appNotice,
-      #appView #summary,
-      #appView > .tabs,
-      #appView > .panel {
-        margin-left: 0;
-      }
-
-      #appView .topbar {
-        margin: 0 -14px 14px;
-        padding: 14px;
-      }
-
-      .premium-dashboard-header,
-      .domain-section-head {
-        display: grid;
-      }
-
-      .premium-actions {
-        justify-content: stretch;
-      }
-
-      .premium-actions select,
-      .premium-actions button {
-        width: 100%;
-      }
-
-      .premium-hero {
-        grid-template-columns: 1fr;
-        padding: 16px;
-      }
-
-      .hero-chart,
-      .quick-kpis {
-        padding-left: 0;
-        border-left: 0;
-      }
-
-      .domain-grid,
-      .premium-top-grid,
-      .premium-bottom-grid,
-      .sources-kpis,
-      .sources-header,
-      .sources-layout,
-      .rag-bottom-grid,
-      .documents-kpis,
-      .documents-header,
-      .documents-layout,
-      .documents-bottom-grid,
-      .exports-kpis,
-      .exports-header,
-      .exports-layout,
-      .exports-bottom-grid,
-      .intelligence-grid,
-      .intelligence-grid.two,
-      .decision-card,
-      .decision-grid,
-      .quality-layout,
-      .event-donut-wrap {
-        grid-template-columns: 1fr;
-      }
-
-      .intelligence-header {
-        display: grid;
-      }
-
-      .cognitive-pipeline {
-        grid-template-columns: 1fr;
-        overflow-x: visible;
-      }
-
-      .pipeline-step:not(:last-child)::after {
-        top: auto;
-        right: auto;
-        bottom: -10px;
-        left: 28px;
-        width: 1px;
-        height: 10px;
-      }
-
-      .intel-event-row,
-      .intel-tool-row {
-        grid-template-columns: 1fr;
-      }
-
-      .intel-event-row strong,
-      .intel-tool-row strong,
-      .intel-kv-row strong {
-        text-align: left;
-      }
-
-      .exports-toolbar {
-        grid-template-columns: 1fr;
-      }
-
-      .dashboard-header-actions {
-        align-items: flex-start;
-        width: 100%;
-      }
-
-      .source-table {
-        min-width: 860px;
-      }
-
-      .document-table {
-        min-width: 920px;
-      }
-
       /* Styles pour Exports */
       #exportsPanel.panel {
         border: 0;
@@ -6495,6 +6362,139 @@
 
       .action-btn:hover {
         color: #dce6f8;
+      }
+
+    @media (max-width: 720px) {
+      body:has(#appView:not(.hidden)) .back-link {
+        display: none;
+      }
+
+      .premium-sidebar {
+        position: fixed;
+        width: min(286px, calc(100vw - 28px));
+        margin-bottom: 0;
+        border-right: 1px solid rgba(79, 209, 255, 0.12);
+        border-bottom: 0;
+      }
+
+      .premium-nav {
+        grid-template-columns: 1fr;
+      }
+
+      .premium-nav .premium-context {
+        grid-column: auto;
+      }
+
+      .shell:has(#appView:not(.hidden)) {
+        padding: 0 14px 20px;
+      }
+
+      #appView .topbar,
+      #appView #appNotice,
+      #appView #summary,
+      #appView > .tabs,
+      #appView > .panel {
+        margin-left: 0;
+      }
+
+      #appView .topbar {
+        margin: 0 -14px 14px;
+        padding: 14px;
+      }
+
+      .premium-dashboard-header,
+      .domain-section-head {
+        display: grid;
+      }
+
+      .premium-actions {
+        justify-content: stretch;
+      }
+
+      .premium-actions select,
+      .premium-actions button {
+        width: 100%;
+      }
+
+      .premium-hero {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .hero-chart,
+      .quick-kpis {
+        padding-left: 0;
+        border-left: 0;
+      }
+
+      .domain-grid,
+      .premium-top-grid,
+      .premium-bottom-grid,
+      .sources-kpis,
+      .sources-header,
+      .sources-layout,
+      .rag-bottom-grid,
+      .documents-kpis,
+      .documents-header,
+      .documents-layout,
+      .documents-bottom-grid,
+      .exports-kpis,
+      .exports-header,
+      .exports-layout,
+      .exports-bottom-grid,
+      .intelligence-grid,
+      .intelligence-grid.two,
+      .decision-card,
+      .decision-grid,
+      .quality-layout,
+      .event-donut-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .intelligence-header {
+        display: grid;
+      }
+
+      .cognitive-pipeline {
+        grid-template-columns: 1fr;
+        overflow-x: visible;
+      }
+
+      .pipeline-step:not(:last-child)::after {
+        top: auto;
+        right: auto;
+        bottom: -10px;
+        left: 28px;
+        width: 1px;
+        height: 10px;
+      }
+
+      .intel-event-row,
+      .intel-tool-row {
+        grid-template-columns: 1fr;
+      }
+
+      .intel-event-row strong,
+      .intel-tool-row strong,
+      .intel-kv-row strong {
+        text-align: left;
+      }
+
+      .exports-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-header-actions {
+        align-items: flex-start;
+        width: 100%;
+      }
+
+      .source-table {
+        min-width: 860px;
+      }
+
+      .document-table {
+        min-width: 920px;
       }
 
       .source-donut-wrap,
@@ -6888,7 +6888,8 @@
       transform: scale(0.98);
     }
   </style>
-  <link rel="stylesheet" href="studio-ciel.css?v=4">
+  <link rel="stylesheet" href="studio-clair.css?v=2">
+  <link rel="stylesheet" href="studio-ciel.css?v=10">
 </head>
 <body>
   <a class="back-link" href="/" aria-label="Retour au site" title="Retour au site">
@@ -7184,7 +7185,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="studio-lisible.js?v=1"></script>
+  <script src="studio-lisible.js?v=2"></script>
   <script>
     const TABLES = {
       comments: {
@@ -9056,21 +9057,59 @@
       `;
     }
 
-    function renderAnalyticsHeatmapGrid(heatmap) {
-      if (!heatmap?.has_data || !Array.isArray(heatmap.matrix) || !heatmap.matrix.length) {
-        return `<p class="roadmap-empty">Aucune donnée d'activité pour la heatmap.</p>`;
-      }
-      const days = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-      const max = Math.max(...heatmap.matrix.flat(), 1);
+    function renderActivityCalendar(rows) {
+      if (!Array.isArray(rows)) return `<p class="roadmap-empty">Activité non disponible.</p>`;
+      const months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const data = globalThis.DBSStudio.calendar(rows);
+      const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
       return `
-        <div class="analytics-heatmap">
-          ${heatmap.matrix.map((hours, dayIndex) => `
-            <div class="analytics-heatmap-row">
-              <span class="analytics-heatmap-label">${escapeHtml(days[dayIndex])}</span>
-              ${hours.map((count) => `<span class="analytics-heatmap-cell" style="--cell-opacity:${count ? Math.max(0.12, count / max) : 0.04};" title="${escapeHtml(count)} événement(s)"></span>`).join("")}
-            </div>
-          `).join("")}
+        <p class="cal-total">${escapeHtml(premiumNumber(data.total, "0"))} actions sur les 12 derniers mois</p>
+        <div class="cal-scroll">
+          <div class="cal" style="--weeks:${data.weeks.length};">
+            ${data.months.map((m) => `<span class="cal-month" style="grid-column:${m.week + 2};">${months[m.month]}</span>`).join("")}
+            ${["Lun", "Mer", "Ven"].map((label, i) => `<span class="cal-day" style="grid-row:${3 + i * 2};">${label}</span>`).join("")}
+            ${data.weeks.map((week, w) => week.map((cell, d) => `<span class="cal-cell" data-level="${cell.level}" style="grid-column:${w + 2};grid-row:${d + 2};" title="${escapeHtml(cell.count)} action(s) le ${escapeHtml(day(cell.date))}"></span>`).join("")).join("")}
+          </div>
         </div>
+        <p class="cal-legend">Moins ${[0, 1, 2, 3, 4].map((level) => `<span class="cal-cell" data-level="${level}"></span>`).join("")} Plus</p>
+      `;
+    }
+
+    async function loadDailyActivity() {
+      try {
+        const payload = await apiFetch("/admin/analytics/activity?days=366");
+        state.dailyActivity = payload.activity || [];
+      } catch (error) {
+        state.dailyActivity = null;
+      }
+    }
+
+    // Erreurs réellement enregistrées : chaque événement compte une seule fois.
+    function countErrorEvents(days) {
+      if (!Array.isArray(state.dailyActivity)) return null;
+      const since = days ? new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
+      return state.dailyActivity.reduce((sum, row) => sum + (row.date >= since ? Number(row.errors || 0) : 0), 0);
+    }
+
+    function renderConversationDigest(detail) {
+      if (!detail) return `<p class="roadmap-empty">Aucune conversation sélectionnée.</p>`;
+      const counts = {};
+      (detail.timeline || []).forEach((step) => { counts[step.step] = (counts[step.step] || 0) + 1; });
+      const steps = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const last = detail.timeline?.length ? detail.timeline[detail.timeline.length - 1].event_value : "";
+      const rows = [
+        ["Activité", `${detail.message_count} événement(s) en ${formatConversationDuration(detail.duration_ms)}`],
+        ["Modèle", detail.models_used?.join(", ") || "non mesuré"],
+        ["Erreurs", detail.error_count ? `${detail.error_count} détectée(s)` : "aucune"],
+        ["Dernier élément", last || "non mesuré"],
+      ];
+      return `
+        <dl class="digest">${rows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+        ${steps.length ? `<h3 class="digest-title">Étapes les plus fréquentes</h3>
+        <ul class="digest-steps">${steps.map(([step, count]) => {
+          const known = globalThis.DBSStudio.event(step);
+          return `<li><span>${escapeHtml(known?.label || step)}</span>${known ? `<code>${escapeHtml(step)}</code>` : ""}<strong>×${escapeHtml(count)}</strong></li>`;
+        }).join("")}</ul>` : ""}
       `;
     }
 
@@ -9090,6 +9129,11 @@
       `;
     }
 
+    const DOMAIN_LABELS = {
+      "Capability Planner": "Choix des capacités", "Source Planner": "Choix des sources",
+      "Execution Planner": "Plan d’exécution", "Model Router": "Choix du modèle", "RAG": "Recherche dans les documents",
+    };
+
     function renderAnalyticsDomainSuccessList(domains) {
       if (!Array.isArray(domains) || !domains.length) {
         return `<p class="roadmap-empty">Aucun domaine mesuré.</p>`;
@@ -9099,7 +9143,7 @@
           ${domains.map((item, index) => `
             <div>
               <i style="--item-color:${analyticsBarColor(index)}"></i>
-              <span>${escapeHtml(item.domain)}</span>
+              <span>${escapeHtml(DOMAIN_LABELS[item.domain] || item.domain)}</span>
               <strong>${item.success_rate != null ? escapeHtml(formatPercent(item.success_rate)) : "non mesuré"}${item.sample_size ? ` (${escapeHtml(premiumNumber(item.sample_size, "0"))})` : ""}</strong>
               ${item.success_rate != null ? `<div class="export-size-bar"><span style="--bar-value:${Math.max(4, Math.round(item.success_rate))}%; --bar-color:${analyticsBarColor(index)};"></span></div>` : ""}
             </div>
@@ -9197,8 +9241,8 @@
         </section>
         <section class="premium-grid premium-bottom-grid">
           <article class="premium-card" style="grid-column:1/-1;">
-            <h2>Heatmap d'activité (jour × heure, UTC)</h2>
-            ${renderAnalyticsHeatmapGrid(a.heatmap)}
+            <h2>Activité, jour par jour</h2>
+            ${renderActivityCalendar(state.dailyActivity)}
           </article>
         </section>
       `;
@@ -9222,7 +9266,7 @@
     async function loadAnalytics() {
       setNotice("#appNotice", "", "");
       try {
-        const payload = await apiFetch("/admin/analytics/overview");
+        const [payload] = await Promise.all([apiFetch("/admin/analytics/overview"), loadDailyActivity()]);
         const a = payload.analytics || {};
         state.analyticsAdmin.kpis = a.kpis || null;
         state.analyticsAdmin.activity = a.activity || [];
@@ -11082,23 +11126,6 @@
       `;
     }
 
-    function summarizeConversationDigest(detail) {
-      if (!detail) return "Aucune conversation sélectionnée.";
-      const stepsCount = {};
-      (detail.timeline || []).forEach((step) => {
-        stepsCount[step.step] = (stepsCount[step.step] || 0) + 1;
-      });
-      const topSteps = Object.entries(stepsCount).sort((a, b) => b[1] - a[1]).slice(0, 5)
-        .map(([step, count]) => `${step} ×${count}`).join(", ");
-      const lastPreview = detail.timeline?.length ? detail.timeline[detail.timeline.length - 1].event_value : "";
-      return [
-        `${detail.message_count} événement(s) sur ${formatConversationDuration(detail.duration_ms)}.`,
-        detail.models_used?.length ? `Modèle(s) : ${detail.models_used.join(", ")}.` : "Modèle : non mesuré.",
-        detail.error_count ? `${detail.error_count} erreur(s) détectée(s).` : "Aucune erreur détectée.",
-        topSteps ? `Étapes principales : ${topSteps}.` : "",
-        lastPreview ? `Dernier événement (aperçu tronqué) : "${lastPreview}".` : "",
-      ].filter(Boolean).join(" ");
-    }
 
     function renderConversationDetail(detail, debug) {
       if (!detail) {
@@ -11129,7 +11156,7 @@
           </section>
           <section class="detail-inner">
             <h2 style="padding:0 0 10px;">Résumé automatique (données réelles)</h2>
-            <p>${escapeHtml(summarizeConversationDigest(detail))}</p>
+            ${renderConversationDigest(detail)}
           </section>
           <section class="detail-inner">
             <h2 style="padding:0 0 10px;">Tags</h2>
@@ -12145,7 +12172,7 @@
       const percent = Math.round(Math.max(0, Math.min(10, Number(globalScore) || 0)) * 10);
       const color = scoreColor(globalScore);
       const { eventDistribution, eventTotal, eventCount, aiDomain, webDomain } = buildEventDistribution(health);
-      const errorCount = domains.reduce((sum, domain) => sum + Number(domain.metrics?.errors || domain.metrics?.failures || 0), 0);
+      const errorCount = countErrorEvents(health?.range?.days ?? 30);
       const successRate = aiDomain.metrics?.success_rate ?? webDomain.metrics?.success_rate ?? null;
       const cacheHitRate = webDomain.metrics?.cache_hit_rate ?? null;
       const avgLatency = statByKey("average_response_ms") ?? aiDomain.metrics?.average_latency_ms;
@@ -12232,7 +12259,7 @@
             <div class="trend-list">
               ${renderTrendRow("Qualité des réponses IA", successRate)}
               ${renderTrendRow("Utilisation du cache web", cacheHitRate)}
-              <div class="trend-row"><div class="trend-icon ${errorCount > 0 ? "trend-negative" : "trend-stable"}">${errorCount > 0 ? "↓" : "→"}</div><strong class="${errorCount > 0 ? "trend-negative" : "trend-stable"}">${escapeHtml(premiumNumber(errorCount, "0"))}</strong><span>Erreurs critiques détectées</span></div>
+              <div class="trend-row"><div class="trend-icon ${errorCount > 0 ? "trend-negative" : "trend-stable"}">${errorCount > 0 ? "↓" : "→"}</div><strong class="${errorCount > 0 ? "trend-negative" : "trend-stable"}">${escapeHtml(premiumNumber(errorCount, "0"))}</strong><span>Erreurs enregistrées sur la période</span></div>
               ${renderPipelineTrendRow(scorecard)}
             </div>
           </article>
@@ -12320,7 +12347,7 @@
         ["Réponses IA", Number(aiDomain.metrics?.responses || 0), "#2f8cff"],
         ["Recherches Web", Number(webDomain.metrics?.searches || 0), "#30d158"],
         ["Exports documents", Number(documentDomain.metrics?.exports || 0), "#a66cff"],
-        ["Erreurs", domains.reduce((sum, domain) => sum + Number(domain.metrics?.errors || domain.metrics?.failures || 0), 0), "#ff5f6d"],
+        ["Erreurs", countErrorEvents(health?.range?.days ?? 30) ?? 0, "#ff5f6d"],
         ["Conversations mémoire", Number(memoryDomain.metrics?.conversations || 0), "#4fd1ff"],
         ["Recherches RAG", Number(health?.rag_usage?.searches_performed || 0), "#ffb547"],
         ["Recherches Tavily", Number(health?.tavily_usage?.searches_executed || 0), "#7c5cff"],
@@ -12333,18 +12360,18 @@
       registerPremiumChart("activityChart", {
         type: "bar",
         data: {
-          labels: activityCategories.map(([label]) => label.split(" ")),
+          labels: activityCategories.map(([label]) => label),
           datasets: [{ data: activityCategories.map(([, value]) => value), backgroundColor: activityCategories.map(([, , color]) => color) }],
         },
         options: chartOptions({
-          layout: { padding: { bottom: 4 } },
+          indexAxis: "y",
           plugins: {
             legend: { display: false },
             tooltip: { callbacks: { title: (items) => activityCategories[items[0].dataIndex][0] } },
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: "#7f8ca8", maxRotation: 0, autoSkip: false, font: { size: 10 }, padding: 6 } },
-            y: { beginAtZero: true, grid: { color: "rgba(104,128,170,0.1)" }, ticks: { color: "#7f8ca8", maxTicksLimit: 4 } },
+            x: { beginAtZero: true, grid: { color: "rgba(104,128,170,0.1)" }, ticks: { color: "#7f8ca8", maxTicksLimit: 5, precision: 0 } },
+            y: { grid: { display: false }, ticks: { color: "#7f8ca8", autoSkip: false, font: { size: 11 } } },
           },
         }),
       });
@@ -12357,7 +12384,7 @@
       const measuredDomains = domains.filter((domain) => domain.score !== null && domain.score !== undefined);
       registerPremiumChart("radarChart", {
         type: "radar",
-        data: { labels: measuredDomains.map((domain) => domain.domain), datasets: [{ label: "Score actuel", data: measuredDomains.map((domain) => Number(domain.score)), borderColor: "#2f8cff", backgroundColor: "rgba(47,140,255,0.18)", pointBackgroundColor: "#4fd1ff", borderWidth: 2 }, { label: "Objectif", data: measuredDomains.map(() => 9), borderColor: "#30d158", backgroundColor: "rgba(48,209,88,0.08)", pointBackgroundColor: "#30d158", borderWidth: 1.5, borderDash: [5, 5] }] },
+        data: { labels: measuredDomains.map((domain) => domain.domain), datasets: [{ label: "Score actuel", data: measuredDomains.map((domain) => Number(domain.score)), borderColor: "#2f8cff", backgroundColor: "rgba(47,140,255,0.18)", pointBackgroundColor: "#4fd1ff", borderWidth: 2, tension: 0 }, { label: "Objectif", data: measuredDomains.map(() => 9), borderColor: "#30d158", backgroundColor: "rgba(48,209,88,0.08)", pointBackgroundColor: "#30d158", borderWidth: 1.5, borderDash: [5, 5], tension: 0 }] },
         options: chartOptions({ scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "rgba(104,128,170,0.22)" }, angleLines: { color: "rgba(104,128,170,0.18)" }, pointLabels: { color: "#c8d3ec", font: { size: 12 } } } }, plugins: { legend: { display: true, labels: { color: "#c8d3ec", boxWidth: 12, usePointStyle: true } } } }),
       });
     }
@@ -13937,6 +13964,7 @@
         const [payload, aiPayload] = await Promise.all([
           apiFetch(`/admin/health?range=${encodeURIComponent(selectedRange)}`),
           apiFetch("/admin/ai-events?limit=200&offset=0").catch(() => ({ items: [] })),
+          loadDailyActivity(),
         ]);
         state.aiPilotRows = aiPayload.items || [];
         if (state.summary) {
@@ -15005,6 +15033,6 @@
   </div>
 
   <script src="/scripts/translator.js"></script>
-  <script src="studio-ciel.js?v=1"></script>
+  <script src="studio-ciel.js?v=2"></script>
 </body>
 </html>

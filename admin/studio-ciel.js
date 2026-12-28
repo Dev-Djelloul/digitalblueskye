@@ -2,6 +2,15 @@
 (() => {
   const lisible = globalThis.DBSStudio;
   const MOODS = ['Ciel', 'Aurore', 'Calme'];
+  const ICONS = {
+    ciel: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+    aurore: '<path d="M3 17c3-9 6-9 9-3s6 6 9-3M3 21c3-5 6-5 9-2s6 3 9-2M6 7V4M12 6V3M18 7V4"/>',
+    calme: '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>',
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+    dark: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/><path d="M17 3v4M15 5h4"/>'
+  };
+  const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+  const THEME_KEY = 'dbs_admin_theme';
   const KEY = 'dbs_admin_ambiance';
   const COLORS = ['#79e6ff', '#9b5cf6', '#54d6a1', '#ffd166', '#ff7a8a'];
 
@@ -13,15 +22,53 @@
   };
 
   const picker = document.getElementById('moodPicker');
-  MOODS.forEach((mood) => {
+  const iconButton = (name, tip, onClick) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.dataset.mood = mood.toLowerCase();
-    button.textContent = mood;
-    button.addEventListener('click', () => setMood(button.dataset.mood));
+    button.innerHTML = icon(name);
+    button.dataset.tip = tip;
+    button.setAttribute('aria-label', tip);
+    button.addEventListener('click', onClick);
     picker?.append(button);
+    return button;
+  };
+  MOODS.forEach((mood) => {
+    iconButton(mood.toLowerCase(), `Ambiance ${mood}`, () => setMood(mood.toLowerCase())).dataset.mood = mood.toLowerCase();
   });
   setMood(localStorage.getItem(KEY));
+
+  // Sur fond clair, les couleurs de texte et de grille des graphiques sont remplacées.
+  window.Chart?.register({
+    id: 'dbsTheme',
+    beforeUpdate: (chart) => {
+      const light = document.documentElement.dataset.theme === 'light';
+      const text = light ? '#3f3a66' : '#c0b8dd';
+      const grid = light ? 'rgba(60,50,130,0.14)' : 'rgba(121,160,230,0.16)';
+      const options = chart.config.options || {};
+      Object.values(options.scales || {}).forEach((scale) => {
+        scale.ticks = { ...scale.ticks, color: text };
+        if (scale.grid?.display !== false) scale.grid = { ...scale.grid, color: grid };
+        if (scale.angleLines) scale.angleLines = { ...scale.angleLines, color: grid };
+        if (scale.pointLabels) scale.pointLabels = { ...scale.pointLabels, color: text };
+      });
+      const labels = options.plugins?.legend?.labels;
+      if (labels) labels.color = text;
+    }
+  });
+
+  const setTheme = (theme) => {
+    const light = theme === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
+    themeButton.innerHTML = icon(light ? 'dark' : 'light');
+    themeButton.dataset.tip = light ? 'Passer au thème sombre' : 'Passer au thème clair';
+    themeButton.setAttribute('aria-label', themeButton.dataset.tip);
+    Object.values(window.Chart?.instances || {}).forEach((chart) => chart.update('none'));
+  };
+  const themeButton = iconButton('light', 'Passer au thème clair',
+    () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+  themeButton.classList.add('theme-toggle');
+  setTheme(localStorage.getItem(THEME_KEY));
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
