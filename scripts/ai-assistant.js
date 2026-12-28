@@ -88,7 +88,7 @@
         libraryShare: 'Share',
         libraryDownload: 'Download',
         libraryCopy: 'Copy',
-        libraryCopied: 'Copied.',
+        libraryCopied: 'Copied',
         libraryCopyFailed: 'Unable to copy this media.',
         libraryDelete: 'Remove from library',
         libraryDeleted: 'Content removed from the library.',
@@ -226,7 +226,7 @@
       libraryShare: 'Partager',
       libraryDownload: 'Télécharger',
       libraryCopy: 'Copier',
-      libraryCopied: 'Copié.',
+      libraryCopied: 'Copié',
       libraryCopyFailed: 'Impossible de copier ce média.',
       libraryDelete: 'Supprimer de la bibliothèque',
       libraryDeleted: 'Contenu supprimé de la bibliothèque.',
@@ -2348,6 +2348,7 @@
         });
         return;
       } catch (error) {
+        if (error?.name === 'AbortError') return;
         assistantLog('warn', 'project_share_failed', { reason: error?.message || 'share_failed' });
       }
     }
@@ -4357,6 +4358,18 @@
     return [type, fileSizeLabel(doc.size), association].filter(Boolean).join(' · ');
   }
 
+  function getLibraryDocumentAddedLabel(doc) {
+    const date = new Date(doc?.importedAt || NaN);
+    if (Number.isNaN(date.getTime())) return '';
+    const en = currentLanguage === 'en';
+    const locale = en ? 'en-GB' : 'fr-FR';
+    const options = { day: 'numeric', month: 'short' };
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+    const day = date.toLocaleDateString(locale, options);
+    const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    return en ? `Added ${day} at ${time}` : `Ajouté le ${day} à ${time}`;
+  }
+
   function getLibraryDocumentText(doc) {
     if (isDocumentUnreadable(doc)) {
       return currentLanguage === 'en'
@@ -4421,7 +4434,11 @@
     meta.className = 'ai-assistant-media-card-meta';
     meta.textContent = getLibraryDocumentMeta(doc);
 
-    body.append(title, meta);
+    const added = document.createElement('span');
+    added.className = 'ai-assistant-media-card-meta';
+    added.textContent = getLibraryDocumentAddedLabel(doc);
+
+    body.append(title, meta, added);
     if (isDocumentUnreadable(doc)) {
       const warning = document.createElement('span');
       warning.className = 'ai-assistant-media-card-warning';
@@ -10010,45 +10027,65 @@
     if (file?.blob) downloadBlob(file.blob, file.filename);
   }
 
+  // Le presse-papiers des navigateurs n'accepte que le PNG.
+  async function convertImageToPng(blob) {
+    if (blob.type === 'image/png') return blob;
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((png) => png ? resolve(png) : reject(new Error('png_conversion_failed')), 'image/png');
+    });
+  }
+
   async function copyKnowledgeDocument(doc) {
     if (!doc) return false;
-    const file = await getKnowledgeDownloadBlob(doc);
-    const blob = file?.blob || null;
-    if (blob && doc.kind === 'image' && window.ClipboardItem && navigator.clipboard?.write) {
+    let image = null;
+    if (doc.kind === 'image') image = (await getKnowledgeDownloadBlob(doc))?.blob;
+    else if (isDocumentUnreadable(doc) && doc.previewDataUrl) image = dataUrlToBlob(doc.previewDataUrl);
+    if (image && window.ClipboardItem && navigator.clipboard?.write) {
       try {
-        await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': await convertImageToPng(image) })]);
         return true;
       } catch (error) {
         assistantLog('warn', 'library_image_copy_failed', { reason: error?.message || 'clipboard_image_unavailable' });
       }
     }
-    return copyTextToClipboard(getKnowledgeFallbackText(doc));
+    if (isDocumentUnreadable(doc)) return false;
+    return copyTextToClipboard(doc.kind === 'image' ? getKnowledgeFallbackText(doc) : getLibraryDocumentText(doc));
   }
 
   async function shareKnowledgeDocument(doc) {
     if (!doc) return false;
     const fileData = await getKnowledgeDownloadBlob(doc);
-    const blob = fileData?.blob || null;
-    if (blob && navigator.canShare && navigator.share) {
+    if (!fileData?.blob) return false;
+    const { blob, filename } = fileData;
+    const candidates = [new File([blob], filename, { type: blob.type || doc.mimeType || 'application/octet-stream' })];
+    // Les navigateurs refusent par exemple le .md, mais acceptent le même texte en .txt.
+    if (doc.kind === 'text') candidates.push(new File([blob], `${filename}.txt`, { type: 'text/plain' }));
+    const file = navigator.share ? candidates.find((item) => navigator.canShare?.({ files: [item] })) : null;
+    if (file) {
       try {
-        const file = new File([blob], fileData.filename || getKnowledgeDownloadFilename(doc), { type: blob.type || doc.mimeType || 'application/octet-stream' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: doc.name, files: [file] });
-          return true;
-        }
+        await navigator.share({ title: doc.name, files: [file] });
+        return true;
       } catch (error) {
+        if (error?.name === 'AbortError' || error?.name === 'InvalidStateError') return false;
         assistantLog('warn', 'library_file_share_failed', { reason: error?.message || 'share_file_unavailable' });
       }
     }
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: doc.name, text: getKnowledgeFallbackText(doc) });
-        return true;
-      } catch (error) {
-        assistantLog('warn', 'library_text_share_failed', { reason: error?.message || 'share_text_unavailable' });
-      }
-    }
-    return copyKnowledgeDocument(doc);
+    const en = currentLanguage === 'en';
+    const confirmed = await showConfirmDialog({
+      danger: false,
+      title: en ? 'Share this document' : 'Partager ce document',
+      message: en
+        ? `Your browser cannot send “${doc.name}” directly. Download it, then attach it to your message.`
+        : `Ton navigateur ne peut pas envoyer « ${doc.name} » directement. Télécharge-le, puis joins-le à ton message.`,
+      confirmLabel: i18n.libraryDownload
+    });
+    if (confirmed) downloadBlob(blob, filename);
+    return confirmed;
   }
 
   function addLibraryDocumentMessage(doc) {
@@ -10116,8 +10153,15 @@
     if (doc.previewDataUrl) {
       const image = document.createElement('img');
       image.src = doc.previewDataUrl;
+      image.className = 'ai-assistant-media-preview-image';
       image.alt = doc.name;
       mediaPreviewBody.appendChild(image);
+      if (isDocumentUnreadable(doc)) {
+        const note = document.createElement('p');
+        note.className = 'ai-assistant-media-preview-note';
+        note.textContent = getLibraryDocumentText(doc);
+        mediaPreviewBody.appendChild(note);
+      }
     } else {
       const pre = document.createElement('pre');
       pre.textContent = getLibraryDocumentText(doc);

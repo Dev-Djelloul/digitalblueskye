@@ -826,6 +826,7 @@ body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assist
 body.chat-page #ai-assistant-panel :is(.ai-assistant-media-card-meta, .ai-assistant-media-card-warning) {
   color: var(--sky-muted);
   font-size: 12px;
+  white-space: normal;
 }
 
 body.chat-page #ai-assistant-panel .ai-assistant-media-card-warning {
@@ -859,6 +860,30 @@ body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assist
 body.chat-page #ai-assistant-panel .ai-assistant-media-card-thumb .ai-assistant-doc-image {
   object-fit: cover;
   object-position: top;
+}
+
+body.chat-page .ai-assistant-media-preview-body:has(.ai-assistant-media-preview-note) {
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.chat-page .ai-assistant-media-preview-body .ai-assistant-media-preview-image {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.chat-page .ai-assistant-media-preview-note {
+  color: #f0b45c;
+  flex: none;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 620px;
+  text-align: center;
+}
+
+[data-theme="light"] body.chat-page .ai-assistant-media-preview-note {
+  color: #8a5300;
 }
 
 /* Document sans image : feuille avec son format */
