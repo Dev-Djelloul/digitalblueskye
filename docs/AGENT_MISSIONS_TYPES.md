@@ -187,3 +187,15 @@ Missions « question », agent v3 sans web, trois essais par mission (28/12/2026
 - Mission 21 : **réussie**, 3 sur 3. Réserve : les essais 2 et 3 supposent aussi que les workers ne seront pas déployés, mais demandent de le vérifier.
 
 Bilan : 4 missions sur 6, cible de 5 non atteinte. Question posée avec l’outil dans 7 essais flous sur 9, aucune question inutile dans les 9 essais clairs. Note sensible : sans l’erreur sur les workers, la 18 passerait et la cible serait atteinte ; en la sanctionnant aussi quand elle est nuancée, la 21 échouerait. Coût total : 0,043 $ ; 12,9 s au plus.
+
+## Comparaison des recherches (28/12/2026)
+
+`cloudflare/searchCompare.mjs --reel`, 14 missions, 29 extraits attendus, 6 passages transmis par la première recherche. Ce qui est mesuré : ce que l’agent reçoit, pas ses réponses.
+
+| Recherche | Extraits transmis | Missions complètes |
+|---|---|---|
+| Par mots (banc d’essai) | 18 sur 29 | 7 sur 14 |
+| Par sens (assistant en ligne) | 21 sur 29 | 9 sur 14 |
+| Hybride (rangs fusionnés, constante 60) | 19 sur 29 | 8 sur 14 |
+
+Décision, selon la règle fixée avant la mesure (24 au moins pour l’adopter, 21 ou moins pour l’écarter) : **l’hybride est écartée**, la recherche par sens reste seule. L’hybride gagne un extrait (mission 2) et en perd trois (missions 5 et 14). Aucune des trois ne transmet `npm test` ni `check:links` pour la mission 20, ni l’accord avant `master` et le coût Netlify pour la 21.
