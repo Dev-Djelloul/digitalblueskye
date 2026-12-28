@@ -55,6 +55,12 @@ test('refuse une adresse composée, ou tirée d’un document', async () => {
   assert.deepEqual(opened, []);
 });
 
+test('le refus rappelle les adresses autorisées', async () => {
+  const { open, tool } = setup({});
+  await tool('search_web').run({ query: 'tarifs' });
+  await assert.rejects(open('https://exemple.fr/prix'), /Adresses autorisées : https:\/\/exemple\.fr\/guide , https:\/\/exemple\.fr\/tarifs$/);
+});
+
 test('une adresse trouvée par la recherche s’ouvre ; une page absente est signalée', async () => {
   const { open, tool } = setup({});
   await tool('search_web').run({ query: 'tarifs' });

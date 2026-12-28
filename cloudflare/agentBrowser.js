@@ -62,7 +62,11 @@ export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
       if (!target) throw failure('adresse_refusee', 'seules les pages publiques en https sont ouvertes');
       // La recherche et le modèle n'écrivent pas toujours la barre finale de la même façon.
       const allowed = [target, withOtherSlash(target)].find((candidate) => allowedUrls.has(candidate));
-      if (!allowed) throw failure('adresse_non_fournie', 'cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue');
+      if (!allowed) {
+        // La liste aide le modèle à reprendre une adresse exacte ; elle n'en autorise aucune nouvelle.
+        const known = [...allowedUrls].slice(0, 8).join(' , ');
+        throw failure('adresse_non_fournie', `cette adresse ne vient ni de l’utilisateur, ni d’une recherche, ni d’une page lue.${known ? ` Adresses autorisées : ${known}` : ''}`);
+      }
       const data = await readMarkdown(browser, allowed, wait);
       if (data?.success === false || typeof data?.result !== 'string') throw failure('page_illisible', 'aucun texte reçu');
       const status = Number(data.meta?.status) || 200;

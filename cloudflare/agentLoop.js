@@ -125,7 +125,7 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
         })
       };
     } catch (error) {
-      return { error: error?.agentError || 'outil_en_echec', detail: String(error?.message || error).slice(0, 200) };
+      return { error: error?.agentError || 'outil_en_echec', detail: String(error?.message || error).slice(0, error?.agentError ? 1500 : 200) };
     }
   }
 
