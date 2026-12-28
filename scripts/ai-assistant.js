@@ -4386,7 +4386,7 @@
   const iworkPreviewAttempts = new Set();
 
   // Documents importés avant la prise en charge de l'aperçu Pages, Keynote et Numbers.
-  async function restoreIworkPreview(doc) {
+  async function restoreIworkPreview(doc, container) {
     if (doc.previewDataUrl || !doc.hasOriginalFile || !isIworkType(doc.type) || iworkPreviewAttempts.has(doc.id)) return;
     iworkPreviewAttempts.add(doc.id);
     const original = await getKnowledgeOriginalFile(doc);
@@ -4395,6 +4395,7 @@
     if (!previewDataUrl || !current) return;
     current.previewDataUrl = previewDataUrl;
     saveKnowledgeLibrary();
+    if (container.isConnected) renderLibraryDocumentThumb(current, container);
   }
 
   function renderLibraryDocumentThumb(doc, container) {
@@ -4402,7 +4403,7 @@
     container.classList.toggle('has-preview', Boolean(doc.previewDataUrl));
     if (!doc.previewDataUrl) {
       container.appendChild(createDocumentSheet(doc.kind === 'image' ? 'IMG' : doc.type, doc.kind));
-      restoreIworkPreview(doc);
+      restoreIworkPreview(doc, container);
       return;
     }
     const image = document.createElement('img');
@@ -4411,6 +4412,13 @@
     image.alt = '';
     image.loading = 'lazy';
     container.appendChild(image);
+  }
+
+  function createUnreadableWarning() {
+    const warning = document.createElement('span');
+    warning.className = 'ai-assistant-media-card-warning';
+    warning.textContent = currentLanguage === 'en' ? 'Text not readable' : 'Texte non lisible';
+    return warning;
   }
 
   function createLibraryDocumentCard(doc) {
@@ -4439,12 +4447,7 @@
     added.textContent = getLibraryDocumentAddedLabel(doc);
 
     body.append(title, meta, added);
-    if (isDocumentUnreadable(doc)) {
-      const warning = document.createElement('span');
-      warning.className = 'ai-assistant-media-card-warning';
-      warning.textContent = currentLanguage === 'en' ? 'Text not readable' : 'Texte non lisible';
-      body.appendChild(warning);
-    }
+    if (isDocumentUnreadable(doc)) body.appendChild(createUnreadableWarning());
     card.append(thumb, body);
     return card;
   }
@@ -6278,7 +6281,10 @@
       button.addEventListener('click', handler);
       actions.appendChild(button);
     });
-    container.appendChild(actions);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'ai-assistant-project-source-toolbar';
+    toolbar.appendChild(actions);
+    container.appendChild(toolbar);
 
     const docs = getProjectDocuments(project.id).sort((a, b) => b.importedAt - a.importedAt);
     if (!docs.length) {
@@ -6287,6 +6293,26 @@
         : 'Aucune source attachée à ce projet. Les documents restent disponibles dans la Bibliothèque globale.');
       return;
     }
+
+    // Même choix Grille / Liste que dans la bibliothèque.
+    const layoutToggle = document.createElement('div');
+    layoutToggle.className = 'ai-assistant-library-layout-toggle';
+    layoutToggle.setAttribute('role', 'group');
+    layoutToggle.setAttribute('aria-label', en ? 'Source layout' : 'Affichage des sources');
+    [['grid', i18n.libraryLayoutGrid], ['list', i18n.libraryLayoutList]].forEach(([mode, label]) => {
+      const button = document.createElement('button');
+      const active = libraryLayoutMode === mode;
+      button.type = 'button';
+      button.textContent = label;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => {
+        setKnowledgeLibraryLayout(mode);
+        renderProjectWorkspace();
+      });
+      layoutToggle.appendChild(button);
+    });
+    toolbar.appendChild(layoutToggle);
 
     // Classement par anciennete (Aujourd'hui / Cette semaine / Plus ancien),
     // chaque groupe conservant le tri du plus recent au plus ancien.
@@ -6304,14 +6330,28 @@
       container.appendChild(heading);
 
       const list = document.createElement('div');
-      list.className = 'ai-assistant-project-list';
+      list.className = `ai-assistant-project-list ${libraryLayoutMode === 'list' ? 'is-list' : 'is-grid'}`;
       groupDocs.forEach((doc) => {
         const row = document.createElement('div');
-        row.className = 'ai-assistant-project-row';
-        const addedLabel = doc.importedAt
-          ? (currentLanguage === 'en' ? `Added ${formatProjectDateTime(doc.importedAt)}` : `Ajouté le ${formatProjectDateTime(doc.importedAt)}`)
-          : '';
-        row.innerHTML = `<strong>${escapeHtml(doc.name)}</strong><span>${escapeHtml(doc.type)} · ${escapeHtml(fileSizeLabel(doc.size))}${addedLabel ? ` · ${escapeHtml(addedLabel)}` : ''}</span>`;
+        row.className = 'ai-assistant-project-row ai-assistant-project-source-row';
+        const thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.className = `ai-assistant-media-card-thumb ai-assistant-media-card-thumb-${doc.kind || 'document'}`;
+        thumb.setAttribute('aria-label', `${en ? 'Preview' : 'Aperçu'} : ${doc.name}`);
+        renderLibraryDocumentThumb(doc, thumb);
+        thumb.addEventListener('click', () => openKnowledgeDocumentPreview(doc));
+        const body = document.createElement('div');
+        body.className = 'ai-assistant-project-source-body';
+        const title = document.createElement('strong');
+        title.className = 'ai-assistant-project-source-name';
+        title.textContent = doc.name;
+        const meta = document.createElement('span');
+        meta.textContent = [doc.type, fileSizeLabel(doc.size)].filter(Boolean).join(' · ');
+        const added = document.createElement('span');
+        added.textContent = getLibraryDocumentAddedLabel(doc);
+        body.append(title, meta, added);
+        if (isDocumentUnreadable(doc)) body.appendChild(createUnreadableWarning());
+        row.append(thumb, body);
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'ai-assistant-project-row-action';

@@ -837,6 +837,17 @@ body.chat-page #ai-assistant-panel .ai-assistant-media-card-warning {
   color: #8a5300;
 }
 
+.ai-assistant-project-source-row .ai-assistant-media-card-thumb {
+  cursor: pointer;
+  padding: 0;
+}
+
+.ai-assistant-project-source-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
 body.chat-page #ai-assistant-panel :is(.ai-assistant-media-card-thumb, .ai-assistant-chat-media-thumb) {
   background: var(--sky-chip);
   border: 0;
@@ -853,7 +864,7 @@ body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assist
   grid-template-columns: 56px minmax(0, 1fr);
 }
 
-body.chat-page #ai-assistant-panel .ai-assistant-library-grid.is-list .ai-assistant-media-card-thumb {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-grid, .ai-assistant-project-list).is-list .ai-assistant-media-card-thumb {
   width: 56px;
 }
 
@@ -884,6 +895,64 @@ body.chat-page .ai-assistant-media-preview-note {
 
 [data-theme="light"] body.chat-page .ai-assistant-media-preview-note {
   color: #8a5300;
+}
+
+.ai-assistant-project-source-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: center;
+}
+
+body.chat-page #ai-assistant-panel .is-list > .ai-assistant-project-source-row {
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-list.is-grid {
+  gap: 16px;
+}
+
+body.chat-page #ai-assistant-panel .is-grid > .ai-assistant-project-source-row {
+  gap: 10px;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  padding: 0 0 12px;
+}
+
+body.chat-page #ai-assistant-panel .is-grid .ai-assistant-project-source-body {
+  align-content: start;
+  padding: 0 12px;
+}
+
+body.chat-page #ai-assistant-panel .is-grid .ai-assistant-project-row-action {
+  margin: 0 12px;
+}
+
+.ai-assistant-project-source-name {
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 600px) {
+  body.chat-page #ai-assistant-panel .ai-assistant-project-list.is-grid {
+    grid-template-columns: repeat(auto-fill, minmax(152px, 176px));
+  }
+}
+
+@media (width < 600px) {
+  body.chat-page #ai-assistant-panel .ai-assistant-project-list.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.chat-page #ai-assistant-panel .is-list > .ai-assistant-project-source-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  body.chat-page #ai-assistant-panel .is-list .ai-assistant-project-row-action {
+    grid-column: 2;
+  }
 }
 
 /* Document sans image : feuille avec son format */
