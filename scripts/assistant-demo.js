@@ -7,10 +7,10 @@
   const reply = [
     'Réponse **factice** du mode démo, pour vérifier la mise en page.',
     '',
-    '| Phase | Objectif | Livrable |',
-    '|---|---|---|',
-    '| 1. Cadrer | Fixer la direction | Maquette validée |',
-    '| 2. Construire | Habiller l’interface | Feuille de style |',
+    '| Phase | Objectif | Livrable | Coût |',
+    '|---|---|---|---|',
+    '| 1. Cadrer | Fixer la direction | Maquette validée | 120 € |',
+    '| 2. Construire | Habiller l’interface | Feuille de style | 1 450 € |',
     '',
     '### Priorités',
     '- Des réponses lisibles',
@@ -18,6 +18,16 @@
     '',
     '```css',
     ':root { --accent: #79e6ff; }',
+    '```',
+    '',
+    '```python',
+    '# Additionne le coût des missions terminées',
+    'def cout_total(missions):',
+    '    total = 0',
+    '    for mission in missions:',
+    '        if mission["statut"] == "terminée":',
+    '            total += mission["cout"]',
+    '    return round(total, 4)',
     '```'
   ].join('\n');
 

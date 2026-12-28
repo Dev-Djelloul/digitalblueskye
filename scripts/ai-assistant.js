@@ -8601,7 +8601,7 @@
 
     function stashCodeBlock(_, lang, code) {
       const language = String(lang || '').trim().toLowerCase().replace(/[^a-z0-9+#.-]/g, '');
-      const highlighted = highlightCode(code, language);
+      const highlighted = highlightCodeForAst(code, language);
       const label = language || 'code';
       codeBlocks.push(
         `<figure class="ai-assistant-code-block">
@@ -8614,32 +8614,6 @@
 
     function restoreCodeBlocks(html) {
       return html.replace(/__AI_CODE_BLOCK_(\d+)__/g, (_, idx) => codeBlocks[Number(idx)] || '');
-    }
-
-    function highlightCode(code, language) {
-      let output = escapeHtml(String(code || '').replace(/\n$/, ''));
-      const lang = language.toLowerCase();
-      if (/^(js|javascript|ts|typescript)$/.test(lang)) {
-        output = output
-          .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
-          .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
-          .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
-          .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
-      } else if (/^(html|xml)$/.test(lang)) {
-        output = output
-          .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
-          .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
-      } else if (/^(css|scss)$/.test(lang)) {
-        output = output
-          .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-          .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
-      } else if (/^(json)$/.test(lang)) {
-        output = output
-          .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-          .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
-          .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
-      }
-      return output;
     }
 
     function linkifyLine(text) {
@@ -8666,132 +8640,6 @@
       output = output.replace(/__AI_LINK_(\d+)__/g, (_, idx) => preservedAnchors[Number(idx)] || '');
       return output;
     }
-
-  function injectTableStyles() {
-      if (document.getElementById('ai-assistant-table-styles')) return;
-      const style = document.createElement('style');
-      style.id = 'ai-assistant-table-styles';
-      style.textContent = `
-        .ai-assistant-message-content .ai-assistant-table-wrap {
-          width: 100%;
-          max-width: 100%;
-          overflow-x: auto;
-          overflow-y: visible;
-          margin: 14px 0 18px;
-          border: 1px solid rgba(158,232,255,0.16);
-          border-radius: 14px;
-          box-shadow: 0 18px 40px rgba(0,0,0,0.14);
-          -webkit-overflow-scrolling: touch;
-          overscroll-behavior-x: contain;
-          scrollbar-gutter: stable;
-          contain: inline-size paint;
-          position: relative;
-        }
-        /* Approche ChatGPT : la table epouse son contenu (table-layout: auto)
-           et s'etire jusqu'a 100% de la largeur dispo. Petite table -> remplit
-           sans vide a droite ; grande table -> deborde et le conteneur
-           .ai-assistant-table-wrap defile horizontalement. Aucune largeur de
-           colonne forcee. */
-        .ai-assistant-message-content .ai-assistant-table {
-          border-collapse: collapse;
-          width: 100%;
-          table-layout: auto;
-          font-size: 0.9em;
-        }
-        .ai-assistant-message-content .ai-assistant-table th,
-        .ai-assistant-message-content .ai-assistant-table td {
-          border: 1px solid rgba(255,255,255,0.13);
-          padding: 9px 14px;
-          text-align: left;
-          vertical-align: top;
-          line-height: 1.5;
-          word-break: normal;
-          overflow-wrap: break-word;
-          hyphens: manual;
-          white-space: normal;
-        }
-        .ai-assistant-message-content .ai-assistant-table th:first-child,
-        .ai-assistant-message-content .ai-assistant-table td:first-child {
-          font-weight: 650;
-        }
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-6 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-6 td,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-7 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-7 td,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-8 th,
-        .ai-assistant-message-content .ai-assistant-table.ai-assistant-table--cols-8 td {
-          padding: 9px 12px;
-          font-size: 0.88em;
-        }
-        .ai-assistant-message-content .ai-assistant-table th {
-          background: linear-gradient(180deg, rgba(158,232,255,0.15), rgba(185,140,255,0.11));
-          color: rgba(247,251,255,0.96);
-          -webkit-text-fill-color: rgba(247,251,255,0.96);
-          font-weight: 700;
-          letter-spacing: 0.015em;
-        }
-        .ai-assistant-message-content .ai-assistant-table td {
-          background: rgba(255,255,255,0.035);
-          color: rgba(238,232,255,0.94);
-          -webkit-text-fill-color: rgba(238,232,255,0.94);
-        }
-        .ai-assistant-message-content .ai-assistant-table td *,
-        .ai-assistant-message-content .ai-assistant-table td strong,
-        .ai-assistant-message-content .ai-assistant-table td span {
-          color: inherit;
-          -webkit-text-fill-color: currentColor;
-        }
-        .ai-assistant-message-content .ai-assistant-table tr:nth-child(even) td { background: rgba(255,255,255,0.055); }
-        .ai-assistant-message-content .ai-assistant-table tr:hover td { background: rgba(158,232,255,0.07); }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table th {
-          background: linear-gradient(180deg, rgba(124,92,255,0.12), rgba(158,232,255,0.11));
-          color: rgba(31,24,64,0.95);
-          -webkit-text-fill-color: rgba(31,24,64,0.95);
-        }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table td {
-          background: rgba(255,255,255,0.68);
-          color: rgba(35,30,68,0.92);
-          -webkit-text-fill-color: rgba(35,30,68,0.92);
-        }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table tr:nth-child(even) td { background: rgba(246,242,255,0.78); }
-        [data-theme="light"] .ai-assistant-message-content .ai-assistant-table tr:hover td { background: rgba(124,92,255,0.10); }
-        .ai-assistant-message-content .ai-assistant-table-wrap::-webkit-scrollbar { height: 9px; }
-        .ai-assistant-message-content .ai-assistant-table-wrap::-webkit-scrollbar-thumb {
-          background: rgba(158,232,255,0.35);
-          border-radius: 999px;
-        }
-        @media (max-width: 780px) {
-          /* Sur mobile, la table ne doit plus etre FORCEE a width:100% (regle
-             de base ci-dessus) : avec table-layout:auto, un width:100% sur un
-             conteneur etroit (ex. iPhone XS, ~300px utiles) oblige chaque
-             colonne a se tasser sous sa largeur naturelle, jusqu'a casser le
-             texte lettre par lettre malgre word-break:normal. On repasse la
-             table en largeur naturelle (width:auto) et on donne un plancher
-             par cellule : la table garde alors sa taille d'origine (ou
-             s'etire a 100% si elle est naturellement plus etroite, via
-             min-width:100%) et c'est .ai-assistant-table-wrap qui defile
-             horizontalement (overflow-x:auto + -webkit-overflow-scrolling:
-             touch deja definis plus haut) au lieu de la comprimer. Approche
-             volontairement independante du nombre de colonnes : robuste quel
-             que soit le tableau genere par l'IA. */
-          .ai-assistant-message-content .ai-assistant-table {
-            min-width: 100%;
-            width: auto;
-          }
-          .ai-assistant-message-content .ai-assistant-table th,
-          .ai-assistant-message-content .ai-assistant-table td {
-            min-width: 120px;
-          }
-          .ai-assistant-message-content .ai-assistant-table th:first-child,
-          .ai-assistant-message-content .ai-assistant-table td:first-child {
-            min-width: 96px;
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    injectTableStyles();
 
     // rawText est deja passe par normalizeAssistantMarkdown() chez tous les
     // appelants (addMessage, addStreamingBotMessage, normalizeDocumentExportSource) :
@@ -8976,31 +8824,9 @@
     return output;
   }
 
-  // Copie exacte de highlightCode() (interne a formatBotMessageHtml).
+  // Coloration partagee par tous les moteurs de rendu (scripts/code-highlight.js, charge par chat.html).
   function highlightCodeForAst(code, language) {
-    let output = escapeHtml(String(code || '').replace(/\n$/, ''));
-    const lang = String(language || '').toLowerCase();
-    if (/^(js|javascript|ts|typescript)$/.test(lang)) {
-      output = output
-        .replace(/\b(const|let|var|function|return|async|await|if|else|for|while|switch|case|break|continue|try|catch|class|new|import|from|export|default|throw)\b/g, '<span class="ai-token ai-token-keyword">$1</span>')
-        .replace(/\b(true|false|null|undefined)\b/g, '<span class="ai-token ai-token-literal">$1</span>')
-        .replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="ai-token ai-token-string">$1</span>')
-        .replace(/(\/\/.*)$/gm, '<span class="ai-token ai-token-comment">$1</span>');
-    } else if (/^(html|xml)$/.test(lang)) {
-      output = output
-        .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="ai-token ai-token-tag">$2</span>')
-        .replace(/([\w:-]+)=(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="ai-token ai-token-attr">$1</span>=<span class="ai-token ai-token-string">$2</span>');
-    } else if (/^(css|scss)$/.test(lang)) {
-      output = output
-        .replace(/([\w-]+)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-        .replace(/(#(?:[0-9a-f]{3}){1,2}\b|rgb[a]?\(.*?\))/gi, '<span class="ai-token ai-token-literal">$1</span>');
-    } else if (/^(json)$/.test(lang)) {
-      output = output
-        .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="ai-token ai-token-attr">$1</span>$2')
-        .replace(/:\s*(&quot;.*?&quot;)/g, ': <span class="ai-token ai-token-string">$1</span>')
-        .replace(/\b(true|false|null)\b/g, '<span class="ai-token ai-token-literal">$1</span>');
-    }
-    return output;
+    return window.DBSCode?.highlight(code, language) ?? escapeHtml(String(code || '').replace(/\n$/, ''));
   }
 
   // Equivalent du traitement inline applique globalement dans
@@ -11597,13 +11423,36 @@
       button.title = label;
       button.setAttribute('aria-label', label);
     });
-    const codeCopyButtons = messagesContainer.querySelectorAll('.ai-assistant-code-copy-btn');
-    codeCopyButtons.forEach((button) => {
-      const isCopied = button.dataset.state === 'copied';
-      const label = isCopied ? i18n.copied : i18n.copy;
-      button.title = label;
-      button.setAttribute('aria-label', label);
+    messagesContainer.querySelectorAll('.ai-assistant-block-copy').forEach(setBlockCopyLabel);
+    messagesContainer.querySelectorAll('.ai-assistant-table-figure').forEach((figure) => { figure.dataset.label = tableLabel(); });
+  }
+
+  const tableLabel = () => (currentLanguage === 'en' ? 'Table' : 'Tableau');
+
+  // Le libelle visible passe par data-label (CSS) : il ne s'ajoute ni au texte exporte ni a la lecture vocale.
+  function setBlockCopyLabel(button) {
+    const label = button.dataset.state === 'copied' ? i18n.copied : i18n.copy;
+    button.dataset.label = label;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  }
+
+  function createBlockCopyButton(className, copy) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `ai-assistant-block-copy ${className}`;
+    button.innerHTML = '<svg class="sky-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="is-idle" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="is-done" d="m5 13 4 4L19 7"/></svg>';
+    setBlockCopyLabel(button);
+    button.addEventListener('click', async () => {
+      if (!await copy()) return;
+      button.dataset.state = 'copied';
+      setBlockCopyLabel(button);
+      setTimeout(() => {
+        button.dataset.state = '';
+        setBlockCopyLabel(button);
+      }, 1400);
     });
+    return button;
   }
 
   function enhanceCodeBlocks(root) {
@@ -11614,27 +11463,9 @@
       const caption = block.querySelector('figcaption');
       const code = block.querySelector('pre code');
       if (!caption || !code) return;
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'ai-assistant-code-copy-btn';
-      copyBtn.innerHTML = `<img src="${copyPasteIconUrl}" alt="" aria-hidden="true">`;
-      copyBtn.title = i18n.copy;
-      copyBtn.setAttribute('aria-label', i18n.copy);
-      copyBtn.addEventListener('click', async () => {
-        const ok = await copyTextToClipboard(code.innerText || code.textContent || '');
-        if (!ok) return;
-        copyBtn.dataset.state = 'copied';
-        copyBtn.classList.add('is-copied');
-        copyBtn.title = i18n.copied;
-        copyBtn.setAttribute('aria-label', i18n.copied);
-        setTimeout(() => {
-          copyBtn.dataset.state = '';
-          copyBtn.classList.remove('is-copied');
-          copyBtn.title = i18n.copy;
-          copyBtn.setAttribute('aria-label', i18n.copy);
-        }, 1400);
-      });
-      caption.appendChild(copyBtn);
+      const language = caption.textContent.trim();
+      caption.textContent = window.DBSCode?.label(language) || language;
+      caption.appendChild(createBlockCopyButton('ai-assistant-code-copy-btn', () => copyTextToClipboard(code.innerText || code.textContent || '')));
     });
   }
 
@@ -11657,27 +11488,17 @@
       wrap.parentNode.insertBefore(figure, wrap);
       figure.appendChild(wrap);
 
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'ai-assistant-table-copy-btn';
-      copyBtn.innerHTML = `<img src="${copyPasteIconUrl}" alt="" aria-hidden="true">`;
-      copyBtn.title = i18n.copy;
-      copyBtn.setAttribute('aria-label', i18n.copy);
-      copyBtn.addEventListener('click', async () => {
-        const ok = await copyTableToClipboard(table);
-        if (!ok) return;
-        copyBtn.dataset.state = 'copied';
-        copyBtn.classList.add('is-copied');
-        copyBtn.title = i18n.copied;
-        copyBtn.setAttribute('aria-label', i18n.copied);
-        setTimeout(() => {
-          copyBtn.dataset.state = '';
-          copyBtn.classList.remove('is-copied');
-          copyBtn.title = i18n.copy;
-          copyBtn.setAttribute('aria-label', i18n.copy);
-        }, 1400);
+      figure.dataset.label = tableLabel();
+      figure.appendChild(createBlockCopyButton('ai-assistant-table-copy-btn', () => copyTableToClipboard(table)));
+
+      // Les colonnes de chiffres s'alignent a droite, comme dans un tableur.
+      const rows = Array.from(table.rows).slice(1);
+      Array.from(table.rows[0]?.cells || []).forEach((_, column) => {
+        const values = rows.map((row) => row.cells[column]?.textContent.trim() || '');
+        const isNumeric = column > 0 && values.some((value) => /\d/.test(value))
+          && values.every((value) => /^[~<>≤≥≈+−–—-]?[\s\d.,]*(?:[%€$£]|[kKM]?€)?$/.test(value) || /^[$€£]\s?[\d.,]+$/.test(value));
+        if (isNumeric) Array.from(table.rows).forEach((row) => row.cells[column]?.classList.add('is-numeric'));
       });
-      figure.appendChild(copyBtn);
     });
   }
 
@@ -12059,17 +11880,26 @@
     return text;
   }
 
+  // Les nettoyages de texte ne doivent jamais toucher aux blocs de code (indentation, tableau[1], commentaires #).
+  function outsideCode(text, transform) {
+    return window.DBSCode ? window.DBSCode.outside(text, transform) : transform(String(text || ''));
+  }
+
   function cleanAssistantReplyText(rawText) {
-    return stripModelScratchPreamble(rawText)
+    return outsideCode(rawText, (text) => stripModelScratchPreamble(text)
       .replace(/<\/?(assistant|user|system)\s*>/gi, '')
       .split('\n')
       .map((line) => normalizeLetterSpacedLineForExport(line))
       .join('\n')
       .replace(/[●•◦▪▫]/g, '').replace(/[ \t]{2,}/g, ' ')
-      .replace(/\n{3,}/g, '\n\n').trim();
+      .replace(/\n{3,}/g, '\n\n').trim());
   }
 
-  function stripModelSourcesSection(rawText) {
+  function stripModelSourcesSection(replyText) {
+    return outsideCode(replyText, stripSourcesLines);
+  }
+
+  function stripSourcesLines(rawText) {
     const lines = String(rawText || '').replace(/\r/g, '').split('\n');
     const sourceHeadingPattern = /^\s{0,3}(?:#{1,6}\s*)?(?:\*\*)?\s*(sources?|références?|references?)\s*:?\s*(?:\*\*)?\s*$/i;
     const sourceIntroPattern = /^\s{0,3}(?:sources?|références?|references?)\s+(?:trouvées?|found)\s*:?\s*$/i;
@@ -12095,28 +11925,28 @@
   // en blocs du Markdown.
   function stripUnsupportedCitationMarkers(rawText, maxSourceIndex = 0) {
     const maxIndex = Math.max(0, Number(maxSourceIndex) || 0);
-    return String(rawText || '')
+    return outsideCode(rawText, (text) => text
       .replace(/[ \t]*\[(\d{1,3})\]/g, (match, rawIndex) => {
         const index = Number(rawIndex);
         return index >= 1 && index <= maxIndex ? match : '';
       })
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/\n[ \t]+/g, '\n')
-      .trim();
+      .trim());
   }
 
   // Meme regle que stripUnsupportedCitationMarkers ci-dessus : on ne collapse
   // que les espaces/tabulations d'une ligne, jamais les sauts de ligne.
   function stripUnsupportedRagCitationMarkers(rawText, validIds = []) {
     const validSet = new Set((validIds || []).map((id) => Number(id)).filter(Number.isFinite));
-    return String(rawText || '')
+    return outsideCode(rawText, (text) => text
       .replace(/[ \t]*\[S(\d{1,3})\]/gi, (match, rawIndex) => {
         const index = Number(rawIndex);
         return validSet.has(index) ? match : '';
       })
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/\n[ \t]+/g, '\n')
-      .trim();
+      .trim());
   }
 
   function extractCitedSourceIds(text) {
