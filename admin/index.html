@@ -12011,7 +12011,7 @@
         return [["Rendu OK", metrics.frontend_status || "n/a"], ["Erreurs JS", premiumNumber(metrics.js_errors, "0")], ["Exports OK", premiumNumber(metrics.exports, "0")], ["AST", premiumNumber(metrics.renderer_ast_events, "0")]];
       }
       if (name.includes("Sécurité")) {
-        return [["Workers", metrics.db_configured ? "OK" : "n/a"], ["Secrets OK", metrics.admin_token_configured ? "OK" : "n/a"], ["Policies", premiumNumber(metrics.guard_policy_events, "0")], ["Fuites", premiumNumber(metrics.failures, "0")]];
+        return [["Workers", metrics.db_configured ? "OK" : "n/a"], ["Secrets OK", metrics.admin_token_configured ? "OK" : "n/a"], ["Policies", premiumNumber(metrics.guard_policy_events, "0")], ["Échecs et refus", premiumNumber(metrics.failures, "0")]];
       }
       if (name.includes("Observabilité")) {
         return [["Événements", premiumNumber(metrics.events_window, "0")], ["Dashboards", premiumNumber(metrics.planner_analyses, "0")], ["Erreurs", premiumNumber(metrics.planner_errors, "0")], ["Diagnostics", premiumNumber(metrics.rqc_analyses, "0")]];
@@ -12048,7 +12048,7 @@
       degraded: "Dégradé",
       quality_issue: "À surveiller",
       limited_maturity: "Maturité limitée",
-      not_developed: "Non développé",
+      not_developed: "Maturité non mesurée",
       no_data: "Aucune donnée",
     };
 
