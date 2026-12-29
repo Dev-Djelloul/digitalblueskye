@@ -58,7 +58,8 @@ Ne saisis que des valeurs écrites dans la demande. Ne dis jamais qu'une action 
 Réponds dans la langue de la demande.`;
 
 // Le web n'est annoncé au modèle que s'il en a vraiment l'outil.
-const WEB_PROMPT = 'Sers-toi du web seulement si la demande l’exige ou si une information publique manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
+const NO_WEB_PROMPT = 'La recherche web n’est pas activée pour cette demande. L’assistant sait pourtant chercher sur le web : ne dis jamais que tu n’y as pas accès ; si c’est utile, propose d’activer le bouton globe sous la zone de saisie.';
+const WEB_PROMPT = 'L’utilisateur a activé la recherche web : sers-t’en dès que la demande porte sur une information publique, récente ou à vérifier, et dès qu’elle manque dans les documents. Cite la page et sa date de publication ou de consultation. Si une requête est bloquée, reformule-la en termes généraux ou passe-toi du web.';
 
 const PAGE_PROMPT = 'Pour lire une page, utilise open_page avec une adresse écrite par l’utilisateur ou trouvée dans une recherche ou une page déjà lue ; n’en compose pas, sauf sur les documentations officielles que l’outil désigne. Si la demande est de vérifier sur une page, ouvre-la avant de répondre ; ne dis jamais avoir consulté une page que tu n’as pas ouverte. Si une page est introuvable ou refusée, dis-le sans supposer son contenu.';
 
@@ -138,7 +139,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     {
       role: 'system',
       content: target ? ACTION_MODE_PROMPT
-        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail'), toolByName.has('propose_event')), RELEVANCE_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT, about,
+        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail'), toolByName.has('propose_event')), RELEVANCE_PROMPT, toolByName.has('search_web') ? WEB_PROMPT : NO_WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT, about,
           style && `Préférences de l’utilisateur, qui priment sur les règles de langue, de ton et de format ci-dessus : ${style}`].filter(Boolean).join('\n')
     },
     ...(summary ? [{ role: 'user', content: `Résumé de nos échanges précédents (pour mémoire, pas une nouvelle demande) : ${summary}` }] : []),

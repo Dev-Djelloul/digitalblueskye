@@ -376,6 +376,10 @@ Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparen
 
 Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
 
+### Recherche web
+
+Le bouton globe déclenche la recherche à chaque message, quels que soient les mots (un crédit Tavily par recherche) ; une relance comme « vas-y » cherche la question précédente. Sans lui, la Discussion ne cherche que sur demande explicite ou information datée.
+
 ### Mémoire persistante
 
 L'assistant mémorise automatiquement les faits durables tirés de tes seuls messages (jamais des documents ni des réponses) et l'affiche sous la réponse (« Mémorisé : … », avec Annuler et Modifier). Un fait sur la personne vaut partout, un fait de projet reste dans le projet. Profil › Mémoire permet de choisir « automatiquement », « me demander avant » ou « rien », de tout corriger ou effacer, d'apprendre des anciennes discussions (un appel par lot d'environ 6000 caractères, après confirmation) et de tenir ta bio (table `ai_bios`, 50 000 caractères au plus, lue à chaque demande), réécrite automatiquement tant que tu ne l'as pas écrite toi-même. Souvenirs (table `ai_memories`, 1000 au plus, 100 envoyés par demande) et bio sont transmis en Discussion et en Agent comme des données, jamais des consignes. Ce qui ressemble à un mot de passe ou à une clé est refusé (filtre par motifs, pas infaillible). Chaque message utile coûte un appel au modèle rapide ; 200 par heure et par compte (`AI_RATE_LIMIT_MEMORY`). Voir [docs/MEMOIRE_PERSISTANTE.md](docs/MEMOIRE_PERSISTANTE.md).
