@@ -2299,7 +2299,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- This conversation is not linked to a project: no project-scoped documents apply here, but the global library above exists.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Persistent project memory: ${hasProjectMemory ? 'present for this project' : 'not set for this conversation'}.`,
-    'Answer the user\'s question about your knowledge base from THIS inventory only. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. What is NOT persisted automatically: files attached ad hoc to a message (they must be imported into the project or library to be indexed). If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
+    'Answer the user\'s question about your knowledge base from THIS inventory only. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. Files attached to a message are also indexed, in the active project or else in the library, when text can be read from them. If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
   ] : [
     '',
     '',
@@ -2310,7 +2310,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- Cette conversation n\'est liée à aucun projet : aucun document de projet ne s\'applique ici, mais la bibliothèque globale ci-dessus existe.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Mémoire projet persistante : ${hasProjectMemory ? 'présente pour ce projet' : 'non renseignée pour cette conversation'}.`,
-    'Réponds à la question de l\'utilisateur sur ta base de connaissances à partir de CET inventaire uniquement. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Ce qui n\'est PAS persisté automatiquement : les fichiers joints ponctuellement à un message (ils doivent être importés dans le projet ou la bibliothèque pour être indexés). Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
+    'Réponds à la question de l\'utilisateur sur ta base de connaissances à partir de CET inventaire uniquement. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Les fichiers joints à un message sont eux aussi indexés, dans le projet actif ou sinon dans la bibliothèque, quand leur texte est lisible. Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
   ];
   return lines.join('\n');
 }

@@ -38,7 +38,9 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       parameters: { type: 'object', properties: {} },
       async run() {
         const memory = String(projectMemory).trim();
-        return memory ? [{ title: 'Mémoire projet', text: memory }] : [];
+        // Le modèle lit les consignes qui accompagnent les souvenirs ; la carte source ne montre que les faits.
+        const excerpt = memory.replace(/^(Règle interne|Internal memory rule|Souvenirs validés par|Memories the user approved).*\n?/gm, '').trim();
+        return memory ? [{ title: 'Mémoire projet', text: memory, excerpt }] : [];
       }
     }
   ];

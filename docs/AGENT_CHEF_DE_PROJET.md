@@ -71,6 +71,6 @@ Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 
 ## Décisions prises
 
-- L'agent se lance dans la discussion, avec l'interrupteur « Discussion / Agent ».
+- L'agent se lance dans la discussion, tout seul selon la demande : il n'y a pas de mode à choisir.
 - L'historique des étapes de chaque mission est gardé dans sa conversation.
 

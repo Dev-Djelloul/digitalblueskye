@@ -48,8 +48,8 @@ export function memoryRules(language) {
 // Sans souvenir, l'assistant doit connaître la page qui permet d'en ajouter.
 export function noMemoryNote(language) {
   return language === 'en'
-    ? 'No memory is saved yet. If asked about memory, say so and that the user can add some in Profile › Memory.'
-    : 'Aucun souvenir n’est enregistré pour l’instant. Si on te parle de mémoire, dis-le et indique qu’on peut en ajouter dans Profil › Mémoire.';
+    ? 'No memory applies to this conversation. If asked about memory, say so: memories attached to a project are only read inside that project, and they can be seen or added in Profile › Memory.'
+    : 'Aucun souvenir ne s’applique à cette conversation. Si on te parle de mémoire, dis-le : les souvenirs rattachés à un projet ne sont lus que dans ce projet, et on peut les voir ou en ajouter dans Profil › Mémoire.';
 }
 
 export function buildMemoriesBlock(list, language) {

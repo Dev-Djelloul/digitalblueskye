@@ -9,6 +9,12 @@
  *   -> { content, toolCalls: [{ id, name, arguments }], usage?, truncated? }
  */
 
+// Un passage peut commencer au milieu d'un mot et garder ses signes Markdown.
+export function cleanExcerpt(text) {
+  const plain = String(text || '').replace(/\*\*|^#{1,6}\s+/gm, '').trim();
+  return plain.replace(/^[a-zà-ÿ]+(?=\s)\s*/, '… ').slice(0, 220);
+}
+
 export const AGENT_LIMITS = {
   maxSteps: 6,
   maxToolCalls: 8,
@@ -153,7 +159,7 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
           const key = `${result.title}\n${result.text}`;
           const known = seen.get(key);
           if (known) return { source: known, title: result.title, deja_lu: true };
-          const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name, excerpt: String(result.text || '').slice(0, 220) };
+          const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name, excerpt: cleanExcerpt(result.excerpt || result.text) };
           sources.push(source);
           seen.set(key, source.id);
           return { source: source.id, title: source.title, text: String(result.text || '').slice(0, tool.maxResultChars || max.maxResultChars) };

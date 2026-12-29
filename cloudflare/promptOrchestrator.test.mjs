@@ -46,6 +46,7 @@ function run(userMessage, opts = {}) {
   check('tableau: format table', intent.expectedFormat === 'table');
   const prompt = composeSystemPrompt({ intent, plan });
   check('tableau: prompt contient regle tableau', /tableau Markdown|Markdown table/i.test(prompt));
+  check('ton: le prompt de discussion tutoie', /Tutoie-la/.test(prompt));
 }
 
 // 4. Demande RAG projet

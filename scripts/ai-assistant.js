@@ -1186,6 +1186,7 @@
   let pendingFileContextBlocks = [];
   let pendingUploadMetadata = [];
   let pendingAttachmentPreviews = [];
+  const pendingAttachmentFiles = new Map();
   let pendingLibraryDocumentNames = [];
   let pendingVisionAttachments = [];
   let driveAccessToken = '';
@@ -4680,6 +4681,36 @@
     return extracted;
   }
 
+  // Les fichiers joints à un message restent consultables ensuite. Rien n'est remplacé : un
+  // homonyme différent (« image.png » collée) est ajouté sous un autre nom.
+  async function indexAttachedFiles(files, projectId) {
+    for (const file of files) {
+      try {
+        const documents = knowledgeLibrary.documents || [];
+        const known = documents.find((doc) => doc.name === file.name && Number(doc.size) === Number(file.size));
+        if (known) {
+          if (projectId) attachDocumentToProject(known, projectId);
+          continue;
+        }
+        const extracted = await extractKnowledgeDocumentFromFile(file);
+        if (!String(extracted?.text || '').trim()) continue;
+        const doc = createStoredKnowledgeDocument(file, extracted, projectId, buildKnowledgeDocumentId(file.name));
+        const taken = new Set((knowledgeLibrary.documents || []).map((item) => item.name));
+        const [, base, extension = ''] = doc.name.match(/^(.*?)(\.[^.]*)?$/);
+        for (let copy = 2; taken.has(doc.name); copy += 1) doc.name = `${base} (${copy})${extension}`;
+        doc.hasOriginalFile = await putKnowledgeOriginalFile(doc.id, file);
+        knowledgeLibrary.documents = [doc, ...(knowledgeLibrary.documents || [])].slice(0, maxKnowledgeDocuments);
+        trackDocumentEvent('document_uploaded', doc, { mimeType: doc.mimeType, sizeBytes: doc.size });
+        indexDocumentRemotely(doc);
+      } catch (error) {
+        assistantLog('warn', 'attachment_index_failed', { fileName: file?.name || 'document', reason: error?.message || 'unknown' });
+      }
+    }
+    saveKnowledgeLibrary();
+    renderKnowledgeLibrary();
+    if (panel?.classList.contains('is-project-view')) renderProjectWorkspace();
+  }
+
   async function importFilesToKnowledgeLibrary(files, projectId = null) {
     const selected = Array.from(files || []).slice(0, maxLocalFilesPerPrompt);
     if (!selected.length) return;
@@ -7943,6 +7974,7 @@
           };
         });
       pendingAttachmentPreviews = mergePendingItems(pendingAttachmentPreviews, [...imagePreviews, ...documentPreviews]);
+      [...imagePreviews, ...documentPreviews].forEach((preview) => pendingAttachmentFiles.set(preview.name, fileByName.get(preview.name)));
       renderPendingAttachmentPreviews();
       if (hasDocx) {
         assistantLog('debug', 'docx_context_ready', {
@@ -9751,6 +9783,7 @@
     if (!removed) return;
     pendingAttachmentPreviews = pendingAttachmentPreviews.filter((preview) => String(preview.id || preview.name) !== target);
     pendingFileNames = pendingFileNames.filter((name) => name !== removed.name);
+    pendingAttachmentFiles.delete(removed.name);
     pendingVisionAttachments = pendingVisionAttachments.filter((attachment) => String(attachment.id || attachment.name) !== target);
     pendingUploadMetadata = pendingUploadMetadata.filter((attachment) => String(attachment.id || attachment.name) !== target);
     pendingFileContextBlocks = pendingFileContextBlocks.filter((block) => String(block.id || block.name) !== target);
@@ -13292,8 +13325,11 @@
     pendingAttachmentPreviews = [];
     pendingLibraryDocumentNames = [];
     pendingVisionAttachments = [];
+    const attachedFiles = Array.from(pendingAttachmentFiles.values()).filter(Boolean);
+    pendingAttachmentFiles.clear();
     renderPendingAttachmentPreviews();
     if (fileInput) fileInput.value = '';
+    if (attachedFiles.length) indexAttachedFiles(attachedFiles, window.DBSAssistantProject()?.id || null);
     // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
     const useAgent = window.DBSAgent && !submissionHadAttachments && window.DBSAssistantProject()
       && (chatHistory.at(-2)?.agentQuestion || window.DBSAgentIntent?.isMission(submission.promptText));

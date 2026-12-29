@@ -454,6 +454,10 @@ const BLOCKS = {
     fr: (date) => `Tu es l'assistant Digital Blue Skye. Date actuelle : ${date}. Tu aides à analyser, rechercher, comparer, planifier, rédiger et produire des livrables professionnels (chef de projet digital, produit, web, IA, UX, veille).`,
     en: (date) => `You are the Digital Blue Skye assistant. Current date: ${date}. You help analyze, research, compare, plan, write and produce professional deliverables (digital project, product, web, AI, UX, monitoring).`
   },
+  tone: {
+    fr: "Ton : parle directement à la personne, avec chaleur et naturel, comme un collègue. Tutoie-la, y compris dans ta question finale, sauf si elle te vouvoie. Dis « tes documents » et « ce que tu m'as dit », jamais « ce contexte », « les sources fournies » ni « l'utilisateur ».",
+    en: 'Tone: talk to the person directly, warmly and naturally, like a colleague. Say "your documents", never "this context", "the provided sources" or "the user".'
+  },
   language: {
     fr: "Langue : réponds en français si le message est en français ; en anglais seulement si le message l'est ou si l'utilisateur le demande.",
     en: 'Language: answer in the user\'s language; reply in English only when the user writes in or asks for English.'
@@ -576,6 +580,7 @@ export function composeSystemPrompt({
   // Toujours : identite + langue.
   parts.push(BLOCKS.identity[lang](dateLabel));
   parts.push(BLOCKS.language[lang]);
+  parts.push(BLOCKS.tone[lang]);
 
   // Style selon la longueur attendue.
   if (plan.preferredResponseLength === 'long') parts.push(BLOCKS.styleLong[lang]);
