@@ -1,6 +1,6 @@
 # Knowledge Orchestrator — activation progressive : batterie de tests manuels
 
-État ciblé : `KNOWLEDGE_ORCHESTRATOR_ENABLED=true`, `KNOWLEDGE_OBSIDIAN_ENABLED=false`.
+État ciblé : `KNOWLEDGE_ORCHESTRATOR_ENABLED=true`.
 Sources actives dans le chat : RAG (`rag`), Project Memory (`project_memory`).
 Tavily continue de fonctionner via le pipeline web-search legacy (séparé de l'orchestrateur, cf. audit).
 

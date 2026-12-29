@@ -1,6 +1,6 @@
 /*
- * « Retenir : … » sous une réponse, et souvenirs dans l'onglet « Mémoire » d'un projet.
- * Rien n'est enregistré sans un clic.
+ * Mémoire côté page : enregistrement automatique (ou proposé) après un message,
+ * rattrapage des anciennes discussions, et souvenirs de l'onglet « Mémoire » d'un projet.
  */
 (function () {
   const en = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
@@ -26,6 +26,65 @@
     return node;
   }
 
+  // 'auto' (défaut) enregistre et le signale, 'ask' fait valider, 'off' ne propose rien.
+  function mode() {
+    const chosen = localStorage.getItem('dbs_memory_mode');
+    if (chosen === 'auto' || chosen === 'ask' || chosen === 'off') return chosen;
+    return localStorage.getItem('dbs_memory_proposals') === 'off' ? 'off' : 'auto';
+  }
+  const setMode = (value) => localStorage.setItem('dbs_memory_mode', value);
+
+  // Portée : un fait sur la personne vaut partout, un remplacement garde la sienne.
+  const scopeOf = (proposal, projectId) => (proposal.replaces
+    ? proposal.replaces.projectId
+    : !proposal.general && projectId) || null;
+
+  const saveProposal = (proposal, content, projectId) => request('/ai/memories', {
+    id: proposal.replaces?.id, content, projectId: scopeOf(proposal, projectId)
+  });
+
+  // Ne touche pas à une bio écrite à la main : le serveur le refuse aussi.
+  async function refreshBio() {
+    const current = await request('/ai/memories/bio');
+    if (!current.auto) return false;
+    const { bio } = await request('/ai/memories/propose', { bio: true });
+    if (bio) await request('/ai/memories/bio', { bio, auto: true });
+    return Boolean(bio);
+  }
+
+  function savedCard(proposal, id, projectId) {
+    let content = proposal.content;
+    const box = element('div', 'ai-memory-proposal');
+    const label = element('p', 'ai-memory-proposal-text');
+    const show = () => { label.textContent = `${t('Mémorisé :', 'Saved to memory:')} ${content}`; };
+    show();
+    const actions = element('div', 'ai-memory-proposal-actions');
+    const status = element('p', 'ai-memory-proposal-note');
+    status.setAttribute('role', 'status');
+    const failed = () => { status.textContent = t('Impossible pour le moment.', 'Not possible for now.'); };
+    actions.append(
+      control(t('Annuler', 'Undo'), '', async () => {
+        try {
+          if (proposal.replaces) await request('/ai/memories', { id, content: proposal.replaces.content, projectId: scopeOf(proposal, projectId) });
+          else await request('/ai/memories/delete', { id });
+          actions.remove();
+          label.textContent = t('Annulé : rien n’a été gardé.', 'Undone: nothing was kept.');
+        } catch (_) { failed(); }
+      }),
+      control(t('Modifier', 'Edit'), '', async () => {
+        const edited = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: content, maxLength: 300 });
+        if (!edited) return;
+        try {
+          await request('/ai/memories', { id, content: edited, projectId: scopeOf(proposal, projectId) });
+          content = edited;
+          show();
+        } catch (_) { failed(); }
+      })
+    );
+    box.append(label, actions, status);
+    return box;
+  }
+
   function card(proposal, projectId) {
     let content = proposal.content;
     const box = element('div', 'ai-memory-proposal');
@@ -49,9 +108,9 @@
     button(t('Retenir', 'Remember'), 'is-primary', async () => {
       actions.querySelectorAll('button').forEach((node) => { node.disabled = true; });
       try {
-        await request('/ai/memories', { id: proposal.replaces?.id, content, projectId: projectId || null });
+        await saveProposal(proposal, content, projectId);
         actions.remove();
-        status.textContent = t('Retenu. Modifiable dans Profil › Mémoire.', 'Saved. You can edit it in Profile › Memory.');
+        status.textContent = t('Retenu. Modifiable dans Profil › Mémoire.', 'Saved. Editable in Profile › Memory.');
       } catch (error) {
         actions.querySelectorAll('button').forEach((node) => { node.disabled = false; });
         status.textContent = error.message === 'secret_refused'
@@ -69,13 +128,22 @@
   }
 
   async function offer(message, projectId, bubble) {
-    if (localStorage.getItem('dbs_memory_proposals') === 'off') return;
+    const chosen = mode();
+    if (chosen === 'off') return;
     if (!bubble || !window.DBSAuth?.isAuthenticated?.()) return;
     try {
       const { proposals = [] } = await request('/ai/memories/propose', { message, projectId: projectId || null });
-      if (!proposals.length || !bubble.isConnected) return;
+      if (!proposals.length) return;
+      const cards = [];
+      for (const proposal of proposals) {
+        if (chosen === 'ask') { cards.push(card(proposal, projectId)); continue; }
+        const { id } = await saveProposal(proposal, proposal.content, projectId);
+        cards.push(savedCard(proposal, id, projectId));
+      }
+      if (chosen === 'auto' && proposals.some((proposal) => !scopeOf(proposal, projectId))) refreshBio().catch(() => {});
+      if (!bubble.isConnected) return;
       const group = element('div', 'ai-memory-proposals');
-      group.append(...proposals.map((proposal) => card(proposal, projectId)));
+      group.append(...cards);
       bubble.after(group);
       group.scrollIntoView({ block: 'nearest' });
     } catch (_) {
@@ -92,7 +160,7 @@
 
   const explain = (error) => ({
     secret_refused: t('La mémoire ne garde jamais de secret.', 'Memory never stores secrets.'),
-    memory_full: t('La mémoire est pleine : effacez un souvenir.', 'Memory is full: delete a memory.')
+    memory_full: t('La mémoire est pleine : efface un souvenir.', 'Memory is full: delete a memory.')
   }[error.message] || t('La mémoire est indisponible pour le moment.', 'Memory is unavailable for now.'));
 
   // Souvenirs d'un projet ; ceux de tous les projets sont rappelés et gérés depuis le profil.
@@ -101,7 +169,7 @@
     section.append(element('h3', 'ai-project-memories-title', t('Souvenirs', 'Memories')));
     container.append(section);
     if (!window.DBSAuth?.isAuthenticated?.()) {
-      section.append(element('p', 'ai-memory-proposal-note', t('Connectez-vous pour retrouver vos souvenirs.', 'Sign in to see your memories.')));
+      section.append(element('p', 'ai-memory-proposal-note', t('Connecte-toi pour retrouver tes souvenirs.', 'Sign in to see your memories.')));
       return;
     }
     const hint = element('p', 'ai-memory-proposal-note', t('Une phrase par souvenir. Jamais de mot de passe ni de clé.', 'One sentence per memory. Never a password or a key.'));
@@ -176,5 +244,40 @@
     load();
   }
 
-  window.DBSMemory = { offer, renderProject };
+  // Messages de l'utilisateur, regroupés par projet, en lots d'au plus 6000 caractères.
+  function batches(sessions) {
+    const byProject = new Map();
+    [...sessions].sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)).forEach((session) => {
+      const projectId = session.projectId || '';
+      const lines = (session.history || [])
+        .filter((entry) => entry.role === 'user')
+        .map((entry) => String(entry.content || '').replace(/\s+/g, ' ').trim().slice(0, 1500))
+        .filter((line) => line.length >= 20);
+      if (!lines.length) return;
+      const list = byProject.get(projectId) || [{ projectId, message: '' }];
+      lines.forEach((line) => {
+        let last = list[list.length - 1];
+        if (last.message && last.message.length + line.length + 1 > 6000) list.push(last = { projectId, message: '' });
+        last.message += `${last.message ? '\n' : ''}${line}`;
+      });
+      byProject.set(projectId, list);
+    });
+    return [...byProject.values()].flat();
+  }
+
+  async function learn(list, progress) {
+    let saved = 0;
+    for (const [index, batch] of list.entries()) {
+      progress?.(index + 1, list.length);
+      const { proposals = [] } = await request('/ai/memories/propose', { message: batch.message, projectId: batch.projectId || null, batch: true });
+      for (const proposal of proposals) {
+        await saveProposal(proposal, proposal.content, batch.projectId);
+        saved += 1;
+      }
+    }
+    if (saved) await refreshBio().catch(() => {});
+    return saved;
+  }
+
+  window.DBSMemory = { offer, renderProject, mode, setMode, batches, learn };
 })();

@@ -127,7 +127,7 @@
     <div class="sky-hero">
       <img src="/assets/images/logo/Robot.png" alt="" width="77" height="104">
       <h1>${t('Qu’est-ce qu’on <em>construit</em> aujourd’hui ?', 'What are we <em>building</em> today?')}</h1>
-      <p>${t('Posez une question, déposez un document ou partez d’une idée.', 'Ask a question, drop a document or start from an idea.')}</p>
+      <p>${t('Pose une question, dépose un document ou pars d’une idée.', 'Ask a question, drop a document or start from an idea.')}</p>
     </div>`);
 
   const cards = [

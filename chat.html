@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Assistant IA | Digitalblueskye</title>
+    <script src="/scripts/local-api.js?v=2"></script>
     <script>
       (function() {
         const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -46,9 +47,9 @@
     </script>
     <script src="/scripts/ambiance.js?v=ciel-3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&family=Indie+Flower&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles/style.css?v=icon-1" />
+    <link rel="stylesheet" href="/styles/style.css?v=sans-parametres-1" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/assistant.css?v=unifie-1" />
+    <link rel="stylesheet" href="/styles/assistant.css?v=sous-menu-2" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -62,7 +63,7 @@
     </a>
     <div class="chat-page-gate" data-chat-gate>
       <h1>Assistant IA Digital Blue Skye</h1>
-      <p data-chat-gate-text>Connectez-vous pour accéder à votre assistant IA.</p>
+      <p data-chat-gate-text>Connecte-toi pour accéder à ton assistant IA.</p>
       <button type="button" class="dbs-profile-save" data-chat-gate-signin>Se connecter</button>
     </div>
 
@@ -73,16 +74,16 @@
       doit ouvrir + maximizer le panneau automatiquement (au lieu du mode
       bulle flottante) une fois la session confirmee. Voir docs/CHATBOT_AUTH_SECURITY.md.
     -->
-    <script src="/scripts/assistant-demo.js?v=browser-3"></script>
+    <script src="/scripts/assistant-demo.js?v=direct-2"></script>
     <script src="/scripts/sky-dialog.js?v=3"></script>
-    <script src="/scripts/memory-proposals.js?v=2"></script>
-    <script src="/scripts/dbs-auth.js?v=format-1"></script>
-    <script src="/scripts/agent-missions.js?v=browser-3"></script>
-    <script src="/scripts/agent-intent.js?v=unifie-1"></script>
+    <script src="/scripts/memory-proposals.js?v=3"></script>
+    <script src="/scripts/dbs-auth.js?v=tutoiement-1"></script>
+    <script src="/scripts/agent-missions.js?v=agenda-ecriture-1"></script>
+    <script src="/scripts/agent-intent.js?v=agenda-ecriture-1"></script>
     <script src="/scripts/code-highlight.js?v=rendu-1"></script>
-    <script src="/scripts/ai-assistant.js?v=unifie-1"></script>
-    <script src="/scripts/assistant-ui.js?v=peek-3"></script>
-    <script src="/scripts/agent-mode.js?v=unifie-1"></script>
+    <script src="/scripts/ai-assistant.js?v=tutoiement-1"></script>
+    <script src="/scripts/assistant-ui.js?v=tutoiement-1"></script>
+    <script src="/scripts/agent-mode.js?v=agent-reglages-2"></script>
     <script>
       (function () {
         const gate = document.querySelector('[data-chat-gate]');
@@ -101,7 +102,7 @@
           if (gateText && !gateText.dataset.authError) {
             gateText.textContent = en
               ? 'Sign in to access your AI assistant.'
-              : 'Connectez-vous pour accéder à votre assistant IA.';
+              : 'Connecte-toi pour accéder à ton assistant IA.';
           }
           if (signInBtn) signInBtn.textContent = en ? 'Sign in' : 'Se connecter';
           const homeLogo = document.querySelector('.profile-floating-logo');

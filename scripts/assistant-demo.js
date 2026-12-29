@@ -86,13 +86,16 @@
         ]
       }
     ];
+    // La réponse finale s'écrit par morceaux, comme en ligne.
+    const last = events.at(-1);
+    if (last.status === 'done') events.splice(-1, 0, ...last.answer.match(/[\s\S]{1,60}/g).map((text) => ({ type: 'delta', text })));
     const encoder = new TextEncoder();
     let timer;
     const stream = new ReadableStream({
       start(controller) {
         const next = () => {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(events.shift())}\n\n`));
-          if (events.length) timer = setTimeout(next, 900);
+          if (events.length) timer = setTimeout(next, events[0].type === 'delta' ? 250 : 900);
           else controller.close();
         };
         timer = setTimeout(next, 300);
@@ -121,6 +124,7 @@
 
     if (url.pathname === '/ai/agent') {
       const body = JSON.parse(options?.body || '{}');
+      if (body.route) return Promise.resolve(Response.json({ ok: true, mission: /plan|point|v[ée]rifie|organise/i.test(body.objective) }));
       if (body.approval) return Promise.resolve(Response.json({ ok: true, status: 'executed', done: 2, url: 'https://example.com/resultats', title: 'Résultats (page factice)', text: '3 pages trouvées pour « Workers ».' }));
       return Promise.resolve(agentReply(options?.signal, body));
     }

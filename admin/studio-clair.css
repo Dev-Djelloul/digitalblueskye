@@ -358,21 +358,12 @@
 :root[data-theme="light"] .settings-status-card strong { color: #121f30; }
 :root[data-theme="light"] .settings-status-card span { color: #3c4a6e; }
 :root[data-theme="light"] .settings-audit-card, :root[data-theme="light"] .settings-tool-card { border: 1px solid rgba(104, 128, 170, 0.14); border-radius: 12px; background: rgba(248, 249, 253, 0.34); }
-:root[data-theme="light"] .settings-tool-card.is-unavailable { background: rgba(248, 249, 253, 0.24); }
 :root[data-theme="light"] .settings-tool-card.is-enabled { border-color: rgba(48, 209, 88, 0.3); background: radial-gradient(circle at top right, rgba(48, 209, 88, 0.08), transparent 42%),
         rgba(248, 249, 253, 0.34); }
-:root[data-theme="light"] .settings-tool-head strong, :root[data-theme="light"] .settings-audit-card strong { color: #121f30; }
+:root[data-theme="light"] .settings-audit-card strong { color: #121f30; }
+:root[data-theme="light"] .settings-tool-card strong { color: #121f30; }
 :root[data-theme="light"] .settings-tool-card p, :root[data-theme="light"] .settings-audit-card span { color: #3c4a6e; }
-:root[data-theme="light"] .tool-toggle { border: 1px solid rgba(104, 128, 170, 0.24); border-radius: 999px; background: rgba(104, 128, 170, 0.16); }
-:root[data-theme="light"] .tool-toggle::after { border-radius: 999px; background: #98a6c7; }
-:root[data-theme="light"] .tool-toggle[aria-checked="true"] { border-color: rgba(48, 209, 88, 0.45); background: rgba(48, 209, 88, 0.22); }
-:root[data-theme="light"] .tool-toggle[aria-checked="true"]::after { background: #30d158; }
 :root[data-theme="light"] .settings-note { border: 1px solid rgba(79, 209, 255, 0.22); border-radius: 12px; background: rgba(79, 209, 255, 0.07); color: #17233d; }
-:root[data-theme="light"] .settings-tool-state { border-top: 1px solid rgba(104, 128, 170, 0.12); }
-:root[data-theme="light"] .settings-tool-state div { color: #121d30; }
-:root[data-theme="light"] .settings-tool-state span { color: #3c4a6e; }
-:root[data-theme="light"] .settings-tool-state strong { color: #121f30; }
-:root[data-theme="light"] .settings-tool-card.is-unavailable .settings-tool-state strong, :root[data-theme="light"] .settings-tool-card.is-unavailable .settings-tool-head strong { color: #17233d; }
 :root[data-theme="light"] .decision-focus { border-right: 1px solid rgba(104, 128, 170, 0.14); background: linear-gradient(180deg, rgba(124, 92, 255, 0.1), rgba(79, 209, 255, 0.03)); }
 :root[data-theme="light"] .decision-focus strong { color: #121f30; }
 :root[data-theme="light"] .decision-focus span { color: #3c4a6e; }

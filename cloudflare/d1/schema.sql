@@ -217,6 +217,12 @@ CREATE INDEX IF NOT EXISTS idx_documents_rag_source ON documents (rag_source_id)
 -- fabriquee pour remplir l'UI. conversation_exports (lot Conversations)
 -- reste la table specialisee pour le detail conversation ; `exports` est la
 -- vue consolidee transverse pour l'onglet Exports.
+-- Conversations masquées de la liste du Studio (créée aussi à la volée).
+CREATE TABLE IF NOT EXISTS admin_archived_conversations (session_id TEXT PRIMARY KEY, archived_at TEXT NOT NULL DEFAULT (datetime('now')));
+
+-- Copie des fichiers exportés par l'assistant (créée aussi à la volée).
+CREATE TABLE IF NOT EXISTS export_files (export_id INTEGER PRIMARY KEY, content_type TEXT NOT NULL, data TEXT NOT NULL);
+
 CREATE TABLE IF NOT EXISTS exports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   export_type TEXT NOT NULL,
@@ -244,7 +250,7 @@ CREATE INDEX IF NOT EXISTS idx_exports_status ON exports (status);
 CREATE INDEX IF NOT EXISTS idx_exports_generated_at ON exports (generated_at);
 
 -- Knowledge Orchestrator (Digital Blue Skye Studio V3.2+) : couche transverse
--- pour sources documentaires natives (Obsidian, RAG, Tavily cache, memoire
+-- pour sources documentaires natives (RAG, Tavily cache, memoire
 -- projet, futurs connecteurs). Additif uniquement : ne remplace pas rag_*.
 CREATE TABLE IF NOT EXISTS knowledge_sources (
   id TEXT PRIMARY KEY,

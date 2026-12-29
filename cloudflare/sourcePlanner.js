@@ -428,19 +428,19 @@ export function planEvidence({ evidence, hasRagSources = false, hasProjectDocume
   else if (e.evidenceNeed === 'recommended') fallbackBehavior = 'answer_with_caveat';
 
   // rag_only_required force sourceFamilies = ['rag'] strictement : ni
-  // obsidian, ni tavily, ni project_memory, quel que soit l'etat des autres
+  // tavily, ni project_memory, quel que soit l'etat des autres
   // signaux detectes dans le message.
   const sourceFamilies = [];
   if (e.sourceRequirement === 'rag_only_required') {
     sourceFamilies.push('rag');
   } else {
     if (useRag || forceRag || useGlobalLibrary) {
-      sourceFamilies.push('rag', 'obsidian');
+      sourceFamilies.push('rag');
     }
     if (useWeb || forceWeb) sourceFamilies.push('tavily');
     if (useProjectMemory) sourceFamilies.push('project_memory');
     if (!sourceFamilies.length && e.sourceRequirement === 'cite_if_available') {
-      sourceFamilies.push('rag', 'obsidian', 'project_memory');
+      sourceFamilies.push('rag', 'project_memory');
     }
   }
 
@@ -475,8 +475,8 @@ export function planEvidence({ evidence, hasRagSources = false, hasProjectDocume
 
 const POLICY_TEXT = {
   mandatorySources: {
-    fr: "Cette réponse exige des sources vérifiables. N'invente aucun chiffre, prix, limitation, lien, nom de document, hôtel, coût ou référence. Si aucune source n'est disponible, indique clairement que la réponse ne peut pas être pleinement vérifiée.",
-    en: 'This answer requires verifiable sources. Never invent a figure, price, limitation, link, document name, hotel, cost or reference. If no source is available, clearly state that the answer cannot be fully verified.'
+    fr: "Cette réponse exige des sources vérifiables. N'invente aucun chiffre, prix, limitation, lien, nom de document, coût ou référence. Si aucune source n'est disponible, indique clairement que la réponse ne peut pas être pleinement vérifiée.",
+    en: 'This answer requires verifiable sources. Never invent a figure, price, limitation, link, document name, cost or reference. If no source is available, clearly state that the answer cannot be fully verified.'
   },
   rag: {
     fr: "Utilise prioritairement les sources du projet actif. Ne mélange pas bibliothèque globale et projet actif sauf si l'utilisateur l'autorise.",

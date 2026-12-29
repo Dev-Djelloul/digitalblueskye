@@ -4529,7 +4529,7 @@
 
     .rag-bottom-grid {
       display: grid;
-      grid-template-columns: minmax(480px, 1fr) minmax(360px, 0.65fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
@@ -5210,11 +5210,6 @@
       background: rgba(7, 12, 26, 0.34);
     }
 
-    .settings-tool-card.is-unavailable {
-      opacity: 0.72;
-      background: rgba(7, 12, 26, 0.24);
-    }
-
     .settings-tool-card.is-enabled {
       border-color: rgba(48, 209, 88, 0.3);
       background:
@@ -5222,20 +5217,16 @@
         rgba(7, 12, 26, 0.34);
     }
 
-    .settings-tool-head {
-      display: flex;
-      align-items: start;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .settings-tool-head strong,
     .settings-audit-card strong {
       color: #f8fbff;
       font-size: 15px;
       line-height: 1.25;
       overflow-wrap: anywhere;
+    }
+
+    .settings-tool-card strong {
+      color: #f8fbff;
+      font-size: 15px;
     }
 
     .settings-tool-card p,
@@ -5245,46 +5236,6 @@
       font-size: 13px;
       line-height: 1.45;
       overflow-wrap: anywhere;
-    }
-
-    .tool-toggle {
-      position: relative;
-      width: 48px;
-      min-width: 48px;
-      height: 28px;
-      padding: 0;
-      border: 1px solid rgba(104, 128, 170, 0.24);
-      border-radius: 999px;
-      background: rgba(104, 128, 170, 0.16);
-      cursor: pointer;
-      transition: 200ms ease;
-    }
-
-    .tool-toggle::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: #98a6c7;
-      transition: 200ms ease;
-    }
-
-    .tool-toggle[aria-checked="true"] {
-      border-color: rgba(48, 209, 88, 0.45);
-      background: rgba(48, 209, 88, 0.22);
-    }
-
-    .tool-toggle[aria-checked="true"]::after {
-      transform: translateX(20px);
-      background: #30d158;
-    }
-
-    .tool-toggle:disabled {
-      cursor: not-allowed;
-      opacity: 0.48;
     }
 
     .settings-tool-meta {
@@ -5303,39 +5254,6 @@
       color: #c8d3ec;
       font-size: 13px;
       line-height: 1.5;
-    }
-
-    .settings-tool-state {
-      display: grid;
-      gap: 6px;
-      padding-top: 2px;
-      border-top: 1px solid rgba(104, 128, 170, 0.12);
-    }
-
-    .settings-tool-state div {
-      display: grid;
-      grid-template-columns: 74px minmax(0, 1fr);
-      gap: 10px;
-      align-items: center;
-      min-width: 0;
-      color: #dce6f8;
-      font-size: 12px;
-    }
-
-    .settings-tool-state span {
-      color: #98a6c7;
-      overflow-wrap: anywhere;
-    }
-
-    .settings-tool-state strong {
-      color: #f8fbff;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .settings-tool-card.is-unavailable .settings-tool-state strong,
-    .settings-tool-card.is-unavailable .settings-tool-head strong {
-      color: #c8d3ec;
     }
 
     .decision-focus {
@@ -7171,8 +7089,9 @@
     </section>
   </main>
 
+  <script src="/scripts/local-api.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha256-KBLLiCX9xXRp6y97sFXpQpJE5ZmSBRHuR36ChJm2Mss=" crossorigin="anonymous"></script>
-  <script src="studio-lisible.js?v=2"></script>
+  <script src="studio-lisible.js?v=3"></script>
   <script>
     const TABLES = {
       comments: {
@@ -7220,9 +7139,11 @@
       return "health";
     }
 
+    // Jetons séparés : celui du site en ligne ne part jamais vers le serveur local, et inversement.
+    const TOKEN_KEY = window.DBS_LOCAL_API ? "dbs_admin_token_local" : "dbs_admin_token";
     const state = {
-      apiBase: localStorage.getItem("dbs_admin_api_base") || window.DBS_API_BASE || DEFAULT_API_BASE,
-      token: sessionStorage.getItem("dbs_admin_token") || "",
+      apiBase: (window.DBS_LOCAL_API && window.DBS_API_BASE) || localStorage.getItem("dbs_admin_api_base") || window.DBS_API_BASE || DEFAULT_API_BASE,
+      token: sessionStorage.getItem(TOKEN_KEY) || "",
       tab: adminTabFromHash(),
       limit: 50,
       offset: 0,
@@ -7542,16 +7463,21 @@
       return `<span class="badge ${safe === "verified" ? "operational" : (safe === "failed" ? "unavailable" : "partial")}">${statusDot()}${escapeHtml(labels[safe])}</span>`;
     }
 
+    // La base note souvent l’heure universelle sans le dire : sans « Z », elle serait lue comme locale.
+    function parseDate(value) {
+      return new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d(\.\d+)?)?$/.test(value) ? `${value.replace(" ", "T")}Z` : value);
+    }
+
     function formatDate(value) {
       if (!value) return "";
-      const date = new Date(value);
+      const date = parseDate(value);
       if (Number.isNaN(date.getTime())) return text(value);
       return date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
     }
 
     function formatTime(value) {
       if (!value) return "";
-      const date = new Date(value);
+      const date = parseDate(value);
       if (Number.isNaN(date.getTime())) return text(value);
       return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     }
@@ -8112,8 +8038,8 @@
           <section class="detail-inner">
             <div class="action-cluster">
               <button type="button" data-rag-action="export-metadata" data-payload="${exportPayload}">Exporter les métadonnées</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Réindexer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+              <button type="button" data-rag-action="reindex" data-id="${escapeHtml(source.id)}">Réindexer</button>
+              <button class="danger" type="button" data-rag-action="delete" data-id="${escapeHtml(source.id)}" data-name="${escapeHtml(source.title || source.id)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -8424,8 +8350,8 @@
           <section class="detail-inner">
             <div class="action-cluster">
               <button type="button" data-doc-action="export-metadata" data-payload="${exportPayload}" data-id="${escapeHtml(doc.id)}">Exporter les métadonnées</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Réindexer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+              <button type="button" data-doc-action="reindex" data-id="${escapeHtml(doc.id)}">Réindexer</button>
+              <button class="danger" type="button" data-doc-action="delete" data-id="${escapeHtml(doc.id)}" data-name="${escapeHtml(doc.title || doc.id)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -8696,8 +8622,8 @@
               <button class="icon-action" type="button" data-export-action="open" data-id="${escapeHtml(exp.id)}" aria-label="Voir détails">${iconSvg("workflow")}</button>
               <button class="icon-action" type="button" data-export-action="download" data-id="${escapeHtml(exp.id)}" aria-label="Télécharger">${iconSvg("download")}</button>
               ${exp.status === "failed"
-                ? `<button class="icon-action" type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}" aria-label="Relancer">↻</button>`
-                : `<button class="icon-action" type="button" disabled title="Non implémenté dans ce lot" aria-label="Relancer">↻</button>`}
+                ? `<button class="icon-action" type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}" title="Relancer" aria-label="Relancer">↻</button>`
+                : `<button class="icon-action" type="button" data-export-action="refresh" data-id="${escapeHtml(exp.id)}" title="Actualiser" aria-label="Actualiser">↻</button>`}
               <button class="icon-action icon-action-danger" type="button" data-export-action="delete" data-id="${escapeHtml(exp.id)}" data-name="${escapeHtml(exp.filename || `export-${exp.id}`)}" title="Supprimer définitivement" aria-label="Supprimer">🗑</button>
             </div>
           </td>
@@ -8771,8 +8697,8 @@
               <button type="button" data-export-action="download" data-id="${escapeHtml(exp.id)}">Télécharger</button>
               ${exp.status === "failed"
                 ? `<button type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}">Relancer</button>`
-                : `<button type="button" disabled title="Non implémenté dans ce lot">Relancer</button>`}
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+                : `<button type="button" data-export-action="refresh" data-id="${escapeHtml(exp.id)}">Actualiser</button>`}
+              <button type="button" data-export-action="delete" data-id="${escapeHtml(exp.id)}" data-name="${escapeHtml(exp.filename || `export-${exp.id}`)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -8920,12 +8846,21 @@
 
     async function downloadExport(exportId) {
       try {
-        await apiFetch(`/admin/exports/${encodeURIComponent(exportId)}/download`, { method: "POST" });
+        const file = await apiFetch(`/admin/exports/${encodeURIComponent(exportId)}/download`, { method: "POST" });
+        const bytes = Uint8Array.from(atob(file.content), (sign) => sign.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: file.content_type }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         await loadExportList();
         if (state.exportsAdmin.selectedId === exportId) await loadExportDetail(exportId);
         renderExports();
       } catch (error) {
         setNotice("#appNotice", error.message, "error");
+        // Le message est en haut de page : on l'amène sous les yeux.
+        document.querySelector("#appNotice").scrollIntoView({ block: "center", behavior: "smooth" });
       }
     }
 
@@ -9074,7 +9009,7 @@
     // Erreurs réellement enregistrées : chaque événement compte une seule fois.
     function countErrorEvents(days) {
       if (!Array.isArray(state.dailyActivity)) return null;
-      const since = days ? new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
+      const since = days ? new Date((globalThis.DBSStudio.dayNumber(new Date()) - (days - 1)) * 86400000).toISOString().slice(0, 10) : "";
       return state.dailyActivity.reduce((sum, row) => sum + (row.date >= since ? Number(row.errors || 0) : 0), 0);
     }
 
@@ -11171,10 +11106,10 @@
             <div class="quick-actions-grid">
               <button type="button" data-conv-action="export" data-id="${escapeHtml(detail.session_id)}" data-format="json">Exporter (JSON)</button>
               <button type="button" data-conv-action="export" data-id="${escapeHtml(detail.session_id)}" data-format="csv">Exporter (CSV)</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Archiver</button>
-              <button class="danger" type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Dupliquer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Partager</button>
+              <button type="button" data-conv-action="archive" data-id="${escapeHtml(detail.session_id)}" data-archived="${detail.archived ? "true" : "false"}">${detail.archived ? "Désarchiver" : "Archiver"}</button>
+              <button class="danger" type="button" data-conv-action="delete" data-id="${escapeHtml(detail.session_id)}" data-name="${escapeHtml(detail.session_label)}">Supprimer</button>
+              <button type="button" data-conv-action="duplicate" data-id="${escapeHtml(detail.session_id)}">Dupliquer</button>
+              <button type="button" data-conv-action="share">Partager</button>
             </div>
           </section>
           ${debug ? `
@@ -11226,6 +11161,7 @@
       if (conv.q) params.set("q", conv.q);
       if (conv.model) params.set("model", conv.model);
       if (conv.hasErrors) params.set("has_errors", "true");
+      if (conv.archived) params.set("archived", "true");
       const payload = await apiFetch(`/admin/conversations?${params.toString()}`);
       conv.items = payload.items || [];
       conv.total = payload.total || 0;
@@ -11249,6 +11185,21 @@
       state.conversations.selectedId = sessionId;
       await loadConversationDetail(sessionId);
       renderAiDashboard();
+    }
+
+    // Aucun lien public : le texte part par le partage du système ou le presse-papiers.
+    async function shareConversation(detail) {
+      if (!detail) return;
+      const lines = (detail.timeline || [])
+        .filter((entry) => entry.event_value && /^(user_message|assistant_response|openrouter_response)$/.test(entry.step))
+        .map((entry) => `${entry.step === "user_message" ? "Moi" : "Assistant"} : ${entry.event_value}`);
+      const text = [`${detail.session_label} (extraits)`, ...lines].join("\n\n");
+      if (navigator.share) {
+        await navigator.share({ title: detail.session_label, text }).catch(() => {});
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setNotice("#appNotice", "Conversation copiée dans le presse-papiers.", "success");
     }
 
     async function exportConversation(sessionId, format = "json") {
@@ -11293,6 +11244,7 @@
               ${(conv.filters?.models || []).map((m) => `<option value="${escapeHtml(m)}" ${conv.model === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
             </select>
             <label><input type="checkbox" id="convErrorFilter" ${conv.hasErrors ? "checked" : ""}> Avec erreurs (${escapeHtml(conv.filters?.conversations_with_errors ?? 0)})</label>
+            <label><input type="checkbox" id="convArchivedFilter" ${conv.archived ? "checked" : ""}> Archivées</label>
             <input id="convSearchInput" type="search" placeholder="Rechercher (session, aperçu)..." value="${escapeHtml(conv.q)}" aria-label="Rechercher une conversation">
             <select id="convSortSelect" aria-label="Trier">
               <option value="last_at" ${conv.sort === "last_at" ? "selected" : ""}>Dernier message</option>
@@ -11782,119 +11734,30 @@
           {
             name: "Mémoire conversationnelle",
             status: "operational",
-            detail: "Résumé et contexte conversationnel conservés localement côté navigateur.",
+            detail: "Résumé et historique dans le navigateur ; souvenirs validés par l’utilisateur gardés sur le serveur.",
             last_checked_at: checkedAt,
-            priority: "Prévoir une stratégie de sauvegarde optionnelle.",
+            priority: "Aucune synchronisation des résumés entre appareils.",
           },
           {
             name: "Historique",
             status: "operational",
-            detail: "Historique des conversations stocké localement.",
+            detail: "Conversations gardées dans le navigateur, avec export, sauvegarde et restauration.",
             last_checked_at: checkedAt,
-            priority: "Ajouter une gestion de sauvegarde/restauration.",
+            priority: "Aucune synchronisation entre appareils.",
           },
           {
             name: "RAG documentaire",
-            status: "partial",
-            detail: "Bibliothèque documentaire locale disponible, sans index vectoriel serveur dédié.",
+            status: "operational",
+            detail: "Documents découpés et indexés sur le serveur (D1 et Vectorize), retrouvés par le sens puis cités.",
             last_checked_at: checkedAt,
-            priority: "Mettre en place un vrai pipeline RAG.",
+            priority: "Vérifier les citations sur des questions réelles.",
           },
           {
             name: "Agents spécialisés",
-            status: "development",
-            detail: "Orchestration agentique dédiée en développement.",
+            status: "operational",
+            detail: "Agent intégré à l’assistant : documents, web, agenda, mails, tâches et fichiers, en mission suivie.",
             last_checked_at: checkedAt,
-            priority: "Définir rôles, outils et traces d’exécution.",
-          },
-        ],
-        current_capabilities: [
-          "Chat IA",
-          "Recherche web temps réel",
-          "Sources web",
-          "Upload PDF",
-          "Upload DOCX",
-          "Historique local",
-          "Mémoire conversationnelle locale",
-          "Proxy OpenRouter sécurisé",
-        ],
-        in_development: [
-          "XLSX",
-          "Sources web premium",
-          "Export documentaire",
-          "RAG",
-          "Agents spécialisés",
-        ],
-        next_priorities: [
-          {
-            priority: "P1",
-            feature: "Déployer /admin/health",
-            impact: "Remplace le fallback local par un contrôle serveur fiable.",
-            effort: "Faible",
-            risk: "Faible",
-            state: "À faire",
-          },
-          {
-            priority: "P1",
-            feature: "Observabilité Worker IA",
-            impact: "Diagnostic rapide des erreurs OpenRouter/Tavily et des latences.",
-            effort: "Moyen",
-            risk: "Faible",
-            state: "En cours",
-          },
-          {
-            priority: "P1",
-            feature: "RAG documentaire",
-            impact: "Réponses ancrées dans les documents avec sources maîtrisées.",
-            effort: "Élevé",
-            risk: "Moyen",
-            state: "À faire",
-          },
-          {
-            priority: "P2",
-            feature: "XLSX stabilisé",
-            impact: "Analyse fiable des tableaux et exports métier.",
-            effort: "Moyen",
-            risk: "Moyen",
-            state: "En cours",
-          },
-        ],
-        v3_placeholders: [
-          {
-            name: "RAG documentaire",
-            status: "prévu",
-            detail: "Indexer les documents validés et produire des réponses sourcées avec citations contrôlées.",
-            next_step: "Définir le corpus pilote et la stratégie de citation.",
-          },
-          {
-            name: "Base vectorielle",
-            status: "prévu",
-            detail: "Préparer embeddings, stockage, réindexation et seuils de similarité.",
-            next_step: "Choisir le stockage et le cycle d’indexation.",
-          },
-          {
-            name: "Mémoire persistante",
-            status: "prévu",
-            detail: "Mémoriser uniquement les préférences utiles avec règles d’effacement et minimisation.",
-            next_step: "Lister les champs mémorisables et leurs durées de conservation.",
-          },
-          {
-            name: "Agents spécialisés",
-            status: "prévu",
-            detail: "Créer des parcours guidés pour veille, audit, rédaction et gestion projet.",
-            next_step: "Définir rôles, outils autorisés et reprise humaine.",
-          },
-          {
-            name: "Monitoring avancé",
-            status: "prévu",
-            detail: "Suivre erreurs fournisseur, latences, fallback, recherche web et volumes par session.",
-            next_step: "Brancher alertes Tavily/OpenRouter et taux d’échec.",
-          },
-          {
-            name: "Analytics IA",
-            status: "prévu",
-            detail: "Transformer les événements D1 en indicateurs d’usage, qualité et fiabilité.",
-            next_step: "Créer les vues 7j/30j et la segmentation par type d’événement.",
+            priority: "Missions en arrière-plan à cadrer.",
           },
         ],
       };
@@ -12538,29 +12401,6 @@
       return `<span class="intel-badge ${item.className}">${escapeHtml(item.label)}</span>`;
     }
 
-    function settingsToolPrefs() {
-      try {
-        const storage = window.localStorage;
-        if (!storage) return {};
-        const parsed = JSON.parse(storage.getItem("dbs_tool_activation") || "{}");
-        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveSettingsToolPref(key, enabled) {
-      const prefs = settingsToolPrefs();
-      prefs[key] = Boolean(enabled);
-      try {
-        window.localStorage?.setItem("dbs_tool_activation", JSON.stringify(prefs));
-        return true;
-      } catch {
-        setNotice("#appNotice", "Préférence locale non persistée : localStorage indisponible.", "error");
-        return false;
-      }
-    }
-
     function documentSupport(health, format) {
       const docs = Array.isArray(health?.documents) ? health.documents : [];
       return docs.find((item) => String(item.format || "").toUpperCase() === format);
@@ -12575,104 +12415,56 @@
       return Number.isFinite(number) && number > 0;
     }
 
-    function makeSettingsTool(key, title, backendAvailable, backendDetail, detail) {
-      const prefs = settingsToolPrefs();
-      const hasLocalPreference = Object.prototype.hasOwnProperty.call(prefs, key);
-      const localPreference = hasLocalPreference ? prefs[key] === true : false;
-      const isBackendKnown = backendAvailable === true || backendAvailable === false;
-      const effectiveEnabled = backendAvailable === true && localPreference === true;
-      const backendState = backendAvailable === true
-        ? "Disponible"
-        : (backendAvailable === false ? "Non exposé backend" : "Backend inconnu");
-      const effectiveState = effectiveEnabled
-        ? "Actif"
-        : (backendAvailable === true ? "Inactif localement" : (backendAvailable === false ? "Non implémenté" : "Non exposé backend"));
-      return {
-        key,
-        title,
-        backendAvailable: backendAvailable === true,
-        isBackendKnown,
-        backendState,
-        backendDetail,
-        detail,
-        localPreference,
-        localPreferenceLabel: hasLocalPreference ? (localPreference ? "Activée" : "Désactivée") : "Non définie",
-        effectiveEnabled,
-        effectiveState,
-        persistence: hasLocalPreference ? "localStorage: dbs_tool_activation" : "Préférence par défaut locale",
-      };
-    }
+    const TOOL_STATES = {
+      ok: ["Fonctionne", "actif"],
+      off: ["Désactivé", "non exposé"],
+      unknown: ["Non vérifiable ici", "aucune donnée"],
+      absent: ["Absent", "non exposé"],
+      idea: ["Proposition", "disponible"],
+    };
 
+    // État lu dans /admin/health ou tiré de ce que l'assistant embarque : rien ne se règle ici.
     function settingsTools(health = {}) {
-      const backendKnown = Boolean(health?.checked_at && !health?.fallback);
       const config = health.configuration || {};
-      const ai = health.ai_state || {};
-      const tool = ai.tool_planner || {};
       const rag = health.rag_usage || {};
       const tavily = health.tavily_usage || {};
-      const pdf = documentSupport(health, "PDF");
-      const docx = documentSupport(health, "DOCX");
-      const exportsCount = activityCount(health, ["export"]);
-      const toolPlannerAvailable = backendKnown && Boolean(
-        plannerCount(tool, ["plans_created_count"]) !== null
-        || Array.isArray(tool.tool_usage_breakdown)
-        || hasMeasuredValue(tool.last_primary_tool)
-      );
-      const tavilyAvailable = backendKnown && Boolean(
-        config.tavily_api_key_configured === true
-        || measuredPositive(tavily.searches_executed)
-        || hasMeasuredValue(tavily.endpoint)
-      );
-      const ragAvailable = backendKnown && Boolean(
-        rag.project_rag_active === true
-        || measuredPositive(rag.searches_performed)
-        || measuredPositive(rag.contexts_used)
-      );
-      const exportsAvailable = backendKnown && Boolean(exportsCount > 0 || health.exports_enabled === true || health.exports_available === true);
-      const knowledge = health.knowledge_orchestrator || {};
-      const knowledgeAvailable = backendKnown && knowledge.enabled === true;
-      const obsidianAvailable = backendKnown && knowledge.obsidian_enabled === true;
+      // La santé détaillée de l'IA n'est lue qu'avec AI_HEALTH_TOKEN, absent en local.
+      const aiReached = typeof config.tavily_api_key_configured === "boolean";
+      const planned = plannerCount(health.ai_state?.tool_planner || {}, ["plans_created_count"]) > 0;
+      const searched = rag.project_rag_active === true || measuredPositive(rag.searches_performed);
+      const webSeen = config.tavily_api_key_configured === true || measuredPositive(tavily.searches_executed);
+      const notReached = "La santé détaillée de l’IA n’est pas accessible depuis ce serveur.";
       return [
-        makeSettingsTool("tool_planner", "Tool Planner", backendKnown ? toolPlannerAvailable : null, toolPlannerAvailable ? "ai_state.tool_planner mesuré" : "ai_state.tool_planner absent ou non mesuré", "Planification d’outils lue depuis /admin/health."),
-        makeSettingsTool("knowledge_orchestrator", "Knowledge Orchestrator", backendKnown ? knowledgeAvailable : null, knowledgeAvailable ? "KNOWLEDGE_ORCHESTRATOR_ENABLED actif" : "Knowledge Orchestrator non activé côté backend", "Préférence locale Studio pour le cerveau documentaire."),
-        makeSettingsTool("obsidian", "Obsidian", backendKnown ? obsidianAvailable : null, obsidianAvailable ? "KNOWLEDGE_OBSIDIAN_ENABLED actif" : "Connecteur Obsidian non activé côté backend", "Source documentaire native Obsidian."),
-        makeSettingsTool("web_search", "Web Search / Tavily", backendKnown ? tavilyAvailable : null, tavilyAvailable ? "Tavily configuré ou activité mesurée" : "Tavily non exposé comme disponible", "Recherche web disponible seulement si Tavily est exposé ou mesuré."),
-        makeSettingsTool("rag", "RAG", backendKnown ? ragAvailable : null, ragAvailable ? "Signaux RAG mesurés" : "Aucun signal RAG disponible", "Recherche documentaire basée sur les signaux RAG de /admin/health."),
-        makeSettingsTool("pdf", "PDF", backendKnown ? Boolean(pdf) : null, pdf ? `Document support: ${pdf.status || "détecté"}` : "Support PDF non exposé", "Support document PDF exposé par /admin/health."),
-        makeSettingsTool("docx", "DOCX", backendKnown ? Boolean(docx) : null, docx ? `Document support: ${docx.status || "détecté"}` : "Support DOCX non exposé", "Support document DOCX exposé par /admin/health."),
-        makeSettingsTool("exports", "Exports", backendKnown ? exportsAvailable : null, exportsAvailable ? "Exports mesurés ou explicitement disponibles" : "Disponibilité exports non exposée par /admin/health", "Les actions réelles restent dans l’onglet Exports."),
-        makeSettingsTool("ocr", "OCR", backendKnown ? false : null, "Aucun compteur OCR exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("vision", "Vision", backendKnown ? false : null, "Aucun provider Vision exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("images", "Images", backendKnown ? false : null, "Aucun pipeline image mesuré par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("calculator", "Calculatrice", backendKnown ? false : null, "Aucun outil calculatrice exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("github", "GitHub", backendKnown ? false : null, "Aucune intégration GitHub admin exposée par /admin/health", "Impossible à activer sans signal backend."),
+        { title: "Recherche dans les documents (RAG)", state: searched ? "ok" : "unknown", detail: searched ? "Des recherches sont enregistrées." : "Aucune recherche enregistrée récemment." },
+        { title: "Recherche web (Tavily)", state: webSeen ? "ok" : (aiReached ? "off" : "unknown"), detail: webSeen ? "Clé configurée ou recherches enregistrées." : (aiReached ? "Aucune clé Tavily configurée." : notReached) },
+        { title: "Lecture PDF et Word", state: "ok", detail: "Intégrée à l’assistant, dans le navigateur." },
+        { title: "Lecture du texte d’une image (OCR)", state: "ok", detail: "Tesseract, dans le navigateur." },
+        { title: "Images jointes (Vision)", state: "ok", detail: "L’image est envoyée au modèle avec la question." },
+        { title: "Exports", state: "ok", detail: "MD, HTML, PDF et Word, copie gardée pour le Studio." },
+        { title: "Planificateur d’outils", state: planned ? "ok" : "unknown", detail: planned ? "Mode Discussion : des plans sont enregistrés." : "Mode Discussion : aucun plan enregistré récemment." },
+        { title: "Orchestrateur de connaissances", state: health.knowledge_orchestrator?.enabled === true ? "ok" : (aiReached ? "off" : "unknown"), detail: health.knowledge_orchestrator?.enabled === true ? "Mode Discussion. L’agent ne l’utilise pas." : (aiReached ? "Désactivé côté serveur." : notReached) },
+        { title: "Génération d’images", state: "absent", detail: "Aucun outil de ce type." },
+        { title: "Calculatrice", state: "absent", detail: "Aucun outil de calcul." },
+        { title: "GitHub", state: "absent", detail: "GitHub ne sert qu’à la connexion." },
       ];
     }
 
-    function renderSettingsStateRow(label, value) {
-      return `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
-    }
+    const PROPOSED_TOOLS = [
+      { title: "Agenda : proposer des créneaux", detail: "La lecture des rendez-vous est en cours d’essai. Proposer des créneaux, avec ton accord, reste à développer." },
+      { title: "Missions programmées", detail: "Un point projet chaque matin, sans le demander. Consomme des crédits à chaque passage." },
+      { title: "Boîte mail", detail: "Résumer les messages et préparer des brouillons, sans jamais envoyer sans ton accord." },
+      { title: "GitHub (lecture)", detail: "Lire les Pull Requests et l’état des contrôles pour préparer une mise en ligne." },
+      { title: "Calculatrice", detail: "Calculs exacts pour budgets, crédits et durées, au lieu d’une estimation du modèle." },
+      { title: "Rappels d’échéance", detail: "Te prévenir par e-mail quand une tâche du projet arrive à sa date." },
+    ];
 
     function renderSettingsToolCard(tool) {
-      const cardClass = tool.effectiveEnabled ? "is-enabled" : (tool.backendAvailable ? "" : "is-unavailable");
-      const backendLabel = tool.backendAvailable ? "Disponible" : "Non exposé";
-      const studioLabel = tool.localPreferenceLabel;
-      const effectiveLabel = tool.effectiveEnabled ? "Actif" : (tool.backendAvailable ? "Inactif" : "Non implémenté");
+      const [label, tone] = TOOL_STATES[tool.state || "idea"];
       return `
-        <article class="settings-tool-card ${cardClass}">
-          <div class="settings-tool-head">
-            <strong>${escapeHtml(tool.title)}</strong>
-            <button class="tool-toggle" type="button" role="switch" aria-label="Préférence locale ${escapeHtml(tool.title)}" aria-checked="${tool.localPreference ? "true" : "false"}" data-tool-key="${escapeHtml(tool.key)}" ${tool.backendAvailable ? "" : "disabled"}></button>
-          </div>
-          <div class="settings-tool-state">
-            ${renderSettingsStateRow("Backend", backendLabel)}
-            ${renderSettingsStateRow("Studio", tool.backendAvailable ? studioLabel : `${studioLabel} ignorée`)}
-            ${renderSettingsStateRow("Effectif", effectiveLabel)}
-            ${renderSettingsStateRow("Persistance", tool.persistence)}
-          </div>
-          <div class="settings-tool-meta">
-            ${renderIntelBadge(tool.effectiveEnabled ? "actif" : (tool.backendAvailable ? "disponible" : "non exposé"))}
-          </div>
+        <article class="settings-tool-card ${tool.state === "ok" ? "is-enabled" : ""}">
+          <strong>${escapeHtml(tool.title)}</strong>
+          <p>${escapeHtml(tool.detail)}</p>
+          <div class="settings-tool-meta"><span class="intel-badge ${intelStatus(tone).className}">${label}</span></div>
         </article>
       `;
     }
@@ -13709,14 +13501,12 @@
     function renderSettingsDashboard(health = {}) {
       const config = health.configuration || {};
       const tools = settingsTools(health);
-      const activeTools = tools.filter((tool) => tool.effectiveEnabled).length;
-      const availableTools = tools.filter((tool) => tool.backendAvailable).length;
+      const workingTools = tools.filter((tool) => tool.state === "ok").length;
       const backendKnown = Boolean(health?.checked_at && !health?.fallback);
       const items = [
         ["Endpoint consommé", "/admin/health uniquement. Aucun endpoint d’écriture détecté pour les paramètres.", "lecture seule"],
-        ["Persistance", "Activation des outils enregistrée dans localStorage pour ce navigateur.", "branché local"],
         ["Backend connu", backendKnown ? `Dernier état reçu le ${formatDate(health.checked_at) || "n/a"}` : "Backend inconnu ou /admin/health indisponible.", backendKnown ? "actif" : "aucune donnée"],
-        ["Outils effectifs", `${activeTools} actif(s) sur ${availableTools} disponible(s) backend.`, activeTools ? "actif" : "aucune donnée"],
+        ["Outils", `${workingTools} outil(s) sur ${tools.length} fonctionnent.`, workingTools ? "actif" : "aucune donnée"],
         ["Modèles IA", `OpenRouter: ${config.openrouter_api_key_configured === true ? "configuré" : "non mesuré"}. Sélection de modèle non modifiable ici.`, "lecture seule"],
         ["Recherche web", `Tavily: ${config.tavily_api_key_configured === true ? "configuré" : "non mesuré"}. Quotas non modifiables ici.`, "lecture seule"],
         ["Sécurité", "Secrets masqués. Aucun secret n’est affiché ni éditable dans le Studio.", "lecture seule"],
@@ -13725,7 +13515,7 @@
         <div class="intelligence-header">
           <div class="intelligence-title">
             <h1>${iconSvg("shield")} Paramètres <span class="realtime-badge">${statusDot()}Honnête</span></h1>
-            <p>Audit de configuration et activation locale des outils disponibles dans le Studio.</p>
+            <p>Configuration et état réel des outils de l’assistant.</p>
           </div>
           <div class="dashboard-header-actions">
             <div class="premium-actions" aria-label="Contrôles Paramètres">
@@ -13748,13 +13538,16 @@
           </div>
         </article>
         <article class="intelligence-card">
-          <header><h2>Activation des outils</h2><span>${escapeHtml(`${activeTools} / ${availableTools} actifs`)}</span></header>
-          <div class="settings-note">
-            Ces switches configurent uniquement les préférences locales du Studio. Ils ne modifient pas les Workers Cloudflare et n’activent aucun endpoint backend. Règle appliquée : effectiveEnabled = backendAvailable === true && localPreference === true.
-          </div>
+          <header><h2>État des outils</h2><span>${escapeHtml(`${workingTools} / ${tools.length} fonctionnent`)}</span></header>
           <div class="settings-tools-grid">
             ${tools.map((tool) => renderSettingsToolCard(tool)).join("")}
           </div>
+        </article>
+        <article class="intelligence-card">
+          <header><h2>Outils à développer</h2><span>${PROPOSED_TOOLS.length} propositions</span></header>
+          <div class="settings-note">Aucun de ces outils n’existe encore.</div>
+          <div class="settings-tools-grid">
+            ${PROPOSED_TOOLS.map((tool) => renderSettingsToolCard(tool)).join("")}
         </article>
       `;
     }
@@ -13772,27 +13565,14 @@
     }
 
     function renderSettings(health = {}) {
-      $("#settingsMeta").textContent = "Activation locale des outils";
+      $("#settingsMeta").textContent = "État des outils";
       const content = $("#settingsContent");
       content.className = "health health-dashboard intelligence-dashboard";
       content.innerHTML = renderSettingsDashboard(health);
-      bindSettingsToolToggles();
       const refreshButton = $("#settingsRefreshInline");
       if (refreshButton) refreshButton.addEventListener("click", async () => {
         await loadSettings();
         setNotice("#appNotice", "Paramètres actualisés.", "success");
-      });
-    }
-
-    function bindSettingsToolToggles() {
-      document.querySelectorAll("#settingsContent .tool-toggle[data-tool-key]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const key = button.dataset.toolKey;
-          const next = button.getAttribute("aria-checked") !== "true";
-          const saved = saveSettingsToolPref(key, next);
-          renderSettings(state.settings || {});
-          if (saved) setNotice("#appNotice", `Préférence locale ${next ? "activée" : "désactivée"} pour ${key}.`, "success");
-        });
       });
     }
 
@@ -14065,7 +13845,7 @@
     }
 
     function logout() {
-      sessionStorage.removeItem("dbs_admin_token");
+      sessionStorage.removeItem(TOKEN_KEY);
       state.token = "";
       $("#appView").classList.add("hidden");
       $("#scrollTopBtn").classList.add("hidden");
@@ -14074,14 +13854,16 @@
     }
 
     $("#apiBaseInput").value = state.apiBase;
+    // En local, l’adresse est imposée : un gestionnaire de mots de passe y remettrait celle du site en ligne.
+    $("#apiBaseInput").readOnly = Boolean(window.DBS_LOCAL_API);
     $("#tokenInput").value = state.token;
 
     $("#loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-      state.apiBase = $("#apiBaseInput").value.trim().replace(/\/$/, "") || DEFAULT_API_BASE;
+      state.apiBase = window.DBS_LOCAL_API ? window.DBS_API_BASE : $("#apiBaseInput").value.trim().replace(/\/$/, "") || DEFAULT_API_BASE;
       state.token = $("#tokenInput").value.trim();
-      localStorage.setItem("dbs_admin_api_base", state.apiBase);
-      sessionStorage.setItem("dbs_admin_token", state.token);
+      if (!window.DBS_LOCAL_API) localStorage.setItem("dbs_admin_api_base", state.apiBase);
+      sessionStorage.setItem(TOKEN_KEY, state.token);
       try {
         showApp();
         await refreshAll();
@@ -14212,6 +13994,13 @@
           state.conversations.page = 0;
           await renderAiDashboard();
         }
+        if (event.target.id === "convArchivedFilter") {
+          state.conversations.archived = event.target.checked;
+          state.conversations.page = 0;
+          state.conversations.selectedId = null;
+          state.conversations.detail = null;
+          await renderAiDashboard();
+        }
         if (event.target.id === "convSortSelect") {
           state.conversations.sort = event.target.value;
           await renderAiDashboard();
@@ -14290,6 +14079,22 @@
         try {
           if (action === "open") await selectConversation(id);
           if (action === "export") await exportConversation(id, convButton.dataset.format || "json");
+          if (action === "archive") {
+            const archived = convButton.dataset.archived !== "true";
+            await apiFetch(`/admin/conversations/${encodeURIComponent(id)}/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived }) });
+            state.conversations.selectedId = null;
+            state.conversations.detail = null;
+            await renderAiDashboard();
+            setNotice("#appNotice", archived ? "Conversation archivée : coche « Archivées » pour la retrouver." : "Conversation désarchivée.", "success");
+          }
+          if (action === "duplicate") {
+            const copy = await apiFetch(`/admin/conversations/${encodeURIComponent(id)}/duplicate`, { method: "POST" });
+            state.conversations.selectedId = copy.session_id;
+            await loadConversationDetail(copy.session_id);
+            await renderAiDashboard();
+            setNotice("#appNotice", "Conversation dupliquée.", "success");
+          }
+          if (action === "share") await shareConversation(state.conversations.detail);
           if (action === "page-prev") { state.conversations.page = Math.max(0, state.conversations.page - 1); await renderAiDashboard(); }
           if (action === "page-next") { state.conversations.page += 1; await renderAiDashboard(); }
           if (action === "delete") {
@@ -14689,6 +14494,7 @@
           if (action === "open") await selectExport(id);
           if (action === "download") await downloadExport(id);
           if (action === "retry") await retryExport(id);
+          if (action === "refresh") { await loadExportList(); await selectExport(id); setNotice("#appNotice", "", ""); }
           if (action === "page-prev") { state.exportsAdmin.items.page = Math.max(0, state.exportsAdmin.items.page - 1); await loadExportList(); renderExports(); }
           if (action === "page-next") { state.exportsAdmin.items.page += 1; await loadExportList(); renderExports(); }
           if (action === "delete") {

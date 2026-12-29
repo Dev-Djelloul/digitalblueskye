@@ -7,7 +7,7 @@ import { rankKnowledgeResults } from './ranking.js';
 function sourceKeysFromPlans(sourcePlan, executionPlan, options = {}) {
   const keys = new Set();
   const forceAll = options.allSources === true;
-  if (forceAll) ['obsidian', 'rag', 'tavily', 'project_memory'].forEach((key) => keys.add(key));
+  if (forceAll) ['rag', 'tavily', 'project_memory'].forEach((key) => keys.add(key));
   if (Array.isArray(sourcePlan?.plan?.sourceFamilies)) {
     sourcePlan.plan.sourceFamilies.forEach((key) => keys.add(String(key)));
   }
@@ -15,7 +15,6 @@ function sourceKeysFromPlans(sourcePlan, executionPlan, options = {}) {
   const useWeb = sourcePlan?.plan?.useWeb || sourcePlan?.plan?.forceWeb || executionPlan?.plan?.useWeb || executionPlan?.plan?.forceWeb;
   if (useRag) {
     keys.add('rag');
-    keys.add('obsidian');
     keys.add('project_memory');
   }
   if (useWeb) keys.add('tavily');
@@ -59,6 +58,7 @@ export async function runKnowledgeOrchestrator(env, registry, {
   tokenBudget = 4000,
   language = 'fr',
   sources = null,
+  excludeSources = [],
   allSources = false,
   includeProjectMemory = true,
   tavilyIntent = null,
@@ -69,7 +69,7 @@ export async function runKnowledgeOrchestrator(env, registry, {
 } = {}) {
   const startedAt = Date.now();
   const selectedSourceKeys = sourceKeysFromPlans(sourcePlan, executionPlan, { sources, allSources, includeProjectMemory });
-  const activeSources = registry.enabled(selectedSourceKeys);
+  const activeSources = registry.enabled(selectedSourceKeys).filter((source) => !excludeSources.includes(source.key));
   const sourceOptions = {
     sourcePlan,
     capabilityPlan,

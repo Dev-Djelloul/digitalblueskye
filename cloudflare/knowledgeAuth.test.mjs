@@ -37,22 +37,12 @@ function makeRequest(method, pathOrUrl, { headers = {}, body } = {}) {
 
 // handleKnowledgeRoute -----------------------------------------------------
 
-{
-  const url = new URL('https://worker.test/knowledge/index');
-  const request = makeRequest('POST', '/knowledge/index', { body: { vault: [] } });
-  const result = await handleKnowledgeRoute(request, { ADMIN_TOKEN: 'secret' }, url, { vault: [] });
-  assert.equal(result.ok, false);
-  assert.equal(result.error, 'unauthorized');
-  assert.equal(result.status, 401);
-}
-
-{
-  const url = new URL('https://worker.test/knowledge/refresh');
-  const request = makeRequest('POST', '/knowledge/refresh', { headers: { Authorization: 'Bearer wrong' } });
+for (const path of ['/knowledge/index', '/knowledge/refresh']) {
+  const url = new URL(`https://worker.test${path}`);
+  const request = makeRequest('POST', path, { headers: { Authorization: 'Bearer secret' }, body: {} });
   const result = await handleKnowledgeRoute(request, { ADMIN_TOKEN: 'secret' }, url, {});
-  assert.equal(result.ok, false);
-  assert.equal(result.error, 'forbidden');
-  assert.equal(result.status, 403);
+  assert.equal(result.error, 'not_found', `${path} est retirée avec le connecteur Obsidian`);
+  assert.equal(result.status, 404);
 }
 
 {
@@ -62,24 +52,6 @@ function makeRequest(method, pathOrUrl, { headers = {}, body } = {}) {
   assert.equal(result.ok, false);
   assert.equal(result.error, 'unauthorized');
   assert.equal(result.status, 401);
-}
-
-{
-  // Payload too large for /knowledge/index, even with a valid token.
-  const url = new URL('https://worker.test/knowledge/index');
-  const request = makeRequest('POST', '/knowledge/index', { headers: { Authorization: 'Bearer secret' } });
-  const hugeBody = { content: 'x'.repeat(3 * 1024 * 1024) };
-  const rawBodyText = JSON.stringify(hugeBody);
-  const result = await handleKnowledgeRoute(
-    request,
-    { ADMIN_TOKEN: 'secret', KNOWLEDGE_OBSIDIAN_ENABLED: 'true' },
-    url,
-    hugeBody,
-    rawBodyText
-  );
-  assert.equal(result.ok, false);
-  assert.equal(result.error, 'payload_too_large');
-  assert.equal(result.status, 413);
 }
 
 {

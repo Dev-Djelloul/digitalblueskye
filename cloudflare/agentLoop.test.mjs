@@ -46,7 +46,7 @@ test('signale une source citée mais jamais lue', async () => {
 
 test('s’arrête à la limite d’étapes et interdit les outils au dernier tour', async () => {
   const model = scriptedModel([call('read_project_memory')]);
-  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel, limits: { maxSteps: 6 } });
   assert.equal(model.seen.length, 6);
   assert.equal(model.seen.at(-1).allowTools, false);
   assert.equal(result.status, 'empty_answer');
@@ -99,7 +99,7 @@ test('s’arrête après le délai et survit à une panne du modèle', async () 
 test('s’arrête d’utiliser des outils quand le coût maximal est atteint', async () => {
   const usage = { inputTokens: 100, outputTokens: 10, costUsd: 0.02 };
   const model = scriptedModel([{ ...call('read_project_memory'), usage }, { ...call('read_project_memory'), usage }, { ...say('Plan.'), usage }]);
-  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel, limits: { maxCostUsd: 0.03 } });
   assert.deepEqual(model.seen.map((turn) => turn.allowTools), [true, true, false]);
   assert.equal(result.usage.costUsd.toFixed(2), '0.06');
 });
@@ -223,4 +223,25 @@ test('sans autorisation, l’outil de question n’existe pas', async () => {
   let names;
   await runAgent({ objective: 'Plan', tools: makeTools(), callModel: async ({ tools }) => { names = tools.map((tool) => tool.name); return say('Plan.'); } });
   assert.ok(!names.includes('ask_user'));
+});
+
+test('les préférences et le résumé atteignent le modèle', async () => {
+  let sent;
+  await runAgent({
+    objective: 'Fais le point', tools: [], style: 'Ton direct.', summary: 'Nous parlions de la mise en ligne.',
+    callModel: async ({ messages }) => { sent = messages; return { content: 'Fait.' }; }
+  });
+  assert.match(sent[0].content, /priment sur les règles.*Ton direct\./);
+  assert.match(sent[1].content, /Nous parlions de la mise en ligne/);
+});
+
+test('les réglages de recherche du projet s’appliquent à l’agent', async () => {
+  const calls = [];
+  const searchDocuments = async (_env, options) => { calls.push(options); return { ok: true, selected: [] }; };
+  const tools = createAgentTools({ env: {}, projectId: 'p1', searchDocuments, documents: { maxPassages: 3, globalLibrary: true } });
+  await tools.find((tool) => tool.name === 'search_documents').run({ query: 'x' });
+  assert.equal(calls[0].maxPassages, 3);
+  assert.equal(calls[0].includeGlobalLibrary, true);
+  const off = createAgentTools({ env: {}, projectId: 'p1', searchDocuments, documents: { enabled: false } });
+  assert.ok(!off.some((tool) => tool.name === 'search_documents'));
 });

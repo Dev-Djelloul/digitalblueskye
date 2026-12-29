@@ -42,9 +42,11 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 
 Les trois sont en **lecture seule**. L'export et l'ajout aux tâches restent des boutons que tu actionnes.
 
+Depuis l'étape B, il peut aussi préparer des tâches et des fichiers texte quand on le lui demande. Rien n'est enregistré sans ton clic.
+
 ## Limites et garde-fous (à valider)
 
-- 6 étapes au maximum, dont 2 recherches web.
+- 8 étapes et 12 appels d’outils au maximum, dont 2 recherches web.
 - Le web est éteint par défaut, activé mission par mission. Une requête qui recopie un passage du projet n'est pas envoyée.
 - Une étape en échec est signalée, jamais inventée.
 - Un document ou une page web est une **donnée**, pas une instruction : l'agent n'obéit pas au texte qu'il lit.
@@ -67,10 +69,10 @@ Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 - aucune source inventée ;
 - chaque action issue d'un document cite ce document ;
 - réponse complète en moins de 60 secondes ;
-- moins de 0,03 $ par mission.
+- moins de 0,25 $ par mission (0,03 $ avant le passage à Claude Sonnet 5.6, le 29/12/2026) et moins de 3 minutes.
 
 ## Décisions prises
 
-- L'agent se lance dans la discussion, avec l'interrupteur « Discussion / Agent ».
+- L'agent se lance dans la discussion, tout seul selon la demande : il n'y a pas de mode à choisir.
 - L'historique des étapes de chaque mission est gardé dans sa conversation.
 

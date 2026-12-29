@@ -417,3 +417,4 @@ rag-backup-before-purge.sql
 
 # Local Netlify folder
 .netlify
+.wrangler/

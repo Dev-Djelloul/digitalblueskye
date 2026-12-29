@@ -31,7 +31,7 @@ AUTH_BASE_URL = "https://api.digitalblueskye.com"
 # Adresse d'envoi du lien de connexion par email (domaine onboarde sur Email Sending).
 EMAIL_FROM_ADDRESS = "connexion@digitalblueskye.com"
 # Rate limiting IA (par heure) et connexion par email (par heure et par adresse).
-AI_RATE_LIMIT_USER = "50"
+AI_RATE_LIMIT_USER = "200"
 AI_RATE_LIMIT_IP = "10"
 EMAIL_LOGIN_RATE_LIMIT = "5"
 # SameSite du cookie de session : "None" (defaut prod, cross-site Netlify<->Worker)

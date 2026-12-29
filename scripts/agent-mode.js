@@ -96,6 +96,18 @@
     }
   }
 
+  // true ou false selon le sens de la demande ; null si le tri n'a pas répondu.
+  async function classify(objective, { projectId = '', hasFile = false, previous, signal } = {}) {
+    try {
+      const timeout = AbortSignal.timeout(5000);
+      const response = await post({ route: true, objective, projectId, hasFile, previous }, signal ? AbortSignal.any([signal, timeout]) : timeout);
+      const data = await response.json();
+      return data?.ok && typeof data.mission === 'boolean' ? data.mission : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   const post = (payload, signal) => fetch(endpoint, {
     method: 'POST',
     credentials: 'include',
@@ -106,7 +118,7 @@
   const send = async (payload) => (await post(payload)).json();
 
   // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
-  async function run({ objective, clarification, project, controller }) {
+  async function run({ objective, clarification, project, attachedText, history, previous, conversationSummary, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
@@ -125,9 +137,21 @@
     const record = { objective, answer: clarification?.answer || '', status: 'unavailable', at: startedAt, seconds: 0, costUsd: 0, steps: [] };
     let result = null;
     let step = 0;
+    let written = '';
+    const live = element('div', 'sky-run-live');
+    card.append(live);
 
     const onEvent = (event) => {
       if (event.type === 'result') { result = event; return; }
+      // La réponse s'écrit sous les étapes ; un nouvel appel d'outil efface ce début.
+      if (event.type === 'delta') {
+        written += event.text;
+        if (window.DBSRenderMarkdown) live.innerHTML = window.DBSRenderMarkdown(written);
+        else live.textContent = written;
+        live.scrollIntoView({ block: 'end' });
+        return;
+      }
+      if (event.type === 'step_start') { written = ''; live.textContent = ''; }
       step = event.step || step;
       if (event.type === 'step_start') {
         record.steps.push({ tool: event.tool, query: event.query || '', found: [], ok: true, detail: '', running: true });
@@ -139,20 +163,25 @@
         }
       }
       list.replaceChildren(...missions.stepList(record.steps).children);
-      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 6 · ${missions.calls(record.steps.length)} ${t('sur', 'of')} 8 · ${missions.money(record.costUsd)} ${t('sur', 'of')} 0,03 $`;
+      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 8 · ${missions.calls(record.steps.length)} ${t('sur', 'of')} 12 · ${missions.money(record.costUsd)} ${t('sur', 'of')} 0,25 $`;
       card.scrollIntoView({ block: 'end' });
     };
 
     let error = '';
     let started = false;
     try {
-      const response = await post({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
+      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, history, previous, searchWeb: webAllowed(), clarification, stream: true,
+        documents: project ? { enabled: project.ragEnabled !== false, maxPassages: Number(project.ragMaxPassages) || 5, globalLibrary: project.ragUseGlobalLibrary === true } : undefined,
+        conversationSummary: conversationSummary || undefined, language: en ? 'en' : 'fr', preferences: window.DBSAuth?.getAssistantPreferences?.() || undefined }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {
         started = true;
         await readEvents(response, onEvent);
         record.status = result?.status || 'unavailable';
+        if (result?.produced) record.produced = result.produced;
+        if (result?.mails) record.mails = result.mails;
+        if (result?.model) record.model = result.model;
         if (!result?.answer) error = failures[result?.status] || failures.unavailable;
       }
     } catch (_) {
@@ -181,7 +210,7 @@
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
     // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.
     const webSources = (result.sources || []).filter((source) => source.url)
-      .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '' }));
+      .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '', image: source.image || record.steps.find((entry) => entry.page?.url === source.url)?.preview || '' }));
     const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
     return {
       answer: `${answer}${truncated}`,
@@ -189,10 +218,10 @@
       question: result.question ? { objective, ...result.question } : null,
       webSources: webSources.map(({ id, ...source }) => source),
       sources: (result.sources || []).filter((source) => !source.url).map((source) => ({
-        id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: []
+        id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: [], images: source.images || []
       }))
     };
   }
 
-  window.DBSAgent = { run };
+  window.DBSAgent = { run, classify };
 })();

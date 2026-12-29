@@ -100,7 +100,6 @@
         resizeSidebar: 'Resize sidebar',
         projectSourcesLabel: 'Project sources',
         projectExportLabel: 'Export project',
-        settingsPanelLabel: 'Digital Blue Skye AI settings',
         renameDiscussion: 'Rename conversation',
         renameDiscussionPrompt: 'Conversation name',
         exportDiscussion: 'Export conversation',
@@ -185,7 +184,7 @@
       };
     }
     return {
-      inputPlaceholder: 'Posez votre question...',
+      inputPlaceholder: 'Pose ta question...',
       send: 'Envoyer',
       voiceSelectLabel: 'Voix',
       voiceSelectAuto: 'Voix auto',
@@ -217,8 +216,8 @@
       libraryContextUsed: 'Contexte bibliothèque locale utilisé',
       libraryMediaTitle: 'Bibliothèque',
       libraryImportAction: 'Importer des contenus',
-      libraryEmptyView: 'Choisissez un fichier local pour l’ajouter à la bibliothèque.',
-      libraryImportErrorView: "L'import a échoué. Essayez un autre fichier ou consultez les diagnostics console.",
+      libraryEmptyView: 'Choisis un fichier local pour l’ajouter à la bibliothèque.',
+      libraryImportErrorView: "L'import a échoué. Essaie un autre fichier ou consulte les diagnostics console.",
       libraryLayoutGrid: 'Grille',
       libraryLayoutList: 'Liste',
       libraryShowInChat: 'Afficher dans le chat',
@@ -238,7 +237,6 @@
       resizeSidebar: 'Redimensionner le volet',
       projectSourcesLabel: 'Sources projet',
       projectExportLabel: 'Exporter le projet',
-      settingsPanelLabel: 'Paramètres Digital Blue Skye AI',
       renameDiscussion: 'Renommer la discussion',
       renameDiscussionPrompt: 'Nom de la discussion',
       exportDiscussion: 'Exporter la discussion',
@@ -316,7 +314,7 @@
       openRouterFallbackMention: 'Mode secours sans reformulation LLM complète.',
       fallbackConnectionError: 'Problème de connexion',
       assistantDown: "L'assistant est indisponible actuellement.",
-      greeting: 'Bonjour ! Comment puis-je vous aider ?',
+      greeting: 'Bonjour ! Comment puis-je t’aider ?',
       webSearch: 'Rechercher sur le web',
       webSearching: 'Recherche...',
       webNoResults: 'Aucun résultat web trouvé.'
@@ -420,10 +418,6 @@
         </div>
         <select id="ai-assistant-session-select" class="ai-assistant-session-select" aria-label="${i18n.historyLabel}" hidden></select>
         <div id="ai-assistant-session-list" class="ai-assistant-session-list" role="listbox" aria-label="${i18n.historyLabel}"></div>
-        <button id="ai-assistant-settings-open" class="ai-assistant-settings-open ai-assistant-sidebar-action" type="button" title="${i18n.settings}" aria-label="${i18n.settings}">
-          <span aria-hidden="true">*</span>
-          <span>${i18n.settings}</span>
-        </button>
         <div class="ai-assistant-session-tools">
           <button id="ai-assistant-session-export" class="ai-assistant-session-export" type="button" title="${i18n.exportChat}" aria-label="${i18n.exportChat}">
             <img src="${filesIconUrl}" alt="" aria-hidden="true">
@@ -439,10 +433,19 @@
             <img src="${createNewIconUrl}" alt="" aria-hidden="true">
             <span>${i18n.renameDiscussion}</span>
           </button>
-          <button id="ai-assistant-session-menu-export" type="button" role="menuitem">
-            <img src="${filesIconUrl}" alt="" aria-hidden="true">
-            <span>${i18n.exportDiscussion}</span>
-          </button>
+          <div id="ai-assistant-session-menu-export" class="sky-menu-export">
+            <button type="button" role="menuitem" class="sky-menu-export-toggle" aria-haspopup="true" aria-expanded="false">
+              <img src="${filesIconUrl}" alt="" aria-hidden="true">
+              <span>${i18n.exportDiscussion}</span>
+              <i aria-hidden="true"></i>
+            </button>
+            <div class="sky-menu-export-sub" role="menu" aria-label="${i18n.exportDiscussion}">
+              <button type="button" role="menuitem" data-session-export="MD">Markdown<span class="sky-menu-format">.md</span></button>
+              <button type="button" role="menuitem" data-session-export="HTML">Page web<span class="sky-menu-format">.html</span></button>
+              <button type="button" role="menuitem" data-session-export="PDF">PDF<span class="sky-menu-format">.pdf</span></button>
+              <button type="button" role="menuitem" data-session-export="DOCX">Word<span class="sky-menu-format">.docx</span></button>
+            </div>
+          </div>
           <button id="ai-assistant-session-menu-delete" type="button" role="menuitem">
             <img src="${deleteIconUrl}" alt="" aria-hidden="true">
             <span>${i18n.deleteDiscussion}</span>
@@ -549,19 +552,6 @@
       </section>`;
   }
 
-  function createSettingsViewMarkup() {
-    return `
-      <section id="ai-assistant-settings-view" class="ai-assistant-settings-view" aria-label="Paramètres Digital Blue Skye AI" hidden>
-        <div class="ai-assistant-settings-view-inner">
-          <div class="ai-assistant-settings-head">
-            <h3>Paramètres</h3>
-            <p>Profil, IA, recherche web, documents, apparence et données.</p>
-          </div>
-          <div id="ai-assistant-settings-sections" class="ai-assistant-settings-sections"></div>
-        </div>
-      </section>`;
-  }
-
   function createSourcesPanelMarkup() {
     return `
       <aside id="ai-assistant-sources-panel" class="ai-assistant-sources-panel ai-sources-panel" aria-hidden="true" aria-label="Sources">
@@ -619,8 +609,6 @@
   // ete retire. Le point d'entree compte unique est desormais l'avatar en bas
   // du rail gauche (voir scripts/dbs-auth.js, .dbs-account-popover), qui
   // regroupe Profil / Preferences IA / Parametres / Theme / Deconnexion.
-  // #ai-assistant-settings-open reste en DOM : c'est le mecanisme interne que
-  // la pop-up compte declenche pour ouvrir la vue Parametres de l'assistant.
 
   // Modale de recherche de discussions (facon ChatGPT) declenchee depuis le rail.
   // Elle reutilise les donnees existantes (sessionsState) et switchSession().
@@ -851,7 +839,6 @@
           <div id="ai-assistant-messages" class="ai-assistant-messages"></div>
           ${createLibraryViewMarkup()}
           ${createProjectViewMarkup()}
-          ${createSettingsViewMarkup()}
           ${createSourcesPanelMarkup()}
           <button id="ai-assistant-scroll-bottom" class="ai-assistant-scroll-bottom" type="button" title="${i18n.scrollBottom}" aria-label="${i18n.scrollBottom}" aria-hidden="true">
             <span aria-hidden="true"></span>
@@ -942,13 +929,6 @@
       const messages = document.getElementById('ai-assistant-messages');
       if (library) library.insertAdjacentHTML('afterend', createProjectViewMarkup().trim());
       else if (messages) messages.insertAdjacentHTML('afterend', createProjectViewMarkup().trim());
-    }
-
-    if (!document.getElementById('ai-assistant-settings-view')) {
-      const projectView = document.getElementById('ai-assistant-project-view');
-      const library = document.getElementById('ai-assistant-library-view');
-      if (projectView) projectView.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
-      else if (library) library.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
     }
 
     if (!document.getElementById('ai-assistant-media-preview')) {
@@ -1043,18 +1023,6 @@
   // retombe de lui-meme sur la reponse JSON classique si le flux ne peut pas
   // s'ouvrir — le front gere les deux formats quoi qu'il arrive.
   const STREAMING_ENABLED = window.DBS_AI_STREAMING !== false;
-  // Comparaison multi-modele (Phase Bonus) : reglage LOCAL au navigateur
-  // uniquement — jamais synchronise via DBSAuth.saveAssistantPreferences()/
-  // D1 (contrairement a chatDensity, etc.), pour eviter
-  // toute migration de schema cote base. Toggle dans Parametres IA
-  // (profile.html, attribut data-dbs-compare-models-toggle), lu ici a
-  // chaque envoi de message (pas de cache module-level comme
-  // STREAMING_ENABLED) pour refleter un changement fait dans un autre
-  // onglet sans recharger la page.
-  const COMPARE_MODELS_STORAGE_KEY = 'dbs_compare_models_enabled';
-  function isCompareModelsEnabled() {
-    try { return localStorage.getItem(COMPARE_MODELS_STORAGE_KEY) === '1'; } catch (_) { return false; }
-  }
   const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
   const DRIVE_PICKER_SCRIPT_URL = 'https://apis.google.com/js/api.js';
   const GOOGLE_IDENTITY_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
@@ -1117,7 +1085,6 @@
   const recentSection = document.getElementById('ai-assistant-recent-section');
   const recentToggleButton = document.getElementById('ai-assistant-recent-toggle');
   const recentCount = document.getElementById('ai-assistant-recent-count');
-  const settingsOpenButton = document.getElementById('ai-assistant-settings-open');
   const libraryPanel = document.getElementById('ai-assistant-library-panel');
   const libraryCount = document.getElementById('ai-assistant-library-count');
   const libraryList = document.getElementById('ai-assistant-library-list');
@@ -1146,8 +1113,6 @@
   const projectDescription = document.getElementById('ai-assistant-project-description');
   const projectTabs = document.getElementById('ai-assistant-project-tabs');
   const projectContent = document.getElementById('ai-assistant-project-content');
-  const settingsView = document.getElementById('ai-assistant-settings-view');
-  const settingsSections = document.getElementById('ai-assistant-settings-sections');
   const ragStatus = document.getElementById('ai-assistant-rag-status');
   const sourcesPanel = document.getElementById('ai-assistant-sources-panel');
   const sourcesPanelBody = document.getElementById('ai-assistant-sources-panel-body');
@@ -1186,6 +1151,7 @@
   let pendingFileContextBlocks = [];
   let pendingUploadMetadata = [];
   let pendingAttachmentPreviews = [];
+  const pendingAttachmentFiles = new Map();
   let pendingLibraryDocumentNames = [];
   let pendingVisionAttachments = [];
   let driveAccessToken = '';
@@ -1855,14 +1821,6 @@
   function navigateToProjectTab(tabName = 'settings', options = {}) {
     const project = getActiveProject();
     if (!project) {
-      if (settingsSections) {
-        showAssistantFeedback(
-          currentLanguage === 'en'
-            ? 'No active project. Create or select a project to configure RAG.'
-            : 'Aucun projet actif. Créez ou sélectionnez un projet pour régler le RAG.',
-          'error'
-        );
-      }
       setWorkspaceView('project');
       return false;
     }
@@ -2181,10 +2139,10 @@
       '- rag-context.json: contexte portable pour reconstruire un futur RAG.',
       '',
       'Reutilisation dans un autre chatbot IA:',
-      '1. Importez project-report.html pour comprendre le contexte.',
-      '2. Ajoutez les fichiers Markdown de conversations/ et extracted-text/ comme documents de contexte.',
-      '3. Ajoutez rag-context.json si l outil accepte des donnees structurees.',
-      '4. Ajoutez les fichiers de documents/ si presents.',
+      '1. Importe project-report.html pour comprendre le contexte.',
+      '2. Ajoute les fichiers Markdown de conversations/ et extracted-text/ comme documents de contexte.',
+      '3. Ajoute rag-context.json si l outil accepte des donnees structurees.',
+      '4. Ajoute les fichiers de documents/ si presents.',
       '',
       unavailable.length
         ? `Note: ${unavailable.length} fichier(s) source sont absents ou indisponibles. Le texte extrait reste fourni dans extracted-text/.`
@@ -2207,11 +2165,11 @@
   function openProjectPrintableHtml(html) {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      addMessage('bot', "PDF imprimable : autorisez les popups puis relancez l'export.");
+      addMessage('bot', "PDF imprimable : autorise les popups puis relance l'export.");
       return;
     }
     printWindow.document.open();
-    printWindow.document.write(html.replace('</main>', '<section><h2>PDF imprimable</h2><p>Utilisez Imprimer > Enregistrer en PDF.</p></section></main>'));
+    printWindow.document.write(html.replace('</main>', '<section><h2>PDF imprimable</h2><p>Utilise Imprimer > Enregistrer en PDF.</p></section></main>'));
     printWindow.document.close();
     printWindow.focus?.();
     window.setTimeout(() => printWindow.print?.(), 500);
@@ -2562,7 +2520,7 @@
     const isVector = /svg/i.test(file.type || '') || /\.svg$/i.test(file.name || '');
     const dataUrl = isVector ? rawDataUrl : await resizeProjectIconDataUrl(rawDataUrl);
     if (!dataUrl) {
-      addMessage('bot', 'Impossible de traiter cette image. Essayez un autre fichier.');
+      addMessage('bot', 'Impossible de traiter cette image. Essaie un autre fichier.');
       return;
     }
     project.iconImage = dataUrl;
@@ -2666,12 +2624,10 @@
   function setWorkspaceView(view) {
     const isLibrary = view === 'library';
     const isProject = view === 'project';
-    const isSettings = view === 'settings';
     isLibraryViewOpen = isLibrary;
     if (panel) {
       panel.classList.toggle('is-library-view', isLibrary);
       panel.classList.toggle('is-project-view', isProject);
-      panel.classList.toggle('is-settings-view', isSettings);
     }
     if (libraryView) {
       libraryView.hidden = !isLibrary;
@@ -2681,15 +2637,9 @@
       projectView.hidden = !isProject;
       projectView.setAttribute('aria-hidden', String(!isProject));
     }
-    if (settingsView) {
-      settingsView.hidden = !isSettings;
-      settingsView.setAttribute('aria-hidden', String(!isSettings));
-    }
     if (sessionLibraryButton) sessionLibraryButton.classList.toggle('is-active', isLibrary);
-    if (settingsOpenButton) settingsOpenButton.classList.toggle('is-active', isSettings);
     if (isLibrary) renderKnowledgeLibraryView();
     if (isProject) renderProjectWorkspace();
-    if (isSettings) renderSettingsView();
     if (!isLibrary) closeLibraryCardMenu();
     if (!isLibrary) closeMediaPreview();
     updateScrollBottomButton();
@@ -2718,6 +2668,9 @@
     event.preventDefault();
     closeProjectContextMenu();
     activeContextSessionId = sessionId;
+    const exportGroup = sessionContextMenu.querySelector('.sky-menu-export');
+    exportGroup?.classList.remove('is-open');
+    exportGroup?.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
     sessionContextMenu.classList.add('is-open');
     sessionContextMenu.setAttribute('aria-hidden', 'false');
     const panelRect = historyPanel.getBoundingClientRect();
@@ -3091,6 +3044,7 @@
       objective: String(value.objective).slice(0, 2000),
       answer: String(value.answer || '').slice(0, 1000),
       status: String(value.status || '').slice(0, 20),
+      model: String(value.model || '').slice(0, 80),
       at: Number(value.at) || Date.now(),
       seconds: Number(value.seconds) || 0,
       costUsd: Number(value.costUsd) || 0,
@@ -3103,7 +3057,20 @@
         ...(String(step?.page?.url || '').startsWith('https://')
           ? { page: { url: String(step.page.url).slice(0, 500), title: String(step.page.title || '').slice(0, 200) } } : {}),
         found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
-      }))
+      })),
+      ...(Array.isArray(value.mails) && value.mails.length ? { mails: value.mails.slice(0, 60).map((mail) => ({
+        ...Object.fromEntries(['ref', 'id', 'threadId', 'account', 'name', 'email', 'subject', 'snippet'].map((key) => [key, String(mail?.[key] || '').slice(0, 220)])),
+        at: Number(mail?.at) || 0, unread: mail?.unread === true, important: mail?.important === true
+      })) } : {}),
+      ...(value.produced ? { produced: {
+        tasks: normalizeTasks(value.produced.tasks).slice(0, 20),
+        files: (Array.isArray(value.produced.files) ? value.produced.files : []).slice(0, 3)
+          .filter((file) => file?.name && file?.content)
+          .map((file) => ({ name: String(file.name).slice(0, 100), content: String(file.content).slice(0, 20000) })),
+        events: (Array.isArray(value.produced.events) ? value.produced.events : []).slice(0, 6)
+          .filter((event) => event?.title && /^\d{4}-\d{2}-\d{2}$/.test(event.date))
+          .map((event) => Object.fromEntries(['title', 'date', 'start', 'end', 'location', 'notes'].map((key) => [key, String(event[key] || '').slice(0, 500)])))
+      } } : {})
     };
   }
 
@@ -3123,7 +3090,9 @@
           if (agentQuestion) normalized.agentQuestion = agentQuestion;
           const agentRun = normalizeAgentRun(entry?.agentRun);
           if (agentRun) normalized.agentRun = agentRun;
+          if (entry?.model) normalized.model = String(entry.model).slice(0, 80);
         }
+        if (Number(entry?.at)) normalized.at = Number(entry.at);
         return normalized;
       })
       .filter((m) => m.content.length > 0)
@@ -4680,6 +4649,36 @@
     return extracted;
   }
 
+  // Les fichiers joints à un message restent consultables ensuite. Rien n'est remplacé : un
+  // homonyme différent (« image.png » collée) est ajouté sous un autre nom.
+  async function indexAttachedFiles(files, projectId) {
+    for (const file of files) {
+      try {
+        const documents = knowledgeLibrary.documents || [];
+        const known = documents.find((doc) => doc.name === file.name && Number(doc.size) === Number(file.size));
+        if (known) {
+          if (projectId) attachDocumentToProject(known, projectId);
+          continue;
+        }
+        const extracted = await extractKnowledgeDocumentFromFile(file);
+        if (!String(extracted?.text || '').trim()) continue;
+        const doc = createStoredKnowledgeDocument(file, extracted, projectId, buildKnowledgeDocumentId(file.name));
+        const taken = new Set((knowledgeLibrary.documents || []).map((item) => item.name));
+        const [, base, extension = ''] = doc.name.match(/^(.*?)(\.[^.]*)?$/);
+        for (let copy = 2; taken.has(doc.name); copy += 1) doc.name = `${base} (${copy})${extension}`;
+        doc.hasOriginalFile = await putKnowledgeOriginalFile(doc.id, file);
+        knowledgeLibrary.documents = [doc, ...(knowledgeLibrary.documents || [])].slice(0, maxKnowledgeDocuments);
+        trackDocumentEvent('document_uploaded', doc, { mimeType: doc.mimeType, sizeBytes: doc.size });
+        indexDocumentRemotely(doc);
+      } catch (error) {
+        assistantLog('warn', 'attachment_index_failed', { fileName: file?.name || 'document', reason: error?.message || 'unknown' });
+      }
+    }
+    saveKnowledgeLibrary();
+    renderKnowledgeLibrary();
+    if (panel?.classList.contains('is-project-view')) renderProjectWorkspace();
+  }
+
   async function importFilesToKnowledgeLibrary(files, projectId = null) {
     const selected = Array.from(files || []).slice(0, maxLocalFilesPerPrompt);
     if (!selected.length) return;
@@ -5140,12 +5139,6 @@
       projectCreateButton.title = i18n.createProject;
       projectCreateButton.setAttribute('aria-label', i18n.createProject);
     }
-    if (settingsOpenButton) {
-      settingsOpenButton.title = i18n.settings;
-      settingsOpenButton.setAttribute('aria-label', i18n.settings);
-      const label = settingsOpenButton.querySelector('span:last-child');
-      if (label) label.textContent = i18n.settings;
-    }
     if (libraryView) libraryView.setAttribute('aria-label', i18n.library);
     if (libraryViewTitle) libraryViewTitle.textContent = i18n.libraryMediaTitle;
     if (libraryImportButton) {
@@ -5178,7 +5171,6 @@
     if (mediaPreviewCloseButton) mediaPreviewCloseButton.setAttribute('aria-label', i18n.libraryPreviewClose);
     document.querySelector('.ai-assistant-project-sources-submenu')?.setAttribute('aria-label', i18n.projectSourcesLabel);
     document.querySelector('.ai-assistant-project-export-submenu')?.setAttribute('aria-label', i18n.projectExportLabel);
-    document.getElementById('ai-assistant-settings-view')?.setAttribute('aria-label', i18n.settingsPanelLabel);
     if (sidebarResizeHandle) {
       sidebarResizeHandle.title = i18n.resizeSidebar;
       sidebarResizeHandle.setAttribute('aria-label', i18n.resizeSidebar);
@@ -6137,7 +6129,7 @@
       projectIcon.textContent = '+';
       }
       if (projectTitle) projectTitle.textContent = en ? 'No project' : 'Aucun projet';
-      if (projectDescription) projectDescription.textContent = en ? 'Create a project to organize conversations, documents and memory.' : 'Créez un projet pour organiser conversations, documents et mémoire.';
+      if (projectDescription) projectDescription.textContent = en ? 'Create a project to organize conversations, documents and memory.' : 'Crée un projet pour organiser conversations, documents et mémoire.';
       projectContent.innerHTML = '';
       const empty = document.createElement('div');
       empty.className = 'ai-assistant-project-empty-panel';
@@ -6167,13 +6159,62 @@
     if (activeProjectTab === 'documents') activeProjectTab = 'sources';
     if (activeProjectTab === 'conversations') renderProjectConversations(project, projectContent);
     else if (activeProjectTab === 'missions' && window.DBSMissions) window.DBSMissions.renderTab(projectContent, getProjectMissions(project.id));
-    else if (activeProjectTab === 'tasks' && window.DBSMissions) window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
+    else if (activeProjectTab === 'tasks' && window.DBSMissions) {
+      window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
+      renderTaskExport(project, projectContent);
+    }
     else if (activeProjectTab === 'sources') renderProjectSources(project, projectContent);
     else if (activeProjectTab === 'memory') renderProjectMemory(project, projectContent);
     else if (activeProjectTab === 'rag') renderProjectRag(project, projectContent);
     else if (activeProjectTab === 'stats') renderProjectStatsDetail(project, stats, projectContent);
     else renderProjectSettings(project, projectContent);
     renderProjectList();
+  }
+
+  function renderTaskExport(project, container) {
+    const tasks = project.tasks || [];
+    if (!tasks.length) return;
+    const en = currentLanguage === 'en';
+    const heading = `${en ? 'Tasks' : 'Tâches'} : ${project.name}`;
+    const list = (title, done) => {
+      const lines = tasks.filter((task) => task.done === done)
+        .map((task) => `- **${task.title}**${task.detail ? ` : ${task.detail}` : ''}`);
+      return lines.length ? `## ${title}\n\n${lines.join('\n')}` : '';
+    };
+    const count = tasks.filter((task) => task.done).length;
+    const text = window.DBSMissions.superscript([
+      `${new Date().toLocaleDateString(en ? 'en-US' : 'fr-FR', { dateStyle: 'long' })} · ${count} ${en ? 'of' : 'sur'} ${tasks.length} ${en ? 'done' : 'faites'}`,
+      list(en ? 'To do' : 'À faire', false),
+      list(en ? 'Done' : 'Faites', true)
+    ].filter(Boolean).join('\n\n'));
+    const baseName = slugifyDocumentTitle(heading);
+    const row = document.createElement('div');
+    row.className = 'ai-assistant-export-actions sky-task-export';
+    row.setAttribute('aria-label', i18n.exportDocument);
+    [
+      ['MD', mdExportIconUrl, i18n.downloadMd, () => downloadBlob(new Blob([`# ${heading}\n\n${text}`], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`)],
+      ['HTML', htmlExportIconUrl, i18n.downloadHtml, async () => {
+        const { html, alreadyClean } = buildExportHtmlBody({ _assistantRawText: text });
+        downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean, signature: await loadSignatureAssets(), heading })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+      }],
+      ['PDF', pdfExportIconUrl, i18n.downloadPdf, () => downloadPdfDocument(text, baseName, null, heading)],
+      ['DOCX', docxExportIconUrl, i18n.downloadDocx, async () => downloadBlob(buildDocxBlob(text, null, await renderSignatureImage(), heading), `${baseName}.docx`)]
+    ].forEach(([format, icon, title, action]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ai-assistant-export-btn';
+      button.dataset.format = format;
+      button.innerHTML = `<img src="${icon}" alt="" aria-hidden="true"><span>${format}</span>`;
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      button.addEventListener('click', async () => {
+        lastDownload = null;
+        await action();
+        reportChatExport(format, false, { projectId: project.id });
+      });
+      row.appendChild(button);
+    });
+    container.appendChild(row);
   }
 
   function appendEmptyProjectState(container, text) {
@@ -6196,14 +6237,37 @@
   function attachAgentRun(bubble, run, answer) {
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
+    showBubbleModel(bubble, run.model, run.at);
+    if (run.produced?.events?.length && window.DBSMissions) bubble.append(window.DBSMissions.eventCards(run.produced.events));
+    if (run.mails?.length && window.DBSMissions) {
+      if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
+      // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
+      bubble._agentAnswer = window.DBSMissions.nameMails(answer, run.mails);
+      bubble._assistantRawText = window.DBSMissions.nameMails(bubble._assistantRawText, run.mails);
+      window.DBSMissions.decorateMails(bubble, run.mails, (question) => {
+        input.value = question;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        resizeAssistantComposer();
+        input.focus();
+      });
+    }
     const projectId = getActiveSession()?.projectId;
-    const tasks = ['done', 'truncated'].includes(run.status) ? window.DBSMissions?.extractTasks(answer) || [] : [];
-    if (!tasks.length || !getProjectById(projectId)) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'sky-add-tasks';
-    button.textContent = currentLanguage === 'en' ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`;
-    button.addEventListener('click', () => {
+    const inProject = Boolean(getProjectById(projectId));
+    const finished = ['done', 'truncated'].includes(run.status);
+    const prepared = run.produced?.tasks || [];
+    const tasks = !finished || !inProject ? [] : prepared.length ? prepared : window.DBSMissions?.extractTasks(answer) || [];
+    const files = finished ? run.produced?.files || [] : [];
+    const en = currentLanguage === 'en';
+    const addButton = (label, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sky-add-tasks';
+      button.textContent = label;
+      button.addEventListener('click', () => action(button));
+      getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
+    };
+
+    if (tasks.length) addButton(en ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`, () => {
       const current = getProjectById(projectId)?.tasks || [];
       const known = new Set(current.map((task) => task.title.toLowerCase()));
       saveProjectTasks(projectId, [...current, ...tasks.filter((task) => !known.has(task.title.toLowerCase()))]);
@@ -6212,7 +6276,26 @@
       setWorkspaceView('project');
       renderProjectWorkspace();
     });
-    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
+
+    files.forEach((file) => {
+      addButton(`${en ? 'Download' : 'Télécharger'} ${file.name}`, () => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([file.content], { type: 'text/plain;charset=utf-8' }));
+        link.download = file.name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+      if (inProject) addButton(`${en ? 'Keep in project' : 'Garder dans le projet'} : ${file.name}`, async (button) => {
+        button.disabled = true;
+        // Un nom déjà pris remplacerait le document de la personne : le fichier est numéroté.
+        const taken = new Set((knowledgeLibrary.documents || []).map((doc) => doc.name));
+        const [, base, extension] = file.name.match(/^(.*?)(\.[a-z]+)?$/i);
+        let name = file.name;
+        for (let index = 2; taken.has(name); index += 1) name = `${base} (${index})${extension || ''}`;
+        await importFilesToKnowledgeLibrary([new File([file.content], name, { type: 'text/plain' })], projectId);
+        button.textContent = `${en ? 'Kept' : 'Gardé'} : ${name}`;
+      });
+    });
   }
 
   function getProjectMissions(projectId) {
@@ -6766,301 +6849,6 @@
     container.appendChild(form);
   }
 
-  function formatSettingsTimestamp(value) {
-    if (!value) return currentLanguage === 'en' ? 'never' : 'jamais';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return currentLanguage === 'en' ? 'never' : 'jamais';
-    return date.toLocaleString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  function showAssistantFeedback(message, type = 'success') {
-    if (!settingsSections) return;
-    let banner = settingsSections.querySelector('.ai-assistant-settings-feedback');
-    if (!banner) {
-      banner = document.createElement('p');
-      banner.className = 'ai-assistant-settings-feedback';
-      banner.setAttribute('role', 'status');
-      banner.setAttribute('aria-live', 'polite');
-      settingsSections.prepend(banner);
-    }
-    banner.textContent = message;
-    banner.classList.remove('is-success', 'is-error');
-    banner.classList.add(type === 'error' ? 'is-error' : 'is-success');
-    banner.hidden = false;
-    window.clearTimeout(banner._hideTimer);
-    banner._hideTimer = window.setTimeout(() => { banner.hidden = true; }, 5000);
-  }
-
-  function buildBackupBundle() {
-    return {
-      schema: 'digitalblueskye-ai-assistant-backup',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      sessions: { activeSessionId: sessionsState.activeSessionId, sessions: sessionsState.sessions },
-      projects: { activeProjectId: projectsState.activeProjectId, projects: projectsState.projects },
-      settings: assistantSettingsState
-    };
-  }
-
-  function downloadBackupBundle(bundle) {
-    downloadTextFile(`digitalblueskye-ai-backup-${getProjectExportDateStamp()}.json`, JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
-  }
-
-  function isValidBackupBundle(payload) {
-    return Boolean(
-      payload
-      && payload.schema === 'digitalblueskye-ai-assistant-backup'
-      && payload.sessions && Array.isArray(payload.sessions.sessions)
-      && payload.projects && Array.isArray(payload.projects.projects)
-      && payload.settings && typeof payload.settings === 'object'
-    );
-  }
-
-  function exportFullBackup() {
-    let feedback;
-    try {
-      downloadBackupBundle(buildBackupBundle());
-      assistantSettingsState.data.lastBackupAt = new Date().toISOString();
-      saveAssistantSettingsState();
-      feedback = { message: currentLanguage === 'en' ? 'Backup created successfully.' : 'Sauvegarde créée avec succès.', type: 'success' };
-    } catch (error) {
-      assistantLog('error', 'backup_export_failed', { reason: error?.message || 'unknown' });
-      feedback = { message: currentLanguage === 'en' ? 'Backup failed.' : 'La sauvegarde a échoué.', type: 'error' };
-    }
-    renderSettingsView();
-    showAssistantFeedback(feedback.message, feedback.type);
-  }
-
-  function exportActiveConversationFromSettings() {
-    const session = getActiveSession();
-    if (!session || !normalizeHistory(session.history || []).length) {
-      showAssistantFeedback(currentLanguage === 'en' ? 'No active conversation to export.' : 'Aucune conversation active à exporter.', 'error');
-      return;
-    }
-    exportConversationById(session.id);
-    assistantSettingsState.data.lastExportAt = new Date().toISOString();
-    saveAssistantSettingsState();
-    renderSettingsView();
-    showAssistantFeedback(currentLanguage === 'en' ? 'Active conversation exported.' : 'Conversation active exportée.', 'success');
-  }
-
-  async function exportActiveProjectFromSettings() {
-    const project = getActiveProject();
-    if (!project) {
-      showAssistantFeedback(currentLanguage === 'en' ? 'No active project to export.' : 'Aucun projet actif à exporter.', 'error');
-      return;
-    }
-    await exportProjectZip(project.id);
-    assistantSettingsState.data.lastProjectExportAt = new Date().toISOString();
-    saveAssistantSettingsState();
-    renderSettingsView();
-    showAssistantFeedback(currentLanguage === 'en' ? 'Active project exported (ZIP).' : 'Projet actif exporté (ZIP).', 'success');
-  }
-
-  function restoreFromBackupFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      let payload = null;
-      try {
-        payload = JSON.parse(String(reader.result || ''));
-      } catch (error) {
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: the file is not valid JSON.' : 'Restauration échouée : le fichier n\'est pas un JSON valide.', 'error');
-        return;
-      }
-      if (!isValidBackupBundle(payload)) {
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: this file does not match the expected backup format.' : 'Restauration échouée : ce fichier ne correspond pas au format de sauvegarde attendu.', 'error');
-        return;
-      }
-      try {
-        downloadBackupBundle(buildBackupBundle());
-        const restoredAt = new Date().toISOString();
-        const restoredSettings = {
-          ...payload.settings,
-          data: { ...(payload.settings.data || {}), lastRestoreAt: restoredAt }
-        };
-        localStorage.setItem(conversationStorageKey, JSON.stringify({ version: 2, savedAt: restoredAt, ...payload.sessions }));
-        localStorage.setItem(projectsStorageKey, JSON.stringify({ version: 1, savedAt: restoredAt, ...payload.projects }));
-        localStorage.setItem(settingsStorageKey, JSON.stringify({ version: 3, savedAt: restoredAt, ...restoredSettings }));
-        showAssistantFeedback(currentLanguage === 'en'
-          ? 'Restore successful (a backup of the previous state was downloaded). Reloading...'
-          : 'Restauration réussie (une sauvegarde de l\'état précédent a été téléchargée). Rechargement...', 'success');
-        window.setTimeout(() => window.location.reload(), 1500);
-      } catch (error) {
-        assistantLog('error', 'backup_restore_failed', { reason: error?.message || 'unknown' });
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed while writing local data.' : 'Restauration échouée lors de l\'écriture des données locales.', 'error');
-      }
-    };
-    reader.onerror = () => {
-      showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: unable to read the file.' : 'Restauration échouée : impossible de lire le fichier.', 'error');
-    };
-    reader.readAsText(file);
-  }
-
-  function triggerRestoreFilePicker() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json,.json';
-    input.addEventListener('change', () => {
-      const file = input.files?.[0];
-      if (file) restoreFromBackupFile(file);
-    });
-    input.click();
-  }
-
-  function renderSettingsRedirectSection(section, items = [], note = '') {
-    if (note) {
-      const intro = document.createElement('p');
-      intro.className = 'ai-assistant-project-empty';
-      intro.textContent = note;
-      section.appendChild(intro);
-    }
-    items.forEach((item) => {
-      const link = document.createElement('a');
-      link.className = 'ai-assistant-settings-link';
-      link.href = item.href;
-      link.innerHTML = `<strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.detail)}</span>`;
-      section.appendChild(link);
-    });
-  }
-
-  function renderSettingsView() {
-    if (!settingsSections) return;
-    const en = currentLanguage === 'en';
-    const sections = [
-      {
-        title: en ? 'Profile' : 'Profil',
-        note: en
-          ? 'Personal preferences stay in your profile: voice, audio, language, microphone, density, suggestions, visible sources, companion and writing preferences.'
-          : 'Les préférences personnelles restent dans Mon profil : voix, audio, langue, micro, densité, suggestions, sources visibles, compagnon et préférences rédactionnelles.',
-        links: [
-          { label: en ? 'Open voice and display' : 'Ouvrir Voix et affichage', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
-          { label: en ? 'Open answer settings' : 'Ouvrir les réglages des réponses', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
-        ]
-      },
-      {
-        title: en ? 'Active project' : 'Projet actif',
-        note: en
-          ? 'Project RAG, passages, global library usage, citations, sources and project memory stay in the active project workspace.'
-          : 'Le RAG projet, les passages, la bibliothèque globale, les citations, les sources et la mémoire restent dans l’espace du projet actif.',
-        links: [
-          { label: en ? 'Open project settings' : 'Ouvrir les paramètres du projet', detail: en ? 'Project > Settings' : 'Projet > Paramètres', href: '#project-rag-settings' },
-          { label: en ? 'Manage project RAG' : 'Gérer le RAG du projet', detail: en ? 'Project > Settings > RAG' : 'Projet > Paramètres > RAG', href: '#project-rag-settings' },
-          { label: en ? 'Manage project sources' : 'Gérer les sources du projet', detail: en ? 'Project > Sources' : 'Projet > Sources', href: '#project-sources' }
-        ]
-      },
-      {
-        title: 'Studio',
-        note: en
-          ? 'Technical settings stay in Digital Blue Skye Studio: Tavily, web search, models, fallback, global RAG, documents, quotas, costs and diagnostics.'
-          : 'Les réglages techniques restent dans Digital Blue Skye Studio : Tavily, recherche web, modèles, fallback, RAG global, documents, quotas, coûts et diagnostics.',
-        links: [
-          { label: en ? 'Open Web Search / Tavily' : 'Ouvrir Recherche Web / Tavily', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-tavily' },
-          { label: en ? 'Open global document RAG' : 'Ouvrir RAG documentaire global', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-rag' },
-          { label: en ? 'Open Documents' : 'Ouvrir Documents', detail: 'Studio > Documents', href: '/admin/index.html#documents' },
-          { label: en ? 'Open quotas & costs' : 'Ouvrir Quotas & coûts', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-quotas' }
-        ]
-      },
-      {
-        title: en ? 'Local data' : 'Données',
-        note: en
-          ? 'Personal local data is in your profile. Exports and backups stay here temporarily before moving to Studio.'
-          : 'Les données locales personnelles sont dans Mon profil. Les exports et sauvegardes restent ici temporairement, avant leur déplacement vers le Studio.'
-      }
-    ];
-    settingsSections.innerHTML = '';
-    sections.forEach((config) => {
-      const section = document.createElement('section');
-      section.className = 'ai-assistant-settings-section';
-      const heading = document.createElement('h4');
-      heading.textContent = config.title;
-      section.appendChild(heading);
-      if (config.title === 'Données' || config.title === 'Local data') {
-        renderSettingsRedirectSection(section, [{ label: en ? 'Open local data' : 'Ouvrir Données locales', detail: 'profile.html#local-data', href: '/profile.html#local-data' }], config.note);
-        renderDataSettingsSection(section);
-        settingsSections.appendChild(section);
-        return;
-      }
-      renderSettingsRedirectSection(section, config.links || [], config.note);
-      settingsSections.appendChild(section);
-    });
-  }
-
-  function renderVoiceSettingsSection(section) {
-    const label = document.createElement('label');
-    label.innerHTML = `<span>${currentLanguage === 'en' ? 'Assistant voice' : 'Voix de l’assistant'}</span><select id="ai-assistant-settings-voice-select" class="ai-assistant-voice-select"></select>`;
-    section.appendChild(label);
-    const note = document.createElement('p');
-    note.className = 'ai-assistant-project-empty';
-    note.textContent = currentLanguage === 'en'
-      ? 'The selected voice is saved locally in this browser and used for text-to-speech playback.'
-      : 'La voix sélectionnée est enregistrée localement dans ce navigateur et utilisée pour la lecture vocale des réponses.';
-    section.appendChild(note);
-  }
-
-  function handleSettingsRedirectHash(hash) {
-    if (hash === '#project-settings' || hash === '#project-rag-settings') {
-      navigateToProjectTab('settings', { focusRag: true });
-      return;
-    }
-    if (hash === '#project-sources') {
-      navigateToProjectTab('sources');
-    }
-  }
-
-  function renderDataSettingsSection(section) {
-    const data = assistantSettingsState.data || {};
-    const rows = [
-      {
-        label: currentLanguage === 'en' ? 'Export active conversation' : 'Exporter la conversation active',
-        statusLabel: currentLanguage === 'en' ? 'Last export' : 'Dernier export',
-        timestamp: data.lastExportAt,
-        action: 'export-conversation'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Export active project (ZIP)' : 'Exporter le projet actif (ZIP)',
-        statusLabel: currentLanguage === 'en' ? 'Last project export' : 'Dernier export projet',
-        timestamp: data.lastProjectExportAt,
-        action: 'export-project'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Create a full backup' : 'Créer une sauvegarde complète',
-        statusLabel: currentLanguage === 'en' ? 'Last backup' : 'Dernière sauvegarde',
-        timestamp: data.lastBackupAt,
-        action: 'backup'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Restore a backup' : 'Restaurer une sauvegarde',
-        statusLabel: currentLanguage === 'en' ? 'Last restore' : 'Dernière restauration',
-        timestamp: data.lastRestoreAt,
-        action: 'restore'
-      }
-    ];
-    rows.forEach((row) => {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'ai-assistant-settings-data-row';
-      const status = document.createElement('span');
-      status.className = 'ai-assistant-settings-data-status';
-      status.textContent = `${row.statusLabel} : ${formatSettingsTimestamp(row.timestamp)}`;
-      const actions = document.createElement('div');
-      actions.className = 'ai-assistant-project-source-actions';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.settingsAction = row.action;
-      button.textContent = row.label;
-      actions.appendChild(button);
-      wrapper.appendChild(status);
-      wrapper.appendChild(actions);
-      section.appendChild(wrapper);
-    });
-    const note = document.createElement('p');
-    note.className = 'ai-assistant-project-empty';
-    note.textContent = currentLanguage === 'en'
-      ? 'Restoring a backup overwrites local conversations, projects and settings on this device after automatically downloading a backup of the current state.'
-      : 'Restaurer une sauvegarde écrase les conversations, projets et réglages locaux de cet appareil, après téléchargement automatique d\'une sauvegarde de l\'état actuel.';
-    section.appendChild(note);
-  }
-
   function renderCurrentConversation() {
     if (!messagesContainer) return;
     renderRagStatus();
@@ -7076,6 +6864,7 @@
       // figurent pas dans chatHistory).
       // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
       attachAgentRun(restoredBubble, normalizeAgentRun(msg.agentRun), msg.content);
+      showBubbleModel(restoredBubble, msg.model, msg.at);
       if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
@@ -7255,7 +7044,56 @@
     return lines.join('\n').trim() + '\n';
   }
 
-  function exportConversationById(sessionId = sessionsState.activeSessionId) {
+  // Le Studio compte les exports : le fichier lui-même reste dans le navigateur.
+  // Le fichier part avec le signalement : le Studio peut ainsi le retélécharger.
+  async function reportChatExport(format, failed = false, session = getActiveSession()) {
+    const { blob, ...file } = lastDownload || {};
+    const content = blob && !failed && blob.size <= 1400000 ? await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    }) : '';
+    callRagRemote({
+      mode: 'event', event_type: 'chat_exported', format: format.toLowerCase(), failed,
+      sessionId: session?.id || '', projectId: session?.projectId || '',
+      ...file, content
+    }).catch(() => {});
+  }
+
+  // Le titre de la liste est coupé : un document exporté reprend la première demande entière.
+  function getSessionExportTitle(session) {
+    if (!session) return i18n.sessionDefault;
+    const title = getSessionDisplayTitle(session);
+    if (session.customTitle || !title.endsWith('...')) return title;
+    const first = String(normalizeHistory(session.history).find((entry) => entry.role === 'user')?.content || '')
+      .replace(/\s+/g, ' ').replace(/^(bonjour|hello|salut|coucou|ok|parfait|merci)[,!\s]*/i, '').trim();
+    if (!first.startsWith(title.slice(0, -3))) return title;
+    return first.length > 200 ? `${first.slice(0, 200).trim()}…` : first;
+  }
+
+  function formatExportMoment(value) {
+    return new Date(value || Date.now()).toLocaleString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+  }
+
+  // Toute la discussion, message par message : la même source pour les quatre formats.
+  function buildConversationDocument(history) {
+    const en = currentLanguage === 'en';
+    return history.map((entry) => {
+      const mine = entry.role === 'user';
+      const who = mine ? (en ? 'You' : 'Toi') : 'Assistant';
+      const model = String(entry.model || entry.agentRun?.model || '').split('/').pop();
+      const at = entry.at || entry.agentRun?.at;
+      let text = entry.content;
+      if (!mine && window.DBSMissions) {
+        if (entry.agentRun?.mails?.length) text = window.DBSMissions.nameMails(text, entry.agentRun.mails);
+        text = window.DBSMissions.superscript(text);
+      }
+      return `## ${[who, model, at ? formatExportMoment(at) : ''].filter(Boolean).join(' · ')}\n\n${text}`;
+    }).join('\n\n---\n\n');
+  }
+
+  async function exportConversationById(sessionId = sessionsState.activeSessionId, format = 'MD') {
     const session = getSessionById(sessionId);
     const history = normalizeHistory(session?.history || []);
     if (!session || !history.length) {
@@ -7265,8 +7103,29 @@
     session.history = history;
     session.summary = buildConversationSummary(session.history);
     saveSessionsState();
-    const baseName = slugifyDocumentTitle(`digital-blue-skye-ai-${getSessionDisplayTitle(session)}`);
-    downloadBlob(new Blob([buildConversationMarkdown(session)], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
+    const heading = getSessionExportTitle(session);
+    const baseName = slugifyDocumentTitle(`digital-blue-skye-ai-${heading}`);
+    const text = buildConversationDocument(history);
+    lastDownload = null;
+    let failed = false;
+    try {
+      if (format === 'HTML') {
+        const html = renderBlocksToHtml(parseMarkdownToBlocks(normalizeMarkdownBeforeRender(text)));
+        downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean: true, signature: await loadSignatureAssets(), heading })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+      } else if (format === 'PDF') {
+        await downloadPdfDocument(text, baseName, null, heading);
+      } else if (format === 'DOCX') {
+        downloadBlob(buildDocxBlob(text, null, await renderSignatureImage(), heading), `${baseName}.docx`);
+      } else {
+        const dated = `_${currentLanguage === 'en' ? 'Exported on' : 'Export du'} ${formatExportMoment()}_`;
+        downloadBlob(new Blob([`# ${heading}\n\n${dated}\n\n${text}\n`], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
+      }
+    } catch (error) {
+      failed = true;
+      throw error;
+    } finally {
+      reportChatExport(format, failed, session);
+    }
   }
 
   function exportActiveConversation() {
@@ -7606,43 +7465,6 @@
       renameSessionById(row.dataset.sessionId);
     });
   }
-  if (settingsOpenButton) {
-    settingsOpenButton.addEventListener('click', () => {
-      // Ouvrir les Paramètres ne doit plus deployer la sidebar gauche.
-      setWorkspaceView('settings');
-    });
-  }
-  if (settingsSections) {
-    settingsSections.addEventListener('change', (event) => {
-      if (event.target?.id === 'ai-assistant-settings-voice-select') {
-        const activeLang = currentLanguage === 'en' ? 'en' : 'fr';
-        setStoredVoicePreference(activeLang, event.target.value || '');
-        selectedTtsVoices[activeLang] = resolveVoiceForLanguage(activeLang);
-        populateVoiceSelect(activeLang);
-        return;
-      }
-      const path = event.target?.dataset?.settingsPath;
-      if (!path) return;
-      const [group, key] = path.split('.');
-      if (!assistantSettingsState[group]) assistantSettingsState[group] = {};
-      assistantSettingsState[group][key] = event.target.type === 'checkbox' ? Boolean(event.target.checked) : event.target.value;
-      saveAssistantSettingsState();
-    });
-    settingsSections.addEventListener('click', (event) => {
-      const redirect = event.target?.closest?.('.ai-assistant-settings-link[href^="#"]');
-      if (redirect) {
-        event.preventDefault();
-        handleSettingsRedirectHash(redirect.getAttribute('href') || '');
-        return;
-      }
-      const action = event.target?.closest?.('[data-settings-action]')?.dataset?.settingsAction;
-      if (!action) return;
-      if (action === 'export-conversation') exportActiveConversationFromSettings();
-      else if (action === 'export-project') exportActiveProjectFromSettings();
-      else if (action === 'backup') exportFullBackup();
-      else if (action === 'restore') triggerRestoreFilePicker();
-    });
-  }
   if (projectContextMenu) {
     projectContextMenu.addEventListener('click', (event) => {
       const exportFormat = event.target?.closest?.('[data-project-export]')?.dataset?.projectExport;
@@ -7681,7 +7503,7 @@
         title: en ? 'Clear the library?' : 'Vider la bibliothèque ?',
         message: en
           ? 'All its documents and their original files will be permanently deleted from this device and from your account.'
-          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de votre compte.',
+          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de ton compte.',
         confirmLabel: en ? 'Clear' : 'Vider'
       });
       if (!confirmed) return;
@@ -7780,8 +7602,17 @@
     });
   }
   if (sessionMenuExportButton) {
-    sessionMenuExportButton.addEventListener('click', () => {
-      if (activeContextSessionId) exportConversationById(activeContextSessionId);
+    sessionMenuExportButton.addEventListener('click', (event) => {
+      const toggle = event.target.closest('.sky-menu-export-toggle');
+      if (toggle) {
+        // Au doigt, il n'y a pas de survol : le clic ouvre et referme le sous-menu.
+        event.stopPropagation();
+        toggle.setAttribute('aria-expanded', String(sessionMenuExportButton.classList.toggle('is-open')));
+        return;
+      }
+      const format = event.target.closest('[data-session-export]')?.dataset.sessionExport;
+      if (!format) return;
+      if (activeContextSessionId) exportConversationById(activeContextSessionId, format);
       closeSessionContextMenu();
     });
   }
@@ -7943,6 +7774,7 @@
           };
         });
       pendingAttachmentPreviews = mergePendingItems(pendingAttachmentPreviews, [...imagePreviews, ...documentPreviews]);
+      [...imagePreviews, ...documentPreviews].forEach((preview) => pendingAttachmentFiles.set(preview.name, fileByName.get(preview.name)));
       renderPendingAttachmentPreviews();
       if (hasDocx) {
         assistantLog('debug', 'docx_context_ready', {
@@ -9452,10 +9284,11 @@
     const ragSources = Array.isArray(sourcesPayload.ragSources) ? sourcesPayload.ragSources : [];
     if (!ragSources.length) return text;
     const numberById = buildRagSourceNumberMap(ragSources);
-    return String(text || '').replace(/\[S(\d{1,3})\]/g, (match, id) => {
+    const numbered = String(text || '').replace(/\[S(\d{1,3})\]/g, (match, id) => {
       const number = numberById.get(Number(id));
-      return number ? `(${number})` : match;
+      return number ? `[${number}]` : match;
     });
+    return window.DBSMissions?.superscript(numbered) ?? numbered;
   }
 
   function stabilizeTableLayouts(root = document) {
@@ -9751,6 +9584,7 @@
     if (!removed) return;
     pendingAttachmentPreviews = pendingAttachmentPreviews.filter((preview) => String(preview.id || preview.name) !== target);
     pendingFileNames = pendingFileNames.filter((name) => name !== removed.name);
+    pendingAttachmentFiles.delete(removed.name);
     pendingVisionAttachments = pendingVisionAttachments.filter((attachment) => String(attachment.id || attachment.name) !== target);
     pendingUploadMetadata = pendingUploadMetadata.filter((attachment) => String(attachment.id || attachment.name) !== target);
     pendingFileContextBlocks = pendingFileContextBlocks.filter((block) => String(block.id || block.name) !== target);
@@ -10001,7 +9835,10 @@
       .slice(0, 58) || 'digital-blue-skye-document';
   }
 
+  let lastDownload = null;
+
   function downloadBlob(blob, filename) {
+    lastDownload = { filename, size: blob.size, blob };
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -10428,7 +10265,7 @@
       </svg>
       <p class="brand">Digital Blue Skye · ${currentLanguage === 'en' ? 'AI assistant' : 'Assistant IA'}</p>
       <h1>${escapeHtml(heading)}</h1>
-      <p class="date">${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' })}</p>
+      <p class="date">${formatExportMoment()}</p>
     </header>
     <main>
       ${exportContent}
@@ -10582,8 +10419,13 @@
     return JsPdf;
   }
 
+  const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const plainDigits = (value) => [...value].map((sign) => (SUPERSCRIPT_DIGITS.includes(sign) ? SUPERSCRIPT_DIGITS.indexOf(sign) : sign)).join('');
+
   function cleanPdfText(value) {
     return String(value || '')
+      // La police du PDF n'a que ¹²³ : ailleurs (tableaux), le repère reste entre parenthèses.
+      .replace(/[⁰¹²³⁴-⁹]+(?:,[⁰¹²³⁴-⁹]+)*/g, (mark) => `(${plainDigits(mark)})`)
       // Absents de la police du PDF : un seul de ces signes déforme toute sa ligne.
       .replace(/[→⇒➜]/g, '>')
       .replace(/←/g, '<')
@@ -10668,14 +10510,17 @@
     for (const match of source.matchAll(pattern)) {
       if (match.index > cursor) runs.push({ text: source.slice(cursor, match.index) });
       if (match[1]) runs.push({ text: match[1], url: match[2] });
-      else if (match[3]) runs.push({ text: match[3], bold: true });
+      else if (match[3]) match[3].split(/`([^`]+)`/).forEach((part, index) => { if (part) runs.push({ text: part, bold: true, code: index % 2 === 1 }); });
       else if (match[4]) runs.push({ text: match[4], code: true });
       else if (match[5]) runs.push({ text: match[5], italic: true });
       else runs.push({ text: match[6], url: match[6] });
       cursor = match.index + match[0].length;
     }
     if (cursor < source.length) runs.push({ text: source.slice(cursor) });
-    return runs;
+    // Les repères de source sont isolés : le PDF les dessine lui-même en exposant.
+    return runs.flatMap((run) => (run.code || run.url ? [run] : run.text.split(/([⁰¹²³⁴-⁹]+(?:,[⁰¹²³⁴-⁹]+)*)/)
+      .map((part, index) => (index % 2 ? { ...run, text: part, sup: true } : { ...run, text: part }))
+      .filter((part) => part.text)));
   }
 
   function drawPdfWrappedText(doc, text, x, y, maxWidth, options = {}) {
@@ -10688,10 +10533,11 @@
     const applyFont = (run) => {
       const style = run.bold || options.bold ? (run.italic || options.italic ? 'bolditalic' : 'bold') : run.italic || options.italic ? 'italic' : 'normal';
       doc.setFont(run.code ? 'courier' : 'helvetica', style);
-      doc.setFontSize(run.code ? fontSize - 0.4 : fontSize);
+      doc.setFontSize(run.sup ? fontSize * 0.65 : run.code ? fontSize - 0.4 : fontSize);
     };
     // Mots et espaces, chacun avec son style, mesurés dans sa propre police.
     const pieces = parseInlineRuns(source).flatMap((run) => {
+      if (run.sup) return [{ ...run, text: plainDigits(run.text) }];
       const clean = cleanPdfText(` ${run.text} `.replace(/\s+/g, ' '));
       const lead = /^\s/.test(run.text) ? ' ' : '';
       const tail = /\s$/.test(run.text) ? ' ' : '';
@@ -10707,7 +10553,7 @@
         applyFont(segment);
         const width = doc.getTextWidth(segment.text);
         doc.setTextColor(segment.url ? '#0e7490' : options.color || '#171a3a');
-        doc.text(segment.text, cursorX, cursorY);
+        doc.text(segment.text, cursorX, segment.sup ? cursorY - fontSize * 0.13 : cursorY);
         if (segment.url) doc.link(cursorX, cursorY - fontSize * 0.3, width, fontSize * 0.42, { url: segment.url });
         cursorX += width;
       });
@@ -10721,7 +10567,7 @@
     };
     const add = (piece, width) => {
       const last = line[line.length - 1];
-      if (last && last.bold === piece.bold && last.italic === piece.italic && last.code === piece.code && last.url === piece.url) last.text += piece.text;
+      if (last && last.bold === piece.bold && last.italic === piece.italic && last.code === piece.code && last.url === piece.url && last.sup === piece.sup) last.text += piece.text;
       else line.push({ ...piece });
       lineWidth += width;
     };
@@ -10923,7 +10769,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor('#5d6487');
-    doc.text(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }), margin + contentWidth, state.y + 2, { align: 'right' });
+    doc.text(formatExportMoment(), margin + contentWidth, state.y + 2, { align: 'right' });
     state.y += 6;
     doc.setDrawColor('#4a4fd6');
     doc.setLineWidth(0.5);
@@ -11046,6 +10892,8 @@
         built.link(width - 17 - imageWidth, height - 13, imageWidth, imageHeight, { url: 'https://digitalblueskye.com/' });
       }
       built.save(filename);
+      const blob = built.output('blob');
+      lastDownload = { filename, size: blob.size, blob };
     } catch (error) {
       openPrintablePdf(formatBotMessageHtml(source), title);
     }
@@ -11296,7 +11144,7 @@
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <w:body>
-    <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }))}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(formatExportMoment())}</w:t></w:r></w:p>
     ${heading ? `<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>${buildDocxTextRun(heading)}</w:p>` : ''}
     ${blocks.filter(Boolean).join('')}
     <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>
@@ -11575,12 +11423,13 @@
     } catch (_) { /* jamais bloquant */ }
     chatHistory.splice(lastUserIndex + 1);
     persistActiveConversation();
-    // Bulle "second avis" (comparaison multi-modele) associee a cette
-    // reponse, si presente — cf. botBubble._altBubble dans askAI(). Sans ce
-    // nettoyage, elle resterait affichee dans le DOM apres regeneration.
-    if (bubble._altBubble) bubble._altBubble.remove();
     bubble.remove();
-    askAI(userText);
+    // Même tri qu'à l'envoi : « cherche la suite » après des mails repart en mission.
+    chooseAgent(userText, false, false).then((useAgent) => {
+      if (useAgent === null) return;
+      if (useAgent) askAgent(userText);
+      else askAI(userText);
+    });
   }
 
   // Pose le bouton « Régénérer » sur une bulle assistant. À n'appeler QUE
@@ -11606,6 +11455,19 @@
       bubble.appendChild(row);
     }
     return row;
+  }
+
+  // Sous la réponse : « Claude Sonnet 5.6 · 29 déc. 2026, 20:40 ».
+  function showBubbleModel(bubble, id, at) {
+    if (!bubble || (!id && !at) || bubble.querySelector('.sky-model')) return;
+    const name = String(id || '').split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
+      .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+    const when = at ? new Date(at).toLocaleString(currentLanguage === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const label = document.createElement('span');
+    label.className = 'sky-model';
+    label.textContent = [name, when].filter(Boolean).join(' · ');
+    label.title = String(id || '');
+    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(label);
   }
 
   function markBubbleRegenerable(bubble) {
@@ -11647,6 +11509,8 @@
         ...bubble._sourcesPayload,
         projectName: getProjectById(getActiveSession()?.projectId)?.name
       })
+      // Chaque format écrit déjà le titre : celui du plan est retiré pour ne pas le doubler.
+      ?.replace(/^# [^\n]*\n+/, '')
       : '');
     const getExportText = () => getAgentPlan() || getLiveExportText();
     const getExportSources = () => (getAgentPlan() ? null : bubble._sourcesPayload);
@@ -11658,7 +11522,7 @@
       // Titre du document : l'objectif de l'agent, sinon le nom de la conversation.
       const getExportHeading = () => (getAgentPlan()
         ? bubble._agentRun.objective
-        : [getActiveSession()?.title].find((title) => title && title !== i18n.sessionDefault))
+        : [getSessionExportTitle(getActiveSession())].find((title) => title !== i18n.sessionDefault))
         || (currentLanguage === 'en' ? 'Assistant answer' : "Réponse de l'assistant");
       const exports = [
         {
@@ -11708,7 +11572,18 @@
         button.innerHTML = `<img src="${item.icon}" alt="" aria-hidden="true"><span>${item.label}</span>`;
         button.title = item.title;
         button.setAttribute('aria-label', item.title);
-        button.addEventListener('click', item.action);
+        button.addEventListener('click', async () => {
+          lastDownload = null;
+          let failed = false;
+          try {
+            await item.action();
+          } catch (error) {
+            failed = true;
+            throw error;
+          } finally {
+            reportChatExport(item.label, failed);
+          }
+        });
         exportActions.appendChild(button);
       });
       getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-right').appendChild(exportActions);
@@ -11890,7 +11765,7 @@
       // que les segments reellement presents pour eviter les tirets orphelins
       // (et un crash si `locators` est absent).
       const locatorLabel = (source.locators || []).join(', ');
-      return [`- [S${source.id}] ${source.documentName}`, source.documentType, locatorLabel]
+      return [`- [S${source.id}] ${source.documentName}`, source.documentType === 'rag' ? '' : source.documentType, locatorLabel]
         .filter(Boolean)
         .join(' — ');
     });
@@ -11948,6 +11823,92 @@
     return wrap;
   }
 
+  // Panneau Sources : chaque carte a son type et un aperçu en tête.
+  const SOURCE_ICONS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    memory: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    attachment: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>'
+  };
+
+  // Le titre suffit aussi aux conversations enregistrées avant ces cartes.
+  function getRagSourceType(source) {
+    const name = String(source?.documentName || '');
+    if (source?.documentType === 'project_memory' || name === 'Mémoire projet') return 'memory';
+    if (/^(Mails Gmail|Mail : )/.test(name)) return 'mail';
+    if (name.startsWith('Agenda Google')) return 'calendar';
+    if (name === 'Fichiers joints') return 'attachment';
+    return 'document';
+  }
+
+  function buildSourceIcon(type) {
+    const icon = document.createElement('span');
+    icon.className = 'sky-src-icon';
+    icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SOURCE_ICONS[type]}</svg>`;
+    return icon;
+  }
+
+  function buildSourcePicture(data) {
+    if (!/^data:image\/(jpeg|png|gif|webp|svg\+xml)[;,]/.test(data || '')) return null;
+    const image = document.createElement('img');
+    image.className = 'sky-src-picture';
+    image.src = data;
+    image.alt = '';
+    return image;
+  }
+
+  function buildSourceRow({ type, title, detail, date, link }) {
+    const row = document.createElement(link ? 'a' : 'span');
+    row.className = 'sky-src-row';
+    if (link) {
+      row.href = link;
+      row.target = '_blank';
+      row.rel = 'noopener noreferrer';
+    }
+    const text = document.createElement('span');
+    text.className = 'sky-src-row-text';
+    [['strong', title], ['span', detail]].forEach(([tag, value]) => {
+      if (!value) return;
+      const line = document.createElement(tag);
+      line.textContent = value;
+      text.appendChild(line);
+    });
+    row.append(buildSourceIcon(type), text);
+    if (date) {
+      const when = document.createElement('time');
+      when.textContent = date;
+      row.appendChild(when);
+    }
+    return row;
+  }
+
+  // Mails et agenda : les premiers éléments lus, à défaut de leur extrait.
+  function buildSourceListPreview(type, source, mails) {
+    const preview = document.createElement('div');
+    preview.className = 'sky-src-preview sky-src-preview-list';
+    const single = String(source.documentName).startsWith('Mail : ') ? source.documentName.slice(7) : '';
+    const read = type === 'mail' ? (mails || []).filter((mail) => !single || mail.subject === single) : [];
+    const rows = read.length
+      ? read.slice(0, 4).map((mail) => ({
+        type,
+        title: mail.name,
+        detail: mail.subject,
+        date: new Date(mail.at).toLocaleDateString(currentLanguage === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' }),
+        link: `https://mail.google.com/mail/?authuser=${encodeURIComponent(mail.account)}#all/${encodeURIComponent(mail.threadId)}`
+      }))
+      : String(source.excerpt || '').split(' · ').filter(Boolean).slice(0, 4).map((title) => ({ type, title }));
+    rows.forEach((row) => preview.appendChild(buildSourceRow(row)));
+    if (!rows.length) preview.appendChild(buildSourceIcon(type));
+    (source.images || []).map(buildSourcePicture).filter(Boolean).forEach((picture) => preview.appendChild(picture));
+    if (read.length > rows.length) {
+      const more = document.createElement('span');
+      more.className = 'sky-src-more';
+      more.textContent = currentLanguage === 'en' ? `+ ${read.length - rows.length} more` : `+ ${read.length - rows.length} autres`;
+      preview.appendChild(more);
+    }
+    return preview;
+  }
+
   // Carte web entierement cliquable (toute la carte est un <a>), ouvre
   // l'URL source dans un nouvel onglet. Les cartes RAG (projet/bibliotheque)
   // restent des <article> non cliquables : elles n'ont pas d'URL reelle.
@@ -11997,7 +11958,13 @@
     badge.textContent = currentLanguage === 'en' ? 'WEB' : 'WEB';
     contentWrapper.appendChild(badge);
 
-    card.appendChild(contentWrapper);
+    const preview = document.createElement('div');
+    preview.className = 'sky-src-preview sky-src-preview-web';
+    // Image de la page, ou sa capture : absente d'une conversation rechargée, d'où le logo.
+    const picture = buildSourcePicture(source.image);
+    if (picture) preview.classList.add('sky-src-preview-photo');
+    preview.appendChild(picture || buildSourceFaviconElement(domain));
+    card.append(preview, contentWrapper);
 
     return card;
   }
@@ -12122,27 +12089,33 @@
   // - Sinon (source RAG jamais mise en cache dans ce navigateur — cas frequent
   //   pour les documents projet, cf. commentaire dans openRagSourceDocument) :
   //   feuille coloree d'apres le seul nom du document cite.
+  const getSourceFileName = (source) => String(source?.documentName || '').split(' › ')[0];
+
   function buildRagSourceThumb(source, localDoc) {
     const thumb = document.createElement('span');
     const isProjectMemory = source?.documentType === 'project_memory';
-    const kind = localDoc?.kind || (isProjectMemory ? 'project_memory' : inferDocumentKindFromName(source.documentName));
+    const kind = localDoc?.kind || (isProjectMemory ? 'project_memory' : inferDocumentKindFromName(getSourceFileName(source)));
     thumb.className = `ai-source-thumb ai-source-thumb-${kind}`;
     if (localDoc) {
       renderLibraryDocumentThumb(localDoc, thumb);
       return thumb;
     }
-    thumb.appendChild(createDocumentSheet(getFileExtension(source.documentName) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
+    thumb.appendChild(createDocumentSheet(getFileExtension(getSourceFileName(source)) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
     return thumb;
   }
 
-  function buildRagSourcePanelCard(source, number) {
+  function buildRagSourcePanelCard(source, number, mails) {
     const en = currentLanguage === 'en';
     const isGlobal = source.sourceScope === 'global';
-    const doc = getKnowledgeDocumentById(source.documentId);
+    const type = getRagSourceType(source);
+    // L'agent ne donne que le nom : le document de la bibliothèque est retrouvé par lui.
+    const doc = getKnowledgeDocumentById(source.documentId)
+      || (type === 'document' ? (knowledgeLibrary.documents || []).find((item) => item.name === getSourceFileName(source)) : null);
+    const target = doc && !source.documentId ? { ...source, documentId: doc.id } : source;
     const card = document.createElement('article');
     // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
-    const openable = Boolean(source.documentId);
-    card.className = `ai-source-card ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
+    const openable = Boolean(target.documentId);
+    card.className = `ai-source-card sky-src-${type} ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
     if (openable) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -12175,7 +12148,7 @@
     meta.textContent = (source.locators || []).join(', ');
     contentWrapper.appendChild(meta);
 
-    if (source.excerpt) {
+    if (source.excerpt && type !== 'mail' && type !== 'calendar') {
       const snippet = document.createElement('p');
       snippet.className = 'ai-source-snippet';
       snippet.textContent = source.excerpt;
@@ -12196,22 +12169,26 @@
 
     const badge = document.createElement('span');
     badge.className = `ai-source-badge ${isGlobal ? 'ai-source-badge-global' : 'ai-source-badge-project'}`;
-    badge.textContent = isGlobal
-      ? (en ? 'Global library' : 'Bibliothèque globale')
-      : (en ? 'Project' : 'Projet');
+    badge.textContent = {
+      mail: 'Gmail',
+      calendar: 'Google Agenda',
+      memory: en ? 'Memory' : 'Mémoire',
+      attachment: en ? 'Attached file' : 'Fichier joint',
+      document: isGlobal ? (en ? 'Global library' : 'Bibliothèque globale') : 'Document'
+    }[type];
     contentWrapper.appendChild(badge);
-
-    card.appendChild(contentWrapper);
 
     if (source.excerpt) card.dataset.excerpt = source.excerpt;
 
-    // Conteneur droit pour la vignette
-    const thumbWrapper = document.createElement('div');
-    thumbWrapper.className = 'ai-source-card-thumb-wrapper';
-    if (doc) {
-      thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
-      card.appendChild(thumbWrapper);
+    let preview;
+    if (type === 'mail' || type === 'calendar') {
+      preview = buildSourceListPreview(type, source, mails);
+    } else {
+      preview = document.createElement('div');
+      preview.className = `sky-src-preview sky-src-preview-${type}`;
+      preview.appendChild(type === 'document' ? buildRagSourceThumb(source, doc) : buildSourceIcon(type));
     }
+    card.append(preview, contentWrapper);
 
     // Clic / Entrée -> ouvre le document local dans un nouvel onglet (fichier
     // original si disponible, sinon apercu). Cf. openRagSourceDocument,
@@ -12239,7 +12216,7 @@
       }, 2200);
     };
     const openDocument = async () => {
-      const opened = await openRagCitationTarget(source);
+      const opened = await openRagCitationTarget(target);
       if (!opened) showUnavailableFeedback();
     };
     if (!openable) return card;
@@ -12274,8 +12251,8 @@
     // avec le compteur "Sources · N" de l'en-tete (cf. ChatGPT).
     const groups = [
       { title: currentLanguage === 'en' ? 'Web sources' : 'Sources web', cards: webSources.map((source, index) => buildWebSourcePanelCard(source, index)) },
-      { title: currentLanguage === 'en' ? 'Project sources' : 'Sources projet', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)))) },
-      { title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)))) }
+      { title: 'Sources', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) },
+      { title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) }
     ].filter((group) => group.cards.length);
     const showSectionTitles = groups.length > 1;
 
@@ -12970,6 +12947,11 @@
         projectName: conversationProject?.name || '',
         projectMemory: conversationProject?.memory || '',
         ragScope: conversationProject?.ragScope || 'project',
+        ...(conversationProject ? {
+          ragEnabled: conversationProject.ragEnabled !== false,
+          ragMaxPassages: Number(conversationProject.ragMaxPassages) || 5,
+          ragUseGlobalLibrary: conversationProject.ragUseGlobalLibrary === true
+        } : {}),
         pageUrl: window.location.href,
         hasFileContext,
         fileContextLength: fileContext.length,
@@ -12984,8 +12966,7 @@
         documentSettings: assistantSettingsState.documents || {},
         ragTelemetry: ragContext.events || [],
         webSearchQuery: userText,
-        stream: STREAMING_ENABLED,
-        compareModels: isCompareModelsEnabled()
+        stream: STREAMING_ENABLED
       };
       assistantLog('debug', 'api_request', {
         historyMessages: payload.history.length,
@@ -13098,32 +13079,18 @@
         replaceCitationsWithSourceNames(botBubble, displaySources, normalizedWebSources);
         attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
         markBubbleRegenerable(botBubble);
+        const servedModel = data.resolved_model || data.model || '';
+        const answeredAt = Date.now();
+        showBubbleModel(botBubble, servedModel, answeredAt);
         speakText(cleanedReply, botBubble);
         chatHistory.push({
           role: 'assistant',
           content: cleanedReply,
+          ...(servedModel ? { model: servedModel } : {}),
+          at: answeredAt,
           ...(displaySources.length ? { ragSourcesUsed: displaySources } : {}),
           ...(normalizedWebSources.length ? { webSourcesUsed: normalizedWebSources } : {})
         });
-        // Comparaison multi-modele (opt-in, cf. isCompareModelsEnabled()) :
-        // second appel best-effort cote worker (reply_alt absent si echoue ou si
-        // le reglage est desactive). Rendu volontairement minimal — une simple
-        // bulle bot supplementaire prefixee d'un en-tete markdown identifiant le
-        // modele, sans regenerer/lire a voix haute/suggestions dedies (portee
-        // MVP : comparer visuellement les deux textes, rien de plus).
-        if (data.reply_alt) {
-          const altHeader = currentLanguage === 'en'
-            ? `**🔄 Second opinion — ${data.model_alt || 'alternate model'}**\n\n`
-            : `**🔄 Deuxième avis — ${data.model_alt || 'modèle alternatif'}**\n\n`;
-          const altText = altHeader + data.reply_alt;
-          // Reference croisee sur botBubble : regenerateLastAssistantReply()
-          // ne supprime que la bulle qu'on lui passe explicitement (bubble.
-          // remove()) — sans ce lien, regenerer laisserait cette bulle "second
-          // avis" orpheline dans le DOM apres suppression de la bulle
-          // principale. Cf. le nettoyage ajoute dans regenerateLastAssistantReply.
-          botBubble._altBubble = addMessage('bot', altText);
-          chatHistory.push({ role: 'assistant', content: altText, isAltReply: true });
-        }
         persistActiveConversation();
         window.DBSMemory?.offer(userText, conversationProject?.id, botBubble);
       } else {
@@ -13214,12 +13181,13 @@
     input.style.height = `${Math.max(34, nextHeight)}px`;
   }
 
+  window.DBSRenderMarkdown = (text) => renderMarkdownToHtml(normalizeAssistantMarkdown(text));
   window.DBSAssistantProject = () => getProjectById(getActiveSession()?.projectId) || null;
 
   window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
 
   // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
-  async function askAgent(objective) {
+  async function askAgent(objective, fileContext = '', uploadMetadata = []) {
     const session = getActiveSession();
     const project = window.DBSAssistantProject();
     // Le message envoyé juste après une question de l'agent est sa réponse.
@@ -13229,28 +13197,43 @@
     setAssistantRequestRunning(true);
     let fallback = false;
     try {
-      const outcome = project
-        ? await window.DBSAgent.run({
-          objective: pending?.objective || objective,
-          clarification: pending ? { question: pending.question, answer: objective } : undefined,
-          project,
-          controller
-        })
-        : { error: 'no_project' };
-      // Refusé avant de démarrer (hors projet, limite, panne) : la discussion répond à sa place.
+      const outcome = await window.DBSAgent.run({
+        objective: pending?.objective || objective,
+        clarification: pending ? { question: pending.question, answer: objective } : undefined,
+        project,
+        attachedText: fileContext || undefined,
+        previous: getPreviousMissionTools(),
+        conversationSummary: normalizeSessionSummary(session?.summary),
+        history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 5000) })),
+        controller
+      });
+      // Refusé avant de démarrer (limite, panne) : la discussion répond à sa place.
       if (outcome.error && !outcome.run) { fallback = true; return; }
-      const entry = { role: 'assistant', content: outcome.error || outcome.answer };
-      if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
+      // « Citations des sources » désactivé : les documents ne sont ni cités ni listés.
+      let answer = outcome.answer;
+      let sources = outcome.sources;
+      if (!outcome.error && sources?.length && !isRagCitationsDisplayEnabled(project)) {
+        // Mails, agenda et mémoire restent cités : le réglage ne vise que les documents.
+        sources = sources.filter((source) => getRagSourceType(source) !== 'document');
+        answer = stripUnsupportedRagCitationMarkers(answer, sources.map((source) => source.id));
+      }
+      const entry = { role: 'assistant', content: outcome.error || answer };
+      if (sources?.length) entry.ragSourcesUsed = sources;
       if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
       // Mission interrompue après la réponse : la question reste ouverte pour réessayer.
       const question = outcome.question || (outcome.error ? pending : null);
       if (question) entry.agentQuestion = question;
       if (outcome.run) entry.agentRun = outcome.run;
       if (getActiveSession()?.id === session?.id) {
-        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
+        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: sources, webSourcesUsed: outcome.webSources });
         attachAgentRun(bubble, outcome.run, entry.content);
         chatHistory.push(entry);
         persistActiveConversation();
+        // Comme en discussion : réponse lue à voix haute et mémoire proposée.
+        if (!outcome.error && !question) {
+          speakText(entry.content, bubble);
+          window.DBSMemory?.offer(objective, project?.id, bubble);
+        }
       } else if (session) {
         session.history = normalizeHistory([...session.history, entry]);
         saveSessionsState();
@@ -13258,8 +13241,37 @@
     } finally {
       if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
       setAssistantRequestRunning(false);
-      if (fallback) askAI(objective);
+      if (fallback) askAI(objective, fileContext, [], uploadMetadata);
     }
+  }
+
+  // Outils de la mission qui vient de répondre : « cherche la suite » doit la poursuivre.
+  function getPreviousMissionTools() {
+    // Les trois dernières réponses : un message de limite ou de panne ne coupe pas le fil.
+    const last = chatHistory.filter((entry) => entry.role === 'assistant').slice(-3).findLast((entry) => entry.agentRun);
+    return (last?.agentRun?.steps || []).map((step) => step.tool);
+  }
+
+  // true : mission ; false : discussion ; null : la personne a arrêté ou changé de conversation.
+  async function chooseAgent(text, hasFile, hasImage) {
+    // Une image demande la vision : elle reste en discussion.
+    if (!window.DBSAgent || hasImage) return false;
+    if (chatHistory.at(-2)?.agentQuestion) return true;
+    const previous = getPreviousMissionTools();
+    const followsAccounts = previous.some((tool) => ['read_mail', 'open_mail', 'read_calendar'].includes(tool));
+    if (text.length < 15 && !followsAccounts) return false;
+    const session = getActiveSession();
+    const project = window.DBSAssistantProject();
+    const controller = new AbortController();
+    activeAssistantRequestController = controller;
+    setAssistantRequestRunning(true);
+    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile, previous, signal: controller.signal });
+    if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
+    setAssistantRequestRunning(false);
+    if (controller.signal.aborted || getActiveSession()?.id !== session?.id) return null;
+    // Sans réponse du tri, les tournures reconnues prennent le relais.
+    const intent = window.DBSAgentIntent;
+    return decided ?? (followsAccounts || Boolean(intent?.isMission(text) && (project || hasFile || intent.aboutDocuments(text))));
   }
 
   document.getElementById('ai-assistant-form').addEventListener('submit', (e) => {
@@ -13278,6 +13290,7 @@
     chatHistory.push({
       role: 'user',
       content: visibleText,
+      at: Date.now(),
       ...(submissionHadAttachments ? { hadAttachments: true } : {})
     });
     persistActiveConversation();
@@ -13292,13 +13305,17 @@
     pendingAttachmentPreviews = [];
     pendingLibraryDocumentNames = [];
     pendingVisionAttachments = [];
+    const attachedFiles = Array.from(pendingAttachmentFiles.values()).filter(Boolean);
+    pendingAttachmentFiles.clear();
     renderPendingAttachmentPreviews();
     if (fileInput) fileInput.value = '';
+    if (attachedFiles.length) indexAttachedFiles(attachedFiles, window.DBSAssistantProject()?.id || null);
     // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
-    const useAgent = window.DBSAgent && !submissionHadAttachments && window.DBSAssistantProject()
-      && (chatHistory.at(-2)?.agentQuestion || window.DBSAgentIntent?.isMission(submission.promptText));
-    if (useAgent) askAgent(submission.promptText);
-    else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    chooseAgent(submission.promptText, Boolean(fileContext), attachments.length > 0).then((useAgent) => {
+      if (useAgent === null) return;
+      if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata);
+      else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    });
   });
 
   if (input) {

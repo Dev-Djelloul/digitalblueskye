@@ -11,8 +11,7 @@ export const KNOWLEDGE_SOURCE_METHODS = Object.freeze([
 ]);
 
 export const KNOWLEDGE_FEATURE_FLAGS = Object.freeze({
-  orchestrator: 'KNOWLEDGE_ORCHESTRATOR_ENABLED',
-  obsidian: 'KNOWLEDGE_OBSIDIAN_ENABLED'
+  orchestrator: 'KNOWLEDGE_ORCHESTRATOR_ENABLED'
 });
 
 export function isFlagEnabled(env, name, defaultValue = false) {
@@ -23,10 +22,6 @@ export function isFlagEnabled(env, name, defaultValue = false) {
 
 export function isKnowledgeOrchestratorEnabled(env) {
   return isFlagEnabled(env, KNOWLEDGE_FEATURE_FLAGS.orchestrator, false);
-}
-
-export function isObsidianEnabled(env) {
-  return isFlagEnabled(env, KNOWLEDGE_FEATURE_FLAGS.obsidian, false);
 }
 
 export function normalizeKnowledgeSource(source) {

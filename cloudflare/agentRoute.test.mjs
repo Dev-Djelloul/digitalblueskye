@@ -12,11 +12,11 @@ function fakeModel(...messages) {
   return async () => new Response(JSON.stringify({ choices: [{ message: messages[Math.min(turn++, messages.length - 1)] }] }));
 }
 
-test('l’agent refuse sans compte ou sans projet, avant tout appel au modèle', async () => {
+test('l’agent refuse sans compte ou sans demande, avant tout appel au modèle', async () => {
   const fetchImpl = async () => { throw new Error('appel interdit'); };
   const deps = { apiKey: 'sk-or-test', fetchImpl };
   assert.equal((await handleAgentRequest(mission, { RAG_ADMIN: true }, deps)).status, 401);
-  assert.equal((await handleAgentRequest({ objective: 'Plan' }, admin, deps)).status, 400);
+  assert.equal((await handleAgentRequest({ projectId: 'refonte' }, admin, deps)).status, 400);
 });
 
 test('l’agent cherche dans les documents du compte et du projet fixés par le serveur', async () => {

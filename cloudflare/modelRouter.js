@@ -54,6 +54,8 @@ export const STRONG_MODEL_HINTS = ['anthropic/claude-haiku-5.5', 'mistralai/mist
 const NO_TEMPERATURE_MODELS = new Set(['anthropic/claude-haiku-5.5', 'openai/gpt-6-luna']);
 
 export function samplingParams(model, temperature) {
+  // Réflexion impossible à couper : seul son effort se règle.
+  if (model === 'anthropic/claude-sonnet-5.6') return { reasoning: { effort: 'medium' } };
   return NO_TEMPERATURE_MODELS.has(model) ? { reasoning: { effort: 'none' } } : { temperature };
 }
 

@@ -29,10 +29,14 @@ import { computeProjectPlan } from './aiProjectManager.js';
 import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import { computeServiceHealthScore } from './serviceHealth.js';
 import { BUILD_INFO } from './build-info.js';
+import { dayKey, parisParts } from './localDay.js';
+import { loadExportFile, deleteExportFiles, saveExportFile, toBase64 } from './chatExports.js';
+import { ARCHIVED_SESSIONS, ensureArchiveTable, isArchived, setArchived, duplicateConversation } from './conversationActions.js';
 import {
   handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
+  handleBio,
   handleMemories,
   handleMemoryProposal,
   handleDocumentsGet, handleDocumentsPush,
@@ -1139,10 +1143,8 @@ export function buildExecutionPlannerStatsFromEvents(rows) {
 
 function eventDayBuckets(rows, now = Date.now()) {
   const eventRows = Array.isArray(rows) ? rows : [];
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
+  const today = dayKey(now);
   const cutoffs = {
-    today: todayStart.getTime(),
     last_24h: now - 24 * 60 * 60 * 1000,
     last_7d: now - 7 * 24 * 60 * 60 * 1000,
     last_30d: now - 30 * 24 * 60 * 60 * 1000,
@@ -1152,7 +1154,7 @@ function eventDayBuckets(rows, now = Date.now()) {
     return Number.isFinite(ts) && ts >= cutoff;
   }).length;
   return {
-    today: countSince(cutoffs.today),
+    today: eventRows.filter((row) => dayKey(row.created_at) === today).length,
     last_24h: countSince(cutoffs.last_24h),
     last_7d: countSince(cutoffs.last_7d),
     last_30d: countSince(cutoffs.last_30d),
@@ -1299,8 +1301,7 @@ function buildServiceHealthFromEvents(existingServices, rows, checkedAt) {
       return {
         ...service,
         status: "non_mesure",
-        detail: "Aucune télémétrie serveur dédiée à ce jour pour ce service (fonctionnalité côté navigateur).",
-        next_step: "Ajouter un événement D1 dédié si un suivi serveur devient nécessaire.",
+        detail: `${service.detail} Santé non mesurée à ce jour.`,
         verification: "partial",
         verification_label: healthVerificationLabel("partial"),
         last_checked_at: checkedAt,
@@ -1539,8 +1540,11 @@ const CONVERSATION_SORT_COLUMNS = {
 // en memoire) : une 1ere requete GROUP BY pagine les session_id, une 2e
 // requete bornee recupere uniquement les evenements des session_id de la
 // page courante pour calculer modele/apercu/erreurs.
-async function buildConversationList(env, { limit = 20, offset = 0, q = "", model = "", hasErrors = false, dateFrom = "", dateTo = "", sort = "last_at" } = {}) {
-  const { whereSql, bindings } = buildConversationWhereClauses({ q, model, hasErrors, dateFrom, dateTo });
+async function buildConversationList(env, { limit = 20, offset = 0, q = "", model = "", hasErrors = false, dateFrom = "", dateTo = "", sort = "last_at", archived = false } = {}) {
+  const where = buildConversationWhereClauses({ q, model, hasErrors, dateFrom, dateTo });
+  const { bindings } = where;
+  await ensureArchiveTable(env);
+  const whereSql = `(${where.whereSql}) AND session_id ${archived ? "IN" : "NOT IN"} (${ARCHIVED_SESSIONS})`;
   const orderBy = CONVERSATION_SORT_COLUMNS[sort] || CONVERSATION_SORT_COLUMNS.last_at;
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 20));
   const safeOffset = Math.max(0, Number(offset) || 0);
@@ -2461,7 +2465,7 @@ export function buildRagActivitySeries(rows, days = 30) {
   const relevant = eventRows.filter((row) => ["rag_query", "rag_match", "rag_no_match", "rag_context_used"].includes(row.event_type));
   const byDay = new Map();
   relevant.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, queries: 0, matches: 0, no_matches: 0 });
     const entry = byDay.get(day);
@@ -2767,7 +2771,7 @@ export function buildDocumentActivitySeries(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, uploaded: 0, indexed: 0, used: 0, deleted: 0, failed: 0 });
     const entry = byDay.get(day);
@@ -2972,7 +2976,7 @@ export function buildExportActivitySeries(rows, days = 30) {
   const exportRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   exportRows.forEach((row) => {
-    const day = String(row.generated_at || "").slice(0, 10);
+    const day = dayKey(row.generated_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, completed: 0, failed: 0, downloaded: 0, volume_bytes: 0, duration_samples: [] });
     const entry = byDay.get(day);
@@ -3110,7 +3114,7 @@ export function buildAnalyticsActivitySeries(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, total: 0, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
     const entry = byDay.get(day);
@@ -3128,7 +3132,7 @@ export function buildAnalyticsSessionsPerDay(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day || !row.session_id) return;
     if (!byDay.has(day)) byDay.set(day, new Set());
     byDay.get(day).add(row.session_id);
@@ -3217,7 +3221,7 @@ export function buildAnalyticsResponseTime(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const latencyRows = eventRows
     .filter((row) => row.event_type === "openrouter_model_success")
-    .map((row) => ({ day: String(row.created_at || "").slice(0, 10), latency: Number(parseEventMeta(row).latency_ms) }))
+    .map((row) => ({ day: dayKey(row.created_at), latency: Number(parseEventMeta(row).latency_ms) }))
     .filter((row) => row.day && Number.isFinite(row.latency));
 
   const byDay = new Map();
@@ -3236,16 +3240,16 @@ export function buildAnalyticsResponseTime(rows, days = 30) {
   return { series, average_latency_ms: overallAverage, sample_size: allValues.length };
 }
 
-// Heatmap reelle jour-de-semaine x heure, calculee depuis created_at (UTC).
+// Heatmap reelle jour-de-semaine x heure, a l'heure de Paris.
 // Jamais de matrice generee si aucun evenement.
 export function buildAnalyticsHeatmap(rows) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const matrix = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));
   let hasData = false;
   eventRows.forEach((row) => {
-    const date = new Date(row.created_at);
-    if (Number.isNaN(date.getTime())) return;
-    matrix[date.getUTCDay()][date.getUTCHours()] += 1;
+    const parts = parisParts(row.created_at);
+    if (!parts) return;
+    matrix[parts.weekday][parts.hour] += 1;
     hasData = true;
   });
   return { matrix: hasData ? matrix : [], has_data: hasData };
@@ -3681,7 +3685,7 @@ export function buildServiceLatencySeries(rows, days = 30) {
     const successRows = eventRows.filter((row) => (service.successTypes || []).includes(row.event_type));
     const byDay = new Map();
     successRows.forEach((row) => {
-      const day = String(row.created_at || "").slice(0, 10);
+      const day = dayKey(row.created_at);
       const latency = Number(parseEventMeta(row)[service.latencyField]);
       if (!day || !Number.isFinite(latency) || latency <= 0) return;
       if (!byDay.has(day)) byDay.set(day, []);
@@ -3700,7 +3704,7 @@ export function buildServiceErrorRateSeries(rows, days = 30) {
   return OBSERVABILITY_SERVICES.filter((s) => !s.useAllRowsAsSuccess).map((service) => {
     const byDay = new Map();
     eventRows.forEach((row) => {
-      const day = String(row.created_at || "").slice(0, 10);
+      const day = dayKey(row.created_at);
       if (!day) return;
       const isSuccess = (service.successTypes || []).includes(row.event_type);
       const isError = (service.errorTypes || []).includes(row.event_type);
@@ -4798,8 +4802,8 @@ async function buildAdminHealthPayload(request, env) {
       name: "Mémoire conversationnelle",
       ...healthStatus(
         "operational",
-        "Résumé et contexte conversationnel conservés localement côté navigateur.",
-        "Prévoir une stratégie de synchronisation ou sauvegarde optionnelle."
+        "Résumé et historique dans le navigateur ; souvenirs validés par l’utilisateur gardés sur le serveur.",
+        "Aucune synchronisation des résumés entre appareils."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4809,8 +4813,8 @@ async function buildAdminHealthPayload(request, env) {
       name: "Historique",
       ...healthStatus(
         "operational",
-        "Historique des conversations stocké localement avec export possible.",
-        "Ajouter une gestion de sauvegarde/restauration."
+        "Conversations gardées dans le navigateur, avec export, sauvegarde et restauration.",
+        "Aucune synchronisation entre appareils."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4819,9 +4823,9 @@ async function buildAdminHealthPayload(request, env) {
     {
       name: "RAG documentaire",
       ...healthStatus(
-        "partial",
-        "Bibliothèque documentaire locale disponible, sans index vectoriel serveur dédié.",
-        "Mettre en place un vrai pipeline RAG avec index et citations."
+        "operational",
+        "Documents découpés et indexés sur le serveur (D1 et Vectorize), retrouvés par le sens puis cités.",
+        "Vérifier les citations sur des questions réelles."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4830,9 +4834,9 @@ async function buildAdminHealthPayload(request, env) {
     {
       name: "Agents spécialisés",
       ...healthStatus(
-        "development",
-        "Non exposé comme orchestration agentique dédiée dans l’interface actuelle.",
-        "Définir les rôles, outils, garde-fous et traces d’exécution."
+        "operational",
+        "Agent intégré à l’assistant : documents, web, agenda, mails, tâches et fichiers, en mission suivie.",
+        "Missions en arrière-plan à cadrer."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -5065,103 +5069,6 @@ async function buildAdminHealthPayload(request, env) {
       planner_events: buildPlannerEventsDebugInfo(plannerEvents),
     },
     documents,
-    current_capabilities: [
-      "Chat IA",
-      "Recherche web temps réel",
-      "Sources web",
-      "Upload PDF",
-      "Upload DOCX",
-      "Historique local",
-      "Mémoire conversationnelle locale",
-      "Proxy OpenRouter sécurisé",
-    ],
-    in_development: [
-      "XLSX",
-      "Sources web premium",
-      "Export documentaire",
-      "RAG",
-      "Agents spécialisés",
-    ],
-    next_priorities: [
-      {
-        priority: "P1",
-        feature: "Observabilité Worker IA",
-        impact: "Diagnostic rapide des erreurs OpenRouter/Tavily et des latences.",
-        effort: "Moyen",
-        risk: "Faible",
-        state: "En cours",
-      },
-      {
-        priority: "P1",
-        feature: "RAG documentaire",
-        impact: "Réponses ancrées dans les documents avec sources maîtrisées.",
-        effort: "Élevé",
-        risk: "Moyen",
-        state: "À faire",
-      },
-      {
-        priority: "P2",
-        feature: "XLSX stabilisé",
-        impact: "Analyse fiable des tableaux et exports métier.",
-        effort: "Moyen",
-        risk: "Moyen",
-        state: "En cours",
-      },
-      {
-        priority: "P2",
-        feature: "Exports documentaires",
-        impact: "Production de livrables PDF/DOCX/HTML plus robuste.",
-        effort: "Moyen",
-        risk: "Faible",
-        state: "À faire",
-      },
-      {
-        priority: "P3",
-        feature: "Agents spécialisés",
-        impact: "Parcours guidés pour veille, audit, rédaction et gestion projet.",
-        effort: "Élevé",
-        risk: "Moyen",
-        state: "À faire",
-      },
-    ],
-    v3_placeholders: [
-      {
-        name: "RAG documentaire",
-        status: "prévu",
-        detail: "Indexer les documents validés et produire des réponses sourcées avec citations contrôlées.",
-        next_step: "Définir le corpus pilote et la stratégie de citation.",
-      },
-      {
-        name: "Base vectorielle",
-        status: "prévu",
-        detail: "Préparer embeddings, stockage, réindexation et seuils de similarité.",
-        next_step: "Choisir le stockage et le cycle d’indexation.",
-      },
-      {
-        name: "Mémoire persistante",
-        status: "prévu",
-        detail: "Mémoriser uniquement les préférences utiles avec règles d’effacement et minimisation.",
-        next_step: "Lister les champs mémorisables et leurs durées de conservation.",
-      },
-      {
-        name: "Agents spécialisés",
-        status: "prévu",
-        detail: "Créer des parcours guidés pour veille, audit, rédaction et gestion projet.",
-        next_step: "Définir rôles, outils autorisés et reprise humaine.",
-      },
-      {
-        name: "Monitoring avancé",
-        status: "prévu",
-        detail: "Suivre erreurs fournisseur, latences, fallback, recherche web et volumes par session.",
-        next_step: "Brancher alertes Tavily/OpenRouter et taux d’échec.",
-      },
-      {
-        name: "Analytics IA",
-        status: "prévu",
-        detail: "Transformer les événements D1 en indicateurs d’usage, qualité et fiabilité.",
-        next_step: "Créer les vues 7j/30j et la segmentation par type d’événement.",
-      },
-    ],
   };
 }
 
@@ -5548,6 +5455,7 @@ function parseConversationListParams(url) {
     dateFrom: String(url.searchParams.get("date_from") || "").trim(),
     dateTo: String(url.searchParams.get("date_to") || "").trim(),
     sort: String(url.searchParams.get("sort") || "last_at").trim(),
+    archived: url.searchParams.get("archived") === "true",
   };
 }
 
@@ -5678,7 +5586,7 @@ async function handleAdminConversationDetails(request, env, sessionId) {
   }
   return jsonResponse(request, env, {
     ok: true,
-    conversation: details,
+    conversation: { ...details, archived: await isArchived(env, sessionId) },
     conversation_debug: {
       events_used: details.message_count,
       time_window: "historique complet de la session",
@@ -5746,11 +5654,12 @@ async function handleAdminConversationExport(request, env, sessionId) {
     const columns = ["id", "session_id", "event_type", "event_value", "created_at"];
     const body = toCsv(columns, rows);
     await logExportEvent(env, "export_completed", sessionId, { sessionId, format, size_bytes: body.length }, requestedBy);
-    await insertExportRecord(env, {
+    const exportId = await insertExportRecord(env, {
       export_type: "conversation", export_format: format, source_module: "conversations", conversation_id: sessionId,
       filename: `conversation-${sessionId.slice(0, 8)}.csv`, size_bytes: body.length, generated_by: requestedBy,
       status: "completed", duration_ms: Date.now() - startedAt,
     });
+    await saveExportFile(env, exportId, "csv", toBase64(body));
     return new Response(body, {
       status: 200,
       headers: { ...corsHeaders(request, env, "text/csv; charset=utf-8") },
@@ -5758,11 +5667,12 @@ async function handleAdminConversationExport(request, env, sessionId) {
   }
   const jsonBody = JSON.stringify({ ok: true, session_id: sessionId, items: rows });
   await logExportEvent(env, "export_completed", sessionId, { sessionId, format, size_bytes: jsonBody.length }, requestedBy);
-  await insertExportRecord(env, {
+  const exportId = await insertExportRecord(env, {
     export_type: "conversation", export_format: format, source_module: "conversations", conversation_id: sessionId,
     filename: `conversation-${sessionId.slice(0, 8)}.json`, size_bytes: jsonBody.length, generated_by: requestedBy,
     status: "completed", duration_ms: Date.now() - startedAt,
   });
+    await saveExportFile(env, exportId, "json", toBase64(jsonBody));
   return jsonResponse(request, env, { ok: true, session_id: sessionId, items: rows });
 }
 
@@ -6027,12 +5937,6 @@ async function handleAdminKnowledgeHealth(request, env) {
   return jsonResponse(request, env, { ok: true, health: await fetchKnowledgeOverview(env) });
 }
 
-async function handleAdminKnowledgeSync(request, env) {
-  if (request.method !== "GET") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
-  const rows = await env.DB.prepare("SELECT * FROM knowledge_sync_state ORDER BY updated_at DESC LIMIT 100").all().catch(() => ({ results: [] }));
-  return jsonResponse(request, env, { ok: true, sync: rows.results || [] });
-}
-
 async function handleAdminKnowledgeConflictsData(env) {
   const rows = await env.DB.prepare("SELECT * FROM knowledge_conflicts ORDER BY created_at DESC LIMIT 100").all().catch(() => ({ results: [] }));
   return rows.results || [];
@@ -6053,33 +5957,11 @@ async function handleAdminKnowledgeQueries(request, env) {
   return jsonResponse(request, env, { ok: true, queries: await handleAdminKnowledgeQueriesData(env) });
 }
 
-function adminKnowledgeSourceRefreshId(pathname) {
-  const prefix = "/admin/knowledge/sources/";
-  if (!pathname.startsWith(prefix) || !pathname.endsWith("/refresh")) return "";
-  return decodeURIComponent(pathname.slice(prefix.length, -"/refresh".length));
-}
-
-async function handleAdminKnowledgeRefresh(request, env, sourceId) {
-  if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
-  if (!env.AI_WORKER?.fetch) {
-    return jsonResponse(request, env, { ok: false, error: "ai_worker_binding_unavailable" }, 503);
-  }
-  const body = await request.text();
-  const response = await env.AI_WORKER.fetch(new Request("https://digitalblueskye-ai/knowledge/refresh", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: body || JSON.stringify({ source: sourceId })
-  }));
-  const payload = await response.json().catch(() => ({ ok: false, error: "invalid_ai_worker_response" }));
-  return jsonResponse(request, env, payload, response.status);
-}
-
 async function handleAdminKnowledge(request, env, url) {
   const pathname = url.pathname;
   if (pathname === "/admin/knowledge") return await handleAdminKnowledgeOverview(request, env);
   if (pathname === "/admin/knowledge/sources") return await handleAdminKnowledgeSources(request, env);
   if (pathname === "/admin/knowledge/health") return await handleAdminKnowledgeHealth(request, env);
-  if (pathname === "/admin/knowledge/sync") return await handleAdminKnowledgeSync(request, env);
   if (pathname === "/admin/knowledge/conflicts") return await handleAdminKnowledgeConflicts(request, env);
   if (pathname === "/admin/knowledge/queries") return await handleAdminKnowledgeQueries(request, env);
   const sourceId = adminKnowledgeSourceRefreshId(pathname);
@@ -6226,6 +6108,7 @@ async function handleAdminExportsBulkDelete(request, env) {
   const result = await env.DB.prepare(`DELETE FROM exports WHERE id IN (${sqlPlaceholders(ids.length)})`)
     .bind(...ids)
     .run();
+  await deleteExportFiles(env, ids);
   return jsonResponse(request, env, { ok: true, deleted: Number(result.meta?.changes || 0) });
 }
 
@@ -6248,6 +6131,7 @@ async function handleAdminConversationsBulkDelete(request, env) {
     env.DB.prepare(`DELETE FROM ai_assistant_events WHERE session_id IN (${placeholders})`).bind(...sessionIds).run(),
     env.DB.prepare(`DELETE FROM conversation_exports WHERE session_id IN (${placeholders})`).bind(...sessionIds).run().catch(() => null),
   ]);
+  await Promise.all(sessionIds.map((id) => setArchived(env, id, false)));
   return jsonResponse(request, env, { ok: true, deleted_sessions: sessionIds.length, deleted_events: Number(eventsResult.meta?.changes || 0) });
 }
 
@@ -6547,11 +6431,15 @@ async function handleAdminExportDownload(request, env, exportId) {
   if (!row) {
     return jsonResponse(request, env, { ok: false, error: "Export not found" }, 404);
   }
+  const file = await loadExportFile(env, exportId);
+  if (!file) {
+    return jsonResponse(request, env, { ok: false, error: "Aucune copie de ce fichier n’a été gardée : refais l’export depuis l’assistant." }, 404);
+  }
   await env.DB.prepare(
     "UPDATE exports SET download_count = download_count + 1, downloaded_last_at = datetime('now') WHERE id = ?"
   ).bind(exportId).run();
   await logExportEvent(env, "export_downloaded", row.filename || String(exportId), { exportId, export_type: row.export_type, export_format: row.export_format });
-  return jsonResponse(request, env, { ok: true, export_id: exportId, message: "Téléchargement enregistré. Le fichier original n'étant pas persisté sur disque, relancez l'export pour régénérer le contenu." });
+  return jsonResponse(request, env, { ok: true, export_id: exportId, filename: row.filename || `export-${exportId}.${row.export_format}`, content_type: file.content_type, content: file.data });
 }
 
 async function handleAdminExportRetry(request, env, exportId) {
@@ -6886,6 +6774,20 @@ async function handleAdminConversations(request, env, url) {
   sessionId = conversationSessionIdFromPath(pathname, "/export");
   if (sessionId) return await handleAdminConversationExport(request, env, sessionId);
 
+  sessionId = conversationSessionIdFromPath(pathname, "/archive");
+  if (sessionId) {
+    if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
+    const archived = (await readJsonBody(request))?.archived !== false;
+    await setArchived(env, sessionId, archived);
+    return jsonResponse(request, env, { ok: true, archived });
+  }
+  sessionId = conversationSessionIdFromPath(pathname, "/duplicate");
+  if (sessionId) {
+    if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
+    const copyId = await duplicateConversation(env, sessionId);
+    return jsonResponse(request, env, copyId ? { ok: true, session_id: copyId } : { ok: false, error: "Conversation not found" }, copyId ? 200 : 404);
+  }
+
   sessionId = conversationSessionIdFromPath(pathname);
   if (sessionId) return await handleAdminConversationDetails(request, env, sessionId);
 
@@ -6959,6 +6861,7 @@ export default {
       if (pathname === "/ai/projects/push") return await handleProjectsPush(request, env);
       if (pathname === "/ai/memories" || pathname === "/ai/memories/delete") return await handleMemories(request, env);
       if (pathname === "/ai/memories/propose") return await handleMemoryProposal(request, env);
+      if (pathname === "/ai/memories/bio") return await handleBio(request, env);
       if (pathname === "/ai/documents") return await handleDocumentsGet(request, env);
       if (pathname === "/ai/documents/push") return await handleDocumentsPush(request, env);
       if (pathname.startsWith("/auth/")) return await handleAuthRoutes(request, env, url);

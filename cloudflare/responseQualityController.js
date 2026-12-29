@@ -238,7 +238,7 @@ function detectIssues(text, markdown, length, structure, citations, sources, int
   const expectsConclusion = (intent.expectedFormat === 'long_document' || intent.expectedFormat === 'plan') && markdown.headings >= 2;
   if (expectsConclusion) {
     const headingTexts = text.match(/^#{1,6}\s+.*$/gm) || [];
-    const hasConcludingHeading = headingTexts.some((heading) => /conclusion|synth[eè]se|r[eé]sum[eé]|summary|closing/i.test(heading));
+    const hasConcludingHeading = headingTexts.some((heading) => /conclusion|synth[eè]se|r[eé]sum[eé]|retenir|summary|closing|takeaways/i.test(heading));
     if (!hasConcludingHeading) {
       issues.push('missing_conclusion');
     }

@@ -29,3 +29,10 @@ test('les questions ordinaires restent en discussion', () => {
     'Que veut dire organiser ?'
   ]) assert.equal(isMission(text), false, text);
 });
+
+test('hors projet, seules les demandes sur les documents de la personne vont à l’agent', () => {
+  const { aboutDocuments } = globalThis.DBSAgentIntent;
+  assert.equal(aboutDocuments('Prépare un plan à partir de mes documents'), true);
+  assert.equal(aboutDocuments('Fais un point sur ma bibliothèque'), true);
+  assert.equal(aboutDocuments('Prépare un plan d’entraînement pour un semi-marathon'), false);
+});

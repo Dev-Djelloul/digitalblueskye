@@ -253,8 +253,7 @@ body.chat-page #ai-assistant-panel > #ai-assistant-rag-status {
 
 body.chat-page #ai-assistant-panel > #ai-assistant-messages,
 body.chat-page #ai-assistant-panel > #ai-assistant-library-view,
-body.chat-page #ai-assistant-panel > #ai-assistant-project-view,
-body.chat-page #ai-assistant-panel > #ai-assistant-settings-view {
+body.chat-page #ai-assistant-panel > #ai-assistant-project-view {
   grid-column: 2;
   grid-row: 3;
   margin: 0 !important;
@@ -264,8 +263,7 @@ body.chat-page #ai-assistant-panel > #ai-assistant-settings-view {
 }
 
 body.chat-page #ai-assistant-panel.is-library-view > #ai-assistant-library-view,
-body.chat-page #ai-assistant-panel.is-project-view > #ai-assistant-project-view,
-body.chat-page #ai-assistant-panel.is-settings-view > #ai-assistant-settings-view {
+body.chat-page #ai-assistant-panel.is-project-view > #ai-assistant-project-view {
   grid-row: 2 / -1;
 }
 
@@ -347,6 +345,11 @@ body.chat-page .sky-export-toggle[aria-expanded="true"] {
 
 body.chat-page .ai-assistant-export-actions {
   gap: 6px;
+}
+
+body.chat-page .sky-task-export {
+  justify-content: flex-end;
+  margin-top: 16px;
 }
 
 body.chat-page .sky-export-toggle[aria-expanded="false"] + .ai-assistant-export-actions {
@@ -464,7 +467,7 @@ body.chat-page #ai-assistant-form .ai-assistant-send-btn {
 }
 
 /* Bibliothèque, projets et paramètres */
-body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-inner, .ai-assistant-project-view-inner, .ai-assistant-settings-view-inner) {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-inner, .ai-assistant-project-view-inner) {
   margin: 0 auto;
   max-width: 880px;
   padding: 4px 20px 32px;
@@ -475,7 +478,7 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-head, .ai-assi
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel :is(#ai-assistant-library-view-title, .ai-assistant-settings-view-inner > .ai-assistant-settings-head h3, #ai-assistant-project-title) {
+body.chat-page #ai-assistant-panel :is(#ai-assistant-library-view-title, #ai-assistant-project-title) {
   color: var(--sky-text);
   font: 700 22px / 1.3 var(--font-title);
   letter-spacing: -0.02em;
@@ -502,7 +505,7 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-settings .ai-assistant-
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-rag-doc-row, .ai-assistant-media-card) {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-rag-doc-row, .ai-assistant-media-card) {
   background: var(--sky-soft) !important;
   border: 1px solid var(--sky-line) !important;
   border-radius: 14px;
@@ -510,40 +513,12 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistan
   color: var(--sky-text);
 }
 
-body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-media-card):hover {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-media-card):hover {
   background: var(--sky-hover) !important;
   border-color: var(--sky-strong) !important;
 }
 
 /* Paramètres */
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head {
-  margin-bottom: 14px;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section > :is(h4, p) {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-link {
-  align-items: flex-start;
-  margin: 0;
-  padding: 11px 14px;
-  text-align: left;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-data-row {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 
 /* Projets */
 body.chat-page #ai-assistant-panel .ai-assistant-project-hero {
@@ -782,18 +757,9 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-hero p {
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head p {
-  color: var(--sky-muted);
-  text-align: left;
-}
-
 body.chat-page #ai-assistant-panel .ai-assistant-settings-section .ai-assistant-project-empty {
   color: var(--sky-muted);
   text-align: left;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-link strong {
-  color: var(--sky-text);
 }
 
 body.chat-page #ai-assistant-panel :is(.ai-assistant-project-new-conversation, .ai-assistant-library-import) img {
@@ -1038,9 +1004,16 @@ body.chat-page #ai-assistant-sources-panel .ai-sources-panel-body {
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-source-card {
+  align-items: stretch;
   background: var(--sky-soft);
   border-color: var(--sky-line);
   border-radius: 14px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-source-badge {
@@ -1868,4 +1841,399 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 .sky-approval-text {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.sky-events {
+  display: grid;
+  gap: 8px;
+}
+
+.sky-event-allow {
+  text-decoration: none;
+}
+
+.sky-event-account {
+  background: transparent;
+  border: 1px solid var(--sky-line);
+  border-radius: 8px;
+  color: inherit;
+  max-width: 100%;
+  padding: 4px 8px;
+}
+
+.sky-event-account option {
+  color: initial;
+}
+
+.sky-menu-export {
+  position: relative;
+}
+
+.sky-menu-export-toggle i {
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+  height: 6px;
+  margin-left: auto;
+  opacity: 0.6;
+  transform: rotate(45deg);
+  width: 6px;
+}
+
+/* Sous-menu à droite ; aligné vers le haut pour ne pas sortir en bas de l'écran. */
+.sky-menu-export-sub {
+  background: #17171e;
+  border: 1px solid var(--sky-line);
+  border-radius: 13px;
+  bottom: -46px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 42%);
+  display: none;
+  left: calc(100% + 12px);
+  min-width: 170px;
+  padding: 7px;
+  position: absolute;
+}
+
+[data-theme="light"] .sky-menu-export-sub {
+  background: #fff;
+}
+
+.sky-menu-format {
+  border: 1px solid var(--sky-line);
+  border-radius: 6px;
+  font-size: 0.78em;
+  margin-left: auto;
+  opacity: 0.8;
+  padding: 1px 6px;
+}
+
+/* Pont invisible : le survol tient entre le menu et le sous-menu. */
+.sky-menu-export-sub::before {
+  content: "";
+  inset: 0 100% 0 auto;
+  position: absolute;
+  width: 14px;
+}
+
+.sky-menu-export:hover .sky-menu-export-sub,
+.sky-menu-export:focus-within .sky-menu-export-sub,
+.sky-menu-export.is-open .sky-menu-export-sub {
+  display: grid;
+}
+
+@media (width <= 640px) {
+  .sky-menu-export-sub {
+    bottom: auto;
+    box-shadow: none;
+    left: auto;
+    position: static;
+  }
+
+  .sky-menu-export-sub::before {
+    content: none;
+  }
+
+  .sky-menu-export:hover .sky-menu-export-sub,
+  .sky-menu-export:focus-within .sky-menu-export-sub {
+    display: none;
+  }
+
+  .sky-menu-export.is-open .sky-menu-export-sub {
+    display: grid;
+  }
+}
+
+/* Réponse de l'agent en cours d'écriture. */
+.sky-run-live {
+  margin-top: 0.75rem;
+}
+
+.sky-run-live:empty {
+  display: none;
+}
+
+/* Cartes de mails dans une réponse de l'agent. */
+body.chat-page .sky-mail-item {
+  list-style: none;
+  margin-left: -1.2em;
+}
+
+body.chat-page .sky-mail {
+  background: rgb(127 140 255 / 7%);
+  border: 1px solid rgb(127 140 255 / 24%);
+  border-radius: 14px;
+  margin: 8px 0;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+body.chat-page .sky-mail.is-unread {
+  border-color: rgb(127 140 255 / 55%);
+}
+
+body.chat-page .sky-mail-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+body.chat-page .sky-mail-avatar {
+  align-items: center;
+  background: var(--hue);
+  border-radius: 50%;
+  color: #10111a;
+  display: flex;
+  flex: none;
+  font-weight: 700;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+body.chat-page .sky-mail-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+body.chat-page .sky-mail-email {
+  font-size: 12px;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.chat-page .sky-mail-when {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.8;
+  text-align: right;
+}
+
+body.chat-page .sky-mail .sky-mail-subject {
+  font-weight: 600;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+body.chat-page .sky-mail-badge {
+  background: rgb(127 140 255 / 22%);
+  border-radius: 99px;
+  display: inline-block;
+  font-size: 11px;
+  margin-left: 8px;
+  padding: 0 9px;
+  vertical-align: 1px;
+}
+
+body.chat-page .sky-mail-badge.is-important {
+  background: rgb(255 181 71 / 24%);
+}
+
+body.chat-page .sky-mail .sky-mail-note {
+  margin: 4px 0 0;
+}
+
+body.chat-page .sky-mail .sky-mail-snippet {
+  border-left: 2px solid rgb(127 140 255 / 40%);
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  font-size: 12.5px;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin: 8px 0 0;
+  opacity: 0.72;
+  overflow: hidden;
+  padding-left: 10px;
+}
+
+body.chat-page .sky-mail-foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+body.chat-page .sky-mail-account {
+  align-items: center;
+  display: flex;
+  flex: 1 1 190px;
+  font-size: 12px;
+  gap: 6px;
+  min-width: 0;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+body.chat-page .sky-mail-account::before {
+  background: var(--hue);
+  border-radius: 50%;
+  content: '';
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+body.chat-page #ai-assistant-panel .sky-mail-action {
+  background: transparent;
+  border: 1px solid rgb(127 140 255 / 40%);
+  border-radius: 9px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 5px 11px;
+  text-decoration: none;
+}
+
+body.chat-page #ai-assistant-panel .sky-mail-action:hover {
+  background: rgb(127 140 255 / 16%);
+}
+
+body.chat-page .sky-mail-more summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+/* Cartes du panneau Sources : aperçu en tête, contenu dessous. */
+body.chat-page #ai-assistant-sources-panel .ai-source-card-content {
+  padding: 12px 14px 14px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview {
+  align-items: center;
+  background: var(--sky-chip);
+  border-bottom: 1px solid var(--sky-line);
+  display: flex;
+  height: 116px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web {
+  background: linear-gradient(135deg, var(--sky-chip), var(--sky-hover));
+  height: 84px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web .ai-source-favicon {
+  height: 40px;
+  width: 40px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web img {
+  height: 100%;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-photo {
+  height: 148px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .sky-src-picture {
+  object-fit: contain;
+  border-radius: 10px;
+  height: auto;
+  max-height: 180px;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-photo .sky-src-picture {
+  object-fit: cover;
+  border-radius: 0;
+  height: 100%;
+  max-height: none;
+  object-position: top;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .ai-source-thumb {
+  height: 100%;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .ai-assistant-doc-image {
+  object-fit: cover;
+  height: 100%;
+  object-position: top;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-list {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  justify-content: flex-start;
+  padding: 10px 12px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-icon {
+  color: var(--sky-accent);
+  display: flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row {
+  align-items: center;
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  color: inherit;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 9px;
+  text-decoration: none;
+}
+
+body.chat-page #ai-assistant-sources-panel a.sky-src-row:hover {
+  background: var(--sky-hover);
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row .sky-src-icon {
+  height: 18px;
+  width: 18px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row-text * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row time {
+  flex: none;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-more {
+  font-size: 11px;
+  opacity: 0.7;
+  text-align: center;
+}
+
+body.chat-page .sky-model {
+  align-self: center;
+  font-size: 11.5px;
+  opacity: 0.6;
+  white-space: nowrap;
 }

@@ -27,8 +27,11 @@
  */
 
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
-import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
+import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES } from './userMemories.js';
 
+import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, CALENDAR_WRITE_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars, removeWriteLink, saveWriteLink, writeAccessToken, writeAccounts } from './googleCalendar.js';
+import { checkEvent, createCalendarEvent } from './calendarEvents.js';
+import { MAIL_SCOPE, mailAccessTokens, mailAccountOf, mailAccounts, removeMailLink, saveMailLink } from './googleMail.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -434,6 +437,7 @@ async function ensureSchema(env) {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
       content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`,
+    `CREATE TABLE IF NOT EXISTS ai_bios (user_id TEXT PRIMARY KEY, content TEXT NOT NULL, auto INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`,
     // Comptes administrateurs (jeton prouve une fois) : eux seuls ont les actions sur les sites.
     `CREATE TABLE IF NOT EXISTS agent_owners (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL)`
   ];
@@ -714,12 +718,15 @@ async function handleCallback(request, env, provider, url) {
   const meta = PROVIDERS[provider];
   const redirectUri = `${authBase(env, request)}/auth/callback/${provider}`;
 
-  let accessToken;
+  let tokens;
   try {
-    accessToken = await exchangeCode(env, meta, provider, code, redirectUri, payload.codeVerifier);
+    tokens = await exchangeCode(env, meta, provider, code, redirectUri, payload.codeVerifier);
   } catch (error) {
     return fail('token_exchange_failed');
   }
+  // Retour de la liaison d'agenda : elle ne crée pas de session.
+  if (payload.purpose === 'calendar') return finishCalendarLink(request, env, payload, tokens);
+  const accessToken = tokens.access_token;
   if (!accessToken) return fail('no_access_token');
 
   let profile;
@@ -756,8 +763,121 @@ async function exchangeCode(env, meta, provider, code, redirectUri, codeVerifier
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     body: body.toString()
   });
-  const data = await response.json().catch(() => ({}));
-  return data.access_token || null;
+  return response.json().catch(() => ({}));
+}
+
+// ---------------------------------------------------------------------------
+// Agenda Google (lecture seule) : accord demande a part, sur le meme retour OAuth.
+// ---------------------------------------------------------------------------
+async function handleCalendar(request, env, pathname) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
+
+  if (pathname === '/auth/calendar' && request.method === 'GET') {
+    const mailed = await mailAccounts(env, user.id);
+    const writable = await writeAccounts(env, user.id);
+    const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token, hidden }) => {
+      const list = await listCalendars(token).catch(() => null);
+      const calendars = (list || [{ id: 'primary', primary: true }])
+        .map(({ id, name = '', primary }) => ({ id, name, primary, selected: !(hidden || []).includes(id) }));
+      return { account, limited: !list, calendars, mail: mailed.includes(account), write: writable.includes(account) };
+    }));
+    return authJson(request, env, { ok: true, available, accounts });
+  }
+  if (pathname === '/auth/calendar/connect' && request.method === 'GET') {
+    if (!available) return authJson(request, env, { ok: false, error: 'provider_not_configured' }, 503);
+    const state = randomToken(16);
+    const codeVerifier = randomToken(32);
+    // Les mails et l'écriture se demandent à part, pour un compte déjà relié.
+    const query = new URL(request.url).searchParams;
+    const mail = String(query.get('mail') || '').slice(0, 200);
+    const write = String(query.get('write') || '').slice(0, 200);
+    const extra = mail || write;
+    const params = new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      redirect_uri: `${authBase(env, request)}/auth/callback/google`,
+      response_type: 'code',
+      scope: mail ? MAIL_SCOPE : write ? CALENDAR_WRITE_SCOPE : `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
+      state,
+      access_type: 'offline',
+      // Le choix du compte permet d'en relier plusieurs, l'un après l'autre.
+      prompt: extra ? 'consent' : 'consent select_account',
+      ...(extra ? { login_hint: extra } : {}),
+      code_challenge: await pkceChallenge(codeVerifier),
+      code_challenge_method: 'S256'
+    });
+    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', mail, write, userId: user.id, state, codeVerifier, ts: Date.now() });
+    return authRedirect(`${PROVIDERS.google.authorizeUrl}?${params.toString()}`, {
+      'Set-Cookie': buildCookie(OAUTH_COOKIE, cookie, request, env, Math.floor(OAUTH_STATE_TTL_MS / 1000))
+    });
+  }
+  // Le type JSON impose une verification d'origine au navigateur.
+  if (pathname === '/auth/calendar/disconnect' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    await removeMailLink(env, user.id, String(body?.account || ''));
+    await removeWriteLink(env, user.id, String(body?.account || ''));
+    await removeCalendarLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  if (pathname === '/auth/calendar/mail-off' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    await removeMailLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  if (pathname === '/auth/calendar/write-off' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    await removeWriteLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  // Le clic de la personne vaut accord ; le rendez-vous est revérifié ici.
+  if (pathname === '/auth/calendar/event' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    const event = checkEvent(body?.event);
+    if (!event) return authJson(request, env, { ok: false, error: 'invalid_event' }, 400);
+    const token = await writeAccessToken(env, user.id, String(body?.account || ''));
+    if (!token) return authJson(request, env, { ok: false, error: 'write_not_allowed' }, 403);
+    const result = await createCalendarEvent(token, event);
+    return authJson(request, env, result, result.ok ? 200 : 502);
+  }
+  if (pathname === '/auth/calendar/select' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    const ids = Array.isArray(body?.ids) ? body.ids.filter((id) => typeof id === 'string' && id.length <= 300).slice(0, 30) : [];
+    if (!ids.length || !body.account) return authJson(request, env, { ok: false, error: 'invalid_request' }, 400);
+    await selectCalendars(env, user.id, String(body.account).slice(0, 200), ids, body.selected === true);
+    return authJson(request, env, { ok: true });
+  }
+  return authJson(request, env, { ok: false, error: 'not_found' }, 404);
+}
+
+async function finishCalendarLink(request, env, payload, tokens) {
+  const back = (result) => authRedirect(`${frontendBase(env)}/profile.html?agenda=${result}#security`, {
+    'Set-Cookie': clearCookie(OAUTH_COOKIE, request, env)
+  });
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user || user.id !== payload.userId) return back('erreur');
+  const granted = String(tokens?.scope || '').split(' ');
+  const needed = payload.mail ? MAIL_SCOPE : payload.write ? CALENDAR_WRITE_SCOPE : CALENDAR_SCOPE;
+  if (!tokens?.refresh_token || !granted.includes(needed)) return back('erreur');
+  if (payload.write) {
+    // Le compte choisi chez Google doit être celui dont la case a été cochée.
+    const chosen = await calendarAccountOf(tokens.access_token).catch(() => '');
+    if (chosen.toLowerCase() !== payload.write.toLowerCase()) return back('erreur');
+    await saveWriteLink(env, user.id, payload.write, tokens.refresh_token);
+    return back('ok');
+  }
+  if (payload.mail) {
+    // Le compte choisi chez Google doit être celui dont la case a été cochée.
+    const mailbox = await mailAccountOf(tokens.access_token).catch(() => '');
+    if (mailbox.toLowerCase() !== payload.mail.toLowerCase()) return back('erreur');
+    await saveMailLink(env, user.id, payload.mail, tokens.refresh_token);
+    return back('ok');
+  }
+  const account = await calendarAccountOf(tokens.access_token).catch(() => '');
+  if (!account || !await saveCalendarLink(env, user.id, account, tokens.refresh_token)) return back('erreur');
+  return back('ok');
 }
 
 async function fetchProfile(meta, provider, accessToken) {
@@ -874,7 +994,7 @@ async function handleUsageGet(request, env) {
   const user = await getSessionUser(env, request);
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
 
-  const limit = Number(env.AI_RATE_LIMIT_USER || 50);
+  const limit = Number(env.AI_RATE_LIMIT_USER || 200);
   const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
   const rateRow = await env.DB.prepare('SELECT window_start, count FROM ai_rate_limits WHERE rate_key = ?').bind(`user:${user.id}`).first();
   const messagesThisHour = rateRow && rateRow.window_start === windowStart ? rateRow.count : 0;
@@ -1251,9 +1371,9 @@ async function sendMagicLinkEmail(env, email, verifyUrl) {
     await env.EMAIL.send({
       to: email,
       from: { email: fromAddress, name: 'Digital Blue Skye AI' },
-      subject: 'Votre lien de connexion Digital Blue Skye AI',
-      html: `<p>Cliquez sur ce lien pour vous connecter à Digital Blue Skye AI (valable 20 minutes) :</p><p><a href="${verifyUrl}">${verifyUrl}</a></p><p>Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.</p>`,
-      text: `Cliquez sur ce lien pour vous connecter à Digital Blue Skye AI (valable 20 minutes) : ${verifyUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.`
+      subject: 'Ton lien de connexion Digital Blue Skye AI',
+      html: `<p>Clique sur ce lien pour te connecter à Digital Blue Skye AI (valable 20 minutes) :</p><p><a href="${verifyUrl}">${verifyUrl}</a></p><p>Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.</p>`,
+      text: `Clique sur ce lien pour te connecter à Digital Blue Skye AI (valable 20 minutes) : ${verifyUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.`
     });
     return true;
   } catch (error) {
@@ -1372,18 +1492,54 @@ export async function checkSecretToken(env, request, provided, expected) {
 
 async function logUsage(env, fields) {
   if (!env.DB) return;
+  const id = `aue_${randomToken(10)}`;
   try {
     await env.DB.prepare('INSERT INTO ai_usage_events (id, user_id, session_id, ip_hash, model, prompt_chars, response_chars, created_at, status, error_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(`aue_${randomToken(10)}`, fields.userId || null, fields.sessionId || null, fields.ipHash || null, fields.model || null, fields.promptChars || 0, fields.responseChars || 0, nowIso(), fields.status || 'ok', fields.errorCode || null)
+      .bind(id, fields.userId || null, fields.sessionId || null, fields.ipHash || null, fields.model || null, fields.promptChars || 0, fields.responseChars || 0, nowIso(), fields.status || 'ok', fields.errorCode || null)
       .run();
   } catch (error) { /* best-effort */ }
+  return id;
 }
+
+// Le modèle cité dans une réponse, `fournisseur/nom`.
+export const findModel = (text) => [...String(text || '').matchAll(/"(?:resolved_model|model)"\s*:\s*"([\w.-]+\/[\w.:-]+)"/g)].at(-1)?.[1] || '';
+
+// Un flux n'est pas mis en tampon : le modèle y est relevé au passage, puis inscrit à la fin.
+export function watchModel(body, save) {
+  const decoder = new TextDecoder();
+  let tail = '';
+  let model = '';
+  return body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      controller.enqueue(chunk);
+      tail = (tail + decoder.decode(chunk, { stream: true })).slice(-4000);
+      model = findModel(tail) || model;
+    },
+    async flush() {
+      if (model) await save(model);
+    }
+  }));
+}
+
+const saveModel = (env, id) => async (model) => {
+  try {
+    await env.DB.prepare('UPDATE ai_usage_events SET model = ? WHERE id = ?').bind(model, id).run();
+  } catch (error) { /* best-effort */ }
+};
 
 // ---------------------------------------------------------------------------
 // Proxy IA protege : POST /ai/chat. Verifie la session, applique le rate limit,
 // journalise, puis relaie vers AI_WORKER via service binding. Le userId est
 // injecte cote serveur ; payload.user recu du front est ignore.
 // ---------------------------------------------------------------------------
+// Signaler un export ne coûte aucun appel au modèle : il a son propre compteur
+// et n'entame pas le quota de messages.
+export function aiQuota(payload, userId, env) {
+  return payload?.mode === 'event' && payload.event_type === 'chat_exported'
+    ? { key: `export:${userId}`, limit: 100 }
+    : { key: `user:${userId}`, limit: Number(env.AI_RATE_LIMIT_USER || 200) };
+}
+
 export async function handleAiChat(request, env) {
   if (request.method !== 'POST') {
     return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -1396,27 +1552,29 @@ export async function handleAiChat(request, env) {
     // Rate limit des tentatives anonymes pour limiter l'abus avant login.
     const anon = await checkRateLimit(env, `ip:${ipHash || 'unknown'}`, Number(env.AI_RATE_LIMIT_IP || 10));
     if (!anon.allowed) {
-      return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessayez plus tard.' }, 429);
+      return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessaie plus tard.' }, 429);
     }
     return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED', message: 'Connexion requise pour utiliser l’assistant IA.' }, 401);
   }
 
-  const userLimit = await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 50));
+  let payload = {};
+  try { payload = await request.json(); } catch (_) { payload = {}; }
+  const quota = aiQuota(payload, user.id, env);
+  const userLimit = await checkRateLimit(env, quota.key, quota.limit);
   if (!userLimit.allowed) {
-    return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessayez plus tard.' }, 429);
+    return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessaie plus tard.' }, 429);
   }
 
   if (!env.AI_WORKER) {
     return authJson(request, env, { ok: false, error: 'ai_unavailable', message: 'Service IA indisponible.' }, 502);
   }
 
-  let payload = {};
-  try { payload = await request.json(); } catch (_) { payload = {}; }
   // On ne fait jamais confiance au user envoye par le front : on le remplace
   // par l'identite verifiee cote serveur.
   payload.user = { userId: user.id, email: user.email, verified: true };
   // Lus en base pour ce compte : le navigateur ne peut pas en glisser.
   payload.userMemories = await loadUserMemories(env, user.id, payload.projectId);
+  payload.userBio = await loadUserBio(env, user.id);
 
   const promptChars = JSON.stringify(payload.messages || payload.message || '').length;
 
@@ -1438,7 +1596,7 @@ export async function handleAiChat(request, env) {
   // statut dedie 'ok_stream' pour rester distinguable dans ai_usage.
   const upstreamContentType = aiResponse.headers.get('Content-Type') || '';
   if (aiResponse.ok && upstreamContentType.includes('text/event-stream') && aiResponse.body) {
-    await logUsage(env, {
+    const usageId = await logUsage(env, {
       userId: user.id,
       sessionId: user.sessionId,
       ipHash,
@@ -1448,7 +1606,7 @@ export async function handleAiChat(request, env) {
       status: 'ok_stream',
       errorCode: null
     });
-    return new Response(aiResponse.body, {
+    return new Response(watchModel(aiResponse.body, saveModel(env, usageId)), {
       status: aiResponse.status,
       headers: {
         ...authCorsHeaders(request, env),
@@ -1505,7 +1663,11 @@ export async function handleAiAgent(request, env) {
   // Simple reconnaissance du compte, sans mission.
   if (payload?.enroll === true) return authJson(request, env, { ok: true, agent: owner });
 
-  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+  // Le tri d'une demande a sa propre limite : il accompagne presque chaque message.
+  const userLimit = payload?.route === true
+    ? await checkRateLimit(env, `agent-route:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT_ROUTE || 400))
+    // Une mission compte comme un message : un seul quota, celui affiché dans « Utilisation ».
+    : await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 200));
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
   const body = JSON.stringify({
@@ -1513,12 +1675,27 @@ export async function handleAiAgent(request, env) {
     objective: payload?.objective,
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
+    attachedText: payload?.attachedText,
+    history: payload?.history,
+    route: payload?.route === true,
+    hasFile: payload?.hasFile === true,
+    // Préférences du profil : le worker IA n'en retient que les valeurs connues.
+    preferences: payload?.preferences && typeof payload.preferences === 'object' ? payload.preferences : undefined,
+    language: payload?.language === 'en' ? 'en' : 'fr',
+    // Réglages de recherche du projet ; une valeur inconnue est ignorée par l'agent.
+    documents: payload?.documents && typeof payload.documents === 'object' ? payload.documents : undefined,
+    conversationSummary: typeof payload?.conversationSummary === 'string' ? payload.conversationSummary.slice(0, 1800) : undefined,
+    previous: Array.isArray(payload?.previous) ? payload.previous.slice(0, 12).map(String) : undefined,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
     approval: typeof payload?.approval === 'string' ? payload.approval : undefined,
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true },
-    userMemories: await loadUserMemories(env, user.id, payload?.projectId)
+    // Pose par le serveur seul ; le tri d'une demande n'a pas besoin de l'agenda.
+    calendarTokens: payload?.route === true ? undefined : await calendarAccessTokens(env, user.id),
+    mailTokens: payload?.route === true ? undefined : await mailAccessTokens(env, user.id),
+    userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId),
+    userBio: payload?.route === true ? '' : await loadUserBio(env, user.id)
   });
 
   let aiResponse;
@@ -1533,13 +1710,20 @@ export async function handleAiAgent(request, env) {
     return authJson(request, env, { ok: false, error: 'ai_fetch_failed' }, 502);
   }
   // Le flux d'etapes est relaye sans tampon ; fermer la connexion arrete l'agent.
+  // Le tri d'une demande n'est pas un message : seules les missions sont journalisées.
+  const usageId = payload?.route === true || payload?.approval ? '' : await logUsage(env, {
+    userId: user.id, sessionId: user.sessionId, promptChars: String(payload?.objective || '').length,
+    status: aiResponse.ok ? 'ok' : 'error', errorCode: aiResponse.ok ? null : `http_${aiResponse.status}`
+  });
   if ((aiResponse.headers.get('Content-Type') || '').includes('text/event-stream')) {
-    return new Response(aiResponse.body, {
+    return new Response(usageId ? watchModel(aiResponse.body, saveModel(env, usageId)) : aiResponse.body, {
       status: aiResponse.status,
       headers: { ...authCorsHeaders(request, env, 'text/event-stream; charset=utf-8'), 'Cache-Control': 'no-cache' }
     });
   }
-  return new Response(await aiResponse.text(), {
+  const answered = await aiResponse.text();
+  if (usageId && findModel(answered)) await saveModel(env, usageId)(findModel(answered));
+  return new Response(answered, {
     status: aiResponse.status,
     headers: authCorsHeaders(request, env)
   });
@@ -1553,12 +1737,46 @@ async function loadUserMemories(env, userId, projectId) {
   try {
     const result = await env.DB.prepare(
       `SELECT content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
-       ORDER BY updated_at DESC LIMIT 50`
+       ORDER BY updated_at DESC LIMIT ${MAX_PROMPT_MEMORIES}`
     ).bind(userId, String(projectId || '')).all();
     return (result?.results || []).map((row) => row.content);
   } catch (_) {
     return [];
   }
+}
+
+async function loadUserBio(env, userId) {
+  try {
+    const row = await env.DB.prepare('SELECT content FROM ai_bios WHERE user_id = ?').bind(userId).first();
+    return String(row?.content || '');
+  } catch (_) {
+    return '';
+  }
+}
+
+// GET / POST /ai/memories/bio : la bio de la personne, écrite ou validée par elle.
+export async function handleBio(request, env) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const row = await env.DB.prepare('SELECT content, auto FROM ai_bios WHERE user_id = ?').bind(user.id).first();
+  if (request.method === 'GET') return authJson(request, env, { ok: true, bio: row?.content || '', auto: row ? row.auto === 1 : true });
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const bio = cleanBio(body?.bio);
+  if (looksSecret(bio)) return authJson(request, env, { ok: false, error: 'secret_refused' }, 400);
+  // Une mise à jour automatique ne remplace jamais une bio écrite à la main.
+  const automatic = body?.auto === true;
+  if (automatic && row && row.auto !== 1) return authJson(request, env, { ok: true, bio: row.content, auto: false });
+  if (bio) {
+    await env.DB.prepare('INSERT INTO ai_bios (user_id, content, auto, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET content = excluded.content, auto = excluded.auto, updated_at = excluded.updated_at')
+      .bind(user.id, bio, automatic ? 1 : 0, nowIso()).run();
+  } else if (!automatic) {
+    await env.DB.prepare('DELETE FROM ai_bios WHERE user_id = ?').bind(user.id).run();
+  }
+  return authJson(request, env, { ok: true, bio });
 }
 
 export async function handleMemories(request, env) {
@@ -1612,16 +1830,19 @@ export async function handleMemoryProposal(request, env) {
   await ensureSchema(env);
   const user = await getSessionUser(env, request);
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
-  const limit = await checkRateLimit(env, `memory:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 30));
+  const limit = await checkRateLimit(env, `memory:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 200));
   if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
 
   let body = {};
   try { body = await request.json(); } catch (_) { body = {}; }
-  const rows = (await env.DB.prepare(
-    `SELECT id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
-     ORDER BY updated_at DESC LIMIT 50`
-  ).bind(user.id, String(body?.projectId || '')).all())?.results || [];
+  // bio : rédiger à partir des souvenirs valables partout et de ceux des projets.
+  const drafting = body?.bio === true;
+  const rows = (await env.DB.prepare(drafting
+    ? `SELECT id, project_id, content FROM ai_memories WHERE user_id = ? ORDER BY updated_at DESC LIMIT ${MAX_PROMPT_MEMORIES}`
+    : `SELECT id, project_id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
+       ORDER BY updated_at DESC LIMIT ${MAX_PROMPT_MEMORIES}`
+  ).bind(...(drafting ? [user.id] : [user.id, String(body?.projectId || '')])).all())?.results || [];
 
   let data;
   try {
@@ -1631,6 +1852,8 @@ export async function handleMemoryProposal(request, env) {
       body: JSON.stringify({
         mode: 'memory',
         message: body?.message,
+        batch: body?.batch === true,
+        bio: drafting,
         existing: rows.map((row) => row.content),
         user: { userId: user.id, email: user.email, verified: true }
       })
@@ -1640,10 +1863,15 @@ export async function handleMemoryProposal(request, env) {
     data = null;
   }
   if (!data?.ok) return authJson(request, env, { ok: false, error: 'proposal_failed' }, 502);
-  const proposals = (data.proposals || []).map((proposal) => ({
-    content: proposal.content,
-    replaces: rows[proposal.replaces] ? { id: rows[proposal.replaces].id, content: rows[proposal.replaces].content } : null
-  }));
+  if (drafting) return authJson(request, env, { ok: true, bio: data.bio || '' });
+  const proposals = (data.proposals || []).map((proposal) => {
+    const old = rows[proposal.replaces];
+    return {
+      content: proposal.content,
+      replaces: old ? { id: old.id, content: old.content, ...(old.project_id ? { projectId: old.project_id } : {}) } : null,
+      ...(proposal.general ? { general: true } : {})
+    };
+  });
   return authJson(request, env, { ok: true, proposals });
 }
 
@@ -1653,6 +1881,8 @@ export async function handleMemoryProposal(request, env) {
 export async function handleAuthRoutes(request, env, url) {
   const { pathname } = url;
   if (!pathname.startsWith('/auth/')) return null;
+
+  if (pathname === '/auth/calendar' || pathname.startsWith('/auth/calendar/')) return handleCalendar(request, env, pathname);
 
   if (pathname === '/auth/providers') {
     return authJson(request, env, {
@@ -1697,7 +1927,7 @@ const SYNC_AI_PATHS = new Set([
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
-  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose'
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio'
 ]);
 
 export function isAuthOrAiPath(pathname) {

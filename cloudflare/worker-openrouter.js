@@ -19,9 +19,10 @@
  * - TAVILY_API_KEY (secret) - for real-time web search capability
  */
 
+import { recordChatExport } from './chatExports.js';
+import { unverifiedNote } from './unverifiedNames.js';
 import { handleAgentRequest } from './agentRoute.js';
-import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
-import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
+import { buildCompanionPromptBlock, buildPreferencesPromptBlock } from './promptPreferences.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams, buildModelChain } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
@@ -54,7 +55,7 @@ import {
 } from './toolPlanner.js';
 import { evaluateResponse, repairResponse, buildRetrySystemInstruction, buildImproveSystemInstruction, isRqcEnabled, QUALITY_ACTIONS } from './responseQualityController.js';
 import { BUILD_INFO } from './build-info.js';
-import { isKnowledgeOrchestratorEnabled, isObsidianEnabled, isFlagEnabled, hashString } from './knowledge/contracts.js';
+import { isKnowledgeOrchestratorEnabled, isFlagEnabled, hashString } from './knowledge/contracts.js';
 import { createKnowledgeSourceRegistry, collectSourceHealth } from './knowledge/sourceRegistry.js';
 import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
@@ -62,8 +63,6 @@ import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleMemoryProposalRequest } from './memoryProposals.js';
-import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
-import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
 // payant) : ce fallback code ne sert que si la variable d'env est absente.
@@ -113,7 +112,6 @@ function buildKnowledgeRegistry(env, { enableTavily = true } = {}) {
     createProjectMemoryKnowledgeSource()
   ];
   if (enableTavily) sources.push(createTavilyKnowledgeSource({ searchFn: performWebSearch }));
-  if (isObsidianEnabled(env)) sources.push(createObsidianKnowledgeSource());
   return createKnowledgeSourceRegistry(sources);
 }
 
@@ -203,154 +201,6 @@ function buildSystemPrompt(language, dateContext) {
 // citations) qui restent identiques quel que soit le compagnon actif.
 // 'skye' (defaut) et toute valeur inconnue/absente ne rajoutent aucun bloc :
 // c'est le comportement neutre historique du prompt de base.
-const COMPANION_PROMPT_BLOCKS = {
-  fr: {
-    pilot: "Compagnon actif : Pilot (mode chef de projet). Structure systematiquement ta reponse autour de : priorites, risques, decisions a prendre, livrables attendus et jalons/roadmap. Signale explicitement les arbitrages et leurs consequences.",
-    builder: "Compagnon actif : Builder (mode technique). Privilegie la precision technique : architecture, choix d'implementation, code, tests, robustesse et dette technique. Va droit aux details concrets (nommage, structure, edge cases) plutot qu'a des generalites.",
-    scout: "Compagnon actif : Scout (mode veille/benchmark). Oriente ta reponse vers la recherche, la comparaison et l'analyse concurrentielle : tendances, alternatives, forces/faiblesses. Distingue toujours clairement les faits sources des interpretations.",
-    muse: "Compagnon actif : Muse (mode redaction). Soigne particulierement le style et la narration : structure editoriale, accroche, fluidite, vocabulaire varie — adapte au format demande (article, portfolio, support professionnel).",
-    guardian: "Compagnon actif : Guardian (mode securite). Priorise systematiquement les angles authentification, conformite, resilience et bonnes pratiques de securite ; signale explicitement tout risque ou mauvaise pratique identifiee, meme non demande."
-  },
-  en: {
-    pilot: "Active companion: Pilot (project manager mode). Systematically structure your answer around: priorities, risks, decisions to make, expected deliverables and milestones/roadmap. Explicitly call out trade-offs and their consequences.",
-    builder: "Active companion: Builder (technical mode). Favor technical precision: architecture, implementation choices, code, tests, robustness and technical debt. Go straight to concrete details (naming, structure, edge cases) rather than generalities.",
-    scout: "Active companion: Scout (watch/benchmark mode). Orient your answer toward research, comparison and competitive analysis: trends, alternatives, strengths/weaknesses. Always clearly separate sourced facts from interpretation.",
-    muse: "Active companion: Muse (writing mode). Pay particular attention to style and narrative: editorial structure, hook, flow, varied vocabulary — adapted to the requested format (article, portfolio, professional material).",
-    guardian: "Active companion: Guardian (security mode). Systematically prioritize authentication, compliance, resilience and security best-practice angles; explicitly flag any identified risk or bad practice, even unprompted."
-  }
-};
-
-function buildCompanionPromptBlock(companion, language) {
-  const key = String(companion || '').trim().toLowerCase();
-  const lang = language === 'en' ? 'en' : 'fr';
-  const block = COMPANION_PROMPT_BLOCKS[lang][key];
-  return block ? ` ${block}` : '';
-}
-
-// Preferences IA (profile.html, onglet "Preferences IA") : projectStyle,
-// favoriteFormat, detailLevel, preferredLanguage, tone. Meme logique que le
-// Compagnon IA — chaque dimension ajoute une instruction courte au prompt
-// systeme, jamais un remplacement des garde-fous de base. Les valeurs par
-// defaut (digital_project_manager / auto / balanced / fr / standard) n'ajoutent
-// aucun bloc : ce sont deja le comportement neutre du prompt de base.
-const PROJECT_STYLE_BLOCKS = {
-  fr: {
-    general: "Reste generaliste : n'adopte aucune posture metier predefinie, adapte-toi uniquement au sujet apporte par l'utilisateur.",
-    technical: "Privilegie l'angle technique/architecture (implementation, code, infrastructure, choix techniques) meme sur des sujets larges.",
-    product_strategy: "Privilegie l'angle produit/strategie (positionnement, valeur utilisateur, priorisation, impact business).",
-    marketing_content: "Privilegie l'angle marketing/contenu (message, audience cible, canaux, storytelling commercial).",
-    watch_benchmark: "Privilegie l'angle veille/benchmark (comparaisons, tendances, analyse concurrentielle), meme sans demande explicite de comparatif.",
-    portfolio_career: "Privilegie l'angle portfolio/carriere (valorisation de competences, presentation professionnelle, storytelling personnel)."
-  },
-  en: {
-    general: "Stay generalist: do not adopt any predefined professional posture, adapt only to the topic the user brings.",
-    technical: "Favor the technical/architecture angle (implementation, code, infrastructure, technical choices) even on broad topics.",
-    product_strategy: "Favor the product/strategy angle (positioning, user value, prioritization, business impact).",
-    marketing_content: "Favor the marketing/content angle (messaging, target audience, channels, commercial storytelling).",
-    watch_benchmark: "Favor the watch/benchmark angle (comparisons, trends, competitive analysis), even without an explicit comparison request.",
-    portfolio_career: "Favor the portfolio/career angle (skills showcase, professional presentation, personal storytelling)."
-  }
-};
-
-const FAVORITE_FORMAT_BLOCKS = {
-  fr: {
-    text: "texte structure (paragraphes clairs, sans tableau ni liste imposee)",
-    table: 'un tableau Markdown',
-    checklist: 'une checklist a cocher',
-    action_plan: "un plan d'action structure en etapes",
-    roadmap: 'une roadmap chronologique par jalons',
-    synthesis: 'une synthese courte et condensee',
-    html_deliverable: "un livrable HTML autonome pret a exporter"
-  },
-  en: {
-    text: 'structured text (clear paragraphs, no imposed table or list)',
-    table: 'a Markdown table',
-    checklist: 'a checkable checklist',
-    action_plan: 'a structured step-by-step action plan',
-    roadmap: 'a chronological roadmap with milestones',
-    synthesis: 'a short, condensed summary',
-    html_deliverable: 'a standalone, export-ready HTML deliverable'
-  }
-};
-
-const DETAIL_LEVEL_BLOCKS = {
-  fr: {
-    concise: "Reponses courtes : va a l'essentiel, evite tout developpement superflu. Ceci prime sur les indications de structuration de reponses longues donnees plus haut dans ce prompt (sections multiples, etc.) : meme pour une question large, une comparaison ou une demande de livrable, reste bref (quelques phrases ou un tableau/une liste courte suffisent, sans section \"a retenir\" separee).",
-    detailed: 'Reponses approfondies : developpe le contexte, les nuances et les alternatives.',
-    expert: 'Registre expert : suppose une bonne connaissance du domaine, ne reexplique pas les bases, sois dense et precis.'
-  },
-  en: {
-    concise: "Short answers: go straight to the point, avoid any superfluous development. This overrides the long-answer structuring guidance given earlier in this prompt (multiple sections, etc.): even for a broad question, a comparison or a deliverable request, stay brief (a few sentences or a short table/list is enough, no separate \"key takeaways\" section).",
-    detailed: 'In-depth answers: develop context, nuances and alternatives.',
-    expert: 'Expert register: assume solid domain knowledge, do not re-explain basics, be dense and precise.'
-  }
-};
-
-const PREFERRED_LANGUAGE_BLOCKS = {
-  fr: {
-    en: "Reponds toujours en anglais, meme si l'utilisateur ecrit en francais, sauf demande explicite contraire dans le message.",
-    bilingual: "Fournis les points cles en francais ET en anglais (bilingue), sauf demande explicite contraire dans le message."
-  },
-  en: {
-    en: 'Always reply in English, even if the user writes in French, unless the message explicitly requests otherwise.',
-    bilingual: 'Provide key points in both French AND English (bilingual), unless the message explicitly requests otherwise.'
-  }
-};
-
-function buildAnswerLanguageBlock(code, lang) {
-  if (PREFERRED_LANGUAGE_BLOCKS[lang][code]) return PREFERRED_LANGUAGE_BLOCKS[lang][code];
-  if (code === 'fr' || !ANSWER_LANGUAGES.has(code)) return '';
-  const name = answerLanguageName(code, lang);
-  return lang === 'en'
-    ? `Always reply in ${name}, whatever language the message is written in, unless it explicitly requests otherwise. This overrides the language rule given earlier in this prompt.`
-    : `Reponds toujours en ${name}, quelle que soit la langue du message, sauf demande explicite contraire. Ceci prime sur la regle de langue donnee plus haut dans ce prompt.`;
-}
-
-const TONE_BLOCKS = {
-  fr: {
-    pedagogical: 'Ton pedagogique : explique les concepts, illustre avec des exemples, vulgarise sans etre condescendant.',
-    direct: "Ton direct et concis : va droit au but, pas de formules de politesse superflues, priorise l'actionnable.",
-    expert: 'Ton expert / pair-a-pair : registre technique soutenu, pas de simplification excessive.',
-    creative: 'Ton creatif : formulations originales, images, style engageant, tout en restant professionnel.',
-    strategic: 'Ton strategique : vision macro, implications business, priorisation, oriente decideur.'
-  },
-  en: {
-    pedagogical: 'Educational tone: explain concepts, illustrate with examples, simplify without being condescending.',
-    direct: 'Direct and concise tone: get straight to the point, no superfluous pleasantries, prioritize actionable content.',
-    expert: 'Expert / peer-to-peer tone: sustained technical register, no excessive simplification.',
-    creative: 'Creative tone: original phrasing, imagery, engaging style, while staying professional.',
-    strategic: 'Strategic tone: macro view, business implications, prioritization, decision-maker oriented.'
-  }
-};
-
-function buildPreferencesPromptBlock(preferences, language) {
-  const lang = language === 'en' ? 'en' : 'fr';
-  const prefs = preferences && typeof preferences === 'object' ? preferences : {};
-  const parts = [];
-
-  const projectStyle = String(prefs.projectStyle || '').trim().toLowerCase();
-  if (PROJECT_STYLE_BLOCKS[lang][projectStyle]) parts.push(PROJECT_STYLE_BLOCKS[lang][projectStyle]);
-
-  const favoriteFormat = String(prefs.favoriteFormat || '').trim().toLowerCase();
-  const formatLabel = FAVORITE_FORMAT_BLOCKS[lang][favoriteFormat];
-  if (formatLabel) {
-    parts.push(lang === 'en'
-      ? `If the user's message does not specify a format, default to: ${formatLabel} — this takes priority over the default "always a table for comparisons/benchmarks" rule stated earlier in this prompt.`
-      : `Si le message de l'utilisateur ne precise pas de format, privilegie par defaut : ${formatLabel} — ceci prime sur la regle "toujours un tableau pour un comparatif/benchmark" enoncee plus haut dans ce prompt.`);
-  }
-
-  const detailLevel = String(prefs.detailLevel || '').trim().toLowerCase();
-  if (DETAIL_LEVEL_BLOCKS[lang][detailLevel]) parts.push(DETAIL_LEVEL_BLOCKS[lang][detailLevel]);
-
-  const preferredLanguage = String(prefs.preferredLanguage || '').trim().toLowerCase();
-  const languageBlock = buildAnswerLanguageBlock(preferredLanguage, lang);
-  if (languageBlock) parts.push(languageBlock);
-
-  const tone = String(prefs.tone || '').trim().toLowerCase();
-  if (TONE_BLOCKS[lang][tone]) parts.push(TONE_BLOCKS[lang][tone]);
-
-  return parts.length ? ` ${parts.join(' ')}` : '';
-}
 
 function normalizeHistory(history) {
   if (!Array.isArray(history)) return [];
@@ -538,7 +388,7 @@ export function buildKnowledgeCitationsPayload(knowledgeResult) {
   }));
 }
 
-export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete }) {
+export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete, closingNote }) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -586,6 +436,11 @@ export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete
       }
     },
     flush(controller) {
+      const note = fullText && typeof closingNote === 'function' ? closingNote(fullText) : '';
+      if (note) {
+        fullText += `\n\n${note}`;
+        emitEvent(controller, { type: 'delta', text: `\n\n${note}` });
+      }
       emitEvent(controller, {
         type: 'done',
         reply_length: fullText.length,
@@ -1683,10 +1538,9 @@ function isHealthAuthorized(request, env) {
   return healthToken.length > 0 && healthHeader.trim() === healthToken;
 }
 
-const KNOWLEDGE_INDEX_MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
 const KNOWLEDGE_QUERY_MAX_LENGTH = 2000;
 
-// Auth des routes /knowledge/index, /knowledge/refresh et /knowledge/document/:id :
+// Auth de la route /knowledge/document/:id :
 // un Bearer token valide (KNOWLEDGE_ADMIN_TOKEN dedie ou ADMIN_TOKEN partage) est requis.
 // 401 = aucun header Authorization fourni ; 403 = token present mais invalide.
 export function getKnowledgeAuthStatus(request, env) {
@@ -2022,7 +1876,6 @@ async function buildAiHealthPayload(request, env, authMode) {
     prompt_flags: buildPromptFlags(env),
     knowledge_orchestrator: {
       enabled: knowledgeEnabled,
-      obsidian_enabled: isObsidianEnabled(env),
       sources: knowledgeHealth.sources,
       documents_count: knowledgeHealth.sources.reduce((sum, source) => sum + (Number(source.documents_count) || 0), 0),
       chunks_count: knowledgeHealth.sources.reduce((sum, source) => sum + (Number(source.chunks_count) || 0), 0),
@@ -2115,107 +1968,6 @@ async function buildAiHealthPayload(request, env, authMode) {
   };
 }
 
-// Note : "aujourd'hui", "cette semaine" et "v3" ont ete retires de cette liste
-// le 2026-07-06 — trop generiques, ils declenchaient le mode pilotage sur de
-// simples questions de synthese de projet client (ex. "fiche synthetique de
-// ce projet ... jusqu'a aujourd'hui"), faisant repondre le modele avec la
-// sante interne de la plateforme (OpenRouter/Tavily/RAG) au lieu du contenu
-// reel du projet actif. Voir aussi le garde-fou sur body?.projectId ci-dessous.
-const PILOTAGE_KEYWORDS = [
-  'que dois-je faire', 'priorités', 'priorite', 'plan d\'action', 'roadmap',
-  'améliorer', 'ameliorer', 'risques', 'prochaine étape', 'prochaine etape',
-  'avant publication', 'maturité', 'maturite',
-  'chantier', 'décision', 'decision', 'arbitrage'
-];
-
-function detectPilotageIntent(message) {
-  const normalized = String(message || '').toLowerCase();
-  return PILOTAGE_KEYWORDS.some((keyword) => normalized.includes(keyword));
-}
-
-async function dbCount(env, sql, params = []) {
-  if (!env?.DB) return null;
-  try {
-    const row = await env.DB.prepare(sql).bind(...params).first();
-    return Number(row?.count ?? 0);
-  } catch (error) {
-    console.warn('pilotage_db_count_failed', error instanceof Error ? error.message : String(error));
-    return null;
-  }
-}
-
-const MATURITY_STATUS_WEIGHT = {
-  operational: 9,
-  partial: 6,
-  degraded: 3,
-  unconfigured: 2,
-  development: 5
-};
-
-function estimateMaturityScore(services) {
-  const known = services.filter((s) => MATURITY_STATUS_WEIGHT[s.status] !== undefined);
-  if (!known.length) return null;
-  const avg = known.reduce((sum, s) => sum + MATURITY_STATUS_WEIGHT[s.status], 0) / known.length;
-  return Math.round(avg * 10) / 10;
-}
-
-// Construit un snapshot réel (aucune métrique inventée) à partir des contrôles
-// déjà disponibles dans ce worker (OpenRouter/Tavily) et des événements D1
-// réellement journalisés, pour alimenter aiProjectManager côté chat.
-async function buildPilotageSnapshot(request, env) {
-  const baseHealth = await buildAiHealthPayload(request, env, 'internal');
-  const services = [...(baseHealth.services || [])];
-
-  const ragQueryCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'rag_query'");
-  const ragMatchCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'rag_match'");
-  const xlsxCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'xlsx_uploaded'");
-
-  services.push({
-    name: 'RAG documentaire',
-    status: ragQueryCount ? 'partial' : 'development',
-    detail: ragQueryCount
-      ? `${ragQueryCount} recherche(s) RAG journalisée(s), ${ragMatchCount || 0} avec correspondance.`
-      : 'Aucune recherche RAG journalisée pour le moment.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Mémoire conversationnelle',
-    status: 'operational',
-    detail: 'Résumé et historique conservés localement côté navigateur, sans synchronisation serveur.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Agents spécialisés',
-    status: 'development',
-    detail: 'Non exposé comme orchestration agentique dédiée dans l\'interface actuelle.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Upload XLSX',
-    status: 'partial',
-    detail: xlsxCount !== null
-      ? `${xlsxCount} fichier(s) XLSX traité(s) ; consolidation multi-feuilles encore fragile.`
-      : 'Lecture XLSX côté navigateur présente, consolidation encore en cours.',
-    last_checked_at: baseHealth.checked_at
-  });
-
-  return {
-    checked_at: baseHealth.checked_at,
-    system: { version: '1.5.0' },
-    maturity: { score: estimateMaturityScore(services) },
-    services,
-    v3_placeholders: DEFAULT_V3_PLACEHOLDERS
-  };
-}
-
-function buildPilotagePromptBlock(plan, language) {
-  const en = language === 'en';
-  const json = JSON.stringify(plan, null, 2);
-  return en
-    ? `\n\nThe user is asking a project-steering / prioritization question. Use ONLY the following real, pre-computed data to answer — never invent metrics or statuses. If a field is missing, literally write "Data not available in current monitoring." Follow this structure: Synthesis (global status, maturity, top priority), Top 3 recommended actions (each with domain, why, impact, effort, risk, recommended action, acceptance criteria), Quick wins table, Risks table, Roadmap (Today / This week / V3).\n\nDECISION DATA (JSON):\n${json}`
-    : `\n\nL'utilisateur pose une question de pilotage projet / priorisation. Utilise UNIQUEMENT les données réelles et déjà calculées ci-dessous pour répondre — n'invente jamais de métrique ou de statut. Si une donnée manque, écris littéralement "Donnée non disponible dans le monitoring actuel." Suis cette structure : Synthèse (état global, maturité, priorité principale), Top 3 actions recommandées (domaine, pourquoi, impact, effort, risque, action recommandée, critères d'acceptation), tableau Quick wins, tableau Risques, Feuille de route (Aujourd'hui / Cette semaine / V3).\n\nDONNÉES DE DÉCISION (JSON) :\n${json}`;
-}
-
 // ── Inventaire de la base de connaissances (questions méta) ────────────────
 //
 // Bug corrigé (2026-07-13) : à la question « quelles sources as-tu / as-tu
@@ -2299,7 +2051,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- This conversation is not linked to a project: no project-scoped documents apply here, but the global library above exists.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Persistent project memory: ${hasProjectMemory ? 'present for this project' : 'not set for this conversation'}.`,
-    'Answer the user\'s question about your knowledge base from THIS inventory only. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. What is NOT persisted automatically: files attached ad hoc to a message (they must be imported into the project or library to be indexed). If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
+    'If the question is about your knowledge base, answer it from THIS inventory. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. Files attached to a message are also indexed, in the active project or else in the library, when text can be read from them. If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
   ] : [
     '',
     '',
@@ -2310,7 +2062,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- Cette conversation n\'est liée à aucun projet : aucun document de projet ne s\'applique ici, mais la bibliothèque globale ci-dessus existe.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Mémoire projet persistante : ${hasProjectMemory ? 'présente pour ce projet' : 'non renseignée pour cette conversation'}.`,
-    'Réponds à la question de l\'utilisateur sur ta base de connaissances à partir de CET inventaire uniquement. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Ce qui n\'est PAS persisté automatiquement : les fichiers joints ponctuellement à un message (ils doivent être importés dans le projet ou la bibliothèque pour être indexés). Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
+    'Si la question porte sur ta base de connaissances, réponds à partir de CET inventaire. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Les fichiers joints à un message sont eux aussi indexés, dans le projet actif ou sinon dans la bibliothèque, quand leur texte est lisible. Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
   ];
   return lines.join('\n');
 }
@@ -2407,8 +2159,7 @@ async function handleKnowledgeQuery(request, env, body = {}) {
     projectContext: {
       projectId: body.projectId || body.project_id || '',
       projectMemory: body.projectMemory || '',
-      memory: body.projectMemory || '',
-      obsidianVaultId: body.obsidianVaultId || body.vaultId || 'vault_1'
+      memory: body.projectMemory || ''
     },
     history: normalizeHistory(body.history),
     tokenBudget: body.tokenBudget,
@@ -2419,23 +2170,6 @@ async function handleKnowledgeQuery(request, env, body = {}) {
   });
   await persistKnowledgeQuery(env, { sessionId: body.sessionId || body.session_id || '', query, result });
   return result;
-}
-
-async function handleKnowledgeIndex(env, body = {}, rawBodyText = '') {
-  if (!isObsidianEnabled(env)) return { ok: false, error: 'obsidian_disabled', status: 403 };
-  const payloadSize = rawBodyText ? rawBodyText.length : JSON.stringify(body || {}).length;
-  if (payloadSize > KNOWLEDGE_INDEX_MAX_PAYLOAD_BYTES) {
-    return { ok: false, error: 'payload_too_large', status: 413 };
-  }
-  return await createObsidianKnowledgeSource().index(env, body);
-}
-
-async function handleKnowledgeRefresh(env, body = {}) {
-  const registry = buildKnowledgeRegistry(env, { enableTavily: false });
-  const sourceKey = String(body.source || body.sourceId || 'obsidian');
-  const source = registry.get(sourceKey);
-  if (!source) return { ok: false, error: 'source_not_found', status: 404 };
-  return await source.refresh(env, body.cursor || {});
 }
 
 async function handleKnowledgeDocument(env, documentId) {
@@ -2453,34 +2187,24 @@ async function handleKnowledgeHealth(env) {
   return {
     ok: true,
     enabled: isKnowledgeOrchestratorEnabled(env),
-    obsidian_enabled: isObsidianEnabled(env),
     ...health
   };
 }
 
-const KNOWLEDGE_AUTH_REQUIRED_PATHS = new Set(['/knowledge/index', '/knowledge/refresh']);
-
-export async function handleKnowledgeRoute(request, env, url, body = null, rawBodyText = '') {
+export async function handleKnowledgeRoute(request, env, url, body = null) {
   const pathname = url.pathname.replace(/\/+$/, '');
   if (request.method === 'GET' && pathname === '/knowledge/health') {
     return await handleKnowledgeHealth(env);
   }
-  const requiresAuth =
-    (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) ||
-    (request.method === 'POST' && KNOWLEDGE_AUTH_REQUIRED_PATHS.has(pathname));
-  if (requiresAuth) {
+  if (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) {
     const authStatus = getKnowledgeAuthStatus(request, env);
     if (authStatus === 401) return { ok: false, error: 'unauthorized', status: 401 };
     if (authStatus === 403) return { ok: false, error: 'forbidden', status: 403 };
-  }
-  if (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) {
     return await handleKnowledgeDocument(env, decodeURIComponent(pathname.slice('/knowledge/document/'.length)));
   }
   if (request.method !== 'POST') return { ok: false, error: 'method_not_allowed', status: 405 };
   const payload = body || {};
   if (pathname === '/knowledge/query') return await handleKnowledgeQuery(request, env, payload);
-  if (pathname === '/knowledge/index') return await handleKnowledgeIndex(env, payload, rawBodyText);
-  if (pathname === '/knowledge/refresh') return await handleKnowledgeRefresh(env, payload);
   return { ok: false, error: 'not_found', status: 404 };
 }
 
@@ -2558,7 +2282,7 @@ export default {
     env = { ...env, RAG_OWNER_ID: String(body?.user?.userId || ''), RAG_ADMIN: adminAuthStatus === 0 };
 
     if (url.pathname.startsWith('/knowledge/')) {
-      const result = await handleKnowledgeRoute(request, env, url, body, rawBodyText);
+      const result = await handleKnowledgeRoute(request, env, url, body);
       return jsonResponse(result, result?.status || (result?.error === 'not_found' ? 404 : 200), corsHeaders);
     }
 
@@ -2569,6 +2293,10 @@ export default {
       // client, pour eviter d'exposer un logger D1 arbitraire sur un
       // endpoint public. Aucune autre valeur n'est acceptee.
       const eventType = String(body?.event_type || '');
+      if (eventType === 'chat_exported') {
+        const tracked = await recordChatExport(env, body).catch(() => false);
+        return jsonResponse({ ok: tracked, tracked }, tracked ? 200 : 400, corsHeaders);
+      }
       if (!DOCUMENT_TRACKED_EVENT_TYPES.includes(eventType)) {
         return jsonResponse({ ok: false, error: 'event_type_not_allowed' }, 400, corsHeaders);
       }
@@ -2587,7 +2315,7 @@ export default {
     }
 
     if (mode === 'agent') {
-      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env), searchWeb: (query) => performWebSearch(query, env) });
+      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env), searchWeb: (query) => performWebSearch(query, env), logEvent: (event) => queueAiEvent(ctx, env, request, event) });
       if (stream) return new Response(stream, { status, headers: { ...corsHeaders, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
       return jsonResponse(result, status, corsHeaders);
     }
@@ -3084,89 +2812,6 @@ export default {
       tavilyRuntimeStats.skipped += 1;
     }
 
-    // Phase 1 simplification documentaire : queryPlanner tourne en mode
-    // ombre uniquement. Sa sortie n'est jamais consommee par le pipeline de
-    // reponse ; elle sert a mesurer les divergences avec l'empilement actuel
-    // avant toute bascule comportementale.
-    try {
-      const legacyForceWeb = !documentBound && (
-        Boolean(webSearchDecision?.intent?.explicit || webSearchDecision?.intent?.mandatory)
-        || Boolean(executionPlan ? executionPlan.plan.forceWeb : sourcePlan?.plan?.forceWeb)
-        || Boolean(toolPlan?.plan?.toolsNeeded?.includes('web_search'))
-      );
-      const legacyForceRag = documentBound
-        || Boolean(executionPlan ? executionPlan.plan.forceRag : sourcePlan?.plan?.forceRag);
-      const legacyUseRag = documentBound
-        || projectHasIndexedDocuments
-        || Boolean(capabilityPlan?.capabilities?.needsRag)
-        || Boolean(sourcePlan?.plan?.useRag || sourcePlan?.plan?.forceRag)
-        || Boolean(executionPlan?.plan?.useRag || executionPlan?.plan?.forceRag)
-        || Boolean(toolPlan?.plan?.toolsNeeded?.includes('rag'));
-      const queryPlan = planQuery({
-        userMessage: message,
-        language,
-        attachments,
-        hasProjectDocuments: projectHasIndexedDocuments || ragTelemetry.length > 0 || attachments.length > 0,
-        hasRagSources: projectHasIndexedDocuments
-          || ragTelemetry.some((evt) => ['rag_match', 'rag_context_used'].includes(evt?.event_type)),
-        hasProjectMemory: Boolean(projectMemory && projectMemory.trim()),
-        documents: documentTarget?.candidates || [],
-        lastConsultedDocumentId: body?.lastConsultedDocumentId || null,
-        lastIndexedDocumentId: documentTarget?.documentId || null,
-        webAvailable: true,
-        ragAvailable: true
-      });
-      const comparison = compareQueryPlannerWithLegacy({
-        queryPlan,
-        legacyPlan: {
-          useRag: legacyUseRag,
-          useWeb: shouldSearchWeb,
-          forceRag: legacyForceRag,
-          forceWeb: legacyForceWeb,
-          sourceBudget: sourcePlan?.plan?.maxSources || (shouldSearchWeb || legacyUseRag ? 4 : 0),
-          documentTarget,
-          retrievalMode: documentBound
-            ? (structuralQuery?.retrieval === 'tail' ? 'tail' : (structuralQuery?.retrieval ? 'section' : 'normal'))
-            : 'none'
-        }
-      });
-      const queryPlannerMeta = {
-        hasDivergence: comparison.hasDivergence,
-        divergences: comparison.divergences,
-        legacy: comparison.legacy,
-        queryPlanner: comparison.queryPlanner,
-        reasons: queryPlan.reasons
-      };
-      queueAiEvent(ctx, env, request, {
-        event_type: 'query_planner_shadow_compared',
-        event_value: comparison.hasDivergence ? 'divergence' : 'aligned',
-        language,
-        page_url: pageUrl,
-        session_id: sessionId,
-        meta: queryPlannerMeta
-      });
-      if (comparison.hasDivergence) {
-        queueAiEvent(ctx, env, request, {
-          event_type: 'query_planner_shadow_divergence',
-          event_value: comparison.divergences.map((item) => item.field).join(',').slice(0, 255),
-          language,
-          page_url: pageUrl,
-          session_id: sessionId,
-          meta: queryPlannerMeta
-        });
-      }
-    } catch (error) {
-      console.warn('query_planner_shadow_failed', error instanceof Error ? error.message : String(error));
-      queueAiEvent(ctx, env, request, {
-        event_type: 'query_planner_shadow_error',
-        event_value: 'query_planner_failed',
-        language,
-        page_url: pageUrl,
-        session_id: sessionId,
-        meta: { error: compactText(error instanceof Error ? error.message : String(error), 300) }
-      });
-    }
-
     if (!hasUsableOpenRouterKey(env)) {
       queueAiEvent(ctx, env, request, {
         event_type: 'api_error',
@@ -3198,21 +2843,6 @@ export default {
     // La cascade de niveaux de tokens (700/500/350 par defaut) est desormais
     // calculee a l'interieur de routeChatCompletion() a partir de ce
     // maxTokens effectif (cf. cloudflare/modelRouter.js).
-
-    // Garde-fou (2026-07-06) : le mode pilotage renvoie la sante interne de la
-    // plateforme (OpenRouter/Tavily/RAG/etc.), pas le contenu d'un projet
-    // client. Il n'a de sens que hors contexte projet ; sinon il ecrasait les
-    // documents reels du projet actif par des donnees de monitoring hors sujet.
-    let pilotageBlock = '';
-    if (!body?.projectId && detectPilotageIntent(message)) {
-      try {
-        const pilotageSnapshot = await buildPilotageSnapshot(request, env);
-        const pilotagePlan = computeProjectPlan(pilotageSnapshot);
-        pilotageBlock = buildPilotagePromptBlock(pilotagePlan, language);
-      } catch (error) {
-        console.warn('pilotage_snapshot_failed', error instanceof Error ? error.message : String(error));
-      }
-    }
 
     // Question méta sur la base de connaissances (« quelles sources as-tu ?»,
     // « as-tu enregistré ces documents ? ») : injecte l'inventaire REEL des
@@ -3319,7 +2949,7 @@ export default {
     }
 
     // Lot 9/10 : politique de sources injectee comme bloc additionnel du
-    // prompt systeme (meme pattern que pilotageBlock). Quand l'Execution
+    // prompt systeme (meme pattern que knowledgeInventoryBlock). Quand l'Execution
     // Planner est actif, sa politique CONSOLIDEE (Capability + Source)
     // prend le pas sur celle du Source Planner seul — c'est la "politique
     // consolidee" attendue par le Prompt Orchestrator (cf. regle 3). Sans
@@ -3332,7 +2962,7 @@ export default {
     // jamais sourcePolicyBlock, vient toujours en complement. Sans toolPlan
     // (flag desactive/erreur), bloc vide, comportement inchange.
     const toolPolicyBlock = toolPlan?.policy?.policyText ? ` ${toolPlan.policy.policyText}` : '';
-    let finalSystemPrompt = promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + sourcePolicyBlock + toolPolicyBlock + companionBlock + preferencesBlock;
+    let finalSystemPrompt = promptBasePrompt + knowledgeInventoryBlock + sourcePolicyBlock + toolPolicyBlock + companionBlock + preferencesBlock;
     let knowledgeResult = null;
     if (isKnowledgeOrchestratorEnabled(env)) {
       try {
@@ -3352,20 +2982,21 @@ export default {
             // dans scripts/ai-assistant.js, defaut 'project'). Sans projet
             // actif (conversation autonome), ragSource.js applique deja son
             // propre defaut (recherche globale), independamment de ce flag.
-            includeGlobalLibrary: (body?.ragScope || 'project') !== 'project',
+            includeGlobalLibrary: body?.ragUseGlobalLibrary === true || (body?.ragScope || 'project') !== 'project',
             // La memoire du projet a son propre message (projectMemoryMessage) :
             // ici, elle serait repetee avec un identifiant [Kx] qu'il est
             // interdit de citer.
             projectMemory: '',
-            memory: '',
-            obsidianVaultId: body?.obsidianVaultId || body?.vaultId || 'vault_1'
+            memory: ''
           },
           history,
           tokenBudget: Math.max(1200, Math.min(6000, effectiveKnowledgeTokenBudget(body, maxTokens))),
           language,
           // documentBound force sourceFamilies = ['rag'] exactement et
-          // desactive tavily/obsidian (sources: null -> inchangees sinon).
+          // desactive tavily (sources: null -> inchangees sinon).
           sources: documentBound ? ['rag'] : null,
+          // « RAG actif » coupé dans le projet : ses documents ne sont pas cherchés.
+          excludeSources: body?.ragEnabled === false ? ['rag'] : [],
           includeProjectMemory: false,
           // Recall RAG elargi pour les requetes documentaires strictes
           // (bibliographie, liste de chercheurs, fin de document) : plus de
@@ -3378,7 +3009,7 @@ export default {
           // liees a un document — restait bloque sur l'ancien seuil trop
           // strict pour des chunks longs/denses (PDF), exactement le
           // scenario qui a motive la recalibration.
-          maxPassages: documentBound ? 16 : 8,
+          maxPassages: documentBound ? 16 : ([3, 5, 8].includes(body?.ragMaxPassages) ? body.ragMaxPassages : 8),
           similarityThreshold: documentBound ? 0.35 : undefined,
           // Retrieval structurel + document cible (inertes hors documentBound).
           structural: structuralQuery.isStructural ? structuralQuery : null,
@@ -3729,7 +3360,7 @@ export default {
       const projectPassages = knowledgeResult?.contextBlock || '';
       if (webSearchPerformed) {
         finalSystemPrompt = [
-          promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          promptBasePrompt + knowledgeInventoryBlock + companionBlock + preferencesBlock,
           projectPassages,
           buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer, { hasProjectPassages: Boolean(projectPassages) })
         ].filter(Boolean).join('\n\n');
@@ -3748,7 +3379,7 @@ export default {
         });
       } else {
         finalSystemPrompt = [
-          promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          promptBasePrompt + knowledgeInventoryBlock + companionBlock + preferencesBlock,
           projectPassages,
           language === 'en'
             ? `Live web search was requested, but it did not return usable results. Technical status: ${webSearchError || 'no_results'}. Be transparent about this search failure; do not invent current facts.`
@@ -3787,7 +3418,7 @@ export default {
 
     // La liste n'est présente que pour un compte connecté (posée par l'API).
     const memoriesBlock = Array.isArray(body?.userMemories)
-      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language) || noMemoryNote(language)].filter(Boolean).join('\n')
+      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language, body.userBio) || noMemoryNote(language)].filter(Boolean).join('\n')
       : '';
     const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
 
@@ -3944,14 +3575,7 @@ export default {
     // Tout echec AVANT le premier octet (cle absente, 402/429 sur toute la
     // chaine...) retombe silencieusement sur le chemin non-streame ci-dessous
     // — aucun nouveau mode d'echec pour l'utilisateur.
-    //
-    // body.compareModels desactive volontairement le streaming : la
-    // comparaison multi-modele (cf. plus bas) a besoin du texte complet des
-    // DEUX appels avant de repondre, ce qui est incompatible avec le
-    // streaming incremental du premier appel seul. Reglage rare/opt-in
-    // (toggle Parametres IA desactive par defaut) : perdre le premier octet
-    // instantane dans ce cas precis est un compromis acceptable.
-    if (body?.stream === true && body?.compareModels !== true) {
+    if (body?.stream === true) {
       const streamAttempt = await routeChatCompletionStream({
         messages: conversationMessages,
         systemPrompt: finalSystemPrompt,
@@ -3994,6 +3618,10 @@ export default {
         const relay = createOpenRouterSseRelay({
           upstreamBody: streamAttempt.body,
           metaPayload,
+          // Sur des documents ou le web : tout nom cité doit venir de ce que le modèle a lu.
+          closingNote: body?.projectId || projectHasIndexedDocuments || webSearchPerformed
+            ? (answer) => unverifiedNote(answer, [finalSystemPrompt, ...conversationMessages.filter((item) => item.role !== 'assistant').map((item) => (typeof item.content === 'string' ? item.content : JSON.stringify(item.content)))].join('\n'), language)
+            : undefined,
           onComplete: ({ fullText, finishReason, usage }) => {
             queueAiEvent(ctx, env, request, {
               event_type: 'assistant_response',
@@ -4438,51 +4066,6 @@ export default {
       }
     }
 
-    // ── Comparaison multi-modele (opt-in) ───────────────────────────────
-    // body.compareModels vient d'un reglage LOCAL au navigateur (jamais
-    // synchronise en base D1 — cf. profile.html/ai-assistant.js), que
-    // l'utilisateur active lui-meme dans Parametres IA. Desactive par
-    // defaut car ca double le cout OpenRouter de la requete. Quand active,
-    // un second appel est effectue avec un tier DE MODELE DIFFERENT du
-    // tier principal (diversite garantie sans devoir choisir un modele
-    // precis), pour obtenir un vrai "deuxieme avis" plutot qu'une quasi-
-    // repetition du meme modele. Best-effort total et non-bloquant : toute
-    // erreur laisse `reply` (la reponse principale) totalement intacte, les
-    // champs *_alt restent simplement absents de la reponse.
-    let altReply = '';
-    let altModel = '';
-    let altProvider = '';
-    if (body?.compareModels === true) {
-      try {
-        const altTier = effectiveModelTier === 'strong' ? 'balanced' : 'strong';
-        const altResult = await routeChatCompletion({
-          messages: conversationMessages,
-          systemPrompt: finalSystemPrompt,
-          maxTokens: effectiveMaxTokens,
-          cloudflareAiMaxTokens: effectiveMaxTokens,
-          temperature: effectiveTemperature,
-          env,
-          metadata: { language, allowedOrigin },
-          modelTier: altTier,
-          maxContinuationsHint,
-          onEvent: onRouterEvent
-        });
-        if (altResult.ok && altResult.content) {
-          altReply = altResult.content;
-          altModel = altResult.model;
-          altProvider = altResult.provider;
-          queueAiEvent(ctx, env, request, {
-            event_type: 'compare_models_used',
-            event_value: altModel,
-            language, page_url: pageUrl, session_id: sessionId,
-            meta: { primary_model: routerResult.model, primary_tier: effectiveModelTier, alt_model: altModel, alt_tier: altTier }
-          });
-        }
-      } catch (error) {
-        console.warn('compare_models_failed', error instanceof Error ? error.message : String(error));
-      }
-    }
-
     const resolvedProvider = routerResult.provider;
     const responseBody = {
       ok: true,
@@ -4499,12 +4082,6 @@ export default {
     const knowledgeCitationsPayload = buildKnowledgeCitationsPayload(knowledgeResult);
     if (knowledgeCitationsPayload.length) {
       responseBody.knowledge_citations = knowledgeCitationsPayload;
-    }
-
-    if (altReply) {
-      responseBody.reply_alt = altReply;
-      responseBody.model_alt = altModel;
-      responseBody.provider_alt = altProvider;
     }
 
     if (resolvedProvider !== 'openrouter') {

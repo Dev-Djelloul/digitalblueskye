@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title data-i18n="pageTitle">Mon profil | Digitalblueskye</title>
+    <script src="/scripts/local-api.js?v=2"></script>
     <script>
       (function() {
         const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -21,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=memory-3" />
+    <link rel="stylesheet" href="/styles/profile.css?v=memoire-auto-1" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -35,14 +36,14 @@
       <!-- Etat non connecte : toujours affiche par defaut tant que l'auth n'a pas repondu. -->
       <section class="dbs-profile-page profile-card dbs-profile-signed-out-card" data-dbs-profile-signed-out aria-labelledby="dbs-profile-signed-out-title">
         <h1 id="dbs-profile-signed-out-title" data-i18n="signedOutTitle">Mon profil</h1>
-        <p class="dbs-profile-signed-out-text" data-i18n="signedOutText">Connectez-vous pour accéder à votre espace profil Digital Blue Skye AI.</p>
+        <p class="dbs-profile-signed-out-text" data-i18n="signedOutText">Connecte-toi pour accéder à ton espace profil Digital Blue Skye AI.</p>
         <div class="dbs-oauth-list" data-dbs-signedout-providers></div>
         <div class="dbs-auth-sep"><span data-i18n="or">ou</span></div>
         <form class="dbs-auth-form" data-dbs-profile-email-form novalidate>
           <label class="dbs-auth-label" for="dbs-profile-magic-email" data-i18n="genericEmailLogin">Connexion email générique</label>
-          <input id="dbs-profile-magic-email" class="dbs-auth-input" type="email" autocomplete="email" placeholder="vous@exemple.com" data-i18n-aria-label="emailAddress" aria-label="Adresse email" />
+          <input id="dbs-profile-magic-email" class="dbs-auth-input" type="email" autocomplete="email" placeholder="toi@exemple.com" data-i18n-aria-label="emailAddress" aria-label="Adresse email" />
           <p class="dbs-auth-error" data-dbs-profile-email-error role="alert" hidden></p>
-          <p class="dbs-auth-note" data-dbs-profile-email-sent role="status" hidden data-i18n="emailLinkSent">Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.</p>
+          <p class="dbs-auth-note" data-dbs-profile-email-sent role="status" hidden data-i18n="emailLinkSent">Regarde ta boîte mail : un lien de connexion vient de t’être envoyé.</p>
           <button type="submit" class="dbs-auth-submit" data-dbs-profile-email-submit data-i18n="receiveLoginLink">Recevoir le lien de connexion</button>
         </form>
       </section>
@@ -65,7 +66,6 @@
           <symbol id="pf-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></symbol>
           <symbol id="pf-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
           <symbol id="pf-clip" viewBox="0 0 24 24"><path d="m20 11-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.8 6.6"/></symbol>
-          <symbol id="pf-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></symbol>
           <symbol id="pf-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
           <symbol id="pf-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L3 18v3h3l6.5-6.5a4 4 0 0 0 5-5L15 12l-3-3z"/></symbol>
           <symbol id="pf-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
@@ -106,7 +106,7 @@
             <div class="pf-col">
             <section class="pf-panel" id="dbs-panel-identity" aria-labelledby="pf-title-identity" data-dbs-profile-panel="identity" hidden>
               <h1 id="pf-title-identity" data-i18n="tabIdentity">Identité</h1>
-              <p class="pf-lead" data-i18n="identityDesc">Votre compte et le nom affiché par l'assistant.</p>
+              <p class="pf-lead" data-i18n="identityDesc">Ton compte et le nom affiché par l'assistant.</p>
               <div class="pf-card pf-who">
                 <img class="pf-avatar" data-dbs-profile-avatar data-dbs-avatar-enlarge src="/assets/images/portrait/my-notion-face-transparent.webp" data-i18n-alt="profilePhoto" data-i18n-title="enlargePhoto" alt="Photo de profil" title="Agrandir la photo" />
                 <div class="pf-who-text">
@@ -120,8 +120,8 @@
               <form class="pf-card pf-fields" data-dbs-identity-form>
                 <div class="pf-field">
                   <label for="dbs-profile-name" data-i18n="displayName">Nom d'affichage</label>
-                  <input id="dbs-profile-name" type="text" autocomplete="nickname" data-i18n-placeholder="displayNamePlaceholder" placeholder="Votre nom d'affichage" />
-                  <p class="pf-hint" data-i18n="displayNameHint">Utilisé dans vos discussions.</p>
+                  <input id="dbs-profile-name" type="text" autocomplete="nickname" data-i18n-placeholder="displayNamePlaceholder" placeholder="Ton nom d'affichage" />
+                  <p class="pf-hint" data-i18n="displayNameHint">Utilisé dans tes discussions.</p>
                 </div>
                 <div class="pf-field">
                   <label for="dbs-profile-email" data-i18n="emailAddress">Adresse email</label>
@@ -153,6 +153,15 @@
                 <ul class="pf-sessions" data-dbs-session-list></ul>
                 <button type="button" class="pf-btn pf-btn-danger" data-dbs-revoke-others data-i18n="revokeOtherSessions">Terminer les autres sessions</button>
                 <p class="pf-saved" data-dbs-security-saved role="status" hidden></p>
+              </div>
+              <div class="pf-card pf-cal" data-calendar-card>
+                <div class="pf-cal-head">
+                  <h2>Comptes Google</h2>
+                  <span class="pf-badge" data-calendar-badge hidden></span>
+                </div>
+                <p class="pf-hint" data-calendar-state role="status">…</p>
+                <div class="pf-cal-grid" data-calendar-accounts></div>
+                <a class="pf-btn pf-btn-main" data-calendar-connect hidden>Relier mon agenda</a>
               </div>
             </section>
 
@@ -265,20 +274,11 @@
                 </div>
               </form>
               <p class="pf-saved" data-dbs-ai-settings-saved role="status" hidden data-i18n="aiSettingsSaved">Paramètres enregistrés.</p>
-              <!-- Réglage local au navigateur, enregistré au clic : hors du formulaire et sans data-dbs-ai-pref, pour ne jamais partir en base. -->
-              <div class="pf-card">
-                <h2 data-i18n="aiSettingsGroupAdvanced">Avancé</h2>
-                  <div class="pf-row">
-                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-compare"/></svg>
-                    <div><strong><span id="dbs-ai-compare-models-label" data-i18n="compareModels">Comparer deux modèles</span><span class="pf-tag" data-i18n="doubleCost">coût × 2</span></strong><p class="pf-hint" data-i18n="compareModelsHint">Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.</p></div>
-                    <input type="checkbox" class="pf-switch" id="dbs-ai-compare-models" data-dbs-compare-models-toggle aria-labelledby="dbs-ai-compare-models-label" />
-                  </div>
-              </div>
             </section>
 
             <section class="pf-panel" id="dbs-panel-memory" aria-labelledby="pf-title-memory" data-dbs-profile-panel="memory" hidden>
               <h1 id="pf-title-memory" data-i18n="tabMemory">Mémoire</h1>
-              <p class="pf-lead" data-i18n="memoryDesc">Ce que l'assistant retient d'une conversation à l'autre. Rien n'est ajouté sans vous.</p>
+              <p class="pf-lead" data-i18n="memoryDesc">Ce que l'assistant retient de toi d'une conversation à l'autre. Tu peux tout corriger et effacer.</p>
               <form class="pf-card pf-memory-form" data-memory-form>
                 <label for="pf-memory-content" data-i18n="memoryAddLabel">Une chose à retenir</label>
                 <textarea id="pf-memory-content" maxlength="300" rows="3" required data-i18n-placeholder="memoryPlaceholder" placeholder="Ex. : la page Services présentera trois offres."></textarea>
@@ -291,10 +291,29 @@
                 </div>
                 <p class="pf-hint pf-memory-status" data-memory-status role="status" hidden></p>
               </form>
-              <div class="pf-card">
-                <label class="pf-memory-toggle"><input type="checkbox" data-memory-proposals checked /> <span data-i18n="memoryProposals">Proposer des souvenirs pendant les conversations</span></label>
-                <p class="pf-hint" data-i18n="memoryProposalsHint">Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.</p>
+              <div class="pf-card pf-memory-form">
+                <label for="pf-memory-mode" data-i18n="memoryMode">Pendant les conversations</label>
+                <select id="pf-memory-mode" data-memory-mode>
+                  <option value="auto" data-i18n="memoryModeAuto">Mémoriser automatiquement</option>
+                  <option value="ask" data-i18n="memoryModeAsk">Me demander avant</option>
+                  <option value="off" data-i18n="memoryModeOff">Ne rien mémoriser</option>
+                </select>
+                <p class="pf-hint" data-i18n="memoryModeHint">Seuls tes messages sont lus, jamais les documents ni les réponses. Un petit appel au modèle par message utile. Réglage propre à ce navigateur.</p>
+                <div class="pf-memory-actions">
+                  <button type="button" class="pf-btn" data-memory-learn data-i18n="memoryLearn">Apprendre de mes anciennes discussions</button>
+                </div>
+                <p class="pf-hint pf-memory-status" data-memory-learn-status role="status" hidden></p>
               </div>
+              <form class="pf-card pf-memory-form" data-bio-form>
+                <label for="pf-memory-bio" data-i18n="bioLabel">Ma bio</label>
+                <textarea id="pf-memory-bio" maxlength="50000" rows="14" data-i18n-placeholder="bioPlaceholder" placeholder="Qui tu es, ce que tu fais, comment tu travailles."></textarea>
+                <p class="pf-hint" data-i18n="bioHint">Jusqu'à 50 000 caractères. L'assistant la lit à chaque demande : plus elle est longue, plus chaque réponse coûte. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.</p>
+                <div class="pf-memory-actions">
+                  <button type="button" class="pf-btn" data-bio-draft data-i18n="bioDraft">Rédiger à partir de mes souvenirs</button>
+                  <button type="submit" class="pf-btn pf-btn-main" data-i18n="bioSave">Enregistrer</button>
+                </div>
+                <p class="pf-hint pf-memory-status" data-bio-status role="status" hidden></p>
+              </form>
               <div class="pf-card">
                 <h2><span data-i18n="memoryListTitle">Souvenirs retenus</span> (<span data-memory-count>0</span>)</h2>
                 <div data-memory-list></div>
@@ -345,7 +364,7 @@
 
             <section class="pf-panel" id="dbs-panel-language" aria-labelledby="pf-title-language" data-dbs-profile-panel="language" hidden>
               <h1 id="pf-title-language" data-i18n="menuLanguage">Langue</h1>
-              <p class="pf-lead" data-i18n="languageDesc">Choisissez la langue de l'interface et celle des réponses.</p>
+              <p class="pf-lead" data-i18n="languageDesc">Choisis la langue de l'interface et celle des réponses.</p>
               <div class="pf-card pf-lang-card">
                 <h2 id="pf-label-language" data-i18n="interfaceLanguage">Langue de l'interface</h2>
                 <p class="pf-hint" data-i18n="interfaceLanguageHint">S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.</p>
@@ -356,7 +375,7 @@
               </div>
               <div class="pf-card pf-lang-card">
                 <h2 data-i18n="answerLanguage">Langue des réponses</h2>
-                <p class="pf-hint" data-i18n="answerLanguageHint">L'assistant répondra dans cette langue, quelle que soit celle de votre message.</p>
+                <p class="pf-hint" data-i18n="answerLanguageHint">L'assistant répondra dans cette langue, quelle que soit celle de ton message.</p>
                 <div class="pf-hello" aria-live="polite">
                   <p class="pf-hello-word" data-pf-hello></p>
                   <p class="pf-hello-name" data-pf-hello-name></p>
@@ -382,24 +401,35 @@
 
             <section class="pf-panel pf-local" id="dbs-panel-local-data" aria-labelledby="pf-title-local-data" data-dbs-profile-panel="local-data" hidden>
               <h1 id="pf-title-local-data" data-i18n="tabLocalData">Données locales</h1>
-              <p class="pf-lead" data-i18n="localDataDesc">Ces actions ne concernent que ce navigateur, jamais votre compte serveur.</p>
+              <p class="pf-lead" data-i18n="localDataDesc">Ces actions ne concernent que ce navigateur, jamais ton compte serveur.</p>
               <div class="pf-card">
                 <h2 data-i18n="localDataWhatTitle">Ce qui est stocké ici, et pourquoi</h2>
                 <p class="pf-hint" data-i18n="localDataWhatDesc">Le serveur reste la seule source de vérité (session, préférences enregistrées). Ce navigateur garde une copie locale de certaines données pour que l'interface s'affiche instantanément sans attendre le réseau, et pour fonctionner brièvement hors-ligne.</p>
-                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sliders"/></svg><div><strong data-i18n="localPreferencesCache">Cache préférences IA</strong><p class="pf-hint" data-i18n="localPreferencesCacheDesc">Copie locale de vos préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.</p></div></div>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-sliders"/></svg><div><strong data-i18n="localPreferencesCache">Cache préférences IA</strong><p class="pf-hint" data-i18n="localPreferencesCacheDesc">Copie locale de tes préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.</p></div></div>
                 <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-user"/></svg><div><strong data-i18n="localAvatarCache">Photo de profil personnalisée</strong><p class="pf-hint" data-i18n="localAvatarCacheDesc">Stockée uniquement dans ce navigateur — jamais envoyée au serveur (aucun endpoint d'upload n'existe encore).</p></div></div>
                 <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><div><strong data-i18n="legacyCaches">Anciens caches (v1)</strong><p class="pf-hint" data-i18n="legacyCachesDesc">Résidus d'une ancienne version de l'authentification, conservés uniquement en cas de retour arrière.</p></div></div>
-                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-shield"/></svg><div><strong data-i18n="serverSession">Session serveur</strong><p class="pf-hint" data-i18n="keptUnlessLogout">Non concernée par ces actions : reste active tant que vous ne vous déconnectez pas explicitement.</p></div></div>
+                <div class="pf-row"><svg class="pf-ico" aria-hidden="true"><use href="#pf-shield"/></svg><div><strong data-i18n="serverSession">Session serveur</strong><p class="pf-hint" data-i18n="keptUnlessLogout">Non concernée par ces actions : reste active tant que tu ne te déconnectes pas explicitement.</p></div></div>
               </div>
               <div class="pf-card">
                 <div class="pf-row pf-row-wrap">
-                  <div><strong data-i18n="clearLocalPreferences">Supprimer les préférences locales</strong><p class="pf-hint" data-i18n="clearLocalPreferencesDesc">Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.</p></div>
+                  <div><strong data-i18n="clearLocalPreferences">Supprimer les préférences locales</strong><p class="pf-hint" data-i18n="clearLocalPreferencesDesc">Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Ta photo de profil et le thème restent inchangés. Utile si tes préférences semblent bloquées sur d'anciennes valeurs.</p></div>
                   <button type="button" class="pf-btn" data-dbs-clear-preferences data-i18n="remove">Supprimer</button>
                 </div>
                 <div class="pf-row pf-row-wrap">
-                  <div><strong data-i18n="resetProfileExperience">Réinitialiser l'expérience profil</strong><p class="pf-hint" data-i18n="resetProfileExperienceDesc">Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.</p></div>
+                  <div><strong data-i18n="resetProfileExperience">Réinitialiser l'expérience profil</strong><p class="pf-hint" data-i18n="resetProfileExperienceDesc">Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Ton compte, tes vraies préférences enregistrées côté serveur et ta session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.</p></div>
                   <button type="button" class="pf-btn pf-btn-danger" data-dbs-reset-experience data-i18n="reset">Réinitialiser</button>
                 </div>
+              </div>
+              <div class="pf-card">
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="backupTitle">Sauvegarder mes données</strong><p class="pf-hint" data-i18n="backupDesc">Télécharge un fichier avec tes conversations, projets, réglages et bibliothèque de ce navigateur.</p></div>
+                  <button type="button" class="pf-btn" data-dbs-backup data-i18n="backupAction">Télécharger</button>
+                </div>
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="restoreTitle">Restaurer une sauvegarde</strong><p class="pf-hint" data-i18n="restoreDesc">Remplace les données de ce navigateur par celles du fichier. L'état actuel est d'abord téléchargé.</p></div>
+                  <button type="button" class="pf-btn" data-dbs-restore data-i18n="restoreAction">Choisir un fichier</button>
+                </div>
+                <p class="pf-hint" data-dbs-backup-status role="status" hidden></p>
               </div>
               <p class="pf-saved" data-dbs-local-saved role="status" hidden data-i18n="localDataCleared">Préférences locales supprimées.</p>
             </section>
@@ -433,7 +463,8 @@
     -->
     <script src="/scripts/answer-languages.js?v=2"></script>
     <script src="/scripts/sky-dialog.js?v=3"></script>
-    <script src="/scripts/dbs-auth.js?v=format-1"></script>
+    <script src="/scripts/local-backup.js?v=1"></script>
+    <script src="/scripts/dbs-auth.js?v=tutoiement-1"></script>
     <script>
       (function () {
         // ---------------------------------------------------------------
@@ -450,18 +481,18 @@
           pageTitle: ['Mon profil | Digitalblueskye', 'My profile | Digitalblueskye'],
           backToHome: ["Retour à l'accueil", 'Back to home'],
           signedOutTitle: ['Mon profil', 'My profile'],
-          signedOutText: ['Connectez-vous pour accéder à votre espace profil Digital Blue Skye AI.', 'Sign in to access your Digital Blue Skye AI profile space.'],
+          signedOutText: ['Connecte-toi pour accéder à ton espace profil Digital Blue Skye AI.', 'Sign in to access your Digital Blue Skye AI profile space.'],
           or: ['ou', 'or'],
           genericEmailLogin: ['Connexion email générique', 'Generic email sign-in'],
           emailAddress: ['Adresse email', 'Email address'],
-          emailLinkSent: ['Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.', 'Check your inbox: a sign-in link has just been sent to you.'],
+          emailLinkSent: ['Regarde ta boîte mail : un lien de connexion vient de t’être envoyé.', 'Check your inbox: a sign-in link has just been sent to you.'],
           receiveLoginLink: ['Recevoir le lien de connexion', 'Receive sign-in link'],
           accountConnected: ['Compte connecté', 'Account connected'],
           menuLanguage: ['Langue', 'Language'],
-          languageDesc: ["Choisissez la langue de l'interface et celle des réponses.", 'Choose the language of the interface and of the answers.'],
+          languageDesc: ["Choisis la langue de l'interface et celle des réponses.", 'Choose the language of the interface and of the answers.'],
           interfaceLanguageHint: ["S'applique au site, à l'assistant et au profil, sur ce navigateur. La page se recharge.", 'Applies to the site, the assistant and your profile, in this browser. The page reloads.'],
           answerLanguage: ['Langue des réponses', 'Answer language'],
-          answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de votre message.", 'The assistant will reply in this language, whatever language you write in.'],
+          answerLanguageHint: ["L'assistant répondra dans cette langue, quelle que soit celle de ton message.", 'The assistant will reply in this language, whatever language you write in.'],
           europeLanguages: ['Europe', 'Europe'],
           slavicLanguages: ['Slaves', 'Slavic'],
           africaLanguages: ['Afrique', 'Africa'],
@@ -485,24 +516,33 @@
           tabSecurity: ['Sécurité et connexions', 'Security and sign-ins'],
           tabUsage: ['Utilisation', 'Usage'],
           tabMemory: ['Mémoire', 'Memory'],
-          memoryDesc: ["Ce que l'assistant retient d'une conversation à l'autre. Rien n'est ajouté sans vous.", 'What the assistant remembers from one conversation to the next. Nothing is added without you.'],
+          memoryDesc: ["Ce que l'assistant retient de toi d'une conversation à l'autre. Tu peux tout corriger et effacer.", 'What the assistant remembers about you from one conversation to the next. You can fix and delete everything.'],
           memoryAddLabel: ['Une chose à retenir', 'Something to remember'],
           memoryPlaceholder: ['Ex. : la page Services présentera trois offres.', 'E.g. the Services page will present three offers.'],
           memorySecretHint: ['Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.', 'One sentence, 300 characters at most. Never a password or a key.'],
           memoryScope: ['Portée', 'Scope'],
           memoryAdd: ['Ajouter', 'Add'],
-          memoryProposals: ['Proposer des souvenirs pendant les conversations', 'Suggest memories during conversations'],
-          memoryProposalsHint: ['Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.', 'After some messages, a small model call suggests “Remember: …”. This setting applies to this browser.'],
+          memoryMode: ['Pendant les conversations', 'During conversations'],
+          memoryModeAuto: ['Mémoriser automatiquement', 'Save automatically'],
+          memoryModeAsk: ['Me demander avant', 'Ask me first'],
+          memoryModeOff: ['Ne rien mémoriser', 'Remember nothing'],
+          memoryModeHint: ['Seuls tes messages sont lus, jamais les documents ni les réponses. Un petit appel au modèle par message utile. Réglage propre à ce navigateur.', 'Only your messages are read, never documents or answers. One small model call per useful message. This setting applies to this browser.'],
+          memoryLearn: ['Apprendre de mes anciennes discussions', 'Learn from my past conversations'],
+          bioLabel: ['Ma bio', 'My bio'],
+          bioPlaceholder: ['Qui tu es, ce que tu fais, comment tu travailles.', 'Who you are, what you do, how you work.'],
+          bioHint: ["Jusqu'à 50 000 caractères. L'assistant la lit à chaque demande : plus elle est longue, plus chaque réponse coûte. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.", 'Up to 50,000 characters. The assistant reads it with every request: the longer it is, the more each answer costs. Until you write it yourself, it follows your memory.'],
+          bioDraft: ['Rédiger à partir de mes souvenirs', 'Write it from my memories'],
+          bioSave: ['Enregistrer', 'Save'],
           memoryListTitle: ['Souvenirs retenus', 'Saved memories'],
           tabLocalData: ['Données locales', 'Local data'],
-          identityDesc: ["Votre compte et le nom affiché par l'assistant.", 'Your account and the name the assistant shows.'],
+          identityDesc: ["Ton compte et le nom affiché par l'assistant.", 'Your account and the name the assistant shows.'],
           profilePhoto: ['Photo de profil', 'Profile photo'],
           enlargePhoto: ['Agrandir la photo', 'Enlarge photo'],
           changePhoto: ['Changer la photo', 'Change photo'],
           photoUpdated: ['Photo de profil mise à jour.', 'Profile photo updated.'],
           signOut: ['Se déconnecter', 'Sign out'],
           displayName: ["Nom d'affichage", 'Display name'],
-          displayNamePlaceholder: ["Votre nom d'affichage", 'Your display name'],
+          displayNamePlaceholder: ["Ton nom d'affichage", 'Your display name'],
           emailVerifiedHint: ['Adresse email vérifiée par le fournisseur OAuth.', 'Email address verified by the OAuth provider.'],
           save: ['Enregistrer', 'Save'],
           changesSaved: ['Modifications enregistrées.', 'Changes saved.'],
@@ -517,9 +557,6 @@
           aiSettingsDesc: ['Les réglages propres à un projet restent dans le projet.', 'Project-specific settings stay in the project.'],
           aiSettingsGroupVoice: ['Voix et audio', 'Voice and audio'],
           aiSettingsGroupDisplay: ['Affichage', 'Display'],
-          aiSettingsGroupAdvanced: ['Avancé', 'Advanced'],
-          compareModels: ['Comparer deux modèles', 'Compare two models'],
-          compareModelsHint: ['Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.', 'Shows a second opinion for every message. Local to this browser, off by default.'],
           assistantVoice: ["Voix de l'assistant", 'Assistant voice'],
           autoVoice: ['Voix auto', 'Auto voice'],
           voicesHint: ['Les voix disponibles dépendent du navigateur et du système.', 'Available voices depend on the browser and system.'],
@@ -551,7 +588,16 @@
           secured: ['Sécurisé', 'Secured'],
           usageDesc: ['Quotas et dernière activité, journalisés côté serveur.', 'Quotas and last activity, logged server-side.'],
           currentLimit: ['Limite actuelle', 'Current limit'],
-          currentLimitValue: ['50 messages / heure par utilisateur connecté', '50 messages / hour per signed-in user'],
+          backupTitle: ['Sauvegarder mes données', 'Back up my data'],
+          backupDesc: ['Télécharge un fichier avec tes conversations, projets, réglages et bibliothèque de ce navigateur.', 'Downloads a file with the conversations, projects, settings and library of this browser.'],
+          backupAction: ['Télécharger', 'Download'],
+          restoreTitle: ['Restaurer une sauvegarde', 'Restore a backup'],
+          restoreDesc: ["Remplace les données de ce navigateur par celles du fichier. L'état actuel est d'abord téléchargé.", 'Replaces the data of this browser with the file. The current state is downloaded first.'],
+          restoreAction: ['Choisir un fichier', 'Choose a file'],
+          restoreConfirm: ['Restaurer cette sauvegarde ?', 'Restore this backup?'],
+          restoreInvalid: ['Ce fichier n’est pas une sauvegarde de l’assistant.', 'This file is not an assistant backup.'],
+          restoreDone: ['Sauvegarde restaurée. Ouvre l’assistant pour la retrouver.', 'Backup restored. Open the assistant to see it.'],
+          currentLimitValue: ['200 messages / heure par utilisateur connecté', '200 messages / hour per signed-in user'],
           quotaResetsAt: ['Réinitialisation du quota :', 'Quota resets:'],
           status: ['Statut', 'Status'],
           secureAiAccess: ['Accès IA sécurisé via le Worker API', 'Secure AI access via the Worker API'],
@@ -581,48 +627,47 @@
           sessionRevoked: ['Révoquée', 'Revoked'],
           otherSessionsRevoked: ['Toutes les autres sessions ont été déconnectées.', 'All other sessions have been signed out.'],
           revokeFailed: ['Échec de la déconnexion de cette session.', 'Failed to sign out this session.'],
-          usageDevNote: ["Suivi indisponible en connexion locale de test (dev). Connectez-vous via Google, GitHub ou email pour voir vos quotas réels.", 'Tracking unavailable in local dev sign-in. Sign in with Google, GitHub or email to see your real quotas.'],
+          usageDevNote: ["Suivi indisponible en connexion locale de test (dev). Connecte-toi via Google, GitHub ou email pour voir tes quotas réels.", 'Tracking unavailable in local dev sign-in. Sign in with Google, GitHub or email to see your real quotas.'],
           usageErrorNote: ["Impossible de charger l'utilisation IA pour le moment.", 'Could not load AI usage right now.'],
-          historyDevNote: ["Historique indisponible en connexion locale de test (dev). Connectez-vous via Google, GitHub ou email pour voir vos sessions réelles.", 'History unavailable in local dev sign-in. Sign in with Google, GitHub or email to see your real sessions.'],
+          historyDevNote: ["Historique indisponible en connexion locale de test (dev). Connecte-toi via Google, GitHub ou email pour voir tes sessions réelles.", 'History unavailable in local dev sign-in. Sign in with Google, GitHub or email to see your real sessions.'],
           historyErrorNote: ["Impossible de charger l'historique de connexion pour le moment.", 'Could not load sign-in history right now.'],
           noSessions: ['Aucune session enregistrée.', 'No recorded sessions.'],
           unknownDevice: ['Appareil inconnu', 'Unknown device'],
           neverConnected: ['Jamais', 'Never'],
-          localDataDesc: ['Ces actions ne concernent que ce navigateur, jamais votre compte serveur.', 'These actions only affect this browser, never your server account.'],
+          localDataDesc: ['Ces actions ne concernent que ce navigateur, jamais ton compte serveur.', 'These actions only affect this browser, never your server account.'],
           localDataWhatTitle: ['Ce qui est stocké ici, et pourquoi', "What's stored here, and why"],
           localDataWhatDesc: ["Le serveur reste la seule source de vérité (session, préférences enregistrées). Ce navigateur garde une copie locale de certaines données pour que l'interface s'affiche instantanément sans attendre le réseau, et pour fonctionner brièvement hors-ligne.", "The server remains the single source of truth (session, saved preferences). This browser keeps a local copy of some data so the interface renders instantly without waiting on the network, and to work briefly offline."],
           localPreferencesCache: ['Cache préférences IA', 'AI preferences cache'],
-          localPreferencesCacheDesc: ['Copie locale de vos préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.', 'Local copy of your preferences (style, tone, companion...) for instant display before server confirmation.'],
+          localPreferencesCacheDesc: ['Copie locale de tes préférences (style, ton, compagnon...) pour un affichage instantané avant confirmation du serveur.', 'Local copy of your preferences (style, tone, companion...) for instant display before server confirmation.'],
           localAvatarCache: ['Photo de profil personnalisée', 'Custom profile photo'],
           localAvatarCacheDesc: ["Stockée uniquement dans ce navigateur — jamais envoyée au serveur (aucun endpoint d'upload n'existe encore).", "Stored only in this browser — never sent to the server (no upload endpoint exists yet)."],
           legacyCaches: ['Anciens caches (v1)', 'Legacy caches (v1)'],
           legacyCachesDesc: ["Résidus d'une ancienne version de l'authentification, conservés uniquement en cas de retour arrière.", 'Leftovers from an older authentication version, kept only in case of rollback.'],
           serverSession: ['Session serveur', 'Server session'],
-          keptUnlessLogout: ['Non concernée par ces actions : reste active tant que vous ne vous déconnectez pas explicitement.', 'Not affected by these actions: stays active until you explicitly sign out.'],
+          keptUnlessLogout: ['Non concernée par ces actions : reste active tant que tu ne te déconnectes pas explicitement.', 'Not affected by these actions: stays active until you explicitly sign out.'],
           clearLocalPreferences: ['Supprimer les préférences locales', 'Clear local preferences'],
-          clearLocalPreferencesDesc: ["Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Votre photo de profil et le thème restent inchangés. Utile si vos préférences semblent bloquées sur d'anciennes valeurs.", 'Clears only the AI preferences cache to restore defaults on this device. Your profile photo and theme stay unchanged. Useful if your preferences seem stuck on old values.'],
+          clearLocalPreferencesDesc: ["Efface uniquement le cache de préférences IA pour revenir aux réglages par défaut sur cet appareil. Ta photo de profil et le thème restent inchangés. Utile si tes préférences semblent bloquées sur d'anciennes valeurs.", 'Clears only the AI preferences cache to restore defaults on this device. Your profile photo and theme stay unchanged. Useful if your preferences seem stuck on old values.'],
           resetProfileExperience: ["Réinitialiser l'expérience profil", 'Reset profile experience'],
-          resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Votre compte, vos vraies préférences enregistrées côté serveur et votre session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen mood, theme and language. Your account, your server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
+          resetProfileExperienceDesc: ["Efface tout ce qui est propre à ce navigateur : préférences IA, photo de profil personnalisée, ambiance, thème et langue choisis. Ton compte, tes vraies préférences enregistrées côté serveur et ta session restent intacts. Utile pour repartir d'un affichage neutre sur cet appareil, par exemple avant de le prêter.", 'Clears everything specific to this browser: AI preferences, custom profile photo, chosen mood, theme and language. Your account, your server-saved preferences and your session stay intact. Useful to start fresh on this device, e.g. before lending it.'],
           revokeOthersConfirm: ['Terminer les autres sessions ?', 'Sign out other sessions?'],
-          revokeOthersConfirmDesc: ['Vos autres appareils et navigateurs devront se reconnecter.', 'Your other devices and browsers will need to sign in again.'],
+          revokeOthersConfirmDesc: ['Tes autres appareils et navigateurs devront se reconnecter.', 'Your other devices and browsers will need to sign in again.'],
           revokeOthersAction: ['Terminer', 'Sign out'],
           clearLocalConfirm: ['Supprimer les préférences locales ?', 'Clear local preferences?'],
-          clearLocalConfirmDesc: ['Vos préférences IA reviendront aux réglages par défaut sur cet appareil.', 'Your AI preferences will return to their defaults on this device.'],
+          clearLocalConfirmDesc: ['Tes préférences IA reviendront aux réglages par défaut sur cet appareil.', 'Your AI preferences will return to their defaults on this device.'],
           resetConfirm: ["Réinitialiser l'expérience profil ?", 'Reset profile experience?'],
-          resetConfirmDesc: ['Préférences IA, photo, ambiance, thème et langue seront effacés de cet appareil. Votre compte reste intact.', 'AI preferences, photo, mood, theme and language will be cleared from this device. Your account stays intact.'],
+          resetConfirmDesc: ['Préférences IA, photo, ambiance, thème et langue seront effacés de cet appareil. Ton compte reste intact.', 'AI preferences, photo, mood, theme and language will be cleared from this device. Your account stays intact.'],
           localDataCleared: ['Préférences locales supprimées.', 'Local preferences cleared.'],
           profileExperienceReset: ["Expérience profil réinitialisée sur cet appareil.", 'Profile experience reset on this device.'],
           close: ['Fermer', 'Close'],
           enlargedProfilePhoto: ['Photo de profil agrandie', 'Enlarged profile photo'],
           invalidEmail: ['Merci de saisir une adresse email valide.', 'Please enter a valid email address.'],
-          emailLoginError: ['Une erreur est survenue. Réessayez.', 'Something went wrong. Please try again.'],
+          emailLoginError: ['Une erreur est survenue. Réessaie.', 'Something went wrong. Please try again.'],
           tabAppearance: ['Apparence', 'Appearance'],
-          displayNameHint: ['Utilisé dans vos discussions.', 'Used in your conversations.'],
+          displayNameHint: ['Utilisé dans tes discussions.', 'Used in your conversations.'],
           sessionsTitle: ['Sessions', 'Sessions'],
           companionActive: ['Actif', 'Active'],
           tryWith: ['Essayer avec ', 'Try with '],
           askQuestion: ['Poser la question', 'Ask the question'],
-          doubleCost: ['coût × 2', 'cost × 2'],
           appearanceDesc: ["L'ambiance s'applique à l'assistant et au profil.", 'The mood applies to the assistant and your profile.'],
           ambiance: ['Ambiance', 'Mood'],
           moodCalm: ['Calme', 'Calm'],
@@ -1062,23 +1107,6 @@
           });
         }
 
-        // Comparaison multi-modele : reglage LOCAL au navigateur uniquement
-        // (localStorage), jamais synchronise via DBSAuth.saveAssistantPreferences()
-        // ni la base D1 — evite toute migration de schema pour un toggle
-        // opt-in couteux (double le cout OpenRouter de chaque message). Meme
-        // cle que scripts/ai-assistant.js (isCompareModelsEnabled()).
-        // Sauvegarde immediate au clic, independamment du formulaire
-        // Parametres IA et de son bouton "Enregistrer".
-        const COMPARE_MODELS_STORAGE_KEY = 'dbs_compare_models_enabled';
-        function wireCompareModelsToggle() {
-          const toggle = document.querySelector('[data-dbs-compare-models-toggle]');
-          if (!toggle) return;
-          try { toggle.checked = localStorage.getItem(COMPARE_MODELS_STORAGE_KEY) === '1'; } catch (_) { toggle.checked = false; }
-          toggle.addEventListener('change', () => {
-            try { localStorage.setItem(COMPARE_MODELS_STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) { /* no-op */ }
-          });
-        }
-
         const dirtyForms = new Set();
         let profilePreferencesHydrated = false;
         let profilePreferencesUserId = '';
@@ -1200,7 +1228,9 @@
             setText('[data-dbs-usage-this-hour]', `${usage.messagesThisHour} / ${usage.limit}`);
             setText('[data-dbs-usage-24h]', String(usage.messagesLast24h));
             setText('[data-dbs-usage-last-activity]', usage.lastActivityAt ? formatDateTime(usage.lastActivityAt) : t('neverConnected'));
-            setText('[data-dbs-usage-last-model]', usage.lastModel || t('managedByWorker'));
+            setText('[data-dbs-usage-last-model]', usage.lastModel
+              ? usage.lastModel.split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-').map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ')
+              : t('managedByWorker'));
             const nextResetAt = (Math.floor(Date.now() / 3600000) + 1) * 3600000;
             setText('[data-dbs-usage-reset]', formatDateTime(new Date(nextResetAt).toISOString()));
             const ratio = usage.limit > 0 ? usage.messagesThisHour / usage.limit : 0;
@@ -1535,6 +1565,36 @@
           });
 
 
+          const backupScope = () => window.DBSBackup.scopeOf(window.DBSAuth?.getCachedUser?.());
+          const downloadBackup = () => {
+            const link = document.createElement('a');
+            const bundle = window.DBSBackup.build(localStorage, backupScope());
+            link.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
+            link.download = `digitalblueskye-ai-backup-${bundle.exportedAt.slice(0, 10)}.json`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+          };
+          const backupStatus = (key) => {
+            const el = document.querySelector('[data-dbs-backup-status]');
+            if (el) { el.textContent = t(key); el.hidden = false; }
+          };
+          document.querySelector('[data-dbs-backup]')?.addEventListener('click', downloadBackup);
+          document.querySelector('[data-dbs-restore]')?.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json,.json';
+            input.addEventListener('change', async () => {
+              let bundle = null;
+              try { bundle = JSON.parse(await input.files[0].text()); } catch (_) { bundle = null; }
+              if (!window.DBSBackup.isValid(bundle)) { backupStatus('restoreInvalid'); return; }
+              if (!await window.DBSDialog.confirm({ title: t('restoreConfirm'), message: t('restoreDesc'), confirmLabel: t('restoreTitle'), danger: true })) return;
+              downloadBackup();
+              window.DBSBackup.restore(localStorage, backupScope(), bundle);
+              backupStatus('restoreDone');
+            });
+            input.click();
+          });
+
           document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', async () => {
             if (!await window.DBSDialog.confirm({
               title: t('clearLocalConfirm'),
@@ -1712,7 +1772,6 @@
           activateTab(initialTabFromHash(), false);
           wireForms();
           wireAvatarLightbox();
-          wireCompareModelsToggle();
           document.addEventListener('dbs-auth-changed', render);
           render();
           // Hydrate depuis le serveur au chargement (met a jour l'UI via l'evenement
@@ -1723,7 +1782,9 @@
         }
       })();
     </script>
-    <script src="/scripts/memory-page.js?v=2"></script>
+    <script src="/scripts/memory-proposals.js?v=3"></script>
+    <script src="/scripts/memory-page.js?v=4"></script>
+    <script src="/scripts/calendar-page.js?v=comptes-replies-1" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>

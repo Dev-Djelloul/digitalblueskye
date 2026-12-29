@@ -323,6 +323,200 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   filter: brightness(1.08);
 }
 
+.pf-app a[data-calendar-connect] {
+  color: #fff;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+.pf-app a[data-calendar-connect][hidden] {
+  display: none;
+}
+
+/* Carte « Google Agenda » : un bloc par compte, une couleur par agenda. */
+.pf-cal-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pf-app .pf-cal-head h2 {
+  margin: 0;
+}
+
+.pf-cal-grid {
+  align-items: start;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  margin-top: 14px;
+}
+
+.pf-cal-account {
+  border: 1px solid var(--sky-line);
+  border-left: 3px solid var(--cal);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 4px 12px;
+}
+
+.pf-cal-account.is-off {
+  opacity: 0.65;
+}
+
+.pf-app .pf-cal-account-head {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.pf-cal-account-head span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pf-app .pf-cal-account-head:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+.pf-cal-chevron {
+  border: solid var(--sky-muted);
+  border-width: 0 2px 2px 0;
+  flex: none;
+  height: 7px;
+  margin-right: 4px;
+  transform: rotate(45deg);
+  width: 7px;
+}
+
+.pf-cal-account-head[aria-expanded='true'] .pf-cal-chevron {
+  transform: rotate(225deg);
+}
+
+.pf-cal-body {
+  border-top: 1px solid var(--sky-line);
+  padding: 6px 0 4px;
+}
+
+.pf-cal-body[hidden] {
+  display: none;
+}
+
+.pf-cal-body-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.pf-app .pf-cal-item {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  gap: 9px;
+  min-height: 30px;
+  min-width: 0;
+}
+
+.pf-cal-item span {
+  overflow-wrap: anywhere;
+}
+
+.pf-app .pf-cal-owner {
+  font-weight: 600;
+}
+
+.pf-app .pf-cal-item input[type='checkbox'] {
+  appearance: none;
+  background: transparent;
+  border: 2px solid var(--cal);
+  border-radius: 5px;
+  cursor: pointer;
+  flex: none;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  width: 16px;
+}
+
+.pf-app .pf-cal-item input[type='checkbox']:checked,
+.pf-app .pf-cal-item input[type='checkbox']:indeterminate {
+  background: var(--cal);
+}
+
+.pf-app .pf-cal-item input[type='checkbox']:checked::after {
+  border: solid #10111a;
+  border-width: 0 2px 2px 0;
+  content: '';
+  height: 7px;
+  left: 4px;
+  position: absolute;
+  top: 1px;
+  transform: rotate(45deg);
+  width: 3px;
+}
+
+.pf-app .pf-cal-item input[type='checkbox']:indeterminate::after {
+  background: #10111a;
+  content: '';
+  height: 2px;
+  left: 2px;
+  position: absolute;
+  top: 5px;
+  width: 8px;
+}
+
+.pf-app .pf-cal-item input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+.pf-app .pf-cal-unlink {
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--sky-muted);
+  cursor: pointer;
+  flex: none;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.pf-app .pf-cal-unlink:hover {
+  background: var(--sky-hover);
+  color: inherit;
+}
+
+.pf-app .pf-cal-mail {
+  border-top: 1px solid var(--sky-line);
+  margin-top: 6px;
+  padding-top: 4px;
+}
+
+.pf-app ul.pf-cal-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0 0 0 25px;
+}
+
 .pf-app .pf-btn-danger {
   border-color: rgb(255 143 163 / 45%);
   color: #ff8fa3;
@@ -1186,6 +1380,14 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   font: inherit;
   font-size: 14px;
   margin: 0;
+}
+
+.pf-app .pf-memory-form > select {
+  display: block;
+  height: 38px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  width: 100%;
 }
 
 .pf-app .pf-memory-form textarea {
