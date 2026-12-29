@@ -95,3 +95,30 @@ export const changeCases = [
   ['C7', 'Quelle limite de messages s’applique à l’assistant ?', 'Comment régénérer le thème clair du Studio ?', ['build-studio-light.py']],
   ['C8', 'Comment fonctionnent les commentaires du blog ?', 'Où sont enregistrées les préférences de l’assistant ?', ['`user_preferences`']]
 ];
+
+// Échanges neufs pour la double recherche, ajoutés le 29/12/2026 avant sa mesure.
+export const newFollowCases = [
+  ['T1', 'Comment les sessions de connexion sont-elles gérées ?', 'Et elles durent combien ?', ['durée de session (7 j)']],
+  ['T2', 'À quoi sert le carnet sonore ?', 'Comment l’écouter en continuant à naviguer ?', ['pages/lecteur.html']],
+  ['T3', 'Comment ajouter une nouvelle photo de voyage ?', 'Quels attributs faut-il remplir ?', ['`data-slug`, `data-country` et `data-date`']],
+  ['T4', 'Qui est le premier utilisateur visé par l’agent ?', 'Et combien coûte une de ses missions ?', ['environ 0,01 $ par mission']],
+  ['T5', 'Comment est générée la carte d’aperçu d’un lien ?', 'Que faire après avoir ajouté un article ?', ['build-link-previews.mjs']],
+  ['T6', 'Comment fonctionne la connexion avec Google ?', 'Quelles autorisations demande-t-elle ?', ['openid email profile']],
+  ['T7', 'Que se passe-t-il quand je pousse sur la branche de production ?', 'Et sur une autre branche ?', ['publie une version non déployée']],
+  ['T8', 'Comment les préférences de l’assistant sont-elles sauvegardées ?', 'Y a-t-il aussi une copie dans le navigateur ?', ['dbs_profile_preferences_cache']],
+  ['T9', 'Quelles données le site enregistre-t-il dans D1 ?', 'Et pour les consentements ?', ['consent_logs']],
+  ['T10', 'Comment fonctionne le filtre des articles par année ?', 'Et la pagination, elle revient quand ?', ['la pagination par 6 reprend']],
+  ['T11', 'Comment le worker IA est-il protégé ?', 'Et le jeton d’administration, où doit-il être ?', ['`ADMIN_TOKEN` doit avoir la même valeur']],
+  ['T12', 'Comment fonctionne le mode Agent dans l’assistant ?', 'Comment l’essayer sans rien dépenser ?', ['chat.html?demo']]
+];
+
+export const newChangeCases = [
+  ['D1', 'Comment les sessions de connexion sont-elles gérées ?', 'Que signale le contrôle des liens et des images ?', ['une casse ou des accents différents']],
+  ['D2', 'À quoi sert le carnet sonore ?', 'Dans quelle table sont rangés les commentaires des articles ?', ['article_comments']],
+  ['D3', 'Comment fonctionne la connexion avec Google ?', 'Combien de fiches affiche chaque carnet par page ?', ['12 fiches par page']],
+  ['D4', 'Comment fonctionne le filtre des articles par année ?', 'Comment envoyer les emails de connexion depuis le domaine ?', ['wrangler email sending enable']],
+  ['D5', 'Comment est générée la carte d’aperçu d’un lien ?', 'Quelle est la limite de messages par utilisateur ?', ['AI_RATE_LIMIT_USER']],
+  ['D6', 'Qui est le premier utilisateur visé par l’agent ?', 'Comment régénérer le thème clair du Studio ?', ['build-studio-light.py']],
+  ['D7', 'Que se passe-t-il quand je pousse sur la branche de production ?', 'Quelle police est utilisée pour les articles ?', ['en Cormorant Garamond']],
+  ['D8', 'Quelles données le site enregistre-t-il dans D1 ?', 'Comment tester le site en local ?', ['python3 -m http.server 8099']]
+];

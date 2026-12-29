@@ -102,3 +102,13 @@ Règle fixée d’avance :
 | 8 changements de sujet | 7 | **5** |
 
 Gain de 7 sur les suites (4 exigés), mais 2 extraits perdus sur les changements de sujet (1 au plus pour adopter, 3 pour écarter) : ni adopté ni écarté, rien n’est branché. Piste à mesurer : faire les deux recherches et mêler leurs résultats, pour garder ceux de la demande seule.
+
+### Double recherche (préparée, pas encore mesurée)
+
+La demande seule et la demande précédée de la question d’avant sont cherchées toutes les deux ; leurs passages sont pris à tour de rôle, sans doublon, jusqu’à 6. Décidée après le résultat ci-dessus, elle est jugée sur des échanges neufs : 12 suites (T1 à T12) et 8 changements de sujet (D1 à D8).
+
+Règle fixée d’avance, par rapport à la demande seule :
+
+- **adoptée** si elle gagne au moins 4 extraits sur les suites neuves et en perd au plus 1 sur les changements neufs ;
+- **écartée** si elle gagne 1 extrait au plus, ou en perd 3 ou plus ;
+- à rediscuter sinon. Si la demande seule trouve plus de 8 suites sur 12, la mesure ne pourra pas conclure.
