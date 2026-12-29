@@ -18,7 +18,7 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag, onSearch, calendarTokens = [], readCalendar = calendarTokens.length ? (options) => readAllCalendars(calendarTokens, options) : null, mailTokens = [], readMail = mailTokens.length ? (options) => readAllMail(mailTokens, options) : null, openMail = ({ account, id }) => readMailMessage({ token: mailTokens.find((item) => item.account === account)?.token, id }) }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag, onSearch, calendarTokens = [], readCalendar = calendarTokens.length ? (options) => readAllCalendars(calendarTokens, options) : null, mailTokens = [], readMail = mailTokens.length ? (options) => readAllMail(mailTokens, options) : null, pageImage = null, openMail = ({ account, id }) => readMailMessage({ token: mailTokens.find((item) => item.account === account)?.token, id }) }) {
   // Les mails lus pendant la mission, chacun avec son repère : ils deviennent des cartes.
   const mails = [];
   // Un mail est écrit par n'importe qui : une fois lu, plus rien ne sort vers l'extérieur.
@@ -124,7 +124,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
         const found = await openMail(mail);
         privateTexts.push(found.text);
         const files = found.attachments.length ? `Pièces jointes (non ouvertes) : ${found.attachments.join(', ')}.\n` : '';
-        return [{ title: `Mail : ${mail.subject}`, text: `De ${mail.name} <${mail.email}> à ${mail.to || mail.account}.\n${files}${found.text || 'Message sans texte lisible.'}`, excerpt: mail.subject }];
+        return [{ title: `Mail : ${mail.subject}`, text: `De ${mail.name} <${mail.email}> à ${mail.to || mail.account}.\n${files}${found.text || 'Message sans texte lisible.'}`, excerpt: mail.subject, images: found.images || [] }];
       }
     });
   }
@@ -143,7 +143,9 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
         const today = new Date().toISOString().slice(0, 10);
         const results = (found?.results || []).slice(0, 5);
         for (const link of results.flatMap((item) => urlsIn(item.link || item.url))) allowedUrls.add(link);
-        return results.map((item) => ({
+        const images = await Promise.all(results.map((item) => (pageImage ? pageImage(item.link || item.url) : '')));
+        return results.map((item, index) => ({
+          image: images[index] || '',
           title: item.title || item.link || item.url,
           url: item.link || item.url || '',
           text: `${item.publishedDate ? `Publié : ${item.publishedDate}. ` : ''}Consulté le ${today}. ${item.snippet || item.content || ''}`

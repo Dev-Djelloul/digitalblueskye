@@ -97,10 +97,10 @@
   }
 
   // true ou false selon le sens de la demande ; null si le tri n'a pas répondu.
-  async function classify(objective, { projectId = '', hasFile = false, signal } = {}) {
+  async function classify(objective, { projectId = '', hasFile = false, previous, signal } = {}) {
     try {
       const timeout = AbortSignal.timeout(5000);
-      const response = await post({ route: true, objective, projectId, hasFile }, signal ? AbortSignal.any([signal, timeout]) : timeout);
+      const response = await post({ route: true, objective, projectId, hasFile, previous }, signal ? AbortSignal.any([signal, timeout]) : timeout);
       const data = await response.json();
       return data?.ok && typeof data.mission === 'boolean' ? data.mission : null;
     } catch (_) {
@@ -118,7 +118,7 @@
   const send = async (payload) => (await post(payload)).json();
 
   // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
-  async function run({ objective, clarification, project, attachedText, history, controller }) {
+  async function run({ objective, clarification, project, attachedText, history, previous, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
@@ -170,7 +170,7 @@
     let error = '';
     let started = false;
     try {
-      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, history, searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
+      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, history, previous, searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {
@@ -207,7 +207,7 @@
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
     // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.
     const webSources = (result.sources || []).filter((source) => source.url)
-      .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '' }));
+      .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '', image: source.image || record.steps.find((entry) => entry.page?.url === source.url)?.preview || '' }));
     const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
     return {
       answer: `${answer}${truncated}`,
@@ -215,7 +215,7 @@
       question: result.question ? { objective, ...result.question } : null,
       webSources: webSources.map(({ id, ...source }) => source),
       sources: (result.sources || []).filter((source) => !source.url).map((source) => ({
-        id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: []
+        id: Number(String(source.id).slice(1)), documentName: source.title, excerpt: source.excerpt || '', locators: [], images: source.images || []
       }))
     };
   }

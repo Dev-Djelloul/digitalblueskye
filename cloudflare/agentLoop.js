@@ -94,7 +94,8 @@ export const calendarOnly = (request) => ABOUT_CALENDAR.test(request) && !ABOUT_
 const ABOUT_MAIL = /\b(e-?mails?|mails?|courriels?|bo[iî]tes? de réception|inbox|messagerie)\b/i;
 // Une période ou une recherche ancienne : le modèle choisit lui-même ce qu'il lit, sans lecture d'avance.
 const OTHER_PERIOD = /\b(19|20)\d\d\b|ancien|premiers? (e-?)?mails?|plus vieux|historique|depuis|semaine|\bmois\b|\bans?\b|année|janvier|février|mars|avril|\bmai\b|juin|juillet|août|septembre|octobre|novembre|décembre|oldest|first e?mails?|last (week|month|year)|since/i;
-export const mailOnly = (request) => ABOUT_MAIL.test(request) && !ABOUT_PROJECT.test(request) && !OTHER_PERIOD.test(request) && !/https?:\/\//i.test(request);
+const aboutMail = (request) => ABOUT_MAIL.test(request) && !ABOUT_PROJECT.test(request) && !/https?:\/\//i.test(request);
+export const mailOnly = (request) => aboutMail(request) && !OTHER_PERIOD.test(request);
 
 // Les mails sont montrés en cartes : la réponse les désigne, sans les recopier.
 const MAIL_PROMPT = 'Quand tu présentes des mails, écris une phrase d’introduction, puis des titres courts de catégorie, et sous chacun une ligne de liste par mail : son repère (par exemple [M3]) suivi d’une phrase sur ce qu’il faut savoir ou faire. Ne recopie ni l’expéditeur, ni l’objet, ni la date : une carte les affiche. Détaille au plus 12 mails, les plus utiles d’abord, et résume le reste en une phrase sans repère. Pour ces lignes, le repère [M3] remplace la citation [S1]. Si on te demande le détail d’un mail, ouvre-le avec open_mail avant de répondre.';
@@ -117,7 +118,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, clarification, canAsk = false, history = [], tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
+export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -194,6 +195,10 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
           const known = seen.get(key);
           if (known) return { source: known, title: result.title, deja_lu: true };
           const source = { id: `S${sources.length + 1}`, title: result.title, url: result.url || '', tool: tool.name, excerpt: cleanExcerpt(result.excerpt || result.text) };
+          // L'image d'aperçu ne sert qu'à la carte : le modèle ne la reçoit pas.
+          // La capture d'une page visitée reste dans son étape, jamais dans la mission gardée.
+          if (result.image) source.image = result.image;
+          if (result.images?.length) source.images = result.images;
           sources.push(source);
           seen.set(key, source.id);
           return { source: source.id, title: source.title, text: String(result.text || '').slice(0, tool.maxResultChars || max.maxResultChars) };
@@ -241,15 +246,19 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
     messages.push({ role: 'assistant', content: '', toolCalls: [look] });
     const seen = await useTool(1, look);
     if (seen?.refusal) return finish('done', seen.refusal);
-  } else if (toolByName.has('read_mail') && mailOnly(request) && !signal?.aborted) {
-    const mail = { id: 'lecture_mails', name: 'read_mail', arguments: '{}' };
-    messages.push({ role: 'assistant', content: '', toolCalls: [mail] });
-    await useTool(1, mail);
+  } else if (toolByName.has('read_mail') && aboutMail(request) && !signal?.aborted) {
+    // Les documents n'ont rien à faire ici ; pour une autre période, le modèle lit lui-même.
+    if (mailOnly(request)) {
+      const mail = { id: 'lecture_mails', name: 'read_mail', arguments: '{}' };
+      messages.push({ role: 'assistant', content: '', toolCalls: [mail] });
+      await useTool(1, mail);
+    }
   } else if (toolByName.has('read_calendar') && calendarOnly(request) && !signal?.aborted) {
     const agenda = { id: 'lecture_agenda', name: 'read_calendar', arguments: '{}' };
     messages.push({ role: 'assistant', content: '', toolCalls: [agenda] });
     await useTool(1, agenda);
-  } else if (toolByName.has('search_documents') && !signal?.aborted) {
+  // « Cherche la suite » après des mails ou l'agenda : pas de recherche dans les documents avec ces mots.
+  } else if (toolByName.has('search_documents') && !(followsAccounts && !ABOUT_PROJECT.test(request)) && !signal?.aborted) {
     const first = { id: 'recherche_initiale', name: 'search_documents', arguments: JSON.stringify({ query: clarification ? `${clarification.answer} ${request}` : request }) };
     messages.push({ role: 'assistant', content: '', toolCalls: [first] });
     await useTool(1, first);

@@ -2072,6 +2072,26 @@ body.chat-page #ai-assistant-sources-panel .sky-src-preview-web img {
   width: 100%;
 }
 
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-photo {
+  height: 148px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .sky-src-picture {
+  object-fit: contain;
+  border-radius: 10px;
+  height: auto;
+  max-height: 180px;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-photo .sky-src-picture {
+  object-fit: cover;
+  border-radius: 0;
+  height: 100%;
+  max-height: none;
+  object-position: top;
+}
+
 body.chat-page #ai-assistant-sources-panel .sky-src-preview .ai-source-thumb {
   height: 100%;
   width: 100%;

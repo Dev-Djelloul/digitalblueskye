@@ -1619,6 +1619,7 @@ export async function handleAiAgent(request, env) {
     history: payload?.history,
     route: payload?.route === true,
     hasFile: payload?.hasFile === true,
+    previous: Array.isArray(payload?.previous) ? payload.previous.slice(0, 12).map(String) : undefined,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
     approval: typeof payload?.approval === 'string' ? payload.approval : undefined,

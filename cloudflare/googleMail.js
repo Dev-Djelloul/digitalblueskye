@@ -3,6 +3,7 @@
  * jointe ni d'envoi. Un accord à part de celui de l'agenda, compte par compte.
  */
 import { accessTokenFor, seal, unseal } from './googleCalendar.js';
+import { MAX_IMAGE_BYTES } from './sourceImages.js';
 
 export const MAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
@@ -166,7 +167,15 @@ export async function readMailMessage({ token, id }, fetchImpl = fetch) {
   walk(message.payload);
   const body = (type) => parts.filter((part) => part.mimeType === type && !part.filename && part.body?.data).map((part) => decode(part.body.data)).join('\n');
   const html = () => body('text/html').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+  // Les images jointes seulement : une image distante d'une lettre d'information sert à pister.
+  const pictures = parts.filter((part) => /^image\/(jpeg|png|gif|webp)$/.test(part.mimeType) && part.body?.attachmentId && part.body.size <= MAX_IMAGE_BYTES).slice(0, 2);
+  const images = await Promise.all(pictures.map(async (part) => {
+    const file = await fetchImpl(`${API}/messages/${encodeURIComponent(id)}/attachments/${encodeURIComponent(part.body.attachmentId)}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = file.ok ? (await file.json()).data : '';
+    return data ? `data:${part.mimeType};base64,${String(data).replace(/-/g, '+').replace(/_/g, '/')}` : '';
+  }));
   return {
+    images: images.filter(Boolean),
     text: clean(body('text/plain') || html(), 6000),
     attachments: parts.filter((part) => part.filename).map((part) => clean(part.filename, 100)).slice(0, 10)
   };

@@ -12151,6 +12151,15 @@
     return icon;
   }
 
+  function buildSourcePicture(data) {
+    if (!/^data:image\/(jpeg|png|gif|webp|svg\+xml)[;,]/.test(data || '')) return null;
+    const image = document.createElement('img');
+    image.className = 'sky-src-picture';
+    image.src = data;
+    image.alt = '';
+    return image;
+  }
+
   function buildSourceRow({ type, title, detail, date, link }) {
     const row = document.createElement(link ? 'a' : 'span');
     row.className = 'sky-src-row';
@@ -12193,6 +12202,7 @@
       : String(source.excerpt || '').split(' · ').filter(Boolean).slice(0, 4).map((title) => ({ type, title }));
     rows.forEach((row) => preview.appendChild(buildSourceRow(row)));
     if (!rows.length) preview.appendChild(buildSourceIcon(type));
+    (source.images || []).map(buildSourcePicture).filter(Boolean).forEach((picture) => preview.appendChild(picture));
     if (read.length > rows.length) {
       const more = document.createElement('span');
       more.className = 'sky-src-more';
@@ -12253,7 +12263,10 @@
 
     const preview = document.createElement('div');
     preview.className = 'sky-src-preview sky-src-preview-web';
-    preview.appendChild(buildSourceFaviconElement(domain));
+    // Image de la page, ou sa capture : absente d'une conversation rechargée, d'où le logo.
+    const picture = buildSourcePicture(source.image);
+    if (picture) preview.classList.add('sky-src-preview-photo');
+    preview.appendChild(picture || buildSourceFaviconElement(domain));
     card.append(preview, contentWrapper);
 
     return card;
@@ -12379,16 +12392,18 @@
   // - Sinon (source RAG jamais mise en cache dans ce navigateur — cas frequent
   //   pour les documents projet, cf. commentaire dans openRagSourceDocument) :
   //   feuille coloree d'apres le seul nom du document cite.
+  const getSourceFileName = (source) => String(source?.documentName || '').split(' › ')[0];
+
   function buildRagSourceThumb(source, localDoc) {
     const thumb = document.createElement('span');
     const isProjectMemory = source?.documentType === 'project_memory';
-    const kind = localDoc?.kind || (isProjectMemory ? 'project_memory' : inferDocumentKindFromName(source.documentName));
+    const kind = localDoc?.kind || (isProjectMemory ? 'project_memory' : inferDocumentKindFromName(getSourceFileName(source)));
     thumb.className = `ai-source-thumb ai-source-thumb-${kind}`;
     if (localDoc) {
       renderLibraryDocumentThumb(localDoc, thumb);
       return thumb;
     }
-    thumb.appendChild(createDocumentSheet(getFileExtension(source.documentName) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
+    thumb.appendChild(createDocumentSheet(getFileExtension(getSourceFileName(source)) || (isProjectMemory ? 'MEMO' : 'DOC'), kind));
     return thumb;
   }
 
@@ -12398,7 +12413,7 @@
     const type = getRagSourceType(source);
     // L'agent ne donne que le nom : le document de la bibliothèque est retrouvé par lui.
     const doc = getKnowledgeDocumentById(source.documentId)
-      || (type === 'document' ? (knowledgeLibrary.documents || []).find((item) => item.name === source.documentName) : null);
+      || (type === 'document' ? (knowledgeLibrary.documents || []).find((item) => item.name === getSourceFileName(source)) : null);
     const target = doc && !source.documentId ? { ...source, documentId: doc.id } : source;
     const card = document.createElement('article');
     // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
@@ -13500,6 +13515,7 @@
         clarification: pending ? { question: pending.question, answer: objective } : undefined,
         project,
         attachedText: fileContext || undefined,
+        previous: getPreviousMissionTools(),
         history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 5000) })),
         controller
       });
@@ -13528,18 +13544,26 @@
     }
   }
 
+  // Outils de la mission qui vient de répondre : « cherche la suite » doit la poursuivre.
+  function getPreviousMissionTools() {
+    const last = chatHistory.findLast((entry) => entry.role === 'assistant');
+    return (last?.agentRun?.steps || []).map((step) => step.tool);
+  }
+
   // true : mission ; false : discussion ; null : la personne a arrêté ou changé de conversation.
   async function chooseAgent(text, hasFile, hasImage) {
     // Une image demande la vision : elle reste en discussion.
     if (!window.DBSAgent || hasImage) return false;
     if (chatHistory.at(-2)?.agentQuestion) return true;
-    if (text.length < 15) return false;
+    const previous = getPreviousMissionTools();
+    const followsAccounts = previous.some((tool) => ['read_mail', 'open_mail', 'read_calendar'].includes(tool));
+    if (text.length < 15 && !followsAccounts) return false;
     const session = getActiveSession();
     const project = window.DBSAssistantProject();
     const controller = new AbortController();
     activeAssistantRequestController = controller;
     setAssistantRequestRunning(true);
-    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile, signal: controller.signal });
+    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile, previous, signal: controller.signal });
     if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
     setAssistantRequestRunning(false);
     if (controller.signal.aborted || getActiveSession()?.id !== session?.id) return null;

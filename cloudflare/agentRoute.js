@@ -4,11 +4,12 @@
  * L'identité (RAG_OWNER_ID) et le droit (RAG_ADMIN) sont posés par le worker,
  * jamais par le corps de la requête.
  */
+import { readPageImage } from './sourceImages.js';
 import { executeApproval } from './agentActions.js';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { MISSION_MODEL, createOpenRouterModel } from './agentModel.js';
-import { chooseMission } from './agentRouter.js';
+import { accountsRead, chooseMission } from './agentRouter.js';
 import { buildMemoriesBlock } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
@@ -68,7 +69,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   if (body?.route === true) {
     try {
       const callModel = createOpenRouterModel({ apiKey, fetchImpl, maxTokens: 8, timeoutMs: 4000 });
-      const mission = await chooseMission({ objective, hasProject: Boolean(projectId), hasFile: body?.hasFile === true, callModel });
+      const mission = await chooseMission({ objective, hasProject: Boolean(projectId), hasFile: body?.hasFile === true, previous: body?.previous, callModel });
       return mission === null ? refuse(502, 'route_unclear') : { status: 200, body: { ok: true, mission } };
     } catch (_) {
       return refuse(502, 'route_unavailable');
@@ -92,11 +93,12 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     onSearch: logEvent && ((search) => searchEvents(search).forEach(logEvent)),
     // Le web est un choix de l'utilisateur, mission par mission.
     searchWeb: body?.searchWeb === true ? searchWeb : undefined,
+    pageImage: (url) => readPageImage(url),
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });
-    const result = await runAgent({ objective, clarification, canAsk: true, history: readHistory(body?.history), tools, callModel, ...hooks });
+    const result = await runAgent({ objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: true, history: readHistory(body?.history), tools, callModel, ...hooks });
     return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };

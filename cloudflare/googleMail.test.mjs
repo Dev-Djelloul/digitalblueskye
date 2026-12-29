@@ -1,3 +1,5 @@
+import { runAgent } from './agentLoop.js';
+import { chooseMission } from './agentRouter.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readAllMail, readMailMessage } from './googleMail.js';
@@ -83,4 +85,20 @@ test('la recherche remonte tout l’historique et retrouve les premiers mails', 
   assert.equal(searched.period, 'tout l’historique');
   await readAllMail(links, { since: '2015-01-01', until: '2015-12-31', fetchImpl: history });
   assert.equal(asked.at(-1), 'after:2015/01/01 before:2016/01/01');
+});
+
+test('« cherche la suite » après des mails reste une mission, sans fouiller les documents', async () => {
+  const asked = [];
+  await chooseMission({ objective: 'oui cherche la suite', previous: ['read_mail', 'open_mail'], callModel: async ({ messages }) => { asked.push(messages[1].content); return { content: 'MISSION' }; } });
+  assert.match(asked[0], /Mission précédente : elle a lu des mails\./);
+  const searched = [];
+  const tools = createAgentTools({
+    env: {}, objective: 'x', mailTokens: [{ account: 'a@example.test', token: 't' }],
+    searchDocuments: async () => { searched.push(1); return { ok: true, selected: [] }; },
+    readMail: async () => ({ period: '3 derniers jours', accounts: [], partial: [], unread: [], mails: [], lines: [] })
+  });
+  for (const [objective, followsAccounts] of [['oui cherche la suite', true], ['Détaille le mail du 7 novembre 2025 de Bruno', false]]) {
+    await runAgent({ objective, followsAccounts, tools, callModel: async () => ({ content: 'ok' }) });
+  }
+  assert.equal(searched.length, 0);
 });
