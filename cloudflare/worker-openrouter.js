@@ -3418,7 +3418,7 @@ export default {
 
     // La liste n'est présente que pour un compte connecté (posée par l'API).
     const memoriesBlock = Array.isArray(body?.userMemories)
-      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language) || noMemoryNote(language)].filter(Boolean).join('\n')
+      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language, body.userBio) || noMemoryNote(language)].filter(Boolean).join('\n')
       : '';
     const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
 

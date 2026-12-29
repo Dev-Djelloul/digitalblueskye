@@ -184,7 +184,7 @@
       };
     }
     return {
-      inputPlaceholder: 'Posez votre question...',
+      inputPlaceholder: 'Pose ta question...',
       send: 'Envoyer',
       voiceSelectLabel: 'Voix',
       voiceSelectAuto: 'Voix auto',
@@ -216,8 +216,8 @@
       libraryContextUsed: 'Contexte bibliothèque locale utilisé',
       libraryMediaTitle: 'Bibliothèque',
       libraryImportAction: 'Importer des contenus',
-      libraryEmptyView: 'Choisissez un fichier local pour l’ajouter à la bibliothèque.',
-      libraryImportErrorView: "L'import a échoué. Essayez un autre fichier ou consultez les diagnostics console.",
+      libraryEmptyView: 'Choisis un fichier local pour l’ajouter à la bibliothèque.',
+      libraryImportErrorView: "L'import a échoué. Essaie un autre fichier ou consulte les diagnostics console.",
       libraryLayoutGrid: 'Grille',
       libraryLayoutList: 'Liste',
       libraryShowInChat: 'Afficher dans le chat',
@@ -2139,10 +2139,10 @@
       '- rag-context.json: contexte portable pour reconstruire un futur RAG.',
       '',
       'Reutilisation dans un autre chatbot IA:',
-      '1. Importez project-report.html pour comprendre le contexte.',
-      '2. Ajoutez les fichiers Markdown de conversations/ et extracted-text/ comme documents de contexte.',
-      '3. Ajoutez rag-context.json si l outil accepte des donnees structurees.',
-      '4. Ajoutez les fichiers de documents/ si presents.',
+      '1. Importe project-report.html pour comprendre le contexte.',
+      '2. Ajoute les fichiers Markdown de conversations/ et extracted-text/ comme documents de contexte.',
+      '3. Ajoute rag-context.json si l outil accepte des donnees structurees.',
+      '4. Ajoute les fichiers de documents/ si presents.',
       '',
       unavailable.length
         ? `Note: ${unavailable.length} fichier(s) source sont absents ou indisponibles. Le texte extrait reste fourni dans extracted-text/.`
@@ -2165,11 +2165,11 @@
   function openProjectPrintableHtml(html) {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      addMessage('bot', "PDF imprimable : autorisez les popups puis relancez l'export.");
+      addMessage('bot', "PDF imprimable : autorise les popups puis relance l'export.");
       return;
     }
     printWindow.document.open();
-    printWindow.document.write(html.replace('</main>', '<section><h2>PDF imprimable</h2><p>Utilisez Imprimer > Enregistrer en PDF.</p></section></main>'));
+    printWindow.document.write(html.replace('</main>', '<section><h2>PDF imprimable</h2><p>Utilise Imprimer > Enregistrer en PDF.</p></section></main>'));
     printWindow.document.close();
     printWindow.focus?.();
     window.setTimeout(() => printWindow.print?.(), 500);
@@ -2520,7 +2520,7 @@
     const isVector = /svg/i.test(file.type || '') || /\.svg$/i.test(file.name || '');
     const dataUrl = isVector ? rawDataUrl : await resizeProjectIconDataUrl(rawDataUrl);
     if (!dataUrl) {
-      addMessage('bot', 'Impossible de traiter cette image. Essayez un autre fichier.');
+      addMessage('bot', 'Impossible de traiter cette image. Essaie un autre fichier.');
       return;
     }
     project.iconImage = dataUrl;
@@ -6129,7 +6129,7 @@
       projectIcon.textContent = '+';
       }
       if (projectTitle) projectTitle.textContent = en ? 'No project' : 'Aucun projet';
-      if (projectDescription) projectDescription.textContent = en ? 'Create a project to organize conversations, documents and memory.' : 'Créez un projet pour organiser conversations, documents et mémoire.';
+      if (projectDescription) projectDescription.textContent = en ? 'Create a project to organize conversations, documents and memory.' : 'Crée un projet pour organiser conversations, documents et mémoire.';
       projectContent.innerHTML = '';
       const empty = document.createElement('div');
       empty.className = 'ai-assistant-project-empty-panel';
@@ -7503,7 +7503,7 @@
         title: en ? 'Clear the library?' : 'Vider la bibliothèque ?',
         message: en
           ? 'All its documents and their original files will be permanently deleted from this device and from your account.'
-          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de votre compte.',
+          : 'Tous ses documents et leurs fichiers d’origine seront définitivement supprimés de cet appareil et de ton compte.',
         confirmLabel: en ? 'Clear' : 'Vider'
       });
       if (!confirmed) return;

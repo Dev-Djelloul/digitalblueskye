@@ -85,7 +85,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     attachedText: String(body?.attachedText || '').trim().slice(0, MAX_ATTACHED_CHARS),
     // Ce que l'utilisateur a écrit lui-même peut partir dans une requête web.
     objective: clarification ? `${objective}\n${clarification.answer}` : objective,
-    projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
+    projectMemory: [buildMemoriesBlock(body?.userMemories, 'fr', body?.userBio), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
       .filter(Boolean).join('\n\n'),
     searchDocuments,
     documents: body?.documents || {},

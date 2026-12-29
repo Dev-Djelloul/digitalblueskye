@@ -1382,6 +1382,14 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   margin: 0;
 }
 
+.pf-app .pf-memory-form > select {
+  display: block;
+  height: 38px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  width: 100%;
+}
+
 .pf-app .pf-memory-form textarea {
   display: block;
   margin-bottom: 8px;

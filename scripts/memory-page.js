@@ -23,10 +23,10 @@
   let loading = false;
 
   const ERRORS = {
-    AUTH_REQUIRED: t('Reconnectez-vous pour gérer votre mémoire.', 'Sign in again to manage your memory.'),
+    AUTH_REQUIRED: t('Reconnecte-toi pour gérer ta mémoire.', 'Sign in again to manage your memory.'),
     secret_refused: t('Ceci ressemble à un mot de passe ou à une clé : la mémoire ne garde jamais de secret.', 'This looks like a password or a key: memory never stores secrets.'),
-    memory_full: t('La mémoire est pleine : effacez un souvenir.', 'Memory is full: delete a memory.'),
-    content_required: t('Écrivez une phrase à retenir.', 'Write a sentence to remember.')
+    memory_full: t('La mémoire est pleine : efface un souvenir.', 'Memory is full: delete a memory.'),
+    content_required: t('Écris une phrase à retenir.', 'Write a sentence to remember.')
   };
 
   async function request(path, body) {
@@ -166,13 +166,92 @@
   cancel.addEventListener('click', () => startEditing());
 
   // Seul réglage gardé dans le navigateur (lu par scripts/memory-proposals.js).
-  const proposals = panel.querySelector('[data-memory-proposals]');
-  proposals.checked = localStorage.getItem('dbs_memory_proposals') !== 'off';
-  proposals.addEventListener('change', () => localStorage.setItem('dbs_memory_proposals', proposals.checked ? 'on' : 'off'));
+  const mode = panel.querySelector('[data-memory-mode]');
+  mode.value = window.DBSMemory.mode();
+  mode.addEventListener('change', () => window.DBSMemory.setMode(mode.value));
+
+  const bioForm = panel.querySelector('[data-bio-form]');
+  const bio = bioForm.querySelector('textarea');
+  const bioStatus = bioForm.querySelector('[data-bio-status]');
+  const tell = (node, message) => { node.textContent = message; node.hidden = !message; };
+
+  async function loadBio() {
+    try {
+      const current = await request('/ai/memories/bio');
+      if (document.activeElement !== bio) bio.value = current.bio || '';
+      tell(bioStatus, '');
+    } catch (error) {
+      tell(bioStatus, explain(error));
+    }
+  }
+
+  bioForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      await request('/ai/memories/bio', { bio: bio.value });
+      tell(bioStatus, t('Bio enregistrée. Elle ne sera plus réécrite automatiquement.', 'Bio saved. It will no longer be rewritten automatically.'));
+    } catch (error) {
+      tell(bioStatus, explain(error));
+    }
+  });
+  bioForm.querySelector('[data-bio-draft]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    tell(bioStatus, t('Rédaction…', 'Writing…'));
+    try {
+      const draft = await request('/ai/memories/propose', { bio: true });
+      if (draft.bio) bio.value = draft.bio;
+      tell(bioStatus, draft.bio
+        ? t('Brouillon prêt : relis-le puis enregistre.', 'Draft ready: review it, then save.')
+        : t('Pas encore de souvenir pour rédiger une bio.', 'No memory yet to write a bio from.'));
+    } catch (error) {
+      tell(bioStatus, explain(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Discussions synchronisées du compte et, à défaut, celles gardées dans ce navigateur.
+  async function pastSessions() {
+    const byId = new Map();
+    const user = window.DBSAuth?.getCachedUser?.();
+    const scope = String(user?.id || user?.email || '').trim().toLowerCase().replace(/[^a-z0-9@._-]+/g, '_');
+    try {
+      const local = JSON.parse(localStorage.getItem(`ai_assistant_conversations_v1::${scope}`) || 'null');
+      (local?.sessions || []).forEach((session) => byId.set(session.id, session));
+    } catch (_) { /* historique local illisible : on garde celui du compte */ }
+    const synced = await request('/ai/conversations').catch(() => ({ sessions: [] }));
+    (synced.sessions || []).forEach((session) => byId.set(session.id, session));
+    return [...byId.values()];
+  }
+
+  const learnButton = panel.querySelector('[data-memory-learn]');
+  const learnStatus = panel.querySelector('[data-memory-learn-status]');
+  learnButton.addEventListener('click', async () => {
+    learnButton.disabled = true;
+    try {
+      const list = window.DBSMemory.batches(await pastSessions());
+      if (!list.length) return tell(learnStatus, t('Aucune ancienne discussion à lire.', 'No past conversation to read.'));
+      const confirmed = await window.DBSDialog.confirm({
+        title: t('Apprendre de mes anciennes discussions ?', 'Learn from my past conversations?'),
+        message: t(`Seuls tes messages sont lus, en ${list.length} appel(s) au modèle. Les faits retenus sont enregistrés directement.`, `Only your messages are read, in ${list.length} model call(s). Facts are saved directly.`),
+        note: t('Ces appels consomment des crédits IA.', 'These calls use AI credits.'),
+        confirmLabel: t('Lancer', 'Start')
+      });
+      if (!confirmed) return;
+      const saved = await window.DBSMemory.learn(list, (step, total) => tell(learnStatus, t(`Lecture ${step} sur ${total}…`, `Reading ${step} of ${total}…`)));
+      await Promise.all([load(), loadBio()]);
+      tell(learnStatus, t(`${saved} souvenir(s) enregistré(s).`, `${saved} memory(ies) saved.`));
+    } catch (error) {
+      tell(learnStatus, explain(error));
+    } finally {
+      learnButton.disabled = false;
+    }
+  });
 
   fillScopes();
   // L'onglet devient visible au clic, par l'adresse (#memory) ou après la connexion.
-  const loadWhenShown = () => { if (panel.offsetParent !== null) load(); };
+  const loadWhenShown = () => { if (panel.offsetParent !== null) { load(); loadBio(); } };
   new MutationObserver(loadWhenShown).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   const shell = document.querySelector('[data-dbs-profile-shell]');
   if (shell) new MutationObserver(loadWhenShown).observe(shell, { attributes: true, attributeFilter: ['hidden'] });

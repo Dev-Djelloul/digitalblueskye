@@ -387,7 +387,7 @@
     const en = (document.documentElement.lang || '').toLowerCase().startsWith('en');
     if (window.DBSDialog && !await window.DBSDialog.confirm({
       title: en ? 'Sign out?' : 'Se déconnecter ?',
-      message: en ? 'You will need to sign in again to use your assistant.' : 'Il faudra vous reconnecter pour utiliser votre assistant.',
+      message: en ? 'You will need to sign in again to use your assistant.' : 'Il faudra te reconnecter pour utiliser ton assistant.',
       confirmLabel: en ? 'Sign out' : 'Se déconnecter'
     })) return;
     await logout();
@@ -515,9 +515,9 @@
       <form class="dbs-auth-form" data-dbs-email-form novalidate>
         <label class="dbs-auth-label" for="dbs-auth-magic-email">${en ? 'Sign in with email' : 'Se connecter par email'}</label>
         <input id="dbs-auth-magic-email" class="dbs-auth-input" type="email" autocomplete="email"
-          placeholder="${en ? 'you@example.com' : 'vous@exemple.com'}" aria-label="${en ? 'Email address' : 'Adresse email'}" />
+          placeholder="${en ? 'you@example.com' : 'toi@exemple.com'}" aria-label="${en ? 'Email address' : 'Adresse email'}" />
         <p class="dbs-auth-error" data-dbs-email-error role="alert" hidden></p>
-        <p class="dbs-auth-note" data-dbs-email-sent role="status" hidden>${en ? 'Check your inbox: we sent you a sign-in link.' : 'Vérifiez votre boîte mail : un lien de connexion vient de vous être envoyé.'}</p>
+        <p class="dbs-auth-note" data-dbs-email-sent role="status" hidden>${en ? 'Check your inbox: we sent you a sign-in link.' : 'Regarde ta boîte mail : un lien de connexion vient de t’être envoyé.'}</p>
         <button type="submit" class="dbs-auth-submit" data-dbs-email-submit>${en ? 'Send sign-in link' : 'Recevoir le lien de connexion'}</button>
       </form>`;
 
@@ -527,7 +527,7 @@
       <form class="dbs-auth-form" data-dbs-dev-form novalidate>
         <label class="dbs-auth-label" for="dbs-auth-email">${en ? 'Local test sign-in (dev)' : 'Connexion locale de test (dev)'}</label>
         <input id="dbs-auth-email" class="dbs-auth-input" type="email" autocomplete="email"
-          placeholder="${en ? 'you@example.com' : 'vous@exemple.com'}" aria-label="${en ? 'Email address' : 'Adresse email'}" />
+          placeholder="${en ? 'you@example.com' : 'toi@exemple.com'}" aria-label="${en ? 'Email address' : 'Adresse email'}" />
         <p class="dbs-auth-error" data-dbs-auth-error role="alert" hidden></p>
         <button type="submit" class="dbs-auth-submit">${en ? 'Local sign-in' : 'Connexion locale'}</button>
       </form>` : '';
@@ -539,7 +539,7 @@
         <h2 id="dbs-auth-title" class="dbs-auth-panel-title">${en ? 'Sign in to Digital Blue Skye AI' : 'Connexion à Digital Blue Skye AI'}</h2>
         <p class="dbs-auth-panel-desc">${en
           ? 'Sign in to use the AI assistant, keep your profile and secure your conversations.'
-          : "Connectez-vous pour utiliser l'assistant IA, retrouver votre profil et sécuriser vos échanges."}</p>
+          : "Connecte-toi pour utiliser l'assistant IA, retrouver ton profil et sécuriser tes échanges."}</p>
         <div class="dbs-oauth-list">${providerButtons}</div>
         ${notConfiguredNote}
         ${emailLoginBlock}
@@ -587,7 +587,7 @@
         submitBtn.disabled = false;
         if (!result.ok) {
           errorEl.hidden = false;
-          errorEl.textContent = en ? 'Something went wrong. Please try again.' : 'Une erreur est survenue. Réessayez.';
+          errorEl.textContent = en ? 'Something went wrong. Please try again.' : 'Une erreur est survenue. Réessaie.';
           return;
         }
         errorEl.hidden = true;

@@ -63,7 +63,7 @@
     </a>
     <div class="chat-page-gate" data-chat-gate>
       <h1>Assistant IA Digital Blue Skye</h1>
-      <p data-chat-gate-text>Connectez-vous pour accéder à votre assistant IA.</p>
+      <p data-chat-gate-text>Connecte-toi pour accéder à ton assistant IA.</p>
       <button type="button" class="dbs-profile-save" data-chat-gate-signin>Se connecter</button>
     </div>
 
@@ -76,13 +76,13 @@
     -->
     <script src="/scripts/assistant-demo.js?v=direct-2"></script>
     <script src="/scripts/sky-dialog.js?v=3"></script>
-    <script src="/scripts/memory-proposals.js?v=2"></script>
-    <script src="/scripts/dbs-auth.js?v=format-1"></script>
+    <script src="/scripts/memory-proposals.js?v=3"></script>
+    <script src="/scripts/dbs-auth.js?v=tutoiement-1"></script>
     <script src="/scripts/agent-missions.js?v=agenda-ecriture-1"></script>
     <script src="/scripts/agent-intent.js?v=agenda-ecriture-1"></script>
     <script src="/scripts/code-highlight.js?v=rendu-1"></script>
-    <script src="/scripts/ai-assistant.js?v=sous-menu-2"></script>
-    <script src="/scripts/assistant-ui.js?v=peek-3"></script>
+    <script src="/scripts/ai-assistant.js?v=tutoiement-1"></script>
+    <script src="/scripts/assistant-ui.js?v=tutoiement-1"></script>
     <script src="/scripts/agent-mode.js?v=agent-reglages-2"></script>
     <script>
       (function () {
@@ -102,7 +102,7 @@
           if (gateText && !gateText.dataset.authError) {
             gateText.textContent = en
               ? 'Sign in to access your AI assistant.'
-              : 'Connectez-vous pour accéder à votre assistant IA.';
+              : 'Connecte-toi pour accéder à ton assistant IA.';
           }
           if (signInBtn) signInBtn.textContent = en ? 'Sign in' : 'Se connecter';
           const homeLogo = document.querySelector('.profile-floating-logo');

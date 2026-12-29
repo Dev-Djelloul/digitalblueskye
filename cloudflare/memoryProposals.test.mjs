@@ -41,3 +41,22 @@ test('les réponses du modèle sont filtrées : secret, doublon, plus de deux, t
 test('sans compte, rien n’est proposé', async () => {
   assert.equal((await handleMemoryProposalRequest({ message: 'La page Services aura trois offres.' }, {}, { apiKey: 'x', fetchImpl: forbidden })).status, 401);
 });
+
+test('rattrapage : plusieurs messages en un appel, sans les lignes qui portent un secret', async () => {
+  let sent = '';
+  const fetchImpl = async (_url, init) => {
+    sent = JSON.parse(init.body).messages[1].content;
+    return Response.json({ choices: [{ message: { content: '{"souvenirs":[{"contenu":"Je suis product builder.","general":true},{"contenu":"Deux offres."},{"contenu":"Trois."}]}' } }] });
+  };
+  const { body } = await handleMemoryProposalRequest({ batch: true, message: 'Je suis product builder junior.\nMa clé est sk-or-v1-FACTICE000000\nLa page aura deux offres.' }, { RAG_OWNER_ID: 'u' }, { apiKey: 'k', fetchImpl });
+  assert.doesNotMatch(sent, /FACTICE/);
+  assert.equal(body.proposals.length, 3);
+  assert.equal(body.proposals[0].general, true);
+});
+
+test('la bio est rédigée à partir des seuls souvenirs, et rien sans souvenir', async () => {
+  const fetchImpl = async () => Response.json({ choices: [{ message: { content: 'Je construis des produits.' } }] });
+  const run = (existing) => handleMemoryProposalRequest({ bio: true, existing }, { RAG_OWNER_ID: 'u' }, { apiKey: 'k', fetchImpl });
+  assert.equal((await run(['Product builder.'])).body.bio, 'Je construis des produits.');
+  assert.equal((await run([])).body.bio, '');
+});
