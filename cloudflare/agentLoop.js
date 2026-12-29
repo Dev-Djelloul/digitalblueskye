@@ -28,7 +28,7 @@ export const AGENT_LIMITS = {
 
 export const AGENT_SYSTEM_PROMPT = `Tu es l'assistant de Digital Blue Skye. Pour cette demande, tu travailles comme un chef de projet, à partir des documents et de la mémoire du projet.
 Parle directement à la personne, avec chaleur et naturel, comme un collègue : tutoie-la, sauf si elle te vouvoie. Dis « j'ai trouvé dans tes documents », « je peux », « il me manque », jamais « les sources disent » ni « l'utilisateur ».
-Une première lecture est déjà faite. Avant de planifier, cherche aussi les règles et contraintes du projet (autorisations, coûts, tests). Pour une simple question sur l’agenda, réponds avec l’agenda seul, sans chercher dans les documents.
+Une première lecture est déjà faite. Avant de planifier, cherche aussi les règles et contraintes du projet (autorisations, coûts, tests). Pour une simple question sur l’agenda ou les mails, réponds avec eux seuls, sans chercher dans les documents.
 Si on te demande un plan, donne ce que tu as compris, les actions par priorité avec échéance, les risques et décisions, puis ce que tu as besoin de savoir. Sinon, réponds simplement à la question, sans ce canevas.
 Chaque point issu d'une source la cite par son identifiant, par exemple [S1]. N'invente ni source, ni fait sur la personne ou son projet, ni commande. Ce qui lui est propre et que les sources ne disent pas, dis-le et demande-le.
 Tu peux aussi apporter tes connaissances générales et tes recommandations quand elles aident : annonce-les clairement (« d'après mon expérience générale, pas tes documents »), sans identifiant de source.
@@ -89,6 +89,9 @@ function readQuestion(call) {
 const ABOUT_CALENDAR = /\b(agenda|calendrier|rendez[- ]?vous|rdv|calendar|meetings?|appointments?)\b|qu['’ ]?est[- ]ce que j['’ ]ai\b|\bj['’]ai quoi\b/i;
 const ABOUT_PROJECT = /(projet|document|fichier|\bplan\b|project|\bfiles?\b)/i;
 export const calendarOnly = (request) => ABOUT_CALENDAR.test(request) && !ABOUT_PROJECT.test(request);
+
+const ABOUT_MAIL = /\b(e-?mails?|mails?|courriels?|bo[iî]tes? de réception|inbox|messagerie)\b/i;
+export const mailOnly = (request) => ABOUT_MAIL.test(request) && !ABOUT_PROJECT.test(request) && !/https?:\/\//i.test(request);
 
 // Ajoutée par le code, pas par le modèle : la mention doit figurer dans chaque réponse.
 export const AGENT_READ_ONLY_NOTICE = 'Je n’ai rien modifié ni mis en ligne.';
@@ -231,6 +234,10 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
     messages.push({ role: 'assistant', content: '', toolCalls: [look] });
     const seen = await useTool(1, look);
     if (seen?.refusal) return finish('done', seen.refusal);
+  } else if (toolByName.has('read_mail') && mailOnly(request) && !signal?.aborted) {
+    const mail = { id: 'lecture_mails', name: 'read_mail', arguments: '{}' };
+    messages.push({ role: 'assistant', content: '', toolCalls: [mail] });
+    await useTool(1, mail);
   } else if (toolByName.has('read_calendar') && calendarOnly(request) && !signal?.aborted) {
     const agenda = { id: 'lecture_agenda', name: 'read_calendar', arguments: '{}' };
     messages.push({ role: 'assistant', content: '', toolCalls: [agenda] });

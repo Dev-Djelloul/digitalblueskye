@@ -61,6 +61,12 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
     await call('/auth/calendar/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: 'essai@example.test', ids: ['essai@example.test'], selected: false }) });
     assert.deepEqual(await ticked(), [false]);
 
+    // Les mails : un second accord, pour ce compte seulement.
+    const mail = await call('/auth/calendar/connect?mail=essai%40example.test');
+    const wanted = new URL(mail.headers.get('Location'));
+    assert.equal(wanted.searchParams.get('scope'), 'https://www.googleapis.com/auth/gmail.readonly');
+    assert.equal(wanted.searchParams.get('login_hint'), 'essai@example.test');
+
     // Sans la session du compte qui a demandé, rien n'est enregistré.
     const stolen = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: oauth });
     assert.match(stolen.headers.get('Location'), /agenda=erreur/);

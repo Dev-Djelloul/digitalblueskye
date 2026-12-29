@@ -30,6 +30,7 @@ import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
 import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars } from './googleCalendar.js';
+import { MAIL_SCOPE, mailAccessTokens, mailAccountOf, mailAccounts, removeMailLink, saveMailLink } from './googleMail.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -773,11 +774,12 @@ async function handleCalendar(request, env, pathname) {
   const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
 
   if (pathname === '/auth/calendar' && request.method === 'GET') {
+    const mailed = await mailAccounts(env, user.id);
     const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token, hidden }) => {
       const list = await listCalendars(token).catch(() => null);
       const calendars = (list || [{ id: 'primary', primary: true }])
         .map(({ id, name = '', primary }) => ({ id, name, primary, selected: !(hidden || []).includes(id) }));
-      return { account, limited: !list, calendars };
+      return { account, limited: !list, calendars, mail: mailed.includes(account) };
     }));
     return authJson(request, env, { ok: true, available, accounts });
   }
@@ -785,19 +787,22 @@ async function handleCalendar(request, env, pathname) {
     if (!available) return authJson(request, env, { ok: false, error: 'provider_not_configured' }, 503);
     const state = randomToken(16);
     const codeVerifier = randomToken(32);
+    // Les mails se demandent à part, pour un compte déjà relié.
+    const mail = String(new URL(request.url).searchParams.get('mail') || '').slice(0, 200);
     const params = new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID,
       redirect_uri: `${authBase(env, request)}/auth/callback/google`,
       response_type: 'code',
-      scope: `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
+      scope: mail ? MAIL_SCOPE : `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
       state,
       access_type: 'offline',
       // Le choix du compte permet d'en relier plusieurs, l'un après l'autre.
-      prompt: 'consent select_account',
+      prompt: mail ? 'consent' : 'consent select_account',
+      ...(mail ? { login_hint: mail } : {}),
       code_challenge: await pkceChallenge(codeVerifier),
       code_challenge_method: 'S256'
     });
-    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', userId: user.id, state, codeVerifier, ts: Date.now() });
+    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', mail, userId: user.id, state, codeVerifier, ts: Date.now() });
     return authRedirect(`${PROVIDERS.google.authorizeUrl}?${params.toString()}`, {
       'Set-Cookie': buildCookie(OAUTH_COOKIE, cookie, request, env, Math.floor(OAUTH_STATE_TTL_MS / 1000))
     });
@@ -805,7 +810,13 @@ async function handleCalendar(request, env, pathname) {
   // Le type JSON impose une verification d'origine au navigateur.
   if (pathname === '/auth/calendar/disconnect' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
     const body = await request.json().catch(() => ({}));
+    await removeMailLink(env, user.id, String(body?.account || ''));
     await removeCalendarLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  if (pathname === '/auth/calendar/mail-off' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    await removeMailLink(env, user.id, String(body?.account || ''));
     return authJson(request, env, { ok: true });
   }
   if (pathname === '/auth/calendar/select' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
@@ -825,7 +836,15 @@ async function finishCalendarLink(request, env, payload, tokens) {
   await ensureSchema(env);
   const user = await getSessionUser(env, request);
   if (!user || user.id !== payload.userId) return back('erreur');
-  if (!tokens?.refresh_token || !String(tokens.scope || '').split(' ').includes(CALENDAR_SCOPE)) return back('erreur');
+  const granted = String(tokens?.scope || '').split(' ');
+  if (!tokens?.refresh_token || !granted.includes(payload.mail ? MAIL_SCOPE : CALENDAR_SCOPE)) return back('erreur');
+  if (payload.mail) {
+    // Le compte choisi chez Google doit être celui dont la case a été cochée.
+    const mailbox = await mailAccountOf(tokens.access_token).catch(() => '');
+    if (mailbox.toLowerCase() !== payload.mail.toLowerCase()) return back('erreur');
+    await saveMailLink(env, user.id, payload.mail, tokens.refresh_token);
+    return back('ok');
+  }
   const account = await calendarAccountOf(tokens.access_token).catch(() => '');
   if (!account || !await saveCalendarLink(env, user.id, account, tokens.refresh_token)) return back('erreur');
   return back('ok');
@@ -1607,6 +1626,7 @@ export async function handleAiAgent(request, env) {
     user: { userId: user.id, email: user.email, verified: true },
     // Pose par le serveur seul ; le tri d'une demande n'a pas besoin de l'agenda.
     calendarTokens: payload?.route === true ? undefined : await calendarAccessTokens(env, user.id),
+    mailTokens: payload?.route === true ? undefined : await mailAccessTokens(env, user.id),
     userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId)
   });
 

@@ -88,6 +88,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     searchDocuments,
     // Jetons d'une heure posés par le Worker API pour ce compte, jamais par le navigateur.
     calendarTokens: Array.isArray(body?.calendarTokens) ? body.calendarTokens : [],
+    mailTokens: Array.isArray(body?.mailTokens) ? body.mailTokens : [],
     onSearch: logEvent && ((search) => searchEvents(search).forEach(logEvent)),
     // Le web est un choix de l'utilisateur, mission par mission.
     searchWeb: body?.searchWeb === true ? searchWeb : undefined,

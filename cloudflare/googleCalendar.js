@@ -41,7 +41,22 @@ export async function selectCalendars(env, userId, account, ids, selected) {
     .bind(userId, account, JSON.stringify([...hidden].slice(0, 100))).run();
 }
 
-async function decrypt(env, stored) {
+export async function seal(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(env), encoder.encode(text)));
+  return `${toBase64(iv)}.${toBase64(data)}`;
+}
+
+export const accessTokenFor = async (env, refreshToken, fetchImpl = fetch) => {
+  const response = await fetchImpl(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: refreshToken, grant_type: 'refresh_token' }).toString()
+  }).catch(() => null);
+  return response?.json().catch(() => ({}));
+};
+
+export async function unseal(env, stored) {
   const [iv, data] = stored.split('.').map(fromBase64);
   try {
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await key(env), data));
@@ -55,17 +70,15 @@ async function readLinks(env, userId) {
   await table(env);
   const { results } = await env.DB.prepare('SELECT account, token FROM calendar_accounts WHERE user_id = ? ORDER BY created_at').bind(userId).all();
   const hidden = await readHidden(env, userId);
-  const links = await Promise.all((results || []).map(async (row) => ({ account: row.account, token: await decrypt(env, row.token), hidden: hidden.get(row.account) || [] })));
+  const links = await Promise.all((results || []).map(async (row) => ({ account: row.account, token: await unseal(env, row.token), hidden: hidden.get(row.account) || [] })));
   return links.filter((link) => link.token);
 }
 
 export async function saveCalendarLink(env, userId, account, refreshToken) {
   const links = await readLinks(env, userId);
   if (links.length >= MAX_CALENDAR_ACCOUNTS && !links.some((link) => link.account === account)) return false;
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(env), encoder.encode(refreshToken)));
   await env.DB.prepare('INSERT OR REPLACE INTO calendar_accounts (user_id, account, token, created_at) VALUES (?, ?, ?, ?)')
-    .bind(userId, account, `${toBase64(iv)}.${toBase64(data)}`, new Date().toISOString()).run();
+    .bind(userId, account, await seal(env, refreshToken), new Date().toISOString()).run();
   return true;
 }
 
@@ -87,12 +100,7 @@ export async function removeCalendarLink(env, userId, account, fetchImpl = fetch
 export async function calendarAccessTokens(env, userId, fetchImpl = fetch) {
   try {
     return await Promise.all((await readLinks(env, userId)).map(async ({ account, token, hidden }) => {
-      const response = await fetchImpl(TOKEN_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: token, grant_type: 'refresh_token' }).toString()
-      }).catch(() => null);
-      const data = await response?.json().catch(() => ({}));
+      const data = await accessTokenFor(env, token, fetchImpl);
       // Accord retiré ou expiré : le compte disparaît de la liste, à relier de nouveau.
       if (data?.error === 'invalid_grant') await forget(env, userId, account);
       return { account, token: data?.access_token || '', hidden };

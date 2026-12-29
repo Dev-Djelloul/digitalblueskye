@@ -40,7 +40,7 @@
     return { item, input };
   }
 
-  function accountBlock({ account, calendars = [], limited }, index) {
+  function accountBlock({ account, calendars = [], limited, mail }, index) {
     const color = colors[index % colors.length];
     const block = element('div', 'pf-cal-account');
     block.style.setProperty('--cal', color);
@@ -51,7 +51,7 @@
       const checked = rows.filter((row) => row.input.checked).length;
       all.input.checked = checked === rows.length;
       all.input.indeterminate = checked > 0 && checked < rows.length;
-      block.classList.toggle('is-off', checked === 0);
+      block.classList.toggle('is-off', checked === 0 && !mail);
     };
     // La case change tout de suite ; elle revient en arrière si l'enregistrement échoue.
     const choose = async (targets, selected) => {
@@ -92,6 +92,19 @@
       items.append(li);
     });
     block.append(head, items);
+
+    // Cocher les mails demande un accord à Google ; décocher les retire aussitôt.
+    const mails = checkbox(t('Mails Gmail', 'Gmail messages'), color, async (selected) => {
+      if (selected) {
+        window.location.href = `${base()}/auth/calendar/connect?mail=${encodeURIComponent(account)}`;
+        return;
+      }
+      await post('/auth/calendar/mail-off', { account }).catch(() => {});
+      refresh();
+    });
+    mails.item.classList.add('pf-cal-mail');
+    mails.input.checked = mail === true;
+    block.append(mails.item);
     if (limited) block.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
     sync();
     return block;
@@ -107,7 +120,7 @@
     connect.href = `${base()}/auth/calendar/connect`;
     if (!available) text.textContent = t('La liaison n’est pas disponible sur ce serveur.', 'Connecting is not available on this server.');
     else if (asked === 'erreur') text.textContent = t('La dernière liaison a échoué. Réessaie en acceptant les accès demandés.', 'The last connection failed. Try again and allow the requested access.');
-    else if (accounts.length) text.textContent = t('L’assistant ne lit que les agendas cochés.', 'The assistant only reads the checked calendars.');
+    else if (accounts.length) text.textContent = t('L’assistant ne lit que ce qui est coché.', 'The assistant only reads what is checked.');
     else text.textContent = t('Non relié. L’assistant ne voit aucun rendez-vous.', 'Not connected. The assistant cannot see any event.');
   }
 
