@@ -74,3 +74,12 @@ Ni adopté ni écarté par la règle. Elle avait un défaut : avec 16 sur 17 au 
 - **adopté** s’il gagne au moins 3 extraits sur les 30 neufs, sans perte nette sur les 54 ;
 - **écarté** s’il n’en gagne aucun sur les neufs, ou en perd sur les anciens ;
 - à rediscuter sinon. Si le départ dépasse 27 sur 30, la mesure ne pourra pas conclure.
+
+### Résultat du second passage (29/12/2026) : écarté
+
+| Questions | Avant | Après |
+|-----------|-------|-------|
+| 30 extraits de demandes de plan, neufs | 24 | 24 |
+| 54 déjà utilisés | 43 | 46 |
+
+Aucun gain sur les neufs : **écarté** par la règle. Il déplace les réussites plus qu’il n’en ajoute : la demande H6 perd ses 3 passages, H2 et H10 en gagnent 2 chacune. Durée ajoutée : 247 ms en moyenne. L’assistant n’a pas été modifié.
