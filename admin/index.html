@@ -14077,11 +14077,13 @@
     }
 
     $("#apiBaseInput").value = state.apiBase;
+    // En local, l’adresse est imposée : un gestionnaire de mots de passe y remettrait celle du site en ligne.
+    $("#apiBaseInput").readOnly = Boolean(window.DBS_LOCAL_API);
     $("#tokenInput").value = state.token;
 
     $("#loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-      state.apiBase = $("#apiBaseInput").value.trim().replace(/\/$/, "") || DEFAULT_API_BASE;
+      state.apiBase = window.DBS_LOCAL_API ? window.DBS_API_BASE : $("#apiBaseInput").value.trim().replace(/\/$/, "") || DEFAULT_API_BASE;
       state.token = $("#tokenInput").value.trim();
       if (!window.DBS_LOCAL_API) localStorage.setItem("dbs_admin_api_base", state.apiBase);
       sessionStorage.setItem(TOKEN_KEY, state.token);
