@@ -10,5 +10,7 @@
     /https:\/\//i
   ];
   const isMission = (text) => MISSIONS.some((pattern) => pattern.test(String(text || '')));
-  root.DBSAgentIntent = { isMission };
+  // Hors projet, une mission n'a de sens que si la demande vise les documents de la personne.
+  const aboutDocuments = (text) => /(^|[^\p{L}])((mes|mon|tes|nos|my) (documents?|fichiers?|sources?|projets?|notes?|files?|biblioth[èe]que)|ma biblioth[èe]que)(?![\p{L}])/iu.test(String(text || ''));
+  root.DBSAgentIntent = { isMission, aboutDocuments };
 })(globalThis);

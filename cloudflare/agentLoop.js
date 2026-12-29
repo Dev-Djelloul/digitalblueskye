@@ -194,6 +194,13 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
   const definitions = offered.map(({ name, description, parameters }) => ({ name, description, parameters }));
   if (asking) definitions.push(ASK_TOOL);
 
+  // Un fichier joint fait partie de la demande : il est lu d'office.
+  if (toolByName.has('read_attached_files') && !signal?.aborted) {
+    const attached = { id: 'lecture_jointe', name: 'read_attached_files', arguments: '{}' };
+    messages.push({ role: 'assistant', content: '', toolCalls: [attached] });
+    await useTool(1, attached);
+  }
+
   // Faite par le code : les mots de la demande sont toujours cherchés, quoi que décide le modèle.
   if (target && !signal?.aborted) {
     const look = { id: 'inspection_initiale', name: 'inspect_page', arguments: JSON.stringify({ url: target }) };

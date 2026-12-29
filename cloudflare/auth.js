@@ -1513,6 +1513,7 @@ export async function handleAiAgent(request, env) {
     objective: payload?.objective,
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
+    attachedText: payload?.attachedText,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
     approval: typeof payload?.approval === 'string' ? payload.approval : undefined,

@@ -106,7 +106,7 @@
   const send = async (payload) => (await post(payload)).json();
 
   // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
-  async function run({ objective, clarification, project, controller }) {
+  async function run({ objective, clarification, project, attachedText, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
@@ -146,7 +146,7 @@
     let error = '';
     let started = false;
     try {
-      const response = await post({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
+      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {

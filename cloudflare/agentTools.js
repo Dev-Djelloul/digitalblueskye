@@ -15,18 +15,18 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, objective = '', projectMemory = '', searchWeb, browser, searchDocuments = queryRag }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag }) {
   // Tout ce que l'agent a pu lire de privé : une requête web ne doit pas le recopier.
-  const privateTexts = [String(projectMemory)];
+  const privateTexts = [String(projectMemory), String(attachedText)];
   // Les seules adresses que le navigateur peut ouvrir ; jamais celles d'un document.
   const allowedUrls = new Set(urlsIn(objective));
   const tools = [
     {
       name: 'search_documents',
-      description: 'Cherche des passages dans les documents du projet.',
+      description: projectId ? 'Cherche des passages dans les documents du projet.' : 'Cherche des passages dans les documents de l’utilisateur.',
       parameters: QUERY_PARAMETERS,
       async run({ query }) {
-        const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: false, maxPassages: 6 });
+        const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: !projectId, maxPassages: 6 });
         if (!found?.ok) throw new Error(found?.error || 'recherche_documentaire_indisponible');
         privateTexts.push(...found.selected.map((item) => String(item.text || '')));
         return found.selected.map((item) => ({ title: [item.documentName, item.locator].filter(Boolean).join(' › '), text: item.text }));
@@ -44,6 +44,17 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       }
     }
   ];
+
+  // Fichiers joints à la demande : lus tels quels, l'index n'est pas encore à jour.
+  if (attachedText) {
+    tools.push({
+      name: 'read_attached_files',
+      description: 'Lit les fichiers que l’utilisateur vient de joindre à sa demande. À lire avant de répondre.',
+      parameters: { type: 'object', properties: {} },
+      maxResultChars: 12000,
+      async run() { return [{ title: 'Fichiers joints', text: attachedText }]; }
+    });
+  }
 
   if (searchWeb) {
     tools.push({

@@ -13252,7 +13252,7 @@
   window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
 
   // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
-  async function askAgent(objective) {
+  async function askAgent(objective, fileContext = '', uploadMetadata = []) {
     const session = getActiveSession();
     const project = window.DBSAssistantProject();
     // Le message envoyé juste après une question de l'agent est sa réponse.
@@ -13262,15 +13262,14 @@
     setAssistantRequestRunning(true);
     let fallback = false;
     try {
-      const outcome = project
-        ? await window.DBSAgent.run({
-          objective: pending?.objective || objective,
-          clarification: pending ? { question: pending.question, answer: objective } : undefined,
-          project,
-          controller
-        })
-        : { error: 'no_project' };
-      // Refusé avant de démarrer (hors projet, limite, panne) : la discussion répond à sa place.
+      const outcome = await window.DBSAgent.run({
+        objective: pending?.objective || objective,
+        clarification: pending ? { question: pending.question, answer: objective } : undefined,
+        project,
+        attachedText: fileContext || undefined,
+        controller
+      });
+      // Refusé avant de démarrer (limite, panne) : la discussion répond à sa place.
       if (outcome.error && !outcome.run) { fallback = true; return; }
       const entry = { role: 'assistant', content: outcome.error || outcome.answer };
       if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
@@ -13291,7 +13290,7 @@
     } finally {
       if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
       setAssistantRequestRunning(false);
-      if (fallback) askAI(objective);
+      if (fallback) askAI(objective, fileContext, [], uploadMetadata);
     }
   }
 
@@ -13331,9 +13330,12 @@
     if (fileInput) fileInput.value = '';
     if (attachedFiles.length) indexAttachedFiles(attachedFiles, window.DBSAssistantProject()?.id || null);
     // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
-    const useAgent = window.DBSAgent && !submissionHadAttachments && window.DBSAssistantProject()
-      && (chatHistory.at(-2)?.agentQuestion || window.DBSAgentIntent?.isMission(submission.promptText));
-    if (useAgent) askAgent(submission.promptText);
+    // Une image demande la vision : elle reste en discussion.
+    const intent = window.DBSAgentIntent;
+    const useAgent = window.DBSAgent && !attachments.length
+      && (chatHistory.at(-2)?.agentQuestion || (intent?.isMission(submission.promptText)
+        && (window.DBSAssistantProject() || fileContext || intent.aboutDocuments(submission.promptText))));
+    if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata);
     else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
   });
 

@@ -12,6 +12,7 @@ import { buildMemoriesBlock } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
 const MAX_MEMORY_CHARS = 4000;
+const MAX_ATTACHED_CHARS = 12000;
 
 function readClarification(value) {
   const question = String(value?.question || '').trim().slice(0, 300);
@@ -29,7 +30,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   }
   const objective = String(body?.objective || '').trim().slice(0, MAX_OBJECTIVE_CHARS);
   const projectId = String(body?.projectId || '').trim();
-  if (!objective || !projectId) return refuse(400, 'objective_and_project_required');
+  if (!objective) return refuse(400, 'objective_required');
   if (!apiKey) return refuse(503, 'model_unavailable');
 
   const clarification = readClarification(body?.clarification);
@@ -37,6 +38,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   const tools = createAgentTools({
     env: env.RAG_ADMIN ? env : { ...env, AGENT_ACTION_SITES: '' },
     projectId,
+    attachedText: String(body?.attachedText || '').trim().slice(0, MAX_ATTACHED_CHARS),
     // Ce que l'utilisateur a écrit lui-même peut partir dans une requête web.
     objective: clarification ? `${objective}\n${clarification.answer}` : objective,
     projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
