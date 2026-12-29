@@ -185,18 +185,22 @@
     })
       // L'agent écrit souvent ses titres en gras : ils deviennent de vrais titres dans le document.
       .replace(/^\*\*([^*\n]+)\*\*[ \t]*:?[ \t]*$/gm, '\n## $1\n').trim();
+    // Un repère sans source connue reste tel quel, pour ne pas passer pour une vraie note.
+    const marked = superscript(body, '');
     const date = new Date(run.at).toLocaleDateString(english() ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
     return [
       `# ${run.objective.replace(/\s+/g, ' ')}`,
       [projectName && `${t('Projet', 'Project')} : ${projectName}`, date, t('préparé par l’agent Digital Blue Skye', 'prepared by the Digital Blue Skye agent')].filter(Boolean).join(' · '),
       run.answer && `${t('Précision donnée', 'Clarification')} : ${run.answer}`,
-      body,
-      cited.length && `## Sources\n\n${cited.map((title, index) => `- [${index + 1}] ${title}`).join('\n')}`
+      marked,
+      cited.length && `## Sources\n\n${cited.map((title, index) => `${index + 1}. ${title}`).join('\n')}`
     ].filter(Boolean).join('\n\n');
   }
 
-  const cleanText = (value) => value
-    .replace(/\[S?\d{1,3}\](?!\()/g, '')
+  // Repères de source en exposant : [S1][S7] devient ¹,⁷.
+  const superscript = (value, mark = 'S?') => String(value || '').replace(new RegExp(`((?<![-*\\n \\t])[ \\t]+)?((?:\\[${mark}\\d{1,3}\\](?!\\())+)`, 'g'),
+    (match, space, marks) => marks.match(/\d+/g).map((number) => [...number].map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('')).join(','));
+  const cleanText = (value) => superscript(value)
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\*\*|`/g, '')
     .replace(/\s+/g, ' ')
@@ -256,8 +260,8 @@
       box.checked = task.done;
       box.addEventListener('change', () => onChange(tasks.map((other) => (other === task ? { ...task, done: box.checked } : other))));
       const text = element('span');
-      text.append(element('strong', '', task.title));
-      if (task.detail) text.append(element('small', '', task.detail));
+      text.append(element('strong', '', superscript(task.title)));
+      if (task.detail) text.append(element('small', '', superscript(task.detail)));
       label.append(box, text);
       const remove = element('button', 'sky-tasks-remove', '×');
       remove.type = 'button';
@@ -282,5 +286,5 @@
     container.append(list, form);
   }
 
-  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, exportPlan, extractTasks, renderTasks };
+  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, superscript, exportPlan, extractTasks, renderTasks };
 })();

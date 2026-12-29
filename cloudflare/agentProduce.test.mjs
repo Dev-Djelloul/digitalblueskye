@@ -26,7 +26,7 @@ test('une mission rend les tâches et le fichier préparés, sans les compter co
   ];
   const result = await runAgent({ objective: 'Crée les tâches et un fichier', tools: createProduceTools({ projectId: 'p' }),
     callModel: async ({ messages }) => { bodies.push(messages); return { toolCalls: [], content: '', ...replies[bodies.length - 1] }; } });
-  assert.deepEqual(result.produced, { tasks: [{ title: 'Tester en local', detail: 'J-2' }], files: [{ name: 'plan.md', content: '# Plan' }] });
+  assert.deepEqual(result.produced, { tasks: [{ title: 'Tester en local¹', detail: 'J-2⁷,⁸' }], files: [{ name: 'plan.md', content: '# Plan' }] });
   assert.equal(result.answer, 'C’est prêt : garde `plan.md` avec le bouton.');
   assert.equal(result.sources.length, 0);
   assert.match(bodies[0][0].content, /create_tasks/);

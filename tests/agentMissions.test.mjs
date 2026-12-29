@@ -16,8 +16,8 @@ test('le plan exporté a un titre, un contexte et seulement ses sources citées,
     webSources: [{ index: 1, title: 'Tarifs', link: 'https://example.com' }]
   });
   assert.match(text, /^# Prépare le plan\n\nProjet : Refonte · 27 décembre 2026 · préparé/);
-  assert.match(text, /Tester \[1\], publier \[2\], retester \[1\]\. Voir \[2\]\(https:\/\/a\.test\) et \[S99\]/);
-  assert.ok(text.endsWith('## Sources\n\n- [1] AGENTS.md › Tests\n- [2] Tarifs : https://example.com'));
+  assert.match(text, /Tester¹, publier², retester¹\. Voir \[2\]\(https:\/\/a\.test\) et \[S99\]/);
+  assert.ok(text.endsWith('## Sources\n\n1. AGENTS.md › Tests\n2. Tarifs : https://example.com'));
   assert.doesNotMatch(text, /Non cité/);
 });
 
@@ -37,8 +37,8 @@ test('seules les actions du plan deviennent des tâches', () => {
     '**Risques et décisions**', '- Un risque', '**Questions sans réponse**', '1. Laquelle ?'
   ].join('\n'));
   assert.deepEqual(tasks, [
-    { title: 'Tester en local', detail: 'avant la fusion.' },
-    { title: 'Lancer npm test', detail: '' }
+    { title: 'Tester en local', detail: 'avant la fusion.²' },
+    { title: 'Lancer npm test¹', detail: '' }
   ]);
 });
 

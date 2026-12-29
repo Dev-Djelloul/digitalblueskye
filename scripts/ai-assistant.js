@@ -9528,10 +9528,11 @@
     const ragSources = Array.isArray(sourcesPayload.ragSources) ? sourcesPayload.ragSources : [];
     if (!ragSources.length) return text;
     const numberById = buildRagSourceNumberMap(ragSources);
-    return String(text || '').replace(/\[S(\d{1,3})\]/g, (match, id) => {
+    const numbered = String(text || '').replace(/\[S(\d{1,3})\]/g, (match, id) => {
       const number = numberById.get(Number(id));
-      return number ? `(${number})` : match;
+      return number ? `[${number}]` : match;
     });
+    return window.DBSMissions?.superscript(numbered) ?? numbered;
   }
 
   function stabilizeTableLayouts(root = document) {
@@ -10662,8 +10663,13 @@
     return JsPdf;
   }
 
+  const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const plainDigits = (value) => [...value].map((sign) => (SUPERSCRIPT_DIGITS.includes(sign) ? SUPERSCRIPT_DIGITS.indexOf(sign) : sign)).join('');
+
   function cleanPdfText(value) {
     return String(value || '')
+      // La police du PDF n'a que ¹²³ : ailleurs (tableaux), le repère reste entre parenthèses.
+      .replace(/[⁰¹²³⁴-⁹]+(?:,[⁰¹²³⁴-⁹]+)*/g, (mark) => `(${plainDigits(mark)})`)
       // Absents de la police du PDF : un seul de ces signes déforme toute sa ligne.
       .replace(/[→⇒➜]/g, '>')
       .replace(/←/g, '<')
@@ -10755,7 +10761,10 @@
       cursor = match.index + match[0].length;
     }
     if (cursor < source.length) runs.push({ text: source.slice(cursor) });
-    return runs;
+    // Les repères de source sont isolés : le PDF les dessine lui-même en exposant.
+    return runs.flatMap((run) => (run.code || run.url ? [run] : run.text.split(/([⁰¹²³⁴-⁹]+(?:,[⁰¹²³⁴-⁹]+)*)/)
+      .map((part, index) => (index % 2 ? { ...run, text: part, sup: true } : { ...run, text: part }))
+      .filter((part) => part.text)));
   }
 
   function drawPdfWrappedText(doc, text, x, y, maxWidth, options = {}) {
@@ -10768,10 +10777,11 @@
     const applyFont = (run) => {
       const style = run.bold || options.bold ? (run.italic || options.italic ? 'bolditalic' : 'bold') : run.italic || options.italic ? 'italic' : 'normal';
       doc.setFont(run.code ? 'courier' : 'helvetica', style);
-      doc.setFontSize(run.code ? fontSize - 0.4 : fontSize);
+      doc.setFontSize(run.sup ? fontSize * 0.65 : run.code ? fontSize - 0.4 : fontSize);
     };
     // Mots et espaces, chacun avec son style, mesurés dans sa propre police.
     const pieces = parseInlineRuns(source).flatMap((run) => {
+      if (run.sup) return [{ ...run, text: plainDigits(run.text) }];
       const clean = cleanPdfText(` ${run.text} `.replace(/\s+/g, ' '));
       const lead = /^\s/.test(run.text) ? ' ' : '';
       const tail = /\s$/.test(run.text) ? ' ' : '';
@@ -10787,7 +10797,7 @@
         applyFont(segment);
         const width = doc.getTextWidth(segment.text);
         doc.setTextColor(segment.url ? '#0e7490' : options.color || '#171a3a');
-        doc.text(segment.text, cursorX, cursorY);
+        doc.text(segment.text, cursorX, segment.sup ? cursorY - fontSize * 0.13 : cursorY);
         if (segment.url) doc.link(cursorX, cursorY - fontSize * 0.3, width, fontSize * 0.42, { url: segment.url });
         cursorX += width;
       });
@@ -10801,7 +10811,7 @@
     };
     const add = (piece, width) => {
       const last = line[line.length - 1];
-      if (last && last.bold === piece.bold && last.italic === piece.italic && last.code === piece.code && last.url === piece.url) last.text += piece.text;
+      if (last && last.bold === piece.bold && last.italic === piece.italic && last.code === piece.code && last.url === piece.url && last.sup === piece.sup) last.text += piece.text;
       else line.push({ ...piece });
       lineWidth += width;
     };

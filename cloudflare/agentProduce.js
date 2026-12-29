@@ -5,8 +5,10 @@
 const MAX_TASKS = 20;
 const MAX_FILE_CHARS = 20000;
 
-// Les numéros de sources ne veulent rien dire hors de la réponse : ils sont retirés des tâches.
-const text = (value, max) => String(value || '').replace(/\s*\[S\d{1,3}\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+// Repères de source en exposant : [S1][S7] devient ¹,⁷.
+const superscript = (value) => String(value || '').replace(/((?<![-*\n \t])[ \t]+)?((?:\[S\d{1,3}\])+)/g,
+  (match, space, marks) => marks.match(/\d+/g).map((number) => [...number].map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('')).join(','));
+const text = (value, max) => superscript(value).replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Un simple nom, en texte : jamais de chemin ni de page exécutable.
 export function safeFileName(value) {
@@ -30,7 +32,7 @@ export function createProduceTools({ projectId }) {
     produces: 'files',
     maxCalls: 3,
     run({ name, content }) {
-      const body = String(content || '').trim().slice(0, MAX_FILE_CHARS);
+      const body = superscript(content).trim().slice(0, MAX_FILE_CHARS);
       return body ? [{ name: safeFileName(name), content: body }] : [];
     }
   };
