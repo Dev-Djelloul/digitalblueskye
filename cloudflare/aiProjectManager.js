@@ -14,12 +14,8 @@
 // Connaissance produit stable, partagée pour éviter de la dupliquer entre les
 // deux workers. Reflète l'état réel actuel du produit (cf. back-office).
 export const DEFAULT_V3_PLACEHOLDERS = [
-  { name: 'RAG documentaire', status: 'prévu', detail: "Indexer les documents validés et produire des réponses sourcées avec citations contrôlées.", next_step: 'Définir le corpus pilote et la stratégie de citation.' },
-  { name: 'Base vectorielle', status: 'prévu', detail: 'Préparer embeddings, stockage, réindexation et seuils de similarité.', next_step: "Choisir le stockage et le cycle d'indexation." },
-  { name: 'Mémoire persistante', status: 'prévu', detail: "Mémoriser uniquement les préférences utiles avec règles d'effacement et minimisation.", next_step: 'Lister les champs mémorisables et leurs durées de conservation.' },
-  { name: 'Agents spécialisés', status: 'prévu', detail: 'Créer des parcours guidés pour veille, audit, rédaction et gestion projet.', next_step: 'Définir rôles, outils autorisés et reprise humaine.' },
-  { name: 'Monitoring avancé', status: 'prévu', detail: 'Suivre erreurs fournisseur, latences, fallback, recherche web et volumes par session.', next_step: "Brancher alertes Tavily/OpenRouter et taux d'échec." },
-  { name: 'Analytics IA', status: 'prévu', detail: "Transformer les événements D1 en indicateurs d'usage, qualité et fiabilité.", next_step: 'Créer les vues 7j/30j et la segmentation par type d\'événement.' },
+  { name: 'Missions en arrière-plan', status: 'prévu', detail: 'Lancer des missions programmées, sans la page ouverte.', next_step: 'Cadrer les déclencheurs, le budget et l’arrêt.' },
+  { name: 'Alertes', status: 'prévu', detail: 'Prévenir quand les erreurs fournisseur ou les quotas dépassent un seuil.', next_step: 'Choisir les seuils et le canal d’alerte.' },
 ];
 
 // Règles métier par nom de service. Chaque règle produit une "action" candidate.
@@ -67,37 +63,6 @@ const SERVICE_RULES = {
         reason: 'Recherche web disponible côté interface mais le contrôle Tavily est incomplet.',
         recommendedAction: 'Finaliser la configuration Tavily et le contrôle de disponibilité.',
         acceptanceCriteria: ['Contrôle Tavily vert', 'Recherche testée en conditions réelles'] },
-    },
-  },
-  'RAG documentaire': {
-    domain: 'RAG',
-    byStatus: {
-      partial: { impact: 8, risk: 5, urgency: 6, effort: 7, dependencyWeight: 6, timeframe: 'V3',
-        reason: 'Le RAG documentaire est partiel : bibliothèque locale disponible mais sans pipeline vectoriel serveur dédié, ce qui limite la fiabilité des réponses sourcées.',
-        recommendedAction: 'Indexer les documents sources, ajouter des citations, définir une stratégie de chunking, créer des seuils de similarité et tracer les sources utilisées.',
-        acceptanceCriteria: ['Pipeline d\'indexation en place', 'Citations systématiques sur les réponses RAG', 'Seuil de similarité défini et documenté'] },
-      development: { impact: 8, risk: 4, urgency: 5, effort: 8, dependencyWeight: 6, timeframe: 'V3',
-        reason: 'RAG documentaire encore en développement.',
-        recommendedAction: 'Prioriser le corpus pilote et la stratégie de citation avant extension.',
-        acceptanceCriteria: ['Corpus pilote validé', 'Citations contrôlées en place'] },
-    },
-  },
-  'Mémoire conversationnelle': {
-    domain: 'Mémoire',
-    byStatus: {
-      operational: { impact: 5, risk: 4, urgency: 4, effort: 5, dependencyWeight: 3, timeframe: 'Cette semaine',
-        reason: 'La mémoire est conservée uniquement en local navigateur : utile mais sans garde-fous formels ni sauvegarde.',
-        recommendedAction: "Définir les champs mémorisables, prévoir export/restauration, éviter le stockage de données sensibles et ajouter une synchronisation optionnelle.",
-        acceptanceCriteria: ['Liste des champs mémorisables documentée', 'Export/restauration disponible', 'Aucune donnée sensible mémorisée par défaut'] },
-    },
-  },
-  'Agents spécialisés': {
-    domain: 'Agents spécialisés',
-    byStatus: {
-      development: { impact: 6, risk: 3, urgency: 2, effort: 8, dependencyWeight: 4, timeframe: 'V3',
-        reason: 'Les agents spécialisés sont en développement : pas encore exposés comme orchestration agentique dédiée.',
-        recommendedAction: 'Définir les rôles, les outils autorisés, les garde-fous et les traces d\'exécution avant toute mise en production.',
-        acceptanceCriteria: ['Rôles et outils définis', 'Garde-fous documentés', 'Traces d\'exécution journalisées'] },
     },
   },
   'Upload XLSX': {
@@ -222,7 +187,8 @@ function summarizeImpact(actions) {
  */
 export function computeProjectPlan(snapshot) {
   const services = Array.isArray(snapshot?.services) ? snapshot.services : [];
-  const actions = services.map(buildActionFromService).filter(Boolean);
+  // Un service non mesuré n'est ni sain ni fragile : aucune action à en tirer.
+  const actions = services.filter((s) => s?.status !== 'non_mesure').map(buildActionFromService).filter(Boolean);
   const sorted = [...actions].sort((a, b) => b.priorityScore - a.priorityScore);
 
   const topPriorities = sorted.slice(0, 3);

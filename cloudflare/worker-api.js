@@ -1300,8 +1300,7 @@ function buildServiceHealthFromEvents(existingServices, rows, checkedAt) {
       return {
         ...service,
         status: "non_mesure",
-        detail: "Aucune télémétrie serveur dédiée à ce jour pour ce service (fonctionnalité côté navigateur).",
-        next_step: "Ajouter un événement D1 dédié si un suivi serveur devient nécessaire.",
+        detail: `${service.detail} Santé non mesurée à ce jour.`,
         verification: "partial",
         verification_label: healthVerificationLabel("partial"),
         last_checked_at: checkedAt,
@@ -4802,8 +4801,8 @@ async function buildAdminHealthPayload(request, env) {
       name: "Mémoire conversationnelle",
       ...healthStatus(
         "operational",
-        "Résumé et contexte conversationnel conservés localement côté navigateur.",
-        "Prévoir une stratégie de synchronisation ou sauvegarde optionnelle."
+        "Résumé et historique dans le navigateur ; souvenirs validés par l’utilisateur gardés sur le serveur.",
+        "Aucune synchronisation des résumés entre appareils."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4813,8 +4812,8 @@ async function buildAdminHealthPayload(request, env) {
       name: "Historique",
       ...healthStatus(
         "operational",
-        "Historique des conversations stocké localement avec export possible.",
-        "Ajouter une gestion de sauvegarde/restauration."
+        "Conversations gardées dans le navigateur, avec export, sauvegarde et restauration.",
+        "Aucune synchronisation entre appareils."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4823,9 +4822,9 @@ async function buildAdminHealthPayload(request, env) {
     {
       name: "RAG documentaire",
       ...healthStatus(
-        "partial",
-        "Bibliothèque documentaire locale disponible, sans index vectoriel serveur dédié.",
-        "Mettre en place un vrai pipeline RAG avec index et citations."
+        "operational",
+        "Documents découpés et indexés sur le serveur (D1 et Vectorize), retrouvés par le sens puis cités.",
+        "Vérifier les citations sur des questions réelles."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -4834,9 +4833,9 @@ async function buildAdminHealthPayload(request, env) {
     {
       name: "Agents spécialisés",
       ...healthStatus(
-        "development",
-        "Non exposé comme orchestration agentique dédiée dans l’interface actuelle.",
-        "Définir les rôles, outils, garde-fous et traces d’exécution."
+        "operational",
+        "Agent intégré à l’assistant : documents, web, agenda, mails, tâches et fichiers, en mission suivie.",
+        "Missions en arrière-plan à cadrer."
       ),
       verification: "partial",
       verification_label: healthVerificationLabel("partial"),
@@ -5069,103 +5068,6 @@ async function buildAdminHealthPayload(request, env) {
       planner_events: buildPlannerEventsDebugInfo(plannerEvents),
     },
     documents,
-    current_capabilities: [
-      "Chat IA",
-      "Recherche web temps réel",
-      "Sources web",
-      "Upload PDF",
-      "Upload DOCX",
-      "Historique local",
-      "Mémoire conversationnelle locale",
-      "Proxy OpenRouter sécurisé",
-    ],
-    in_development: [
-      "XLSX",
-      "Sources web premium",
-      "Export documentaire",
-      "RAG",
-      "Agents spécialisés",
-    ],
-    next_priorities: [
-      {
-        priority: "P1",
-        feature: "Observabilité Worker IA",
-        impact: "Diagnostic rapide des erreurs OpenRouter/Tavily et des latences.",
-        effort: "Moyen",
-        risk: "Faible",
-        state: "En cours",
-      },
-      {
-        priority: "P1",
-        feature: "RAG documentaire",
-        impact: "Réponses ancrées dans les documents avec sources maîtrisées.",
-        effort: "Élevé",
-        risk: "Moyen",
-        state: "À faire",
-      },
-      {
-        priority: "P2",
-        feature: "XLSX stabilisé",
-        impact: "Analyse fiable des tableaux et exports métier.",
-        effort: "Moyen",
-        risk: "Moyen",
-        state: "En cours",
-      },
-      {
-        priority: "P2",
-        feature: "Exports documentaires",
-        impact: "Production de livrables PDF/DOCX/HTML plus robuste.",
-        effort: "Moyen",
-        risk: "Faible",
-        state: "À faire",
-      },
-      {
-        priority: "P3",
-        feature: "Agents spécialisés",
-        impact: "Parcours guidés pour veille, audit, rédaction et gestion projet.",
-        effort: "Élevé",
-        risk: "Moyen",
-        state: "À faire",
-      },
-    ],
-    v3_placeholders: [
-      {
-        name: "RAG documentaire",
-        status: "prévu",
-        detail: "Indexer les documents validés et produire des réponses sourcées avec citations contrôlées.",
-        next_step: "Définir le corpus pilote et la stratégie de citation.",
-      },
-      {
-        name: "Base vectorielle",
-        status: "prévu",
-        detail: "Préparer embeddings, stockage, réindexation et seuils de similarité.",
-        next_step: "Choisir le stockage et le cycle d’indexation.",
-      },
-      {
-        name: "Mémoire persistante",
-        status: "prévu",
-        detail: "Mémoriser uniquement les préférences utiles avec règles d’effacement et minimisation.",
-        next_step: "Lister les champs mémorisables et leurs durées de conservation.",
-      },
-      {
-        name: "Agents spécialisés",
-        status: "prévu",
-        detail: "Créer des parcours guidés pour veille, audit, rédaction et gestion projet.",
-        next_step: "Définir rôles, outils autorisés et reprise humaine.",
-      },
-      {
-        name: "Monitoring avancé",
-        status: "prévu",
-        detail: "Suivre erreurs fournisseur, latences, fallback, recherche web et volumes par session.",
-        next_step: "Brancher alertes Tavily/OpenRouter et taux d’échec.",
-      },
-      {
-        name: "Analytics IA",
-        status: "prévu",
-        detail: "Transformer les événements D1 en indicateurs d’usage, qualité et fiabilité.",
-        next_step: "Créer les vues 7j/30j et la segmentation par type d’événement.",
-      },
-    ],
   };
 }
 
