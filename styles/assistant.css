@@ -1869,11 +1869,11 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   align-items: center;
   display: flex;
   gap: 8px;
+  font-size: 0.8125rem;
   margin: 0;
   padding: 6px 10px 2px;
   text-align: left;
   white-space: nowrap;
-  font-size: 0.8125rem;
 }
 
 .sky-menu-export > div {
