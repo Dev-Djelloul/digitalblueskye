@@ -159,7 +159,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
   }
 
   if (browser) tools.push(createOpenPageTool({ browser, allowedUrls }), ...createActionTools({ env, allowedUrls, userText: objective }));
-  tools.push(...createProduceTools({ projectId }));
+  tools.push(...createProduceTools({ projectId, calendar: Boolean(readCalendar) }));
   // « RAG actif » coupé dans le projet : la recherche documentaire n’est pas proposée.
   if (projectId && documents.enabled === false) tools.splice(tools.findIndex((tool) => tool.name === 'search_documents'), 1);
 

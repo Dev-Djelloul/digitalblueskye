@@ -1843,6 +1843,28 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   white-space: pre-wrap;
 }
 
+.sky-events {
+  display: grid;
+  gap: 8px;
+}
+
+.sky-event-allow {
+  text-decoration: none;
+}
+
+.sky-event-account {
+  background: transparent;
+  border: 1px solid var(--sky-line);
+  border-radius: 8px;
+  color: inherit;
+  max-width: 100%;
+  padding: 4px 8px;
+}
+
+.sky-event-account option {
+  color: initial;
+}
+
 /* Réponse de l'agent en cours d'écriture. */
 .sky-run-live {
   margin-top: 0.75rem;

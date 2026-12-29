@@ -1,10 +1,12 @@
 /*
- * Agenda Google en lecture seule. L'autorisation est demandée à part de la connexion
+ * Agenda Google : lecture par défaut, écriture accordée à part, compte par compte. L'autorisation est demandée à part de la connexion
  * au site ; le jeton longue durée est chiffré en base et ne quitte pas le Worker API.
  */
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events.readonly';
 // Facultatif : sans lui, seul l'agenda principal est lu.
 export const CALENDAR_LIST_SCOPE = 'https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+// Demandé seulement quand la personne coche « Créer des rendez-vous ».
+export const CALENDAR_WRITE_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
@@ -94,6 +96,38 @@ export async function removeCalendarLink(env, userId, account, fetchImpl = fetch
   }
   await forget(env, userId, account);
   await env.DB.prepare('DELETE FROM calendar_hidden WHERE user_id = ? AND account = ?').bind(userId, account).run();
+}
+
+const writeTable = (env) => env.DB.prepare(
+  'CREATE TABLE IF NOT EXISTS calendar_write (user_id TEXT NOT NULL, account TEXT NOT NULL, token TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, account))'
+).run();
+
+export async function writeAccounts(env, userId) {
+  await writeTable(env);
+  const { results } = await env.DB.prepare('SELECT account FROM calendar_write WHERE user_id = ? ORDER BY created_at').bind(userId).all();
+  return (results || []).map((row) => row.account);
+}
+
+export async function saveWriteLink(env, userId, account, refreshToken) {
+  await writeTable(env);
+  await env.DB.prepare('INSERT OR REPLACE INTO calendar_write (user_id, account, token, created_at) VALUES (?, ?, ?, ?)')
+    .bind(userId, account, await seal(env, refreshToken), new Date().toISOString()).run();
+}
+
+// Sans révocation chez Google : elle retirerait aussi l'accord de lecture du même compte.
+export async function removeWriteLink(env, userId, account) {
+  await writeTable(env);
+  await env.DB.prepare('DELETE FROM calendar_write WHERE user_id = ? AND account = ?').bind(userId, account).run();
+}
+
+export async function writeAccessToken(env, userId, account, fetchImpl = fetch) {
+  await writeTable(env);
+  const row = await env.DB.prepare('SELECT token FROM calendar_write WHERE user_id = ? AND account = ?').bind(userId, account).first();
+  const stored = row ? await unseal(env, row.token) : '';
+  if (!stored) return '';
+  const data = await accessTokenFor(env, stored, fetchImpl);
+  if (data?.error === 'invalid_grant') await removeWriteLink(env, userId, account);
+  return data?.access_token || '';
 }
 
 // Un jeton d'une heure par compte relié, pour une mission. Vide pour un accord expiré.

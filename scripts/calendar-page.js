@@ -40,7 +40,7 @@
     return { item, input };
   }
 
-  function accountBlock({ account, calendars = [], limited, mail }, index) {
+  function accountBlock({ account, calendars = [], limited, mail, write }, index) {
     const color = colors[index % colors.length];
     const block = element('div', 'pf-cal-account');
     block.style.setProperty('--cal', color);
@@ -51,7 +51,7 @@
       const checked = rows.filter((row) => row.input.checked).length;
       all.input.checked = checked === rows.length;
       all.input.indeterminate = checked > 0 && checked < rows.length;
-      block.classList.toggle('is-off', checked === 0 && !mail);
+      block.classList.toggle('is-off', checked === 0 && !mail && !write);
     };
     // La case change tout de suite ; elle revient en arrière si l'enregistrement échoue.
     const choose = async (targets, selected) => {
@@ -105,6 +105,18 @@
     mails.item.classList.add('pf-cal-mail');
     mails.input.checked = mail === true;
     block.append(mails.item);
+    // Même principe pour l'écriture : l'agent propose, la personne ajoute d'un clic.
+    const writing = checkbox(t('Créer des rendez-vous', 'Create events'), color, async (selected) => {
+      if (selected) {
+        window.location.href = `${base()}/auth/calendar/connect?write=${encodeURIComponent(account)}`;
+        return;
+      }
+      await post('/auth/calendar/write-off', { account }).catch(() => {});
+      refresh();
+    });
+    writing.item.classList.add('pf-cal-mail');
+    writing.input.checked = write === true;
+    block.append(writing.item);
     if (limited) block.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
     sync();
     return block;
@@ -114,13 +126,14 @@
     list.replaceChildren(...accounts.map(accountBlock));
     badge.hidden = !accounts.length;
     const many = accounts.length > 1;
-    badge.textContent = t(`${accounts.length} compte${many ? 's' : ''} relié${many ? 's' : ''} · lecture seule`, `${accounts.length} account${many ? 's' : ''} connected · read-only`);
+    const writes = accounts.some((item) => item.write);
+    badge.textContent = t(`${accounts.length} compte${many ? 's' : ''} relié${many ? 's' : ''}${writes ? '' : ' · lecture seule'}`, `${accounts.length} account${many ? 's' : ''} connected${writes ? '' : ' · read-only'}`);
     connect.hidden = !available;
     connect.textContent = accounts.length ? t('Relier un autre compte', 'Connect another account') : t('Relier mon agenda', 'Connect my calendar');
     connect.href = `${base()}/auth/calendar/connect`;
     if (!available) text.textContent = t('La liaison n’est pas disponible sur ce serveur.', 'Connecting is not available on this server.');
     else if (asked === 'erreur') text.textContent = t('La dernière liaison a échoué. Réessaie en acceptant les accès demandés.', 'The last connection failed. Try again and allow the requested access.');
-    else if (accounts.length) text.textContent = t('L’assistant ne lit que ce qui est coché.', 'The assistant only reads what is checked.');
+    else if (accounts.length) text.textContent = t('L’assistant ne lit que ce qui est coché, et n’ajoute un rendez-vous que si tu cliques.', 'The assistant only reads what is checked, and only adds an event when you click.');
     else text.textContent = t('Non relié. L’assistant ne voit aucun rendez-vous.', 'Not connected. The assistant cannot see any event.');
   }
 

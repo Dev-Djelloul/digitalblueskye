@@ -377,5 +377,74 @@
     container.append(list, form);
   }
 
-  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
+  function eventWhen({ date, start, end }) {
+    const day = new Intl.DateTimeFormat(english() ? 'en-GB' : 'fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`));
+    return start ? `${day} · ${start} → ${end}` : `${day} · ${t('journée entière', 'all day')}`;
+  }
+
+  // Les rendez-vous proposés : rien n'est créé sans le clic sur « Ajouter ».
+  function eventCards(events) {
+    const base = () => window.DBSAuth?.API_BASE || window.DBS_API_BASE || 'https://api.digitalblueskye.com';
+    const call = async (path, options) => (await fetch(`${base()}${path}`, { credentials: 'include', ...options })).json();
+    const accounts = call('/auth/calendar').then((data) => (data.accounts || []).filter((item) => item.write).map((item) => item.account)).catch(() => []);
+    const list = element('div', 'sky-events');
+    events.forEach((event) => {
+      const node = element('section', 'sky-approval');
+      node.append(element('strong', '', event.title), element('span', '', eventWhen(event)));
+      if (event.location) node.append(element('span', 'sky-run-url', event.location));
+      if (event.notes) node.append(element('p', 'sky-approval-text', event.notes));
+      const state = element('p', 'sky-run-budget', t('Pas encore dans ton agenda.', 'Not in your calendar yet.'));
+      state.setAttribute('role', 'status');
+      const row = element('div', 'sky-approval-buttons');
+      node.append(row, state);
+      list.append(node);
+      accounts.then((writable) => {
+        if (!writable.length) {
+          const link = element('a', 'sky-run-stop sky-event-allow', t('Autoriser l’ajout dans mon profil', 'Allow adding in my profile'));
+          link.href = '/profile.html#security';
+          row.append(link);
+          return;
+        }
+        let select = null;
+        if (writable.length > 1) {
+          select = element('select', 'sky-event-account');
+          select.setAttribute('aria-label', t('Agenda', 'Calendar'));
+          writable.forEach((account) => select.append(new Option(account, account)));
+          row.append(select);
+        }
+        const add = element('button', 'sky-run-stop', t('Ajouter à mon agenda', 'Add to my calendar'));
+        add.type = 'button';
+        add.addEventListener('click', async () => {
+          add.disabled = true;
+          state.textContent = t('Ajout en cours…', 'Adding…');
+          const account = select?.value || writable[0];
+          const result = await call('/auth/calendar/event', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account, event })
+          }).catch(() => ({}));
+          if (!result.ok) {
+            add.disabled = false;
+            state.textContent = ['write_not_allowed', 'write_refused'].includes(result.error)
+              ? t('Google refuse l’ajout : recoche « Créer des rendez-vous » dans ton profil.', 'Google refused: check “Create events” again in your profile.')
+              : t('L’ajout a échoué. Réessaie.', 'Adding failed. Try again.');
+            return;
+          }
+          row.remove();
+          state.textContent = result.already
+            ? t(`Déjà ajouté à l’agenda de ${account}.`, `Already added to ${account}.`)
+            : t(`Ajouté à l’agenda de ${account}.`, `Added to ${account}.`);
+          if (result.link) {
+            const open = element('a', '', t(' Ouvrir', ' Open'));
+            open.href = result.link;
+            open.target = '_blank';
+            open.rel = 'noopener';
+            state.append(open);
+          }
+        });
+        row.append(add);
+      });
+    });
+    return list;
+  }
+
+  globalThis.DBSMissions = { eventCards, approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
 })();

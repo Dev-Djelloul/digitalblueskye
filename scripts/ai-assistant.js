@@ -3054,7 +3054,10 @@
         tasks: normalizeTasks(value.produced.tasks).slice(0, 20),
         files: (Array.isArray(value.produced.files) ? value.produced.files : []).slice(0, 3)
           .filter((file) => file?.name && file?.content)
-          .map((file) => ({ name: String(file.name).slice(0, 100), content: String(file.content).slice(0, 20000) }))
+          .map((file) => ({ name: String(file.name).slice(0, 100), content: String(file.content).slice(0, 20000) })),
+        events: (Array.isArray(value.produced.events) ? value.produced.events : []).slice(0, 6)
+          .filter((event) => event?.title && /^\d{4}-\d{2}-\d{2}$/.test(event.date))
+          .map((event) => Object.fromEntries(['title', 'date', 'start', 'end', 'location', 'notes'].map((key) => [key, String(event[key] || '').slice(0, 500)])))
       } } : {})
     };
   }
@@ -6223,6 +6226,7 @@
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
     showBubbleModel(bubble, run.model, run.at);
+    if (run.produced?.events?.length && window.DBSMissions) bubble.append(window.DBSMissions.eventCards(run.produced.events));
     if (run.mails?.length && window.DBSMissions) {
       if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.

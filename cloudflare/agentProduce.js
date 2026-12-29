@@ -1,7 +1,9 @@
 /*
- * Ce que l'agent produit : des tâches et des fichiers. Rien n'est écrit par le
- * serveur ; la personne les garde depuis sa réponse.
+ * Ce que l'agent produit : des tâches, des fichiers et des propositions de
+ * rendez-vous. Rien n'est écrit par le serveur ; la personne les garde d'un clic.
  */
+import { checkEvent } from './calendarEvents.js';
+
 const MAX_TASKS = 20;
 const MAX_FILE_CHARS = 20000;
 
@@ -17,7 +19,7 @@ export function safeFileName(value) {
   return `${name.slice(0, 80) || 'document'}.${(extension || 'md').toLowerCase()}`;
 }
 
-export function createProduceTools({ projectId }) {
+export function createProduceTools({ projectId, calendar = false, now = () => new Date() }) {
   const file = {
     name: 'create_file',
     description: 'Prépare un fichier texte (.md, .txt ou .csv) que la personne pourra télécharger ou garder dans son projet. Seulement si elle demande un fichier ou un document.',
@@ -62,5 +64,29 @@ export function createProduceTools({ projectId }) {
         .slice(0, MAX_TASKS);
     }
   };
-  return projectId ? [tasks, file] : [file];
+  const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now());
+  const event = {
+    name: 'propose_event',
+    description: `Prépare un rendez-vous que la personne ajoutera à son agenda d’un clic ; rien n’est créé avant. Seulement si elle demande d’ajouter, créer ou planifier un rendez-vous. Aucun invité n’est ajouté. Nous sommes ${today} (heure de Paris). S’il manque le jour, demande-le au lieu de l’inventer.`,
+    parameters: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Titre court' },
+        date: { type: 'string', description: 'AAAA-MM-JJ' },
+        start: { type: 'string', description: 'Heure de début HH:MM ; absente pour une journée entière' },
+        end: { type: 'string', description: 'Heure de fin HH:MM ; une heure après le début si absente' },
+        location: { type: 'string' },
+        notes: { type: 'string', description: 'Précision utile, courte' }
+      },
+      required: ['title', 'date']
+    },
+    produces: 'events',
+    maxCalls: 6,
+    run(input) {
+      const checked = checkEvent(input);
+      if (!checked) throw Object.assign(new Error('rendez_vous_invalide'), { agentError: 'rendez_vous_invalide' });
+      return [checked];
+    }
+  };
+  return [...(projectId ? [tasks, file] : [file]), ...(calendar ? [event] : [])];
 }

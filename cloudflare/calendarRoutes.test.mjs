@@ -67,6 +67,27 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
     assert.equal(wanted.searchParams.get('scope'), 'https://www.googleapis.com/auth/gmail.readonly');
     assert.equal(wanted.searchParams.get('login_hint'), 'essai@example.test');
 
+    // L'écriture : un accord à part ; sans lui, aucun rendez-vous n'est créé.
+    const json = { 'Content-Type': 'application/json' };
+    const add = (body) => call('/auth/calendar/event', { method: 'POST', headers: json, body: JSON.stringify(body) });
+    const event = { title: 'Point', date: '2026-12-30', start: '15:00' };
+    assert.equal((await add({ account: 'essai@example.test', event })).status, 403);
+    assert.equal((await add({ account: 'essai@example.test', event: { title: 'Point' } })).status, 400);
+    const write = await call('/auth/calendar/connect?write=essai%40example.test');
+    const asking = new URL(write.headers.get('Location'));
+    assert.equal(asking.searchParams.get('scope'), 'https://www.googleapis.com/auth/calendar.events');
+    const reading = globalThis.fetch;
+    globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes('calendarList')
+      ? { items: [{ id: 'essai@example.test', primary: true }] }
+      : String(url).includes('/events') ? { htmlLink: 'https://calendar.google.com/event?eid=1' }
+        : { access_token: 'court', refresh_token: 'long', scope: asking.searchParams.get('scope') }));
+    await call(`/auth/callback/google?code=abc&state=${asking.searchParams.get('state')}`, { cookie: `dbs_session=jeton; ${write.headers.get('Set-Cookie').split(';')[0]}` });
+    assert.equal((await (await call('/auth/calendar')).json()).accounts[0].write, true);
+    assert.equal((await (await add({ account: 'essai@example.test', event })).json()).ok, true);
+    await call('/auth/calendar/write-off', { method: 'POST', headers: json, body: JSON.stringify({ account: 'essai@example.test' }) });
+    assert.equal((await add({ account: 'essai@example.test', event })).status, 403);
+    globalThis.fetch = reading;
+
     // Sans la session du compte qui a demandé, rien n'est enregistré.
     const stolen = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: oauth });
     assert.match(stolen.headers.get('Location'), /agenda=erreur/);

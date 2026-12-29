@@ -106,6 +106,7 @@ export const AGENT_READ_ONLY_NOTICE = 'Je n’ai rien modifié ni mis en ligne.'
 const ASKS_TO_ACT = /(^|[^\p{L}])(supprime|efface|modifie|corrige|d[ée]ploie|publie|envoie|ajoute|cr[ée]e|mets [àa] jour|mets[- ](?:le |la |les )?en ligne|fusionne|delete|remove|deploy|publish|send|update)($|[^\p{L}])/iu;
 // Créer des tâches ou un fichier, il sait le faire : la mention serait fausse.
 const ASKS_TO_PRODUCE = /(t[âa]ches|fichier|\btasks?\b|\bfile\b)/iu;
+export const AGENT_EVENT_NOTICE = 'Rien n’est encore dans ton agenda : vérifie la proposition, puis ajoute-la.';
 export const AGENT_APPROVAL_NOTICE = 'Rien n’a été saisi ni cliqué : la liste attend ton accord.';
 
 function parseArguments(raw) {
@@ -128,7 +129,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
   const steps = [];
   let toolCallCount = 0;
   let servedModel = '';
-  const produced = { tasks: [], files: [] };
+  const produced = { tasks: [], files: [], events: [] };
   const totals = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
   const request = String(objective || '').trim();
   const target = toolByName.get('inspect_page')?.target;
@@ -160,12 +161,12 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
   const finish = (status, answer) => {
     const known = new Set(sources.map((source) => source.id));
     const cited = [...new Set([...String(answer).matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
-    const made = produced.tasks.length + produced.files.length;
-    const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : !made && ASKS_TO_ACT.test(request) && !(toolByName.has('create_file') && ASKS_TO_PRODUCE.test(request)) ? AGENT_READ_ONLY_NOTICE : '';
+    const made = produced.tasks.length + produced.files.length + produced.events.length;
+    const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : produced.events.length ? AGENT_EVENT_NOTICE : !made && ASKS_TO_ACT.test(request) && !(toolByName.has('create_file') && ASKS_TO_PRODUCE.test(request)) ? AGENT_READ_ONLY_NOTICE : '';
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
     const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, summary, ...history.map((message) => message.content), ...seen.keys(), ...produced.files.flatMap((file) => [file.name, file.content])].join('\n')) : '';
     const mails = toolByName.get('read_mail')?.cards?.() || [];
-    return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), ...(mails.length ? { mails } : {}), ...(servedModel ? { model: servedModel } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
+    return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced: { tasks: produced.tasks, files: produced.files, ...(produced.events.length ? { events: produced.events } : {}) } } : {}), ...(mails.length ? { mails } : {}), ...(servedModel ? { model: servedModel } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 
   async function runTool(call) {
