@@ -7320,6 +7320,15 @@
     return lines.join('\n').trim() + '\n';
   }
 
+  // Le Studio compte les exports : le fichier lui-même reste dans le navigateur.
+  function reportChatExport(format, failed = false, session = getActiveSession()) {
+    callRagRemote({
+      mode: 'event', event_type: 'chat_exported', format: format.toLowerCase(), failed,
+      sessionId: session?.id || '', projectId: session?.projectId || '',
+      ...lastDownload
+    }).catch(() => {});
+  }
+
   function exportConversationById(sessionId = sessionsState.activeSessionId) {
     const session = getSessionById(sessionId);
     const history = normalizeHistory(session?.history || []);
@@ -7332,6 +7341,7 @@
     saveSessionsState();
     const baseName = slugifyDocumentTitle(`digital-blue-skye-ai-${getSessionDisplayTitle(session)}`);
     downloadBlob(new Blob([buildConversationMarkdown(session)], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
+    reportChatExport('md', false, session);
   }
 
   function exportActiveConversation() {
@@ -11788,12 +11798,7 @@
             failed = true;
             throw error;
           } finally {
-            // Le Studio compte les exports : le fichier lui-même reste dans le navigateur.
-            callRagRemote({
-              mode: 'event', event_type: 'chat_exported', format: item.label.toLowerCase(), failed,
-              sessionId: getActiveSession()?.id || '', projectId: getActiveSession()?.projectId || '',
-              ...lastDownload
-            }).catch(() => {});
+            reportChatExport(item.label, failed);
           }
         });
         exportActions.appendChild(button);

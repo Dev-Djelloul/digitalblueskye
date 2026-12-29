@@ -19,15 +19,15 @@ test('une mission rend les tâches et le fichier préparés, sans les compter co
   const bodies = [];
   const replies = [
     { toolCalls: [
-      { id: '1', name: 'create_tasks', arguments: JSON.stringify({ tasks: [{ title: 'Tester en local', detail: 'J-2' }, { title: ' ' }] }) },
+      { id: '1', name: 'create_tasks', arguments: JSON.stringify({ tasks: [{ title: 'Tester en local [S1]', detail: 'J-2 [S7][S8]' }, { title: ' ' }] }) },
       { id: '2', name: 'create_file', arguments: JSON.stringify({ name: 'plan.md', content: '# Plan' }) }
     ] },
-    { content: 'C’est prêt, garde-le avec le bouton.' }
+    { content: 'C’est prêt : garde `plan.md` avec le bouton.' }
   ];
   const result = await runAgent({ objective: 'Crée les tâches et un fichier', tools: createProduceTools({ projectId: 'p' }),
     callModel: async ({ messages }) => { bodies.push(messages); return { toolCalls: [], content: '', ...replies[bodies.length - 1] }; } });
   assert.deepEqual(result.produced, { tasks: [{ title: 'Tester en local', detail: 'J-2' }], files: [{ name: 'plan.md', content: '# Plan' }] });
-  assert.equal(result.answer, 'C’est prêt, garde-le avec le bouton.');
+  assert.equal(result.answer, 'C’est prêt : garde `plan.md` avec le bouton.');
   assert.equal(result.sources.length, 0);
   assert.match(bodies[0][0].content, /create_tasks/);
   assert.doesNotMatch(bodies[0][0].content, /Tes outils sont en lecture seule/);

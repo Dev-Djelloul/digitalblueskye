@@ -46,7 +46,7 @@ Depuis l'étape B, il peut aussi préparer des tâches et des fichiers texte qua
 
 ## Limites et garde-fous (à valider)
 
-- 6 étapes au maximum, dont 2 recherches web.
+- 8 étapes et 12 appels d’outils au maximum, dont 2 recherches web.
 - Le web est éteint par défaut, activé mission par mission. Une requête qui recopie un passage du projet n'est pas envoyée.
 - Une étape en échec est signalée, jamais inventée.
 - Un document ou une page web est une **donnée**, pas une instruction : l'agent n'obéit pas au texte qu'il lit.

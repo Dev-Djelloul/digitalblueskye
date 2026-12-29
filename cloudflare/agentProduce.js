@@ -5,7 +5,8 @@
 const MAX_TASKS = 20;
 const MAX_FILE_CHARS = 20000;
 
-const text = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+// Les numéros de sources ne veulent rien dire hors de la réponse : ils sont retirés des tâches.
+const text = (value, max) => String(value || '').replace(/\s*\[S\d{1,3}\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Un simple nom, en texte : jamais de chemin ni de page exécutable.
 export function safeFileName(value) {

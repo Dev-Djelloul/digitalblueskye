@@ -145,7 +145,7 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
     const made = produced.tasks.length + produced.files.length;
     const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : !made && ASKS_TO_ACT.test(request) && !(toolByName.has('create_file') && ASKS_TO_PRODUCE.test(request)) ? AGENT_READ_ONLY_NOTICE : '';
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
-    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys()].join('\n')) : '';
+    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys(), ...produced.files.flatMap((file) => [file.name, file.content])].join('\n')) : '';
     return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 
