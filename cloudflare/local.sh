@@ -13,6 +13,8 @@ secret="$HOME/.digitalblueskye-local-secret"
 [[ -f $secret ]] || (umask 077; openssl rand -hex 32 > $secret)
 export OPENROUTER_API_KEY TAVILY_API_KEY KLIPY_APP_KEY AUTH_SESSION_SECRET="$(<$secret)"
 export CLOUDFLARE_INCLUDE_PROCESS_ENV=true
+# Par l'environnement : « --var » n'atteindrait que le Worker API, pas le Worker IA.
+export LOCAL_VECTORS=d1
 
 state="$PWD/.wrangler/local-state"
 for file in schema auth-schema user-preferences-v2 comment-emoji-reactions; do
@@ -50,5 +52,4 @@ watcher=$!
 npx wrangler dev -c cloudflare/wrangler.api.toml -c cloudflare/wrangler.ai.toml --port 8787 \
   --persist-to "$state" \
   --var AUTH_BASE_URL:http://localhost:8787 \
-  --var FRONTEND_ORIGIN:http://localhost:8099 \
-  --var LOCAL_VECTORS:d1
+  --var FRONTEND_ORIGIN:http://localhost:8099
