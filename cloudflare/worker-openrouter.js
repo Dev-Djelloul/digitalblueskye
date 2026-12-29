@@ -23,7 +23,6 @@ import { recordChatExport } from './chatExports.js';
 import { unverifiedNote } from './unverifiedNames.js';
 import { handleAgentRequest } from './agentRoute.js';
 import { buildCompanionPromptBlock, buildPreferencesPromptBlock } from './promptPreferences.js';
-import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams, buildModelChain } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
@@ -1974,107 +1973,6 @@ async function buildAiHealthPayload(request, env, authMode) {
   };
 }
 
-// Note : "aujourd'hui", "cette semaine" et "v3" ont ete retires de cette liste
-// le 2026-07-06 — trop generiques, ils declenchaient le mode pilotage sur de
-// simples questions de synthese de projet client (ex. "fiche synthetique de
-// ce projet ... jusqu'a aujourd'hui"), faisant repondre le modele avec la
-// sante interne de la plateforme (OpenRouter/Tavily/RAG) au lieu du contenu
-// reel du projet actif. Voir aussi le garde-fou sur body?.projectId ci-dessous.
-const PILOTAGE_KEYWORDS = [
-  'que dois-je faire', 'priorités', 'priorite', 'plan d\'action', 'roadmap',
-  'améliorer', 'ameliorer', 'risques', 'prochaine étape', 'prochaine etape',
-  'avant publication', 'maturité', 'maturite',
-  'chantier', 'décision', 'decision', 'arbitrage'
-];
-
-function detectPilotageIntent(message) {
-  const normalized = String(message || '').toLowerCase();
-  return PILOTAGE_KEYWORDS.some((keyword) => normalized.includes(keyword));
-}
-
-async function dbCount(env, sql, params = []) {
-  if (!env?.DB) return null;
-  try {
-    const row = await env.DB.prepare(sql).bind(...params).first();
-    return Number(row?.count ?? 0);
-  } catch (error) {
-    console.warn('pilotage_db_count_failed', error instanceof Error ? error.message : String(error));
-    return null;
-  }
-}
-
-const MATURITY_STATUS_WEIGHT = {
-  operational: 9,
-  partial: 6,
-  degraded: 3,
-  unconfigured: 2,
-  development: 5
-};
-
-function estimateMaturityScore(services) {
-  const known = services.filter((s) => MATURITY_STATUS_WEIGHT[s.status] !== undefined);
-  if (!known.length) return null;
-  const avg = known.reduce((sum, s) => sum + MATURITY_STATUS_WEIGHT[s.status], 0) / known.length;
-  return Math.round(avg * 10) / 10;
-}
-
-// Construit un snapshot réel (aucune métrique inventée) à partir des contrôles
-// déjà disponibles dans ce worker (OpenRouter/Tavily) et des événements D1
-// réellement journalisés, pour alimenter aiProjectManager côté chat.
-async function buildPilotageSnapshot(request, env) {
-  const baseHealth = await buildAiHealthPayload(request, env, 'internal');
-  const services = [...(baseHealth.services || [])];
-
-  const ragQueryCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'rag_query'");
-  const ragMatchCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'rag_match'");
-  const xlsxCount = await dbCount(env, "SELECT COUNT(*) AS count FROM ai_assistant_events WHERE event_type = 'xlsx_uploaded'");
-
-  services.push({
-    name: 'RAG documentaire',
-    status: ragQueryCount ? 'partial' : 'development',
-    detail: ragQueryCount
-      ? `${ragQueryCount} recherche(s) RAG journalisée(s), ${ragMatchCount || 0} avec correspondance.`
-      : 'Aucune recherche RAG journalisée pour le moment.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Mémoire conversationnelle',
-    status: 'operational',
-    detail: 'Résumé et historique conservés localement côté navigateur, sans synchronisation serveur.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Agents spécialisés',
-    status: 'development',
-    detail: 'Non exposé comme orchestration agentique dédiée dans l\'interface actuelle.',
-    last_checked_at: baseHealth.checked_at
-  });
-  services.push({
-    name: 'Upload XLSX',
-    status: 'partial',
-    detail: xlsxCount !== null
-      ? `${xlsxCount} fichier(s) XLSX traité(s) ; consolidation multi-feuilles encore fragile.`
-      : 'Lecture XLSX côté navigateur présente, consolidation encore en cours.',
-    last_checked_at: baseHealth.checked_at
-  });
-
-  return {
-    checked_at: baseHealth.checked_at,
-    system: { version: '1.5.0' },
-    maturity: { score: estimateMaturityScore(services) },
-    services,
-    v3_placeholders: DEFAULT_V3_PLACEHOLDERS
-  };
-}
-
-function buildPilotagePromptBlock(plan, language) {
-  const en = language === 'en';
-  const json = JSON.stringify(plan, null, 2);
-  return en
-    ? `\n\nThe user is asking a project-steering / prioritization question. Use ONLY the following real, pre-computed data to answer — never invent metrics or statuses. If a field is missing, literally write "Data not available in current monitoring." Follow this structure: Synthesis (global status, maturity, top priority), Top 3 recommended actions (each with domain, why, impact, effort, risk, recommended action, acceptance criteria), Quick wins table, Risks table, Roadmap (Today / This week / V3).\n\nDECISION DATA (JSON):\n${json}`
-    : `\n\nL'utilisateur pose une question de pilotage projet / priorisation. Utilise UNIQUEMENT les données réelles et déjà calculées ci-dessous pour répondre — n'invente jamais de métrique ou de statut. Si une donnée manque, écris littéralement "Donnée non disponible dans le monitoring actuel." Suis cette structure : Synthèse (état global, maturité, priorité principale), Top 3 actions recommandées (domaine, pourquoi, impact, effort, risque, action recommandée, critères d'acceptation), tableau Quick wins, tableau Risques, Feuille de route (Aujourd'hui / Cette semaine / V3).\n\nDONNÉES DE DÉCISION (JSON) :\n${json}`;
-}
-
 // ── Inventaire de la base de connaissances (questions méta) ────────────────
 //
 // Bug corrigé (2026-07-13) : à la question « quelles sources as-tu / as-tu
@@ -3062,21 +2960,6 @@ export default {
     // calculee a l'interieur de routeChatCompletion() a partir de ce
     // maxTokens effectif (cf. cloudflare/modelRouter.js).
 
-    // Garde-fou (2026-07-06) : le mode pilotage renvoie la sante interne de la
-    // plateforme (OpenRouter/Tavily/RAG/etc.), pas le contenu d'un projet
-    // client. Il n'a de sens que hors contexte projet ; sinon il ecrasait les
-    // documents reels du projet actif par des donnees de monitoring hors sujet.
-    let pilotageBlock = '';
-    if (!body?.projectId && detectPilotageIntent(message)) {
-      try {
-        const pilotageSnapshot = await buildPilotageSnapshot(request, env);
-        const pilotagePlan = computeProjectPlan(pilotageSnapshot);
-        pilotageBlock = buildPilotagePromptBlock(pilotagePlan, language);
-      } catch (error) {
-        console.warn('pilotage_snapshot_failed', error instanceof Error ? error.message : String(error));
-      }
-    }
-
     // Question méta sur la base de connaissances (« quelles sources as-tu ?»,
     // « as-tu enregistré ces documents ? ») : injecte l'inventaire REEL des
     // documents indexés pour que le modèle ne réponde plus avec son réflexe
@@ -3182,7 +3065,7 @@ export default {
     }
 
     // Lot 9/10 : politique de sources injectee comme bloc additionnel du
-    // prompt systeme (meme pattern que pilotageBlock). Quand l'Execution
+    // prompt systeme (meme pattern que knowledgeInventoryBlock). Quand l'Execution
     // Planner est actif, sa politique CONSOLIDEE (Capability + Source)
     // prend le pas sur celle du Source Planner seul — c'est la "politique
     // consolidee" attendue par le Prompt Orchestrator (cf. regle 3). Sans
@@ -3195,7 +3078,7 @@ export default {
     // jamais sourcePolicyBlock, vient toujours en complement. Sans toolPlan
     // (flag desactive/erreur), bloc vide, comportement inchange.
     const toolPolicyBlock = toolPlan?.policy?.policyText ? ` ${toolPlan.policy.policyText}` : '';
-    let finalSystemPrompt = promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + sourcePolicyBlock + toolPolicyBlock + companionBlock + preferencesBlock;
+    let finalSystemPrompt = promptBasePrompt + knowledgeInventoryBlock + sourcePolicyBlock + toolPolicyBlock + companionBlock + preferencesBlock;
     let knowledgeResult = null;
     if (isKnowledgeOrchestratorEnabled(env)) {
       try {
@@ -3594,7 +3477,7 @@ export default {
       const projectPassages = knowledgeResult?.contextBlock || '';
       if (webSearchPerformed) {
         finalSystemPrompt = [
-          promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          promptBasePrompt + knowledgeInventoryBlock + companionBlock + preferencesBlock,
           projectPassages,
           buildWebContextPrompt(language, webSearchResults, webSearchResolvedQuery, webSearchAnswer, { hasProjectPassages: Boolean(projectPassages) })
         ].filter(Boolean).join('\n\n');
@@ -3613,7 +3496,7 @@ export default {
         });
       } else {
         finalSystemPrompt = [
-          promptBasePrompt + pilotageBlock + knowledgeInventoryBlock + companionBlock + preferencesBlock,
+          promptBasePrompt + knowledgeInventoryBlock + companionBlock + preferencesBlock,
           projectPassages,
           language === 'en'
             ? `Live web search was requested, but it did not return usable results. Technical status: ${webSearchError || 'no_results'}. Be transparent about this search failure; do not invent current facts.`

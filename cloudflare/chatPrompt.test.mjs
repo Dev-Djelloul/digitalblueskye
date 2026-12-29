@@ -92,6 +92,11 @@ test('une recherche web sans résultat garde les documents du projet', async () 
   assert.equal(count(system, DOCUMENT), 1);
 });
 
+test('parler de risques n’ajoute pas l’état interne de la plateforme', async () => {
+  const { system } = await ask('Revois l’architecture de mon backend et signale les risques', { projectId: '' });
+  assert.doesNotMatch(system, /DONNÉES DE DÉCISION|DECISION DATA|monitoring actuel|1\.5\.0/);
+});
+
 test('le format favori n’est demandé que s’il a été choisi', async () => {
   const choisi = await ask('Quels sont les risques ?', { preferences: { favoriteFormat: 'table' } });
   assert.match(choisi.system, /privilegie par defaut : un tableau Markdown/);
