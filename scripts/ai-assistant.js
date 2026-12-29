@@ -10748,7 +10748,7 @@
     for (const match of source.matchAll(pattern)) {
       if (match.index > cursor) runs.push({ text: source.slice(cursor, match.index) });
       if (match[1]) runs.push({ text: match[1], url: match[2] });
-      else if (match[3]) runs.push({ text: match[3], bold: true });
+      else if (match[3]) match[3].split(/`([^`]+)`/).forEach((part, index) => { if (part) runs.push({ text: part, bold: true, code: index % 2 === 1 }); });
       else if (match[4]) runs.push({ text: match[4], code: true });
       else if (match[5]) runs.push({ text: match[5], italic: true });
       else runs.push({ text: match[6], url: match[6] });
@@ -11728,6 +11728,8 @@
         ...bubble._sourcesPayload,
         projectName: getProjectById(getActiveSession()?.projectId)?.name
       })
+      // Chaque format écrit déjà le titre : celui du plan est retiré pour ne pas le doubler.
+      ?.replace(/^# [^\n]*\n+/, '')
       : '');
     const getExportText = () => getAgentPlan() || getLiveExportText();
     const getExportSources = () => (getAgentPlan() ? null : bubble._sourcesPayload);
