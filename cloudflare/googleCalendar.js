@@ -19,9 +19,27 @@ async function key(env) {
 
 export const MAX_CALENDAR_ACCOUNTS = 12;
 
-const table = (env) => env.DB.prepare(
-  'CREATE TABLE IF NOT EXISTS calendar_accounts (user_id TEXT NOT NULL, account TEXT NOT NULL, token TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, account))'
-).run();
+const table = async (env) => {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS calendar_accounts (user_id TEXT NOT NULL, account TEXT NOT NULL, token TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, account))').run();
+  // Les agendas décochés, par compte : tout nouvel agenda est lu tant qu'il n'y figure pas.
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS calendar_hidden (user_id TEXT NOT NULL, account TEXT NOT NULL, ids TEXT NOT NULL, PRIMARY KEY (user_id, account))').run();
+};
+
+async function readHidden(env, userId) {
+  const { results } = await env.DB.prepare('SELECT account, ids FROM calendar_hidden WHERE user_id = ?').bind(userId).all();
+  return new Map((results || []).map((row) => [row.account, JSON.parse(row.ids)]));
+}
+
+export async function selectCalendars(env, userId, account, ids, selected) {
+  await table(env);
+  const hidden = new Set((await readHidden(env, userId)).get(account) || []);
+  for (const id of ids) {
+    if (selected) hidden.delete(id);
+    else hidden.add(id);
+  }
+  await env.DB.prepare('INSERT OR REPLACE INTO calendar_hidden (user_id, account, ids) VALUES (?, ?, ?)')
+    .bind(userId, account, JSON.stringify([...hidden].slice(0, 100))).run();
+}
 
 async function decrypt(env, stored) {
   const [iv, data] = stored.split('.').map(fromBase64);
@@ -36,7 +54,8 @@ async function decrypt(env, stored) {
 async function readLinks(env, userId) {
   await table(env);
   const { results } = await env.DB.prepare('SELECT account, token FROM calendar_accounts WHERE user_id = ? ORDER BY created_at').bind(userId).all();
-  const links = await Promise.all((results || []).map(async (row) => ({ account: row.account, token: await decrypt(env, row.token) })));
+  const hidden = await readHidden(env, userId);
+  const links = await Promise.all((results || []).map(async (row) => ({ account: row.account, token: await decrypt(env, row.token), hidden: hidden.get(row.account) || [] })));
   return links.filter((link) => link.token);
 }
 
@@ -61,12 +80,13 @@ export async function removeCalendarLink(env, userId, account, fetchImpl = fetch
     }).catch(() => {});
   }
   await forget(env, userId, account);
+  await env.DB.prepare('DELETE FROM calendar_hidden WHERE user_id = ? AND account = ?').bind(userId, account).run();
 }
 
 // Un jeton d'une heure par compte relié, pour une mission. Vide pour un accord expiré.
 export async function calendarAccessTokens(env, userId, fetchImpl = fetch) {
   try {
-    return await Promise.all((await readLinks(env, userId)).map(async ({ account, token }) => {
+    return await Promise.all((await readLinks(env, userId)).map(async ({ account, token, hidden }) => {
       const response = await fetchImpl(TOKEN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -75,7 +95,7 @@ export async function calendarAccessTokens(env, userId, fetchImpl = fetch) {
       const data = await response?.json().catch(() => ({}));
       // Accord retiré ou expiré : le compte disparaît de la liste, à relier de nouveau.
       if (data?.error === 'invalid_grant') await forget(env, userId, account);
-      return { account, token: data?.access_token || '' };
+      return { account, token: data?.access_token || '', hidden };
     })).then((list) => list.filter((item) => item.token));
   } catch (_) {
     return [];
@@ -97,18 +117,18 @@ export async function listCalendars(accessToken, fetchImpl = fetch) {
   return ((await response.json()).items || [])
     .filter((item) => item.id && item.accessRole !== 'freeBusyReader')
     .sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)))
-    .slice(0, 10)
+    .slice(0, 15)
     .map((item) => ({ id: item.id, name: String(item.summaryOverride || item.summary || item.id).slice(0, 80), primary: Boolean(item.primary) }));
 }
 
-export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fetch, now = new Date() } = {}) {
+export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fetch, now = new Date(), hidden = [] } = {}) {
   const span = Math.min(31, Math.max(1, Math.round(Number(days)) || 7));
   const params = new URLSearchParams({
     timeMin: now.toISOString(), timeMax: new Date(now.getTime() + span * 86400000).toISOString(),
     singleEvents: 'true', orderBy: 'startTime', maxResults: '50', timeZone: 'Europe/Paris'
   });
   const list = await listCalendars(accessToken, fetchImpl).catch(() => null);
-  const calendars = list?.length ? list : [{ id: 'primary', name: '', primary: true }];
+  const calendars = (list?.length ? list : [{ id: 'primary', name: '', primary: true }]).filter((calendar) => !hidden.includes(calendar.id));
   const read = await Promise.all(calendars.map(async (calendar) => {
     const response = await fetchImpl(`${API}/calendars/${encodeURIComponent(calendar.id)}/events?${params}`, {
       headers: { Authorization: `Bearer ${accessToken}` }
@@ -116,7 +136,7 @@ export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fe
     return response.ok ? { calendar, data: await response.json() } : { calendar, status: response.status };
   }));
   const done = read.filter((item) => item.data);
-  if (!done.length) throw new Error(`agenda_indisponible_${read[0].status}`);
+  if (calendars.length && !done.length) throw new Error(`agenda_indisponible_${read[0].status}`);
   const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const allDay = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
   const events = done.flatMap(({ calendar, data }) => (data.items || []).filter((event) => event.status !== 'cancelled').map((event) => {
@@ -141,9 +161,9 @@ export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fe
 
 // Tous les comptes reliés, dans l'ordre du temps. Un même rendez-vous partagé n'est cité qu'une fois.
 export async function readAllCalendars(links, options = {}) {
-  const read = await Promise.all(links.map(async ({ account, token }) => {
+  const read = await Promise.all(links.map(async ({ account, token, hidden }) => {
     try {
-      return { account, found: await readCalendarEvents(token, options) };
+      return { account, found: await readCalendarEvents(token, { ...options, hidden }) };
     } catch (_) {
       return { account };
     }

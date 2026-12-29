@@ -1,19 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarAccessTokens, readAllCalendars, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
+import { calendarAccessTokens, readAllCalendars, readCalendarEvents, removeCalendarLink, saveCalendarLink, selectCalendars } from './googleCalendar.js';
 import { createAgentTools } from './agentTools.js';
 import { calendarOnly } from './agentLoop.js';
 
 function fakeDb() {
-  const rows = new Map();
+  const tables = { calendar_accounts: new Map(), calendar_hidden: new Map() };
   return {
-    rows,
+    rows: tables.calendar_accounts,
     prepare(sql) {
+      const name = sql.match(/calendar_(accounts|hidden)/)[0];
+      const rows = tables[name];
       let values = [];
       const statement = {
         bind: (...args) => { values = args; return statement; },
         run: async () => {
-          if (sql.startsWith('INSERT')) rows.set(`${values[0]} ${values[1]}`, { account: values[1], token: values[2] });
+          const column = name === 'calendar_accounts' ? 'token' : 'ids';
+          if (sql.startsWith('INSERT')) rows.set(`${values[0]} ${values[1]}`, { account: values[1], [column]: values[2] });
           if (sql.startsWith('DELETE')) rows.delete(`${values[0]} ${values[1]}`);
         },
         all: async () => ({ results: [...rows].filter(([id]) => id.startsWith(`${values[0]} `)).map(([, row]) => row) })
@@ -115,4 +118,26 @@ test('une question sur l’agenda ne fouille pas les documents', () => {
   assert.equal(calendarOnly('Mes rendez-vous de demain ?'), true);
   assert.equal(calendarOnly('Prépare un plan du projet selon mon agenda'), false);
   assert.equal(calendarOnly('Résume les règles de mise en ligne'), false);
+});
+
+test('un agenda décoché n’est plus lu, et revient quand on le recoche', async () => {
+  const env = { DB: fakeDb(), AUTH_SESSION_SECRET: 'secret' };
+  await saveCalendarLink(env, 'u1', 'a@example.test', 'jeton-a');
+  await selectCalendars(env, 'u1', 'a@example.test', ['a@example.test', 'pro'], false);
+  await selectCalendars(env, 'u1', 'a@example.test', ['a@example.test'], true);
+  const [link] = await calendarAccessTokens(env, 'u1', reply({ access_token: 'court' }));
+  assert.deepEqual(link.hidden, ['pro']);
+  const asked = [];
+  const fetchImpl = async (url) => {
+    asked.push(url);
+    return url.includes('calendarList')
+      ? { ok: true, json: async () => ({ items: [{ id: 'a@example.test', primary: true }, { id: 'pro', summary: 'Travail' }] }) }
+      : { ok: true, json: async () => ({ items: [] }) };
+  };
+  await readAllCalendars([link], { fetchImpl });
+  assert.equal(asked.filter((url) => url.includes('/events')).length, 1);
+  assert.ok(!asked.some((url) => url.includes('/calendars/pro/')));
+  // Tout décoché : aucune lecture, et pas d'erreur.
+  const none = await readAllCalendars([{ ...link, hidden: ['a@example.test', 'pro'] }], { fetchImpl });
+  assert.deepEqual([none.lines, none.accounts[0].calendars, none.unread], [[], [], []]);
 });

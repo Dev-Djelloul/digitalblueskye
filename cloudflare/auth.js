@@ -29,7 +29,7 @@
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
-import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
+import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars } from './googleCalendar.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -773,9 +773,11 @@ async function handleCalendar(request, env, pathname) {
   const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
 
   if (pathname === '/auth/calendar' && request.method === 'GET') {
-    const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token }) => {
+    const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token, hidden }) => {
       const list = await listCalendars(token).catch(() => null);
-      return { account, calendars: list ? list.map((item) => item.name) : null };
+      const calendars = (list || [{ id: 'primary', primary: true }])
+        .map(({ id, name = '', primary }) => ({ id, name, primary, selected: !(hidden || []).includes(id) }));
+      return { account, limited: !list, calendars };
     }));
     return authJson(request, env, { ok: true, available, accounts });
   }
@@ -804,6 +806,13 @@ async function handleCalendar(request, env, pathname) {
   if (pathname === '/auth/calendar/disconnect' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
     const body = await request.json().catch(() => ({}));
     await removeCalendarLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  if (pathname === '/auth/calendar/select' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    const ids = Array.isArray(body?.ids) ? body.ids.filter((id) => typeof id === 'string' && id.length <= 300).slice(0, 30) : [];
+    if (!ids.length || !body.account) return authJson(request, env, { ok: false, error: 'invalid_request' }, 400);
+    await selectCalendars(env, user.id, String(body.account).slice(0, 200), ids, body.selected === true);
     return authJson(request, env, { ok: true });
   }
   return authJson(request, env, { ok: false, error: 'not_found' }, 404);

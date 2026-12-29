@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=agenda-1" />
+    <link rel="stylesheet" href="/styles/profile.css?v=agenda-3" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -155,10 +155,13 @@
                 <button type="button" class="pf-btn pf-btn-danger" data-dbs-revoke-others data-i18n="revokeOtherSessions">Terminer les autres sessions</button>
                 <p class="pf-saved" data-dbs-security-saved role="status" hidden></p>
               </div>
-              <div class="pf-card" data-calendar-card>
-                <h2>Google Agenda</h2>
+              <div class="pf-card pf-cal" data-calendar-card>
+                <div class="pf-cal-head">
+                  <h2>Google Agenda</h2>
+                  <span class="pf-badge" data-calendar-badge hidden></span>
+                </div>
                 <p class="pf-hint" data-calendar-state role="status">…</p>
-                <div data-calendar-accounts></div>
+                <div class="pf-cal-grid" data-calendar-accounts></div>
                 <a class="pf-btn pf-btn-main" data-calendar-connect hidden>Relier mon agenda</a>
               </div>
             </section>
@@ -1731,7 +1734,7 @@
       })();
     </script>
     <script src="/scripts/memory-page.js?v=2"></script>
-    <script src="/scripts/calendar-page.js?v=4" defer></script>
+    <script src="/scripts/calendar-page.js?v=5" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>

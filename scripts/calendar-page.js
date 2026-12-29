@@ -8,8 +8,11 @@
   const base = () => window.DBSAuth?.API_BASE || window.DBS_API_BASE || 'https://api.digitalblueskye.com';
   const text = card.querySelector('[data-calendar-state]');
   const connect = card.querySelector('[data-calendar-connect]');
+  const badge = card.querySelector('[data-calendar-badge]');
   const list = card.querySelector('[data-calendar-accounts]');
   const asked = new URLSearchParams(window.location.search).get('agenda');
+  // Une couleur par compte ; ses autres agendas en prennent d'autres, décalées.
+  const colors = ['#5b9dff', '#ff7aa2', '#3ecf8e', '#ffb547', '#b58cff', '#35c5d6', '#ff8a5c', '#c5d84a', '#e879f9', '#2dd4a7', '#f87171', '#94a3ff'];
 
   async function call(path, options) {
     const response = await fetch(`${base()}${path}`, { credentials: 'include', ...options });
@@ -18,39 +21,93 @@
     return data;
   }
 
-  function accountRow({ account, calendars }) {
-    const row = document.createElement('div');
-    row.className = 'pf-row pf-row-wrap';
-    const about = document.createElement('div');
-    const name = document.createElement('strong');
-    name.textContent = account;
-    const hint = document.createElement('p');
-    hint.className = 'pf-hint';
-    hint.textContent = calendars
-      ? t(`Agendas lus : ${calendars.join(', ')}.`, `Calendars read: ${calendars.join(', ')}.`)
-      : t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.');
-    about.append(name, hint);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'pf-btn';
-    button.textContent = t('Délier', 'Disconnect');
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      await call('/auth/calendar/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account }) }).catch(() => {});
+  const post = (path, body) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  function element(tag, className, content) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content) node.textContent = content;
+    return node;
+  }
+
+  function checkbox(label, color, onChange) {
+    const item = element('label', 'pf-cal-item');
+    item.style.setProperty('--cal', color);
+    const input = element('input');
+    input.type = 'checkbox';
+    input.addEventListener('change', () => onChange(input.checked));
+    item.append(input, element('span', '', label));
+    return { item, input };
+  }
+
+  function accountBlock({ account, calendars = [], limited }, index) {
+    const color = colors[index % colors.length];
+    const block = element('div', 'pf-cal-account');
+    block.style.setProperty('--cal', color);
+    const rows = [];
+    let all;
+
+    const sync = () => {
+      const checked = rows.filter((row) => row.input.checked).length;
+      all.input.checked = checked === rows.length;
+      all.input.indeterminate = checked > 0 && checked < rows.length;
+      block.classList.toggle('is-off', checked === 0);
+    };
+    // La case change tout de suite ; elle revient en arrière si l'enregistrement échoue.
+    const choose = async (targets, selected) => {
+      targets.forEach((row) => { row.input.checked = selected; });
+      sync();
+      try {
+        await post('/auth/calendar/select', { account, ids: targets.map((row) => row.id), selected });
+        targets.forEach((row) => { row.saved = selected; });
+      } catch (_) {
+        targets.forEach((row) => { row.input.checked = row.saved; });
+        sync();
+        text.textContent = t('Ton choix n’a pas été enregistré. Réessaie.', 'Your choice was not saved. Try again.');
+      }
+    };
+
+    all = checkbox(account, color, (selected) => choose(rows, selected));
+    all.item.classList.add('pf-cal-owner');
+    const unlink = element('button', 'pf-cal-unlink', t('Délier', 'Disconnect'));
+    unlink.type = 'button';
+    unlink.addEventListener('click', async () => {
+      unlink.disabled = true;
+      await post('/auth/calendar/disconnect', { account }).catch(() => {});
       refresh();
     });
-    row.append(about, button);
-    return row;
+    const head = element('div', 'pf-cal-account-head');
+    head.append(all.item, unlink);
+
+    const items = element('ul', 'pf-cal-list');
+    calendars.forEach((calendar, i) => {
+      const own = calendar.primary || calendar.id === account;
+      const row = checkbox(own ? t('Agenda principal', 'Primary calendar') : calendar.name, colors[(index + i * 5) % colors.length], (selected) => choose([row], selected));
+      row.id = calendar.id;
+      row.saved = calendar.selected !== false;
+      row.input.checked = row.saved;
+      rows.push(row);
+      const li = element('li');
+      li.append(row.item);
+      items.append(li);
+    });
+    block.append(head, items);
+    if (limited) block.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
+    sync();
+    return block;
   }
 
   function show({ available, accounts = [] }) {
-    list.replaceChildren(...accounts.map(accountRow));
+    list.replaceChildren(...accounts.map(accountBlock));
+    badge.hidden = !accounts.length;
+    const many = accounts.length > 1;
+    badge.textContent = t(`${accounts.length} compte${many ? 's' : ''} relié${many ? 's' : ''} · lecture seule`, `${accounts.length} account${many ? 's' : ''} connected · read-only`);
     connect.hidden = !available;
     connect.textContent = accounts.length ? t('Relier un autre compte', 'Connect another account') : t('Relier mon agenda', 'Connect my calendar');
     connect.href = `${base()}/auth/calendar/connect`;
     if (!available) text.textContent = t('La liaison n’est pas disponible sur ce serveur.', 'Connecting is not available on this server.');
     else if (asked === 'erreur') text.textContent = t('La dernière liaison a échoué. Réessaie en acceptant les accès demandés.', 'The last connection failed. Try again and allow the requested access.');
-    else if (accounts.length) text.textContent = t(`${accounts.length} compte(s) relié(s), en lecture seule.`, `${accounts.length} account(s) connected, read-only.`);
+    else if (accounts.length) text.textContent = t('L’assistant ne lit que les agendas cochés.', 'The assistant only reads the checked calendars.');
     else text.textContent = t('Non relié. L’assistant ne voit aucun rendez-vous.', 'Not connected. The assistant cannot see any event.');
   }
 
@@ -60,6 +117,7 @@
     } catch (_) {
       text.textContent = t('Connecte-toi pour relier ton agenda.', 'Sign in to connect your calendar.');
       connect.hidden = true;
+      badge.hidden = true;
       list.replaceChildren();
     }
   }

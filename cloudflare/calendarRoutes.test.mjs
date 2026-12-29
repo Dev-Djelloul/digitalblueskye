@@ -56,6 +56,10 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
     const back = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: `dbs_session=jeton; ${oauth}` });
     assert.equal(back.headers.get('Location'), 'http://localhost:8099/profile.html?agenda=ok#security');
     assert.deepEqual(await accounts(), ['essai@example.test']);
+    const ticked = async () => (await (await call('/auth/calendar')).json()).accounts[0].calendars.map((item) => item.selected);
+    assert.deepEqual(await ticked(), [true]);
+    await call('/auth/calendar/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: 'essai@example.test', ids: ['essai@example.test'], selected: false }) });
+    assert.deepEqual(await ticked(), [false]);
 
     // Sans la session du compte qui a demandé, rien n'est enregistré.
     const stolen = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: oauth });
