@@ -9,3 +9,14 @@ test('un export de l’assistant est enregistré, un format inconnu est refusé'
   assert.equal(await recordChatExport(env, { format: 'exe' }), false);
   assert.deepEqual(rows, [['pdf', null, 's1', 'plan.pdf', 1200, 'completed']]);
 });
+
+test('la copie du fichier est gardée pour le Studio, pas celle d’un échec', async () => {
+  const saved = [];
+  const env = { DB: { prepare: (sql) => ({
+    run: async () => ({}),
+    bind: (...values) => ({ run: async () => { if (sql.includes('export_files')) saved.push(values); return { meta: { last_row_id: 7 } }; } })
+  }) } };
+  await recordChatExport(env, { format: 'md', filename: 'plan.md', content: 'IyBQbGFu' });
+  await recordChatExport(env, { format: 'pdf', failed: true, content: 'IyBQbGFu' });
+  assert.deepEqual(saved, [[7, 'text/markdown;charset=utf-8', 'IyBQbGFu']]);
+});

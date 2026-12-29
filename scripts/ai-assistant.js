@@ -7370,11 +7370,19 @@
   }
 
   // Le Studio compte les exports : le fichier lui-même reste dans le navigateur.
-  function reportChatExport(format, failed = false, session = getActiveSession()) {
+  // Le fichier part avec le signalement : le Studio peut ainsi le retélécharger.
+  async function reportChatExport(format, failed = false, session = getActiveSession()) {
+    const { blob, ...file } = lastDownload || {};
+    const content = blob && !failed && blob.size <= 1400000 ? await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    }) : '';
     callRagRemote({
       mode: 'event', event_type: 'chat_exported', format: format.toLowerCase(), failed,
       sessionId: session?.id || '', projectId: session?.projectId || '',
-      ...lastDownload
+      ...file, content
     }).catch(() => {});
   }
 
@@ -10131,7 +10139,7 @@
   let lastDownload = null;
 
   function downloadBlob(blob, filename) {
-    lastDownload = { filename, size: blob.size };
+    lastDownload = { filename, size: blob.size, blob };
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -11185,7 +11193,8 @@
         built.link(width - 17 - imageWidth, height - 13, imageWidth, imageHeight, { url: 'https://digitalblueskye.com/' });
       }
       built.save(filename);
-      lastDownload = { filename, size: built.output('blob').size };
+      const blob = built.output('blob');
+      lastDownload = { filename, size: blob.size, blob };
     } catch (error) {
       openPrintablePdf(formatBotMessageHtml(source), title);
     }

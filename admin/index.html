@@ -8924,7 +8924,14 @@
 
     async function downloadExport(exportId) {
       try {
-        await apiFetch(`/admin/exports/${encodeURIComponent(exportId)}/download`, { method: "POST" });
+        const file = await apiFetch(`/admin/exports/${encodeURIComponent(exportId)}/download`, { method: "POST" });
+        const bytes = Uint8Array.from(atob(file.content), (sign) => sign.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: file.content_type }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         await loadExportList();
         if (state.exportsAdmin.selectedId === exportId) await loadExportDetail(exportId);
         renderExports();

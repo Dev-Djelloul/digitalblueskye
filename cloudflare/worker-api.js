@@ -29,6 +29,7 @@ import { computeProjectPlan } from './aiProjectManager.js';
 import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import { computeServiceHealthScore } from './serviceHealth.js';
 import { BUILD_INFO } from './build-info.js';
+import { loadExportFile, deleteExportFiles } from './chatExports.js';
 import {
   handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
@@ -6226,6 +6227,7 @@ async function handleAdminExportsBulkDelete(request, env) {
   const result = await env.DB.prepare(`DELETE FROM exports WHERE id IN (${sqlPlaceholders(ids.length)})`)
     .bind(...ids)
     .run();
+  await deleteExportFiles(env, ids);
   return jsonResponse(request, env, { ok: true, deleted: Number(result.meta?.changes || 0) });
 }
 
@@ -6547,11 +6549,15 @@ async function handleAdminExportDownload(request, env, exportId) {
   if (!row) {
     return jsonResponse(request, env, { ok: false, error: "Export not found" }, 404);
   }
+  const file = await loadExportFile(env, exportId);
+  if (!file) {
+    return jsonResponse(request, env, { ok: false, error: "Aucune copie de ce fichier n’a été gardée : refais l’export depuis l’assistant." }, 404);
+  }
   await env.DB.prepare(
     "UPDATE exports SET download_count = download_count + 1, downloaded_last_at = datetime('now') WHERE id = ?"
   ).bind(exportId).run();
   await logExportEvent(env, "export_downloaded", row.filename || String(exportId), { exportId, export_type: row.export_type, export_format: row.export_format });
-  return jsonResponse(request, env, { ok: true, export_id: exportId, message: "Téléchargement enregistré. Le fichier original n'étant pas persisté sur disque, relancez l'export pour régénérer le contenu." });
+  return jsonResponse(request, env, { ok: true, export_id: exportId, filename: row.filename || `export-${exportId}.${row.export_format}`, content_type: file.content_type, content: file.data });
 }
 
 async function handleAdminExportRetry(request, env, exportId) {
