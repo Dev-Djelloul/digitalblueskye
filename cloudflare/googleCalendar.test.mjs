@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarAccessToken, hasCalendarLink, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
+import { calendarAccessTokens, readAllCalendars, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
 import { createAgentTools } from './agentTools.js';
 import { calendarOnly } from './agentLoop.js';
 
@@ -13,10 +13,10 @@ function fakeDb() {
       const statement = {
         bind: (...args) => { values = args; return statement; },
         run: async () => {
-          if (sql.startsWith('INSERT')) rows.set(values[0], { token: values[1] });
-          if (sql.startsWith('DELETE')) rows.delete(values[0]);
+          if (sql.startsWith('INSERT')) rows.set(`${values[0]} ${values[1]}`, { account: values[1], token: values[2] });
+          if (sql.startsWith('DELETE')) rows.delete(`${values[0]} ${values[1]}`);
         },
-        first: async () => rows.get(values[0]) || null
+        all: async () => ({ results: [...rows].filter(([id]) => id.startsWith(`${values[0]} `)).map(([, row]) => row) })
       };
       return statement;
     }
@@ -25,22 +25,37 @@ function fakeDb() {
 
 const reply = (body, ok = true) => async () => ({ ok, status: ok ? 200 : 403, json: async () => body });
 
-test('le jeton est chiffré en base, rendu au besoin et effacé sur demande', async () => {
+test('chaque compte garde son jeton chiffré, rendu au besoin et effacé sur demande', async () => {
   const env = { DB: fakeDb(), AUTH_SESSION_SECRET: 'secret' };
-  await saveCalendarLink(env, 'u1', 'jeton-long');
-  assert.ok(!env.DB.rows.get('u1').token.includes('jeton-long'));
-  assert.equal(await hasCalendarLink(env, 'u1'), true);
-  assert.equal(await calendarAccessToken(env, 'u1', reply({ access_token: 'court' })), 'court');
-  assert.equal(await calendarAccessToken(env, 'u2', reply({ access_token: 'court' })), '');
-  await removeCalendarLink(env, 'u1', reply({}));
-  assert.equal(await hasCalendarLink(env, 'u1'), false);
+  await saveCalendarLink(env, 'u1', 'a@example.test', 'jeton-a');
+  await saveCalendarLink(env, 'u1', 'b@example.test', 'jeton-b');
+  assert.ok(![...env.DB.rows.values()].some((row) => row.token.includes('jeton')));
+  assert.deepEqual((await calendarAccessTokens(env, 'u1', reply({ access_token: 'court' }))).map((item) => item.account), ['a@example.test', 'b@example.test']);
+  assert.deepEqual(await calendarAccessTokens(env, 'u2', reply({ access_token: 'court' })), []);
+  await removeCalendarLink(env, 'u1', 'a@example.test', reply({}));
+  assert.equal(env.DB.rows.size, 1);
 });
 
-test('un accord retiré chez Google délie l’agenda', async () => {
+test('un accord retiré chez Google délie ce compte', async () => {
   const env = { DB: fakeDb(), AUTH_SESSION_SECRET: 'secret' };
-  await saveCalendarLink(env, 'u1', 'jeton-long');
-  assert.equal(await calendarAccessToken(env, 'u1', reply({ error: 'invalid_grant' }, false)), '');
+  await saveCalendarLink(env, 'u1', 'a@example.test', 'jeton-a');
+  assert.deepEqual(await calendarAccessTokens(env, 'u1', reply({ error: 'invalid_grant' }, false)), []);
   assert.equal(env.DB.rows.size, 0);
+});
+
+test('plusieurs comptes sont fusionnés, sans doublon', async () => {
+  const found = await readAllCalendars([{ account: 'a@example.test', token: 'ta' }, { account: 'b@example.test', token: 'tb' }], {
+    now: new Date('2026-12-29T18:00:00Z'),
+    fetchImpl: async (url, { headers }) => {
+      if (url.includes('calendarList')) return { ok: false, status: 403 };
+      const start = (hour, summary) => ({ summary, start: { dateTime: `2026-12-30T${hour}:00:00Z` }, end: { dateTime: `2026-12-30T${hour}:30:00Z` } });
+      const own = headers.Authorization.endsWith('ta') ? start('10', 'Dentiste') : start('08', 'Revue');
+      return { ok: true, json: async () => ({ items: [own, start('12', 'Déjeuner partagé')] }) };
+    }
+  });
+  assert.equal(found.lines.length, 3);
+  assert.match(found.lines[0], /Revue \(compte b@example\.test\)/);
+  assert.match(found.lines[1], /Dentiste \(compte a@example\.test\)/);
 });
 
 test('les rendez-vous sont lus à l’heure de Paris, sur 31 jours au plus', async () => {

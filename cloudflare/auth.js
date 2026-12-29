@@ -29,7 +29,7 @@
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
-import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, calendarAccessToken, hasCalendarLink, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
+import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -773,9 +773,11 @@ async function handleCalendar(request, env, pathname) {
   const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
 
   if (pathname === '/auth/calendar' && request.method === 'GET') {
-    const token = await calendarAccessToken(env, user.id);
-    const found = token ? await readCalendarEvents(token, { days: 1 }).catch(() => null) : null;
-    return authJson(request, env, { ok: true, available, connected: await hasCalendarLink(env, user.id), account: found?.calendar || '', calendars: found?.calendars || null });
+    const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token }) => {
+      const list = await listCalendars(token).catch(() => null);
+      return { account, calendars: list ? list.map((item) => item.name) : null };
+    }));
+    return authJson(request, env, { ok: true, available, accounts });
   }
   if (pathname === '/auth/calendar/connect' && request.method === 'GET') {
     if (!available) return authJson(request, env, { ok: false, error: 'provider_not_configured' }, 503);
@@ -788,8 +790,8 @@ async function handleCalendar(request, env, pathname) {
       scope: `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
       state,
       access_type: 'offline',
-      prompt: 'consent',
-      login_hint: user.email,
+      // Le choix du compte permet d'en relier plusieurs, l'un après l'autre.
+      prompt: 'consent select_account',
       code_challenge: await pkceChallenge(codeVerifier),
       code_challenge_method: 'S256'
     });
@@ -800,8 +802,9 @@ async function handleCalendar(request, env, pathname) {
   }
   // Le type JSON impose une verification d'origine au navigateur.
   if (pathname === '/auth/calendar/disconnect' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
-    await removeCalendarLink(env, user.id);
-    return authJson(request, env, { ok: true, connected: false });
+    const body = await request.json().catch(() => ({}));
+    await removeCalendarLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
   }
   return authJson(request, env, { ok: false, error: 'not_found' }, 404);
 }
@@ -814,7 +817,8 @@ async function finishCalendarLink(request, env, payload, tokens) {
   const user = await getSessionUser(env, request);
   if (!user || user.id !== payload.userId) return back('erreur');
   if (!tokens?.refresh_token || !String(tokens.scope || '').split(' ').includes(CALENDAR_SCOPE)) return back('erreur');
-  await saveCalendarLink(env, user.id, tokens.refresh_token);
+  const account = await calendarAccountOf(tokens.access_token).catch(() => '');
+  if (!account || !await saveCalendarLink(env, user.id, account, tokens.refresh_token)) return back('erreur');
   return back('ok');
 }
 
@@ -1593,7 +1597,7 @@ export async function handleAiAgent(request, env) {
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true },
     // Pose par le serveur seul ; le tri d'une demande n'a pas besoin de l'agenda.
-    calendarToken: payload?.route === true ? undefined : await calendarAccessToken(env, user.id) || undefined,
+    calendarTokens: payload?.route === true ? undefined : await calendarAccessTokens(env, user.id),
     userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId)
   });
 

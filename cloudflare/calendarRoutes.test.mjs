@@ -38,7 +38,8 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
   };
 
   assert.equal((await call('/auth/calendar', { cookie: '' })).status, 401);
-  assert.equal((await (await call('/auth/calendar')).json()).connected, false);
+  const accounts = async () => (await (await call('/auth/calendar')).json()).accounts.map((item) => item.account);
+  assert.deepEqual(await accounts(), []);
 
   const start = await call('/auth/calendar/connect');
   const asked = new URL(start.headers.get('Location'));
@@ -48,19 +49,21 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
 
   const oauth = start.headers.get('Set-Cookie').split(';')[0];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async () => new Response(JSON.stringify({ refresh_token: 'long', scope: asked.searchParams.get('scope') }));
+  globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes('calendarList')
+    ? { items: [{ id: 'essai@example.test', summary: 'essai@example.test', primary: true }] }
+    : { access_token: 'court', refresh_token: 'long', scope: asked.searchParams.get('scope') }));
   try {
     const back = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: `dbs_session=jeton; ${oauth}` });
     assert.equal(back.headers.get('Location'), 'http://localhost:8099/profile.html?agenda=ok#security');
-    assert.equal((await (await call('/auth/calendar')).json()).connected, true);
+    assert.deepEqual(await accounts(), ['essai@example.test']);
 
     // Sans la session du compte qui a demandé, rien n'est enregistré.
     const stolen = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: oauth });
     assert.match(stolen.headers.get('Location'), /agenda=erreur/);
 
     assert.equal((await call('/auth/calendar/disconnect', { method: 'POST' })).status, 404);
-    await call('/auth/calendar/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    assert.equal((await (await call('/auth/calendar')).json()).connected, false);
+    await call('/auth/calendar/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: 'essai@example.test' }) });
+    assert.deepEqual(await accounts(), []);
   } finally {
     globalThis.fetch = realFetch;
   }
