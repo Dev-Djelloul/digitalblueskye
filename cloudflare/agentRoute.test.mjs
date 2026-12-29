@@ -12,10 +12,9 @@ function fakeModel(...messages) {
   return async () => new Response(JSON.stringify({ choices: [{ message: messages[Math.min(turn++, messages.length - 1)] }] }));
 }
 
-test('l’agent refuse sans droit admin, sans compte ou sans projet, avant tout appel au modèle', async () => {
+test('l’agent refuse sans compte ou sans projet, avant tout appel au modèle', async () => {
   const fetchImpl = async () => { throw new Error('appel interdit'); };
   const deps = { apiKey: 'sk-or-test', fetchImpl };
-  assert.equal((await handleAgentRequest(mission, { RAG_OWNER_ID: 'moi' }, deps)).status, 403);
   assert.equal((await handleAgentRequest(mission, { RAG_ADMIN: true }, deps)).status, 401);
   assert.equal((await handleAgentRequest({ objective: 'Plan' }, admin, deps)).status, 400);
 });
@@ -38,13 +37,13 @@ test('l’agent cherche dans les documents du compte et du projet fixés par le 
   assert.equal(seen[0].includeGlobalLibrary, false);
 });
 
-test('le worker IA refuse le mode agent sans jeton admin', async () => {
-  const response = await aiWorker.fetch(new Request('https://ai-worker/', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode: 'agent', ...mission, user: { userId: 'moi' } })
-  }), { ADMIN_TOKEN: 'secret-long', OPENROUTER_API_KEY: 'sk-or-test' }, { waitUntil() {} });
-  assert.equal(response.status, 403);
+test('le worker IA exige une identité, et réserve les actions à l’administrateur', async () => {
+  const ask = (body) => aiWorker.fetch(new Request('https://ai-worker/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'agent', ...body })
+  }), { ADMIN_TOKEN: 'secret-long' }, { waitUntil() {} });
+  assert.equal((await ask(mission)).status, 401);
+  assert.equal((await ask({ user: { userId: 'moi' }, approval: 'x.y' })).status, 403);
+  assert.equal((await ask({ ...mission, user: { userId: 'moi' } })).status, 503);
 });
 
 // Base factice : une seule session valide, le reste est accepté sans effet.
@@ -60,12 +59,12 @@ function fakeDb() {
   return { prepare: statement, async batch() { return []; }, async exec() {} };
 }
 
-test('l’API exige session et jeton admin, et impose l’identité transmise à l’agent', async () => {
+test('l’API exige une session, ouvre l’agent à tout compte et impose son identité', async () => {
   const forwarded = [];
   const env = {
     DB: fakeDb(),
     ADMIN_TOKEN: 'secret-long',
-    AI_WORKER: { async fetch(request) { forwarded.push(await request.json()); return new Response('{"ok":true}'); } }
+    AI_WORKER: { async fetch(request) { forwarded.push({ auth: request.headers.get('Authorization'), body: await request.json() }); return new Response('{"ok":true}'); } }
   };
   const call = (headers) => handleAiAgent(new Request('https://api.test/ai/agent', {
     method: 'POST',
@@ -74,12 +73,11 @@ test('l’API exige session et jeton admin, et impose l’identité transmise à
   }), env);
 
   assert.equal((await call({})).status, 401);
-  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer faux' })).status, 403);
-  assert.equal(forwarded.length, 0);
-
-  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' })).status, 200);
-  assert.equal(forwarded[0].mode, 'agent');
-  assert.equal(forwarded[0].user.userId, 'moi');
+  assert.equal((await call({ Cookie: 'dbs_session=x' })).status, 200);
+  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer faux' })).status, 200);
+  assert.deepEqual(forwarded.map((sent) => sent.auth), [null, null]);
+  assert.equal(forwarded[0].body.mode, 'agent');
+  assert.equal(forwarded[0].body.user.userId, 'moi');
 });
 
 const readEvents = async (stream) => (await new Response(stream).text()).split('\n\n').filter(Boolean).map((line) => JSON.parse(line.slice(6)));
@@ -152,7 +150,7 @@ test('l’API transmet la précision de l’utilisateur à l’agent', async () 
   assert.deepEqual(forwarded[0].clarification, clarification);
 });
 
-test('un compte reconnu une fois n’a plus besoin du jeton, et l’API le pose elle-même', async () => {
+test('un compte reconnu une fois garde les actions sans redonner le jeton', async () => {
   const owners = new Set();
   const base = fakeDb();
   const DB = {
@@ -177,10 +175,9 @@ test('un compte reconnu une fois n’a plus besoin du jeton, et l’API le pose 
     method: 'POST', headers, body: JSON.stringify(payload)
   }), env);
 
-  assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 403);
-  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' }, { enroll: true })).status, 200);
-  assert.equal(forwarded.length, 0);
   assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 200);
-  assert.deepEqual(forwarded, ['Bearer secret-long']);
+  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' }, { enroll: true })).status, 200);
+  assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 200);
+  assert.deepEqual(forwarded, [null, 'Bearer secret-long']);
   assert.equal((await call({}, mission)).status, 401);
 });

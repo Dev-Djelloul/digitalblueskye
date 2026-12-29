@@ -13227,6 +13227,7 @@
     const controller = new AbortController();
     activeAssistantRequestController = controller;
     setAssistantRequestRunning(true);
+    let fallback = false;
     try {
       const outcome = project
         ? await window.DBSAgent.run({
@@ -13235,7 +13236,9 @@
           project,
           controller
         })
-        : { error: currentLanguage === 'en' ? 'Open a chat inside a project: the agent reads its documents.' : 'Ouvre une discussion dans un projet : l’agent lit ses documents.' };
+        : { error: 'no_project' };
+      // Refusé avant de démarrer (hors projet, limite, panne) : la discussion répond à sa place.
+      if (outcome.error && !outcome.run) { fallback = true; return; }
       const entry = { role: 'assistant', content: outcome.error || outcome.answer };
       if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
       if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
@@ -13255,6 +13258,7 @@
     } finally {
       if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
       setAssistantRequestRunning(false);
+      if (fallback) askAI(objective);
     }
   }
 
@@ -13290,7 +13294,10 @@
     pendingVisionAttachments = [];
     renderPendingAttachmentPreviews();
     if (fileInput) fileInput.value = '';
-    if (window.DBSAgent?.isActive()) askAgent(submission.promptText);
+    // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
+    const useAgent = window.DBSAgent && !submissionHadAttachments && window.DBSAssistantProject()
+      && (chatHistory.at(-2)?.agentQuestion || window.DBSAgentIntent?.isMission(submission.promptText));
+    if (useAgent) askAgent(submission.promptText);
     else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
   });
 
