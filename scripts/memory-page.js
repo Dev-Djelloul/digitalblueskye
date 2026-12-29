@@ -175,10 +175,14 @@
   const bioStatus = bioForm.querySelector('[data-bio-status]');
   const tell = (node, message) => { node.textContent = message; node.hidden = !message; };
 
+  // Une saisie non enregistrée n'est jamais remplacée par la version du serveur.
+  let dirty = false;
+  bio.addEventListener('input', () => { dirty = true; });
+
   async function loadBio() {
     try {
       const current = await request('/ai/memories/bio');
-      if (document.activeElement !== bio) bio.value = current.bio || '';
+      if (!dirty) bio.value = current.bio || '';
       tell(bioStatus, '');
     } catch (error) {
       tell(bioStatus, explain(error));
@@ -189,6 +193,7 @@
     event.preventDefault();
     try {
       await request('/ai/memories/bio', { bio: bio.value });
+      dirty = false;
       tell(bioStatus, t('Bio enregistrée. Elle ne sera plus réécrite automatiquement.', 'Bio saved. It will no longer be rewritten automatically.'));
     } catch (error) {
       tell(bioStatus, explain(error));
@@ -196,11 +201,16 @@
   });
   bioForm.querySelector('[data-bio-draft]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
+    if (bio.value.trim() && !await window.DBSDialog.confirm({
+      title: t('Remplacer le texte de ta bio ?', 'Replace your bio text?'),
+      message: t('Le brouillon prendra sa place à l’écran. Rien n’est enregistré tant que tu ne le fais pas.', 'The draft will take its place on screen. Nothing is saved until you do.'),
+      confirmLabel: t('Remplacer', 'Replace')
+    })) return;
     button.disabled = true;
     tell(bioStatus, t('Rédaction…', 'Writing…'));
     try {
       const draft = await request('/ai/memories/propose', { bio: true });
-      if (draft.bio) bio.value = draft.bio;
+      if (draft.bio) { bio.value = draft.bio; dirty = true; }
       tell(bioStatus, draft.bio
         ? t('Brouillon prêt : relis-le puis enregistre.', 'Draft ready: review it, then save.')
         : t('Pas encore de souvenir pour rédiger une bio.', 'No memory yet to write a bio from.'));

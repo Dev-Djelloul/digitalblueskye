@@ -119,7 +119,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], style = '', summary = '', tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
+export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], style = '', about = '', summary = '', tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -138,7 +138,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     {
       role: 'system',
       content: target ? ACTION_MODE_PROMPT
-        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail'), toolByName.has('propose_event')), RELEVANCE_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT,
+        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail'), toolByName.has('propose_event')), RELEVANCE_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT, about,
           style && `Préférences de l’utilisateur, qui priment sur les règles de langue, de ton et de format ci-dessus : ${style}`].filter(Boolean).join('\n')
     },
     ...(summary ? [{ role: 'user', content: `Résumé de nos échanges précédents (pour mémoire, pas une nouvelle demande) : ${summary}` }] : []),

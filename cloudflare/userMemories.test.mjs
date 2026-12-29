@@ -145,3 +145,10 @@ test('une bio écrite à la main n’est jamais remplacée automatiquement', asy
   assert.equal((await call('alice', '/ai/memories/bio', { bio: 'Écrasement.', auto: true })).bio, 'Écrite par moi.');
   assert.equal((await call('alice', '/ai/memories/bio')).bio, 'Écrite par moi.');
 });
+
+test('une longue bio est gardée en entier', async () => {
+  const { call } = await setup();
+  const long = 'Je construis des produits. '.repeat(400).trim();
+  assert.equal((await call('alice', '/ai/memories/bio', { bio: long })).bio, long);
+  assert.ok(buildMemoriesBlock([], 'fr', long).includes(long));
+});

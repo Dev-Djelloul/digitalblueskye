@@ -306,8 +306,8 @@
               </div>
               <form class="pf-card pf-memory-form" data-bio-form>
                 <label for="pf-memory-bio" data-i18n="bioLabel">Ma bio</label>
-                <textarea id="pf-memory-bio" maxlength="1500" rows="6" data-i18n-placeholder="bioPlaceholder" placeholder="Qui tu es, ce que tu fais, comment tu travailles."></textarea>
-                <p class="pf-hint" data-i18n="bioHint">L'assistant la lit à chaque demande. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.</p>
+                <textarea id="pf-memory-bio" maxlength="50000" rows="14" data-i18n-placeholder="bioPlaceholder" placeholder="Qui tu es, ce que tu fais, comment tu travailles."></textarea>
+                <p class="pf-hint" data-i18n="bioHint">Jusqu'à 50 000 caractères. L'assistant la lit à chaque demande : plus elle est longue, plus chaque réponse coûte. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.</p>
                 <div class="pf-memory-actions">
                   <button type="button" class="pf-btn" data-bio-draft data-i18n="bioDraft">Rédiger à partir de mes souvenirs</button>
                   <button type="submit" class="pf-btn pf-btn-main" data-i18n="bioSave">Enregistrer</button>
@@ -530,7 +530,7 @@
           memoryLearn: ['Apprendre de mes anciennes discussions', 'Learn from my past conversations'],
           bioLabel: ['Ma bio', 'My bio'],
           bioPlaceholder: ['Qui tu es, ce que tu fais, comment tu travailles.', 'Who you are, what you do, how you work.'],
-          bioHint: ["L'assistant la lit à chaque demande. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.", 'The assistant reads it with every request. Until you write it yourself, it follows your memory.'],
+          bioHint: ["Jusqu'à 50 000 caractères. L'assistant la lit à chaque demande : plus elle est longue, plus chaque réponse coûte. Tant que tu ne l'as pas écrite toi-même, elle se met à jour avec ta mémoire.", 'Up to 50,000 characters. The assistant reads it with every request: the longer it is, the more each answer costs. Until you write it yourself, it follows your memory.'],
           bioDraft: ['Rédiger à partir de mes souvenirs', 'Write it from my memories'],
           bioSave: ['Enregistrer', 'Save'],
           memoryListTitle: ['Souvenirs retenus', 'Saved memories'],
@@ -1783,7 +1783,7 @@
       })();
     </script>
     <script src="/scripts/memory-proposals.js?v=3"></script>
-    <script src="/scripts/memory-page.js?v=3"></script>
+    <script src="/scripts/memory-page.js?v=4"></script>
     <script src="/scripts/calendar-page.js?v=comptes-replies-1" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>

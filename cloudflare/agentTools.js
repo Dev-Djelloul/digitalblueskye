@@ -46,12 +46,12 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
     },
     {
       name: 'read_project_memory',
-      description: 'Lit les souvenirs validés par l’utilisateur, le contexte et les décisions enregistrés pour le projet.',
+      description: 'Lit les souvenirs et la bio de l’utilisateur, le contexte et les décisions enregistrés pour le projet.',
       parameters: { type: 'object', properties: {} },
       async run() {
         const memory = String(projectMemory).trim();
         // Le modèle lit les consignes qui accompagnent les souvenirs ; la carte source ne montre que les faits.
-        const excerpt = memory.replace(/^(Règle interne|Internal memory rule|Souvenirs validés par|Memories the user approved).*\n?/gm, '').trim();
+        const excerpt = memory.replace(/^(Règle interne|Internal memory rule|Souvenirs sur l’utilisateur|Souvenirs validés par|Memories about|Memories the user approved|Bio ).*\n?/gm, '').trim();
         return memory ? [{ title: 'Mémoire projet', text: memory, excerpt }] : [];
       }
     }
