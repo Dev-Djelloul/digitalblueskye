@@ -3136,6 +3136,7 @@
           const agentRun = normalizeAgentRun(entry?.agentRun);
           if (agentRun) normalized.agentRun = agentRun;
           if (entry?.model) normalized.model = String(entry.model).slice(0, 80);
+          if (Number(entry?.at)) normalized.at = Number(entry.at);
         }
         return normalized;
       })
@@ -6288,7 +6289,7 @@
   function attachAgentRun(bubble, run, answer) {
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
-    showBubbleModel(bubble, run.model);
+    showBubbleModel(bubble, run.model, run.at);
     if (run.mails?.length && window.DBSMissions) {
       if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
@@ -7209,7 +7210,7 @@
       // figurent pas dans chatHistory).
       // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
       attachAgentRun(restoredBubble, normalizeAgentRun(msg.agentRun), msg.content);
-      showBubbleModel(restoredBubble, msg.model);
+      showBubbleModel(restoredBubble, msg.model, msg.at);
       if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
@@ -11749,7 +11750,12 @@
     // nettoyage, elle resterait affichee dans le DOM apres regeneration.
     if (bubble._altBubble) bubble._altBubble.remove();
     bubble.remove();
-    askAI(userText);
+    // Même tri qu'à l'envoi : « cherche la suite » après des mails repart en mission.
+    chooseAgent(userText, false, false).then((useAgent) => {
+      if (useAgent === null) return;
+      if (useAgent) askAgent(userText);
+      else askAI(userText);
+    });
   }
 
   // Pose le bouton « Régénérer » sur une bulle assistant. À n'appeler QUE
@@ -11777,14 +11783,16 @@
     return row;
   }
 
-  // « anthropic/claude-sonnet-5.6 » devient « Claude Sonnet 5.6 », sous la réponse.
-  function showBubbleModel(bubble, id) {
-    if (!bubble || !id || bubble.querySelector('.sky-model')) return;
+  // Sous la réponse : « Claude Sonnet 5.6 · 29 déc. 2026, 20:40 ».
+  function showBubbleModel(bubble, id, at) {
+    if (!bubble || (!id && !at) || bubble.querySelector('.sky-model')) return;
+    const name = String(id || '').split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
+      .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+    const when = at ? new Date(at).toLocaleString(currentLanguage === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const label = document.createElement('span');
     label.className = 'sky-model';
-    label.textContent = String(id).split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
-      .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
-    label.title = id;
+    label.textContent = [name, when].filter(Boolean).join(' · ');
+    label.title = String(id || '');
     getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(label);
   }
 
@@ -13394,12 +13402,14 @@
         attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
         markBubbleRegenerable(botBubble);
         const servedModel = data.resolved_model || data.model || '';
-        showBubbleModel(botBubble, servedModel);
+        const answeredAt = Date.now();
+        showBubbleModel(botBubble, servedModel, answeredAt);
         speakText(cleanedReply, botBubble);
         chatHistory.push({
           role: 'assistant',
           content: cleanedReply,
           ...(servedModel ? { model: servedModel } : {}),
+          at: answeredAt,
           ...(displaySources.length ? { ragSourcesUsed: displaySources } : {}),
           ...(normalizedWebSources.length ? { webSourcesUsed: normalizedWebSources } : {})
         });
@@ -13588,7 +13598,7 @@
     if (controller.signal.aborted || getActiveSession()?.id !== session?.id) return null;
     // Sans réponse du tri, les tournures reconnues prennent le relais.
     const intent = window.DBSAgentIntent;
-    return decided ?? Boolean(intent?.isMission(text) && (project || hasFile || intent.aboutDocuments(text)));
+    return decided ?? (followsAccounts || Boolean(intent?.isMission(text) && (project || hasFile || intent.aboutDocuments(text))));
   }
 
   document.getElementById('ai-assistant-form').addEventListener('submit', (e) => {
