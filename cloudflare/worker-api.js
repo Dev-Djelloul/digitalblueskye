@@ -5936,12 +5936,6 @@ async function handleAdminKnowledgeHealth(request, env) {
   return jsonResponse(request, env, { ok: true, health: await fetchKnowledgeOverview(env) });
 }
 
-async function handleAdminKnowledgeSync(request, env) {
-  if (request.method !== "GET") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
-  const rows = await env.DB.prepare("SELECT * FROM knowledge_sync_state ORDER BY updated_at DESC LIMIT 100").all().catch(() => ({ results: [] }));
-  return jsonResponse(request, env, { ok: true, sync: rows.results || [] });
-}
-
 async function handleAdminKnowledgeConflictsData(env) {
   const rows = await env.DB.prepare("SELECT * FROM knowledge_conflicts ORDER BY created_at DESC LIMIT 100").all().catch(() => ({ results: [] }));
   return rows.results || [];
@@ -5962,33 +5956,11 @@ async function handleAdminKnowledgeQueries(request, env) {
   return jsonResponse(request, env, { ok: true, queries: await handleAdminKnowledgeQueriesData(env) });
 }
 
-function adminKnowledgeSourceRefreshId(pathname) {
-  const prefix = "/admin/knowledge/sources/";
-  if (!pathname.startsWith(prefix) || !pathname.endsWith("/refresh")) return "";
-  return decodeURIComponent(pathname.slice(prefix.length, -"/refresh".length));
-}
-
-async function handleAdminKnowledgeRefresh(request, env, sourceId) {
-  if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
-  if (!env.AI_WORKER?.fetch) {
-    return jsonResponse(request, env, { ok: false, error: "ai_worker_binding_unavailable" }, 503);
-  }
-  const body = await request.text();
-  const response = await env.AI_WORKER.fetch(new Request("https://digitalblueskye-ai/knowledge/refresh", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: body || JSON.stringify({ source: sourceId })
-  }));
-  const payload = await response.json().catch(() => ({ ok: false, error: "invalid_ai_worker_response" }));
-  return jsonResponse(request, env, payload, response.status);
-}
-
 async function handleAdminKnowledge(request, env, url) {
   const pathname = url.pathname;
   if (pathname === "/admin/knowledge") return await handleAdminKnowledgeOverview(request, env);
   if (pathname === "/admin/knowledge/sources") return await handleAdminKnowledgeSources(request, env);
   if (pathname === "/admin/knowledge/health") return await handleAdminKnowledgeHealth(request, env);
-  if (pathname === "/admin/knowledge/sync") return await handleAdminKnowledgeSync(request, env);
   if (pathname === "/admin/knowledge/conflicts") return await handleAdminKnowledgeConflicts(request, env);
   if (pathname === "/admin/knowledge/queries") return await handleAdminKnowledgeQueries(request, env);
   const sourceId = adminKnowledgeSourceRefreshId(pathname);

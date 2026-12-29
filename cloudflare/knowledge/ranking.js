@@ -17,7 +17,6 @@ function freshnessScore(value) {
 export function sourceReliability(source) {
   const key = String(source || '').toLowerCase();
   if (key === 'project_memory') return 0.9;
-  if (key === 'obsidian') return 0.88;
   if (key === 'rag') return 0.84;
   if (key === 'github') return 0.82;
   if (key === 'google_drive') return 0.78;

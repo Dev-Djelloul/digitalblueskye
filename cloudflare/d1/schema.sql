@@ -250,7 +250,7 @@ CREATE INDEX IF NOT EXISTS idx_exports_status ON exports (status);
 CREATE INDEX IF NOT EXISTS idx_exports_generated_at ON exports (generated_at);
 
 -- Knowledge Orchestrator (Digital Blue Skye Studio V3.2+) : couche transverse
--- pour sources documentaires natives (Obsidian, RAG, Tavily cache, memoire
+-- pour sources documentaires natives (RAG, Tavily cache, memoire
 -- projet, futurs connecteurs). Additif uniquement : ne remplace pas rag_*.
 CREATE TABLE IF NOT EXISTS knowledge_sources (
   id TEXT PRIMARY KEY,

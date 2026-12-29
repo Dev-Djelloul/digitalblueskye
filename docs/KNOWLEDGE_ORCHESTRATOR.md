@@ -25,10 +25,9 @@ Utilisateur
 
 ```text
 KNOWLEDGE_ORCHESTRATOR_ENABLED=true
-KNOWLEDGE_OBSIDIAN_ENABLED=true
 ```
 
-Si `KNOWLEDGE_ORCHESTRATOR_ENABLED` est absent ou faux, le chat conserve le flux historique. Si `KNOWLEDGE_OBSIDIAN_ENABLED` est faux, le connecteur Obsidian n'est pas enregistré.
+Si `KNOWLEDGE_ORCHESTRATOR_ENABLED` est absent ou faux, le chat conserve le flux historique.
 
 ## Modules
 
@@ -44,8 +43,6 @@ Si `KNOWLEDGE_ORCHESTRATOR_ENABLED` est absent ou faux, le chat conserve le flux
 ## Endpoints IA
 
 - `POST /knowledge/query`
-- `POST /knowledge/index`
-- `POST /knowledge/refresh`
 - `GET /knowledge/document/:id`
 - `GET /knowledge/health`
 
@@ -54,10 +51,8 @@ Si `KNOWLEDGE_ORCHESTRATOR_ENABLED` est absent ou faux, le chat conserve le flux
 - `GET /admin/knowledge`
 - `GET /admin/knowledge/sources`
 - `GET /admin/knowledge/health`
-- `GET /admin/knowledge/sync`
 - `GET /admin/knowledge/conflicts`
 - `GET /admin/knowledge/queries`
-- `POST /admin/knowledge/sources/:id/refresh`
 
 ## Stockage
 
@@ -66,7 +61,6 @@ D1 conserve les sources, documents, chunks, tags, liens, conflits, sync states e
 Namespaces prévus :
 
 ```text
-knowledge:obsidian:vault_1
 knowledge:rag
 knowledge:tavily-cache
 knowledge:project-memory

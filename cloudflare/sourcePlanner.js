@@ -428,19 +428,19 @@ export function planEvidence({ evidence, hasRagSources = false, hasProjectDocume
   else if (e.evidenceNeed === 'recommended') fallbackBehavior = 'answer_with_caveat';
 
   // rag_only_required force sourceFamilies = ['rag'] strictement : ni
-  // obsidian, ni tavily, ni project_memory, quel que soit l'etat des autres
+  // tavily, ni project_memory, quel que soit l'etat des autres
   // signaux detectes dans le message.
   const sourceFamilies = [];
   if (e.sourceRequirement === 'rag_only_required') {
     sourceFamilies.push('rag');
   } else {
     if (useRag || forceRag || useGlobalLibrary) {
-      sourceFamilies.push('rag', 'obsidian');
+      sourceFamilies.push('rag');
     }
     if (useWeb || forceWeb) sourceFamilies.push('tavily');
     if (useProjectMemory) sourceFamilies.push('project_memory');
     if (!sourceFamilies.length && e.sourceRequirement === 'cite_if_available') {
-      sourceFamilies.push('rag', 'obsidian', 'project_memory');
+      sourceFamilies.push('rag', 'project_memory');
     }
   }
 

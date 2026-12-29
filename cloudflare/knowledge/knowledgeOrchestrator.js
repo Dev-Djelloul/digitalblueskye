@@ -7,7 +7,7 @@ import { rankKnowledgeResults } from './ranking.js';
 function sourceKeysFromPlans(sourcePlan, executionPlan, options = {}) {
   const keys = new Set();
   const forceAll = options.allSources === true;
-  if (forceAll) ['obsidian', 'rag', 'tavily', 'project_memory'].forEach((key) => keys.add(key));
+  if (forceAll) ['rag', 'tavily', 'project_memory'].forEach((key) => keys.add(key));
   if (Array.isArray(sourcePlan?.plan?.sourceFamilies)) {
     sourcePlan.plan.sourceFamilies.forEach((key) => keys.add(String(key)));
   }
@@ -15,7 +15,6 @@ function sourceKeysFromPlans(sourcePlan, executionPlan, options = {}) {
   const useWeb = sourcePlan?.plan?.useWeb || sourcePlan?.plan?.forceWeb || executionPlan?.plan?.useWeb || executionPlan?.plan?.forceWeb;
   if (useRag) {
     keys.add('rag');
-    keys.add('obsidian');
     keys.add('project_memory');
   }
   if (useWeb) keys.add('tavily');

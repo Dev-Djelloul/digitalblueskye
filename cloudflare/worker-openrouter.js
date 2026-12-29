@@ -55,7 +55,7 @@ import {
 } from './toolPlanner.js';
 import { evaluateResponse, repairResponse, buildRetrySystemInstruction, buildImproveSystemInstruction, isRqcEnabled, QUALITY_ACTIONS } from './responseQualityController.js';
 import { BUILD_INFO } from './build-info.js';
-import { isKnowledgeOrchestratorEnabled, isObsidianEnabled, isFlagEnabled, hashString } from './knowledge/contracts.js';
+import { isKnowledgeOrchestratorEnabled, isFlagEnabled, hashString } from './knowledge/contracts.js';
 import { createKnowledgeSourceRegistry, collectSourceHealth } from './knowledge/sourceRegistry.js';
 import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
@@ -63,7 +63,6 @@ import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleMemoryProposalRequest } from './memoryProposals.js';
-import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
 // payant) : ce fallback code ne sert que si la variable d'env est absente.
@@ -113,7 +112,6 @@ function buildKnowledgeRegistry(env, { enableTavily = true } = {}) {
     createProjectMemoryKnowledgeSource()
   ];
   if (enableTavily) sources.push(createTavilyKnowledgeSource({ searchFn: performWebSearch }));
-  if (isObsidianEnabled(env)) sources.push(createObsidianKnowledgeSource());
   return createKnowledgeSourceRegistry(sources);
 }
 
@@ -1540,10 +1538,9 @@ function isHealthAuthorized(request, env) {
   return healthToken.length > 0 && healthHeader.trim() === healthToken;
 }
 
-const KNOWLEDGE_INDEX_MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
 const KNOWLEDGE_QUERY_MAX_LENGTH = 2000;
 
-// Auth des routes /knowledge/index, /knowledge/refresh et /knowledge/document/:id :
+// Auth de la route /knowledge/document/:id :
 // un Bearer token valide (KNOWLEDGE_ADMIN_TOKEN dedie ou ADMIN_TOKEN partage) est requis.
 // 401 = aucun header Authorization fourni ; 403 = token present mais invalide.
 export function getKnowledgeAuthStatus(request, env) {
@@ -1879,7 +1876,6 @@ async function buildAiHealthPayload(request, env, authMode) {
     prompt_flags: buildPromptFlags(env),
     knowledge_orchestrator: {
       enabled: knowledgeEnabled,
-      obsidian_enabled: isObsidianEnabled(env),
       sources: knowledgeHealth.sources,
       documents_count: knowledgeHealth.sources.reduce((sum, source) => sum + (Number(source.documents_count) || 0), 0),
       chunks_count: knowledgeHealth.sources.reduce((sum, source) => sum + (Number(source.chunks_count) || 0), 0),
@@ -2163,8 +2159,7 @@ async function handleKnowledgeQuery(request, env, body = {}) {
     projectContext: {
       projectId: body.projectId || body.project_id || '',
       projectMemory: body.projectMemory || '',
-      memory: body.projectMemory || '',
-      obsidianVaultId: body.obsidianVaultId || body.vaultId || 'vault_1'
+      memory: body.projectMemory || ''
     },
     history: normalizeHistory(body.history),
     tokenBudget: body.tokenBudget,
@@ -2175,23 +2170,6 @@ async function handleKnowledgeQuery(request, env, body = {}) {
   });
   await persistKnowledgeQuery(env, { sessionId: body.sessionId || body.session_id || '', query, result });
   return result;
-}
-
-async function handleKnowledgeIndex(env, body = {}, rawBodyText = '') {
-  if (!isObsidianEnabled(env)) return { ok: false, error: 'obsidian_disabled', status: 403 };
-  const payloadSize = rawBodyText ? rawBodyText.length : JSON.stringify(body || {}).length;
-  if (payloadSize > KNOWLEDGE_INDEX_MAX_PAYLOAD_BYTES) {
-    return { ok: false, error: 'payload_too_large', status: 413 };
-  }
-  return await createObsidianKnowledgeSource().index(env, body);
-}
-
-async function handleKnowledgeRefresh(env, body = {}) {
-  const registry = buildKnowledgeRegistry(env, { enableTavily: false });
-  const sourceKey = String(body.source || body.sourceId || 'obsidian');
-  const source = registry.get(sourceKey);
-  if (!source) return { ok: false, error: 'source_not_found', status: 404 };
-  return await source.refresh(env, body.cursor || {});
 }
 
 async function handleKnowledgeDocument(env, documentId) {
@@ -2209,34 +2187,24 @@ async function handleKnowledgeHealth(env) {
   return {
     ok: true,
     enabled: isKnowledgeOrchestratorEnabled(env),
-    obsidian_enabled: isObsidianEnabled(env),
     ...health
   };
 }
 
-const KNOWLEDGE_AUTH_REQUIRED_PATHS = new Set(['/knowledge/index', '/knowledge/refresh']);
-
-export async function handleKnowledgeRoute(request, env, url, body = null, rawBodyText = '') {
+export async function handleKnowledgeRoute(request, env, url, body = null) {
   const pathname = url.pathname.replace(/\/+$/, '');
   if (request.method === 'GET' && pathname === '/knowledge/health') {
     return await handleKnowledgeHealth(env);
   }
-  const requiresAuth =
-    (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) ||
-    (request.method === 'POST' && KNOWLEDGE_AUTH_REQUIRED_PATHS.has(pathname));
-  if (requiresAuth) {
+  if (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) {
     const authStatus = getKnowledgeAuthStatus(request, env);
     if (authStatus === 401) return { ok: false, error: 'unauthorized', status: 401 };
     if (authStatus === 403) return { ok: false, error: 'forbidden', status: 403 };
-  }
-  if (request.method === 'GET' && pathname.startsWith('/knowledge/document/')) {
     return await handleKnowledgeDocument(env, decodeURIComponent(pathname.slice('/knowledge/document/'.length)));
   }
   if (request.method !== 'POST') return { ok: false, error: 'method_not_allowed', status: 405 };
   const payload = body || {};
   if (pathname === '/knowledge/query') return await handleKnowledgeQuery(request, env, payload);
-  if (pathname === '/knowledge/index') return await handleKnowledgeIndex(env, payload, rawBodyText);
-  if (pathname === '/knowledge/refresh') return await handleKnowledgeRefresh(env, payload);
   return { ok: false, error: 'not_found', status: 404 };
 }
 
@@ -2314,7 +2282,7 @@ export default {
     env = { ...env, RAG_OWNER_ID: String(body?.user?.userId || ''), RAG_ADMIN: adminAuthStatus === 0 };
 
     if (url.pathname.startsWith('/knowledge/')) {
-      const result = await handleKnowledgeRoute(request, env, url, body, rawBodyText);
+      const result = await handleKnowledgeRoute(request, env, url, body);
       return jsonResponse(result, result?.status || (result?.error === 'not_found' ? 404 : 200), corsHeaders);
     }
 
@@ -3019,14 +2987,13 @@ export default {
             // ici, elle serait repetee avec un identifiant [Kx] qu'il est
             // interdit de citer.
             projectMemory: '',
-            memory: '',
-            obsidianVaultId: body?.obsidianVaultId || body?.vaultId || 'vault_1'
+            memory: ''
           },
           history,
           tokenBudget: Math.max(1200, Math.min(6000, effectiveKnowledgeTokenBudget(body, maxTokens))),
           language,
           // documentBound force sourceFamilies = ['rag'] exactement et
-          // desactive tavily/obsidian (sources: null -> inchangees sinon).
+          // desactive tavily (sources: null -> inchangees sinon).
           sources: documentBound ? ['rag'] : null,
           // « RAG actif » coupé dans le projet : ses documents ne sont pas cherchés.
           excludeSources: body?.ragEnabled === false ? ['rag'] : [],
