@@ -3,7 +3,9 @@
  */
 import { samplingParams } from './modelRouter.js';
 
+// Petit modèle pour le tri des demandes, modèle fort pour les missions.
 export const AGENT_MODEL = 'anthropic/claude-haiku-5.5';
+export const MISSION_MODEL = 'anthropic/claude-sonnet-5.6';
 
 function toApiMessage(message) {
   if (message.role === 'tool') {

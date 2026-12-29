@@ -13268,6 +13268,7 @@
         clarification: pending ? { question: pending.question, answer: objective } : undefined,
         project,
         attachedText: fileContext || undefined,
+        history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 2000) })),
         controller
       });
       // Refusé avant de démarrer (limite, panne) : la discussion répond à sa place.

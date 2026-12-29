@@ -7,7 +7,7 @@
 import { executeApproval } from './agentActions.js';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
-import { createOpenRouterModel } from './agentModel.js';
+import { MISSION_MODEL, createOpenRouterModel } from './agentModel.js';
 import { chooseMission } from './agentRouter.js';
 import { buildMemoriesBlock } from './userMemories.js';
 
@@ -19,6 +19,20 @@ function readClarification(value) {
   const question = String(value?.question || '').trim().slice(0, 300);
   const answer = String(value?.answer || '').trim().slice(0, 1000);
   return question && answer ? { question, answer } : null;
+}
+
+// Les derniers échanges, pour que la mission comprenne les suites (« et pour la durée ? »).
+function readHistory(value) {
+  const past = [];
+  let room = 10000;
+  for (const message of (Array.isArray(value) ? value.slice(-8) : []).reverse()) {
+    const content = String(message?.content || '').trim().slice(0, Math.min(2000, room));
+    if (!content || !['user', 'assistant'].includes(message.role)) continue;
+    past.unshift({ role: message.role, content });
+    room -= content.length;
+  }
+  while (past[0]?.role === 'assistant') past.shift();
+  return past;
 }
 
 const refuse = (status, error) => ({ status, body: { ok: false, error } });
@@ -60,7 +74,8 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
   const run = async (hooks) => {
-    const result = await runAgent({ objective, clarification, canAsk: true, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
+    const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });
+    const result = await runAgent({ objective, clarification, canAsk: true, history: readHistory(body?.history), tools, callModel, ...hooks });
     return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };

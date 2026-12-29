@@ -1517,6 +1517,7 @@ export async function handleAiAgent(request, env) {
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
     attachedText: payload?.attachedText,
+    history: payload?.history,
     route: payload?.route === true,
     hasFile: payload?.hasFile === true,
     searchWeb: payload?.searchWeb === true,

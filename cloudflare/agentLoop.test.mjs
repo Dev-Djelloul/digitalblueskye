@@ -46,7 +46,7 @@ test('signale une source citée mais jamais lue', async () => {
 
 test('s’arrête à la limite d’étapes et interdit les outils au dernier tour', async () => {
   const model = scriptedModel([call('read_project_memory')]);
-  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel, limits: { maxSteps: 6 } });
   assert.equal(model.seen.length, 6);
   assert.equal(model.seen.at(-1).allowTools, false);
   assert.equal(result.status, 'empty_answer');
@@ -99,7 +99,7 @@ test('s’arrête après le délai et survit à une panne du modèle', async () 
 test('s’arrête d’utiliser des outils quand le coût maximal est atteint', async () => {
   const usage = { inputTokens: 100, outputTokens: 10, costUsd: 0.02 };
   const model = scriptedModel([{ ...call('read_project_memory'), usage }, { ...call('read_project_memory'), usage }, { ...say('Plan.'), usage }]);
-  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel });
+  const result = await runAgent({ objective: 'Plan', tools: makeTools(), callModel: model.callModel, limits: { maxCostUsd: 0.03 } });
   assert.deepEqual(model.seen.map((turn) => turn.allowTools), [true, true, false]);
   assert.equal(result.usage.costUsd.toFixed(2), '0.06');
 });

@@ -118,7 +118,7 @@
   const send = async (payload) => (await post(payload)).json();
 
   // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
-  async function run({ objective, clarification, project, attachedText, controller }) {
+  async function run({ objective, clarification, project, attachedText, history, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
@@ -163,14 +163,14 @@
         }
       }
       list.replaceChildren(...missions.stepList(record.steps).children);
-      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 6 · ${missions.calls(record.steps.length)} ${t('sur', 'of')} 8 · ${missions.money(record.costUsd)} ${t('sur', 'of')} 0,03 $`;
+      budget.textContent = `${t('Étape', 'Step')} ${step} ${t('sur', 'of')} 8 · ${missions.calls(record.steps.length)} ${t('sur', 'of')} 12 · ${missions.money(record.costUsd)} ${t('sur', 'of')} 0,25 $`;
       card.scrollIntoView({ block: 'end' });
     };
 
     let error = '';
     let started = false;
     try {
-      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
+      const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, history, searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {

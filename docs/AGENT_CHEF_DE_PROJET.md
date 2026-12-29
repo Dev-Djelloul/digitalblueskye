@@ -67,7 +67,7 @@ Mesurés sur les [10 missions types](AGENT_MISSIONS_TYPES.md) :
 - aucune source inventée ;
 - chaque action issue d'un document cite ce document ;
 - réponse complète en moins de 60 secondes ;
-- moins de 0,03 $ par mission.
+- moins de 0,25 $ par mission (0,03 $ avant le passage à Claude Sonnet 5.6, le 29/12/2026) et moins de 3 minutes.
 
 ## Décisions prises
 
