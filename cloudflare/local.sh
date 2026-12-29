@@ -6,11 +6,12 @@ cd "$(dirname "$0")/.." || exit 1
 
 read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
 read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+read -s "KLIPY_APP_KEY?Clé KLIPY pour les GIF (Entrée pour passer) : "; echo
 
 # Secret des sessions locales, propre à cet ordinateur et hors du dépôt.
 secret="$HOME/.digitalblueskye-local-secret"
 [[ -f $secret ]] || (umask 077; openssl rand -hex 32 > $secret)
-export OPENROUTER_API_KEY TAVILY_API_KEY AUTH_SESSION_SECRET="$(<$secret)"
+export OPENROUTER_API_KEY TAVILY_API_KEY KLIPY_APP_KEY AUTH_SESSION_SECRET="$(<$secret)"
 export CLOUDFLARE_INCLUDE_PROCESS_ENV=true
 
 state="$PWD/.wrangler/local-state"
