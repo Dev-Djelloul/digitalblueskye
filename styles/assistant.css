@@ -1865,6 +1865,31 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   color: initial;
 }
 
+.sky-menu-export-label {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px 2px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+
+.sky-menu-export > div {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2px 6px 4px;
+}
+
+.ai-assistant-session-context-menu .sky-menu-export-format {
+  border: 1px solid var(--sky-line);
+  font-size: 0.75rem;
+  justify-content: center;
+  padding: 6px 4px;
+}
+
 /* Réponse de l'agent en cours d'écriture. */
 .sky-run-live {
   margin-top: 0.75rem;

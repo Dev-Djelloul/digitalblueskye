@@ -433,10 +433,15 @@
             <img src="${createNewIconUrl}" alt="" aria-hidden="true">
             <span>${i18n.renameDiscussion}</span>
           </button>
-          <button id="ai-assistant-session-menu-export" type="button" role="menuitem">
-            <img src="${filesIconUrl}" alt="" aria-hidden="true">
-            <span>${i18n.exportDiscussion}</span>
-          </button>
+          <div id="ai-assistant-session-menu-export" class="sky-menu-export" role="group" aria-label="${i18n.exportDiscussion}">
+            <p class="sky-menu-export-label"><img src="${filesIconUrl}" alt="" aria-hidden="true"><span>${i18n.exportDiscussion}</span></p>
+            <div>
+              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="MD">MD</button>
+              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="HTML">HTML</button>
+              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="PDF">PDF</button>
+              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="DOCX">Word</button>
+            </div>
+          </div>
           <button id="ai-assistant-session-menu-delete" type="button" role="menuitem">
             <img src="${deleteIconUrl}" alt="" aria-hidden="true">
             <span>${i18n.deleteDiscussion}</span>
@@ -3079,8 +3084,8 @@
           const agentRun = normalizeAgentRun(entry?.agentRun);
           if (agentRun) normalized.agentRun = agentRun;
           if (entry?.model) normalized.model = String(entry.model).slice(0, 80);
-          if (Number(entry?.at)) normalized.at = Number(entry.at);
         }
+        if (Number(entry?.at)) normalized.at = Number(entry.at);
         return normalized;
       })
       .filter((m) => m.content.length > 0)
@@ -7049,7 +7054,39 @@
     }).catch(() => {});
   }
 
-  function exportConversationById(sessionId = sessionsState.activeSessionId) {
+  // Le titre de la liste est coupé : un document exporté reprend la première demande entière.
+  function getSessionExportTitle(session) {
+    if (!session) return i18n.sessionDefault;
+    const title = getSessionDisplayTitle(session);
+    if (session.customTitle || !title.endsWith('...')) return title;
+    const first = String(normalizeHistory(session.history).find((entry) => entry.role === 'user')?.content || '')
+      .replace(/\s+/g, ' ').replace(/^(bonjour|hello|salut|coucou|ok|parfait|merci)[,!\s]*/i, '').trim();
+    if (!first.startsWith(title.slice(0, -3))) return title;
+    return first.length > 200 ? `${first.slice(0, 200).trim()}…` : first;
+  }
+
+  function formatExportMoment(value) {
+    return new Date(value || Date.now()).toLocaleString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+  }
+
+  // Toute la discussion, message par message : la même source pour les quatre formats.
+  function buildConversationDocument(history) {
+    const en = currentLanguage === 'en';
+    return history.map((entry) => {
+      const mine = entry.role === 'user';
+      const who = mine ? (en ? 'You' : 'Toi') : 'Assistant';
+      const model = String(entry.model || entry.agentRun?.model || '').split('/').pop();
+      const at = entry.at || entry.agentRun?.at;
+      let text = entry.content;
+      if (!mine && window.DBSMissions) {
+        if (entry.agentRun?.mails?.length) text = window.DBSMissions.nameMails(text, entry.agentRun.mails);
+        text = window.DBSMissions.superscript(text);
+      }
+      return `## ${[who, model, at ? formatExportMoment(at) : ''].filter(Boolean).join(' · ')}\n\n${text}`;
+    }).join('\n\n---\n\n');
+  }
+
+  async function exportConversationById(sessionId = sessionsState.activeSessionId, format = 'MD') {
     const session = getSessionById(sessionId);
     const history = normalizeHistory(session?.history || []);
     if (!session || !history.length) {
@@ -7059,9 +7096,29 @@
     session.history = history;
     session.summary = buildConversationSummary(session.history);
     saveSessionsState();
-    const baseName = slugifyDocumentTitle(`digital-blue-skye-ai-${getSessionDisplayTitle(session)}`);
-    downloadBlob(new Blob([buildConversationMarkdown(session)], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
-    reportChatExport('md', false, session);
+    const heading = getSessionExportTitle(session);
+    const baseName = slugifyDocumentTitle(`digital-blue-skye-ai-${heading}`);
+    const text = buildConversationDocument(history);
+    lastDownload = null;
+    let failed = false;
+    try {
+      if (format === 'HTML') {
+        const html = renderBlocksToHtml(parseMarkdownToBlocks(normalizeMarkdownBeforeRender(text)));
+        downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean: true, signature: await loadSignatureAssets(), heading })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+      } else if (format === 'PDF') {
+        await downloadPdfDocument(text, baseName, null, heading);
+      } else if (format === 'DOCX') {
+        downloadBlob(buildDocxBlob(text, null, await renderSignatureImage(), heading), `${baseName}.docx`);
+      } else {
+        const dated = `_${currentLanguage === 'en' ? 'Exported on' : 'Export du'} ${formatExportMoment()}_`;
+        downloadBlob(new Blob([`# ${heading}\n\n${dated}\n\n${text}\n`], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
+      }
+    } catch (error) {
+      failed = true;
+      throw error;
+    } finally {
+      reportChatExport(format, failed, session);
+    }
   }
 
   function exportActiveConversation() {
@@ -7538,8 +7595,10 @@
     });
   }
   if (sessionMenuExportButton) {
-    sessionMenuExportButton.addEventListener('click', () => {
-      if (activeContextSessionId) exportConversationById(activeContextSessionId);
+    sessionMenuExportButton.addEventListener('click', (event) => {
+      const format = event.target.closest('[data-session-export]')?.dataset.sessionExport;
+      if (!format) return;
+      if (activeContextSessionId) exportConversationById(activeContextSessionId, format);
       closeSessionContextMenu();
     });
   }
@@ -10192,7 +10251,7 @@
       </svg>
       <p class="brand">Digital Blue Skye · ${currentLanguage === 'en' ? 'AI assistant' : 'Assistant IA'}</p>
       <h1>${escapeHtml(heading)}</h1>
-      <p class="date">${new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' })}</p>
+      <p class="date">${formatExportMoment()}</p>
     </header>
     <main>
       ${exportContent}
@@ -10696,7 +10755,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor('#5d6487');
-    doc.text(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }), margin + contentWidth, state.y + 2, { align: 'right' });
+    doc.text(formatExportMoment(), margin + contentWidth, state.y + 2, { align: 'right' });
     state.y += 6;
     doc.setDrawColor('#4a4fd6');
     doc.setLineWidth(0.5);
@@ -11071,7 +11130,7 @@
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <w:body>
-    <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(new Date().toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' }))}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="4A4FD6"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs><w:spacing w:after="360"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="4A4FD6"/><w:sz w:val="28"/></w:rPr><w:t>Digital Blue Skye</w:t></w:r><w:r><w:rPr><w:color w:val="5D6487"/><w:sz w:val="17"/></w:rPr><w:tab/><w:t>${escapeXml(formatExportMoment())}</w:t></w:r></w:p>
     ${heading ? `<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>${buildDocxTextRun(heading)}</w:p>` : ''}
     ${blocks.filter(Boolean).join('')}
     <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>
@@ -11449,7 +11508,7 @@
       // Titre du document : l'objectif de l'agent, sinon le nom de la conversation.
       const getExportHeading = () => (getAgentPlan()
         ? bubble._agentRun.objective
-        : [getActiveSession()?.title].find((title) => title && title !== i18n.sessionDefault))
+        : [getSessionExportTitle(getActiveSession())].find((title) => title !== i18n.sessionDefault))
         || (currentLanguage === 'en' ? 'Assistant answer' : "Réponse de l'assistant");
       const exports = [
         {
@@ -13217,6 +13276,7 @@
     chatHistory.push({
       role: 'user',
       content: visibleText,
+      at: Date.now(),
       ...(submissionHadAttachments ? { hadAttachments: true } : {})
     });
     persistActiveConversation();
