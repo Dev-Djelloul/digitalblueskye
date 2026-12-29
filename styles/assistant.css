@@ -1897,6 +1897,15 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   background: #fff;
 }
 
+.sky-menu-format {
+  border: 1px solid var(--sky-line);
+  border-radius: 6px;
+  font-size: 0.78em;
+  margin-left: auto;
+  opacity: 0.8;
+  padding: 1px 6px;
+}
+
 /* Pont invisible : le survol tient entre le menu et le sous-menu. */
 .sky-menu-export-sub::before {
   content: "";

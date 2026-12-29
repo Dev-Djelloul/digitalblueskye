@@ -440,10 +440,10 @@
               <i aria-hidden="true"></i>
             </button>
             <div class="sky-menu-export-sub" role="menu" aria-label="${i18n.exportDiscussion}">
-              <button type="button" role="menuitem" data-session-export="MD">Markdown (.md)</button>
-              <button type="button" role="menuitem" data-session-export="HTML">Page web (.html)</button>
-              <button type="button" role="menuitem" data-session-export="PDF">PDF (.pdf)</button>
-              <button type="button" role="menuitem" data-session-export="DOCX">Word (.docx)</button>
+              <button type="button" role="menuitem" data-session-export="MD">Markdown<span class="sky-menu-format">.md</span></button>
+              <button type="button" role="menuitem" data-session-export="HTML">Page web<span class="sky-menu-format">.html</span></button>
+              <button type="button" role="menuitem" data-session-export="PDF">PDF<span class="sky-menu-format">.pdf</span></button>
+              <button type="button" role="menuitem" data-session-export="DOCX">Word<span class="sky-menu-format">.docx</span></button>
             </div>
           </div>
           <button id="ai-assistant-session-menu-delete" type="button" role="menuitem">
