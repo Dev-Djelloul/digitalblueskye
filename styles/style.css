@@ -4129,12 +4129,6 @@ h1.main-title-animated .title-icon {
   line-height: 1.4;
 }
 
-.ai-assistant-settings-link span {
-  color: rgb(235 240 255 / 62%);
-  font-size: 0.68rem;
-  line-height: 1.35;
-}
-
 .ai-assistant-segmented-option span {
   border-radius: 7px;
   color: rgb(235 240 255 / 62%);
@@ -6155,11 +6149,6 @@ body.body-menu-open main {
   color: rgb(246 247 255 / 92%);
   font-size: 0.76rem;
   line-height: 1.3;
-}
-
-.ai-assistant-settings-link strong {
-  color: rgb(246 247 255 / 94%);
-  font-size: 0.78rem;
 }
 
 .ai-assistant-project-settings > strong {
@@ -10005,20 +9994,7 @@ html.has-filter-dialog {
   text-align: left;
 }
 
-.ai-assistant-settings-link {
-  background: rgb(255 255 255 / 5%);
-  border: 1px solid rgb(121 230 255 / 14%);
-  border-radius: 10px;
-  color: inherit;
-  display: grid;
-  gap: 4px;
-  padding: 10px 11px;
-  text-decoration: none;
-  transition: background 0.18s ease, border-color 0.18s ease;
-}
-
 [data-theme="light"] .ai-assistant-project-row,
-[data-theme="light"] .ai-assistant-settings-link,
 [data-theme="light"] .ai-assistant-sidebar-empty-state,
 [data-theme="light"] .ai-assistant-project-empty-panel,
 [data-theme="light"] .ai-assistant-project-tabs,
@@ -11459,9 +11435,6 @@ body.profile-page .profile-main {
 /* Le rail porte l'acces aux Parametres : on masque le bouton redondant de la
    sidebar (il reste dans le DOM pour conserver son handler, declenche par le
    rail via un clic programmatique). */
-.ai-assistant-panel.has-rail .ai-assistant-settings-open {
-  display: none;
-}
 
 .ai-assistant-messages {
   /* Colonne de lecture unique facon ChatGPT : message bot (a gauche) et message
@@ -12133,7 +12106,6 @@ body.profile-page .profile-main {
 }
 
 .ai-assistant-project-content,
-.ai-assistant-settings-sections,
 .ai-assistant-project-list {
   display: grid;
   gap: 12px;
@@ -12408,8 +12380,7 @@ body.profile-page .profile-main {
 }
 
 .ai-assistant-library-view,
-.ai-assistant-project-view,
-.ai-assistant-settings-view {
+.ai-assistant-project-view {
   flex: 1;
   margin-left: 0;
   min-height: 0;
@@ -12425,22 +12396,19 @@ body.profile-page .profile-main {
 }
 
 .ai-assistant-library-view[hidden],
-.ai-assistant-project-view[hidden],
-.ai-assistant-settings-view[hidden] {
+.ai-assistant-project-view[hidden] {
   display: none;
 }
 
 .ai-assistant-library-view-inner,
-.ai-assistant-project-view-inner,
-.ai-assistant-settings-view-inner {
+.ai-assistant-project-view-inner {
   display: grid;
   gap: 18px;
   margin: 0 auto;
   max-width: min(760px, 100%);
 }
 
-.ai-assistant-project-view-inner,
-.ai-assistant-settings-view-inner {
+.ai-assistant-project-view-inner {
   max-width: min(820px, 100%);
 }
 
@@ -12552,13 +12520,6 @@ button.ai-assistant-project-row {
   padding: 13px;
 }
 
-.ai-assistant-settings-link:hover,
-.ai-assistant-settings-link:focus-visible {
-  background: rgb(121 230 255 / 12%);
-  border-color: rgb(121 230 255 / 35%);
-  outline: none;
-}
-
 .ai-assistant-project-rag-settings {
   background: rgb(92 225 255 / 5%);
   border: 1px solid rgb(92 225 255 / 22%);
@@ -12609,11 +12570,6 @@ button.ai-assistant-project-row {
   background: rgb(255 107 107 / 12%);
   border: 1px solid rgb(255 107 107 / 30%);
   color: #ff6b6b;
-}
-
-.ai-assistant-settings-data-row {
-  display: grid;
-  gap: 8px;
 }
 
 /* Onglet Paramètres du projet — sections identite/RAG/danger. */
@@ -13206,12 +13162,6 @@ button.ai-assistant-project-row {
   color: #2f2b5f;
 }
 
-.ai-assistant-settings-data-status {
-  color: rgb(235 240 255 / 60%);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-}
-
 .ai-assistant-library-view-head {
   align-items: center;
   display: flex;
@@ -13465,11 +13415,7 @@ button.ai-assistant-project-row {
 .ai-assistant-panel.is-project-view .ai-assistant-messages,
 .ai-assistant-panel.is-project-view .ai-assistant-rag-status,
 .ai-assistant-panel.is-project-view .ai-assistant-form,
-.ai-assistant-panel.is-project-view .ai-assistant-scroll-bottom,
-.ai-assistant-panel.is-settings-view .ai-assistant-messages,
-.ai-assistant-panel.is-settings-view .ai-assistant-rag-status,
-.ai-assistant-panel.is-settings-view .ai-assistant-form,
-.ai-assistant-panel.is-settings-view .ai-assistant-scroll-bottom {
+.ai-assistant-panel.is-project-view .ai-assistant-scroll-bottom {
   display: none;
 }
 
@@ -13478,14 +13424,12 @@ button.ai-assistant-project-row {
    sa largeur courante (--ai-history-width suit le resize) pour que le contenu
    ne passe jamais sous le rail/la sidebar. */
 .ai-assistant-panel.has-rail .ai-assistant-library-view,
-.ai-assistant-panel.has-rail .ai-assistant-project-view,
-.ai-assistant-panel.has-rail .ai-assistant-settings-view {
+.ai-assistant-panel.has-rail .ai-assistant-project-view {
   margin-left: 0;
 }
 
 .ai-assistant-panel.has-history-open .ai-assistant-library-view,
-.ai-assistant-panel.has-history-open .ai-assistant-project-view,
-.ai-assistant-panel.has-history-open .ai-assistant-settings-view {
+.ai-assistant-panel.has-history-open .ai-assistant-project-view {
   margin-left: calc(var(--ai-merged-rail-space, 62px) + var(--ai-history-width) + 18px);
 }
 
@@ -16293,7 +16237,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
 [data-theme="light"] .ai-assistant-settings-head p,
 [data-theme="light"] .ai-assistant-project-rag span,
 [data-theme="light"] .ai-assistant-project-row span,
-[data-theme="light"] .ai-assistant-settings-link span,
 [data-theme="light"] .ai-assistant-sidebar-empty-state p,
 [data-theme="light"] .ai-assistant-project-empty-panel p,
 [data-theme="light"] .ai-assistant-project-settings label,
@@ -16313,12 +16256,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background-clip: padding-box, padding-box, padding-box, border-box;
   background-origin: border-box;
   border: 1px solid transparent;
-}
-
-[data-theme="light"] .ai-assistant-settings-link:hover,
-[data-theme="light"] .ai-assistant-settings-link:focus-visible {
-  background: rgb(93 93 255 / 14%);
-  border-color: rgb(93 93 255 / 32%);
 }
 
 [data-theme="light"] .ai-assistant-project-tabs button.is-active,
@@ -16341,10 +16278,6 @@ body.ai-assistant-minimized .ai-assistant-collapse-handle {
   background: rgb(37 99 235 / 16%);
   border-color: rgb(37 99 235 / 55%);
   color: #172554;
-}
-
-[data-theme="light"] .ai-assistant-settings-data-status {
-  color: rgb(47 43 95 / 62%);
 }
 
 [data-theme="light"] .ai-assistant-settings-feedback.is-success {
@@ -18855,16 +18788,14 @@ body.body-menu-open #footer {
   }
 
   .ai-assistant-library-view,
-  .ai-assistant-project-view,
-  .ai-assistant-settings-view {
+  .ai-assistant-project-view {
     padding: 22px 16px;
   }
 
   .ai-assistant-panel.has-history-open .ai-assistant-messages,
   .ai-assistant-panel.has-history-open .ai-assistant-form,
   .ai-assistant-panel.has-history-open .ai-assistant-library-view,
-  .ai-assistant-panel.has-history-open .ai-assistant-project-view,
-  .ai-assistant-panel.has-history-open .ai-assistant-settings-view {
+  .ai-assistant-panel.has-history-open .ai-assistant-project-view {
     margin-left: 0;
     padding-left: var(--ai-thread-gutter, 16px);
   }

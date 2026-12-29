@@ -253,8 +253,7 @@ body.chat-page #ai-assistant-panel > #ai-assistant-rag-status {
 
 body.chat-page #ai-assistant-panel > #ai-assistant-messages,
 body.chat-page #ai-assistant-panel > #ai-assistant-library-view,
-body.chat-page #ai-assistant-panel > #ai-assistant-project-view,
-body.chat-page #ai-assistant-panel > #ai-assistant-settings-view {
+body.chat-page #ai-assistant-panel > #ai-assistant-project-view {
   grid-column: 2;
   grid-row: 3;
   margin: 0 !important;
@@ -264,8 +263,7 @@ body.chat-page #ai-assistant-panel > #ai-assistant-settings-view {
 }
 
 body.chat-page #ai-assistant-panel.is-library-view > #ai-assistant-library-view,
-body.chat-page #ai-assistant-panel.is-project-view > #ai-assistant-project-view,
-body.chat-page #ai-assistant-panel.is-settings-view > #ai-assistant-settings-view {
+body.chat-page #ai-assistant-panel.is-project-view > #ai-assistant-project-view {
   grid-row: 2 / -1;
 }
 
@@ -469,7 +467,7 @@ body.chat-page #ai-assistant-form .ai-assistant-send-btn {
 }
 
 /* Bibliothèque, projets et paramètres */
-body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-inner, .ai-assistant-project-view-inner, .ai-assistant-settings-view-inner) {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-inner, .ai-assistant-project-view-inner) {
   margin: 0 auto;
   max-width: 880px;
   padding: 4px 20px 32px;
@@ -480,7 +478,7 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-library-view-head, .ai-assi
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel :is(#ai-assistant-library-view-title, .ai-assistant-settings-view-inner > .ai-assistant-settings-head h3, #ai-assistant-project-title) {
+body.chat-page #ai-assistant-panel :is(#ai-assistant-library-view-title, #ai-assistant-project-title) {
   color: var(--sky-text);
   font: 700 22px / 1.3 var(--font-title);
   letter-spacing: -0.02em;
@@ -507,7 +505,7 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-settings .ai-assistant-
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-rag-doc-row, .ai-assistant-media-card) {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-rag-doc-row, .ai-assistant-media-card) {
   background: var(--sky-soft) !important;
   border: 1px solid var(--sky-line) !important;
   border-radius: 14px;
@@ -515,40 +513,12 @@ body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistan
   color: var(--sky-text);
 }
 
-body.chat-page #ai-assistant-panel :is(.ai-assistant-settings-link, .ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-media-card):hover {
+body.chat-page #ai-assistant-panel :is(.ai-assistant-project-row, .ai-assistant-project-new-conversation, .ai-assistant-media-card):hover {
   background: var(--sky-hover) !important;
   border-color: var(--sky-strong) !important;
 }
 
 /* Paramètres */
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head {
-  margin-bottom: 14px;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-section > :is(h4, p) {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view .ai-assistant-settings-link {
-  align-items: flex-start;
-  margin: 0;
-  padding: 11px 14px;
-  text-align: left;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-data-row {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 
 /* Projets */
 body.chat-page #ai-assistant-panel .ai-assistant-project-hero {
@@ -787,18 +757,9 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-hero p {
   text-align: left;
 }
 
-body.chat-page #ai-assistant-panel .ai-assistant-settings-view-inner > .ai-assistant-settings-head p {
-  color: var(--sky-muted);
-  text-align: left;
-}
-
 body.chat-page #ai-assistant-panel .ai-assistant-settings-section .ai-assistant-project-empty {
   color: var(--sky-muted);
   text-align: left;
-}
-
-body.chat-page #ai-assistant-panel .ai-assistant-settings-link strong {
-  color: var(--sky-text);
 }
 
 body.chat-page #ai-assistant-panel :is(.ai-assistant-project-new-conversation, .ai-assistant-library-import) img {

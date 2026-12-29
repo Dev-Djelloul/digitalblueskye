@@ -11,7 +11,7 @@ Beaucoup de réglages datent d'avant l'agent et ne connaissent que le premier.
 | Projet > RAG actif | Branché le 2026-12-29 : coupé, les documents du projet ne sont plus cherchés (agent et Discussion). |
 | Projet > Passages documentaires (3, 5, 8) | Branché le 2026-12-29 (agent et Discussion). |
 | Projet > Bibliothèque globale incluse | Branché le 2026-12-29 (agent et Discussion). |
-| Vue « Paramètres » de l'assistant | Plus aucun accès : son bouton est masqué. Sauvegarde et restauration replacées dans « Données locales » le 2026-12-29 ; la vue reste à retirer. |
+| Vue « Paramètres » de l'assistant | Supprimée le 2026-12-29 (elle n'était plus accessible). Sauvegarde et restauration sont dans « Données locales ». |
 
 ## Ignorés par l'agent : corrigé le 2026-12-29
 
@@ -37,5 +37,4 @@ Menu d'un projet (partage, duplication, exports JSON et ZIP), actions de la bibl
 
 ## Ordre proposé
 
-1. Retirer la vue « Paramètres » (sauvegarde et restauration déjà déplacées).
-2. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.
+1. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.

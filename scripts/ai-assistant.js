@@ -100,7 +100,6 @@
         resizeSidebar: 'Resize sidebar',
         projectSourcesLabel: 'Project sources',
         projectExportLabel: 'Export project',
-        settingsPanelLabel: 'Digital Blue Skye AI settings',
         renameDiscussion: 'Rename conversation',
         renameDiscussionPrompt: 'Conversation name',
         exportDiscussion: 'Export conversation',
@@ -238,7 +237,6 @@
       resizeSidebar: 'Redimensionner le volet',
       projectSourcesLabel: 'Sources projet',
       projectExportLabel: 'Exporter le projet',
-      settingsPanelLabel: 'Paramètres Digital Blue Skye AI',
       renameDiscussion: 'Renommer la discussion',
       renameDiscussionPrompt: 'Nom de la discussion',
       exportDiscussion: 'Exporter la discussion',
@@ -420,10 +418,6 @@
         </div>
         <select id="ai-assistant-session-select" class="ai-assistant-session-select" aria-label="${i18n.historyLabel}" hidden></select>
         <div id="ai-assistant-session-list" class="ai-assistant-session-list" role="listbox" aria-label="${i18n.historyLabel}"></div>
-        <button id="ai-assistant-settings-open" class="ai-assistant-settings-open ai-assistant-sidebar-action" type="button" title="${i18n.settings}" aria-label="${i18n.settings}">
-          <span aria-hidden="true">*</span>
-          <span>${i18n.settings}</span>
-        </button>
         <div class="ai-assistant-session-tools">
           <button id="ai-assistant-session-export" class="ai-assistant-session-export" type="button" title="${i18n.exportChat}" aria-label="${i18n.exportChat}">
             <img src="${filesIconUrl}" alt="" aria-hidden="true">
@@ -549,19 +543,6 @@
       </section>`;
   }
 
-  function createSettingsViewMarkup() {
-    return `
-      <section id="ai-assistant-settings-view" class="ai-assistant-settings-view" aria-label="Paramètres Digital Blue Skye AI" hidden>
-        <div class="ai-assistant-settings-view-inner">
-          <div class="ai-assistant-settings-head">
-            <h3>Paramètres</h3>
-            <p>Profil, IA, recherche web, documents, apparence et données.</p>
-          </div>
-          <div id="ai-assistant-settings-sections" class="ai-assistant-settings-sections"></div>
-        </div>
-      </section>`;
-  }
-
   function createSourcesPanelMarkup() {
     return `
       <aside id="ai-assistant-sources-panel" class="ai-assistant-sources-panel ai-sources-panel" aria-hidden="true" aria-label="Sources">
@@ -619,8 +600,6 @@
   // ete retire. Le point d'entree compte unique est desormais l'avatar en bas
   // du rail gauche (voir scripts/dbs-auth.js, .dbs-account-popover), qui
   // regroupe Profil / Preferences IA / Parametres / Theme / Deconnexion.
-  // #ai-assistant-settings-open reste en DOM : c'est le mecanisme interne que
-  // la pop-up compte declenche pour ouvrir la vue Parametres de l'assistant.
 
   // Modale de recherche de discussions (facon ChatGPT) declenchee depuis le rail.
   // Elle reutilise les donnees existantes (sessionsState) et switchSession().
@@ -851,7 +830,6 @@
           <div id="ai-assistant-messages" class="ai-assistant-messages"></div>
           ${createLibraryViewMarkup()}
           ${createProjectViewMarkup()}
-          ${createSettingsViewMarkup()}
           ${createSourcesPanelMarkup()}
           <button id="ai-assistant-scroll-bottom" class="ai-assistant-scroll-bottom" type="button" title="${i18n.scrollBottom}" aria-label="${i18n.scrollBottom}" aria-hidden="true">
             <span aria-hidden="true"></span>
@@ -942,13 +920,6 @@
       const messages = document.getElementById('ai-assistant-messages');
       if (library) library.insertAdjacentHTML('afterend', createProjectViewMarkup().trim());
       else if (messages) messages.insertAdjacentHTML('afterend', createProjectViewMarkup().trim());
-    }
-
-    if (!document.getElementById('ai-assistant-settings-view')) {
-      const projectView = document.getElementById('ai-assistant-project-view');
-      const library = document.getElementById('ai-assistant-library-view');
-      if (projectView) projectView.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
-      else if (library) library.insertAdjacentHTML('afterend', createSettingsViewMarkup().trim());
     }
 
     if (!document.getElementById('ai-assistant-media-preview')) {
@@ -1117,7 +1088,6 @@
   const recentSection = document.getElementById('ai-assistant-recent-section');
   const recentToggleButton = document.getElementById('ai-assistant-recent-toggle');
   const recentCount = document.getElementById('ai-assistant-recent-count');
-  const settingsOpenButton = document.getElementById('ai-assistant-settings-open');
   const libraryPanel = document.getElementById('ai-assistant-library-panel');
   const libraryCount = document.getElementById('ai-assistant-library-count');
   const libraryList = document.getElementById('ai-assistant-library-list');
@@ -1146,8 +1116,6 @@
   const projectDescription = document.getElementById('ai-assistant-project-description');
   const projectTabs = document.getElementById('ai-assistant-project-tabs');
   const projectContent = document.getElementById('ai-assistant-project-content');
-  const settingsView = document.getElementById('ai-assistant-settings-view');
-  const settingsSections = document.getElementById('ai-assistant-settings-sections');
   const ragStatus = document.getElementById('ai-assistant-rag-status');
   const sourcesPanel = document.getElementById('ai-assistant-sources-panel');
   const sourcesPanelBody = document.getElementById('ai-assistant-sources-panel-body');
@@ -1856,14 +1824,6 @@
   function navigateToProjectTab(tabName = 'settings', options = {}) {
     const project = getActiveProject();
     if (!project) {
-      if (settingsSections) {
-        showAssistantFeedback(
-          currentLanguage === 'en'
-            ? 'No active project. Create or select a project to configure RAG.'
-            : 'Aucun projet actif. Créez ou sélectionnez un projet pour régler le RAG.',
-          'error'
-        );
-      }
       setWorkspaceView('project');
       return false;
     }
@@ -2667,12 +2627,10 @@
   function setWorkspaceView(view) {
     const isLibrary = view === 'library';
     const isProject = view === 'project';
-    const isSettings = view === 'settings';
     isLibraryViewOpen = isLibrary;
     if (panel) {
       panel.classList.toggle('is-library-view', isLibrary);
       panel.classList.toggle('is-project-view', isProject);
-      panel.classList.toggle('is-settings-view', isSettings);
     }
     if (libraryView) {
       libraryView.hidden = !isLibrary;
@@ -2682,15 +2640,9 @@
       projectView.hidden = !isProject;
       projectView.setAttribute('aria-hidden', String(!isProject));
     }
-    if (settingsView) {
-      settingsView.hidden = !isSettings;
-      settingsView.setAttribute('aria-hidden', String(!isSettings));
-    }
     if (sessionLibraryButton) sessionLibraryButton.classList.toggle('is-active', isLibrary);
-    if (settingsOpenButton) settingsOpenButton.classList.toggle('is-active', isSettings);
     if (isLibrary) renderKnowledgeLibraryView();
     if (isProject) renderProjectWorkspace();
-    if (isSettings) renderSettingsView();
     if (!isLibrary) closeLibraryCardMenu();
     if (!isLibrary) closeMediaPreview();
     updateScrollBottomButton();
@@ -5184,12 +5136,6 @@
       projectCreateButton.title = i18n.createProject;
       projectCreateButton.setAttribute('aria-label', i18n.createProject);
     }
-    if (settingsOpenButton) {
-      settingsOpenButton.title = i18n.settings;
-      settingsOpenButton.setAttribute('aria-label', i18n.settings);
-      const label = settingsOpenButton.querySelector('span:last-child');
-      if (label) label.textContent = i18n.settings;
-    }
     if (libraryView) libraryView.setAttribute('aria-label', i18n.library);
     if (libraryViewTitle) libraryViewTitle.textContent = i18n.libraryMediaTitle;
     if (libraryImportButton) {
@@ -5222,7 +5168,6 @@
     if (mediaPreviewCloseButton) mediaPreviewCloseButton.setAttribute('aria-label', i18n.libraryPreviewClose);
     document.querySelector('.ai-assistant-project-sources-submenu')?.setAttribute('aria-label', i18n.projectSourcesLabel);
     document.querySelector('.ai-assistant-project-export-submenu')?.setAttribute('aria-label', i18n.projectExportLabel);
-    document.getElementById('ai-assistant-settings-view')?.setAttribute('aria-label', i18n.settingsPanelLabel);
     if (sidebarResizeHandle) {
       sidebarResizeHandle.title = i18n.resizeSidebar;
       sidebarResizeHandle.setAttribute('aria-label', i18n.resizeSidebar);
@@ -6900,301 +6845,6 @@
     container.appendChild(form);
   }
 
-  function formatSettingsTimestamp(value) {
-    if (!value) return currentLanguage === 'en' ? 'never' : 'jamais';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return currentLanguage === 'en' ? 'never' : 'jamais';
-    return date.toLocaleString(currentLanguage === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  function showAssistantFeedback(message, type = 'success') {
-    if (!settingsSections) return;
-    let banner = settingsSections.querySelector('.ai-assistant-settings-feedback');
-    if (!banner) {
-      banner = document.createElement('p');
-      banner.className = 'ai-assistant-settings-feedback';
-      banner.setAttribute('role', 'status');
-      banner.setAttribute('aria-live', 'polite');
-      settingsSections.prepend(banner);
-    }
-    banner.textContent = message;
-    banner.classList.remove('is-success', 'is-error');
-    banner.classList.add(type === 'error' ? 'is-error' : 'is-success');
-    banner.hidden = false;
-    window.clearTimeout(banner._hideTimer);
-    banner._hideTimer = window.setTimeout(() => { banner.hidden = true; }, 5000);
-  }
-
-  function buildBackupBundle() {
-    return {
-      schema: 'digitalblueskye-ai-assistant-backup',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      sessions: { activeSessionId: sessionsState.activeSessionId, sessions: sessionsState.sessions },
-      projects: { activeProjectId: projectsState.activeProjectId, projects: projectsState.projects },
-      settings: assistantSettingsState
-    };
-  }
-
-  function downloadBackupBundle(bundle) {
-    downloadTextFile(`digitalblueskye-ai-backup-${getProjectExportDateStamp()}.json`, JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
-  }
-
-  function isValidBackupBundle(payload) {
-    return Boolean(
-      payload
-      && payload.schema === 'digitalblueskye-ai-assistant-backup'
-      && payload.sessions && Array.isArray(payload.sessions.sessions)
-      && payload.projects && Array.isArray(payload.projects.projects)
-      && payload.settings && typeof payload.settings === 'object'
-    );
-  }
-
-  function exportFullBackup() {
-    let feedback;
-    try {
-      downloadBackupBundle(buildBackupBundle());
-      assistantSettingsState.data.lastBackupAt = new Date().toISOString();
-      saveAssistantSettingsState();
-      feedback = { message: currentLanguage === 'en' ? 'Backup created successfully.' : 'Sauvegarde créée avec succès.', type: 'success' };
-    } catch (error) {
-      assistantLog('error', 'backup_export_failed', { reason: error?.message || 'unknown' });
-      feedback = { message: currentLanguage === 'en' ? 'Backup failed.' : 'La sauvegarde a échoué.', type: 'error' };
-    }
-    renderSettingsView();
-    showAssistantFeedback(feedback.message, feedback.type);
-  }
-
-  function exportActiveConversationFromSettings() {
-    const session = getActiveSession();
-    if (!session || !normalizeHistory(session.history || []).length) {
-      showAssistantFeedback(currentLanguage === 'en' ? 'No active conversation to export.' : 'Aucune conversation active à exporter.', 'error');
-      return;
-    }
-    exportConversationById(session.id);
-    assistantSettingsState.data.lastExportAt = new Date().toISOString();
-    saveAssistantSettingsState();
-    renderSettingsView();
-    showAssistantFeedback(currentLanguage === 'en' ? 'Active conversation exported.' : 'Conversation active exportée.', 'success');
-  }
-
-  async function exportActiveProjectFromSettings() {
-    const project = getActiveProject();
-    if (!project) {
-      showAssistantFeedback(currentLanguage === 'en' ? 'No active project to export.' : 'Aucun projet actif à exporter.', 'error');
-      return;
-    }
-    await exportProjectZip(project.id);
-    assistantSettingsState.data.lastProjectExportAt = new Date().toISOString();
-    saveAssistantSettingsState();
-    renderSettingsView();
-    showAssistantFeedback(currentLanguage === 'en' ? 'Active project exported (ZIP).' : 'Projet actif exporté (ZIP).', 'success');
-  }
-
-  function restoreFromBackupFile(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      let payload = null;
-      try {
-        payload = JSON.parse(String(reader.result || ''));
-      } catch (error) {
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: the file is not valid JSON.' : 'Restauration échouée : le fichier n\'est pas un JSON valide.', 'error');
-        return;
-      }
-      if (!isValidBackupBundle(payload)) {
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: this file does not match the expected backup format.' : 'Restauration échouée : ce fichier ne correspond pas au format de sauvegarde attendu.', 'error');
-        return;
-      }
-      try {
-        downloadBackupBundle(buildBackupBundle());
-        const restoredAt = new Date().toISOString();
-        const restoredSettings = {
-          ...payload.settings,
-          data: { ...(payload.settings.data || {}), lastRestoreAt: restoredAt }
-        };
-        localStorage.setItem(conversationStorageKey, JSON.stringify({ version: 2, savedAt: restoredAt, ...payload.sessions }));
-        localStorage.setItem(projectsStorageKey, JSON.stringify({ version: 1, savedAt: restoredAt, ...payload.projects }));
-        localStorage.setItem(settingsStorageKey, JSON.stringify({ version: 3, savedAt: restoredAt, ...restoredSettings }));
-        showAssistantFeedback(currentLanguage === 'en'
-          ? 'Restore successful (a backup of the previous state was downloaded). Reloading...'
-          : 'Restauration réussie (une sauvegarde de l\'état précédent a été téléchargée). Rechargement...', 'success');
-        window.setTimeout(() => window.location.reload(), 1500);
-      } catch (error) {
-        assistantLog('error', 'backup_restore_failed', { reason: error?.message || 'unknown' });
-        showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed while writing local data.' : 'Restauration échouée lors de l\'écriture des données locales.', 'error');
-      }
-    };
-    reader.onerror = () => {
-      showAssistantFeedback(currentLanguage === 'en' ? 'Restore failed: unable to read the file.' : 'Restauration échouée : impossible de lire le fichier.', 'error');
-    };
-    reader.readAsText(file);
-  }
-
-  function triggerRestoreFilePicker() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json,.json';
-    input.addEventListener('change', () => {
-      const file = input.files?.[0];
-      if (file) restoreFromBackupFile(file);
-    });
-    input.click();
-  }
-
-  function renderSettingsRedirectSection(section, items = [], note = '') {
-    if (note) {
-      const intro = document.createElement('p');
-      intro.className = 'ai-assistant-project-empty';
-      intro.textContent = note;
-      section.appendChild(intro);
-    }
-    items.forEach((item) => {
-      const link = document.createElement('a');
-      link.className = 'ai-assistant-settings-link';
-      link.href = item.href;
-      link.innerHTML = `<strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.detail)}</span>`;
-      section.appendChild(link);
-    });
-  }
-
-  function renderSettingsView() {
-    if (!settingsSections) return;
-    const en = currentLanguage === 'en';
-    const sections = [
-      {
-        title: en ? 'Profile' : 'Profil',
-        note: en
-          ? 'Personal preferences stay in your profile: voice, audio, language, microphone, density, suggestions, visible sources, companion and writing preferences.'
-          : 'Les préférences personnelles restent dans Mon profil : voix, audio, langue, micro, densité, suggestions, sources visibles, compagnon et préférences rédactionnelles.',
-        links: [
-          { label: en ? 'Open voice and display' : 'Ouvrir Voix et affichage', detail: 'profile.html#ai-settings', href: '/profile.html#ai-settings' },
-          { label: en ? 'Open answer settings' : 'Ouvrir les réglages des réponses', detail: 'profile.html#preferences', href: '/profile.html#preferences' }
-        ]
-      },
-      {
-        title: en ? 'Active project' : 'Projet actif',
-        note: en
-          ? 'Project RAG, passages, global library usage, citations, sources and project memory stay in the active project workspace.'
-          : 'Le RAG projet, les passages, la bibliothèque globale, les citations, les sources et la mémoire restent dans l’espace du projet actif.',
-        links: [
-          { label: en ? 'Open project settings' : 'Ouvrir les paramètres du projet', detail: en ? 'Project > Settings' : 'Projet > Paramètres', href: '#project-rag-settings' },
-          { label: en ? 'Manage project RAG' : 'Gérer le RAG du projet', detail: en ? 'Project > Settings > RAG' : 'Projet > Paramètres > RAG', href: '#project-rag-settings' },
-          { label: en ? 'Manage project sources' : 'Gérer les sources du projet', detail: en ? 'Project > Sources' : 'Projet > Sources', href: '#project-sources' }
-        ]
-      },
-      {
-        title: 'Studio',
-        note: en
-          ? 'Technical settings stay in Digital Blue Skye Studio: Tavily, web search, models, fallback, global RAG, documents, quotas, costs and diagnostics.'
-          : 'Les réglages techniques restent dans Digital Blue Skye Studio : Tavily, recherche web, modèles, fallback, RAG global, documents, quotas, coûts et diagnostics.',
-        links: [
-          { label: en ? 'Open Web Search / Tavily' : 'Ouvrir Recherche Web / Tavily', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-tavily' },
-          { label: en ? 'Open global document RAG' : 'Ouvrir RAG documentaire global', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-rag' },
-          { label: en ? 'Open Documents' : 'Ouvrir Documents', detail: 'Studio > Documents', href: '/admin/index.html#documents' },
-          { label: en ? 'Open quotas & costs' : 'Ouvrir Quotas & coûts', detail: en ? 'Studio > AI & Automation' : 'Studio > IA & Automatisation', href: '/admin/index.html#studio-quotas' }
-        ]
-      },
-      {
-        title: en ? 'Local data' : 'Données',
-        note: en
-          ? 'Personal local data is in your profile. Exports and backups stay here temporarily before moving to Studio.'
-          : 'Les données locales personnelles sont dans Mon profil. Les exports et sauvegardes restent ici temporairement, avant leur déplacement vers le Studio.'
-      }
-    ];
-    settingsSections.innerHTML = '';
-    sections.forEach((config) => {
-      const section = document.createElement('section');
-      section.className = 'ai-assistant-settings-section';
-      const heading = document.createElement('h4');
-      heading.textContent = config.title;
-      section.appendChild(heading);
-      if (config.title === 'Données' || config.title === 'Local data') {
-        renderSettingsRedirectSection(section, [{ label: en ? 'Open local data' : 'Ouvrir Données locales', detail: 'profile.html#local-data', href: '/profile.html#local-data' }], config.note);
-        renderDataSettingsSection(section);
-        settingsSections.appendChild(section);
-        return;
-      }
-      renderSettingsRedirectSection(section, config.links || [], config.note);
-      settingsSections.appendChild(section);
-    });
-  }
-
-  function renderVoiceSettingsSection(section) {
-    const label = document.createElement('label');
-    label.innerHTML = `<span>${currentLanguage === 'en' ? 'Assistant voice' : 'Voix de l’assistant'}</span><select id="ai-assistant-settings-voice-select" class="ai-assistant-voice-select"></select>`;
-    section.appendChild(label);
-    const note = document.createElement('p');
-    note.className = 'ai-assistant-project-empty';
-    note.textContent = currentLanguage === 'en'
-      ? 'The selected voice is saved locally in this browser and used for text-to-speech playback.'
-      : 'La voix sélectionnée est enregistrée localement dans ce navigateur et utilisée pour la lecture vocale des réponses.';
-    section.appendChild(note);
-  }
-
-  function handleSettingsRedirectHash(hash) {
-    if (hash === '#project-settings' || hash === '#project-rag-settings') {
-      navigateToProjectTab('settings', { focusRag: true });
-      return;
-    }
-    if (hash === '#project-sources') {
-      navigateToProjectTab('sources');
-    }
-  }
-
-  function renderDataSettingsSection(section) {
-    const data = assistantSettingsState.data || {};
-    const rows = [
-      {
-        label: currentLanguage === 'en' ? 'Export active conversation' : 'Exporter la conversation active',
-        statusLabel: currentLanguage === 'en' ? 'Last export' : 'Dernier export',
-        timestamp: data.lastExportAt,
-        action: 'export-conversation'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Export active project (ZIP)' : 'Exporter le projet actif (ZIP)',
-        statusLabel: currentLanguage === 'en' ? 'Last project export' : 'Dernier export projet',
-        timestamp: data.lastProjectExportAt,
-        action: 'export-project'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Create a full backup' : 'Créer une sauvegarde complète',
-        statusLabel: currentLanguage === 'en' ? 'Last backup' : 'Dernière sauvegarde',
-        timestamp: data.lastBackupAt,
-        action: 'backup'
-      },
-      {
-        label: currentLanguage === 'en' ? 'Restore a backup' : 'Restaurer une sauvegarde',
-        statusLabel: currentLanguage === 'en' ? 'Last restore' : 'Dernière restauration',
-        timestamp: data.lastRestoreAt,
-        action: 'restore'
-      }
-    ];
-    rows.forEach((row) => {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'ai-assistant-settings-data-row';
-      const status = document.createElement('span');
-      status.className = 'ai-assistant-settings-data-status';
-      status.textContent = `${row.statusLabel} : ${formatSettingsTimestamp(row.timestamp)}`;
-      const actions = document.createElement('div');
-      actions.className = 'ai-assistant-project-source-actions';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.settingsAction = row.action;
-      button.textContent = row.label;
-      actions.appendChild(button);
-      wrapper.appendChild(status);
-      wrapper.appendChild(actions);
-      section.appendChild(wrapper);
-    });
-    const note = document.createElement('p');
-    note.className = 'ai-assistant-project-empty';
-    note.textContent = currentLanguage === 'en'
-      ? 'Restoring a backup overwrites local conversations, projects and settings on this device after automatically downloading a backup of the current state.'
-      : 'Restaurer une sauvegarde écrase les conversations, projets et réglages locaux de cet appareil, après téléchargement automatique d\'une sauvegarde de l\'état actuel.';
-    section.appendChild(note);
-  }
-
   function renderCurrentConversation() {
     if (!messagesContainer) return;
     renderRagStatus();
@@ -7757,43 +7407,6 @@
       const row = event.target?.closest?.('[data-session-id]');
       if (!row?.dataset?.sessionId) return;
       renameSessionById(row.dataset.sessionId);
-    });
-  }
-  if (settingsOpenButton) {
-    settingsOpenButton.addEventListener('click', () => {
-      // Ouvrir les Paramètres ne doit plus deployer la sidebar gauche.
-      setWorkspaceView('settings');
-    });
-  }
-  if (settingsSections) {
-    settingsSections.addEventListener('change', (event) => {
-      if (event.target?.id === 'ai-assistant-settings-voice-select') {
-        const activeLang = currentLanguage === 'en' ? 'en' : 'fr';
-        setStoredVoicePreference(activeLang, event.target.value || '');
-        selectedTtsVoices[activeLang] = resolveVoiceForLanguage(activeLang);
-        populateVoiceSelect(activeLang);
-        return;
-      }
-      const path = event.target?.dataset?.settingsPath;
-      if (!path) return;
-      const [group, key] = path.split('.');
-      if (!assistantSettingsState[group]) assistantSettingsState[group] = {};
-      assistantSettingsState[group][key] = event.target.type === 'checkbox' ? Boolean(event.target.checked) : event.target.value;
-      saveAssistantSettingsState();
-    });
-    settingsSections.addEventListener('click', (event) => {
-      const redirect = event.target?.closest?.('.ai-assistant-settings-link[href^="#"]');
-      if (redirect) {
-        event.preventDefault();
-        handleSettingsRedirectHash(redirect.getAttribute('href') || '');
-        return;
-      }
-      const action = event.target?.closest?.('[data-settings-action]')?.dataset?.settingsAction;
-      if (!action) return;
-      if (action === 'export-conversation') exportActiveConversationFromSettings();
-      else if (action === 'export-project') exportActiveProjectFromSettings();
-      else if (action === 'backup') exportFullBackup();
-      else if (action === 'restore') triggerRestoreFilePicker();
     });
   }
   if (projectContextMenu) {
