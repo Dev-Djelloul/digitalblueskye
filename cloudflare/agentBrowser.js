@@ -95,8 +95,10 @@ export function createOpenPageTool({ browser, allowedUrls, wait = pause }) {
       if (status >= 400) throw failure('page_introuvable', `le site répond ${status}`);
       const finalUrl = data.meta?.finalUrl ? publicUrl(data.meta.finalUrl) : allowed;
       if (!finalUrl) throw failure('adresse_refusee', 'la page redirige vers une adresse non publique');
+      // L'en-tête technique de la page n'est pas du contenu.
+      const content = markdown.replace(/^\s*---\n[\s\S]*?\n---\s*\n/, '');
       // Les liens relatifs deviennent complets ; seuls ceux du texte transmis peuvent être suivis.
-      const text = markdown.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {
+      const text = content.replace(/\]\((?!https?:|mailto:|tel:|#)([^)\s]+)/g, (match, path) => {
         try { return `](${new URL(path, finalUrl).href}`; } catch (_) { return match; }
       }).slice(0, MAX_PAGE_CHARS);
       for (const link of urlsIn(text)) allowedUrls.add(link);
