@@ -964,7 +964,7 @@ async function handleUsageGet(request, env) {
   const user = await getSessionUser(env, request);
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
 
-  const limit = Number(env.AI_RATE_LIMIT_USER || 50);
+  const limit = Number(env.AI_RATE_LIMIT_USER || 200);
   const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
   const rateRow = await env.DB.prepare('SELECT window_start, count FROM ai_rate_limits WHERE rate_key = ?').bind(`user:${user.id}`).first();
   const messagesThisHour = rateRow && rateRow.window_start === windowStart ? rateRow.count : 0;
@@ -1462,12 +1462,40 @@ export async function checkSecretToken(env, request, provided, expected) {
 
 async function logUsage(env, fields) {
   if (!env.DB) return;
+  const id = `aue_${randomToken(10)}`;
   try {
     await env.DB.prepare('INSERT INTO ai_usage_events (id, user_id, session_id, ip_hash, model, prompt_chars, response_chars, created_at, status, error_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(`aue_${randomToken(10)}`, fields.userId || null, fields.sessionId || null, fields.ipHash || null, fields.model || null, fields.promptChars || 0, fields.responseChars || 0, nowIso(), fields.status || 'ok', fields.errorCode || null)
+      .bind(id, fields.userId || null, fields.sessionId || null, fields.ipHash || null, fields.model || null, fields.promptChars || 0, fields.responseChars || 0, nowIso(), fields.status || 'ok', fields.errorCode || null)
       .run();
   } catch (error) { /* best-effort */ }
+  return id;
 }
+
+// Le modèle cité dans une réponse, `fournisseur/nom`.
+export const findModel = (text) => [...String(text || '').matchAll(/"(?:resolved_model|model)"\s*:\s*"([\w.-]+\/[\w.:-]+)"/g)].at(-1)?.[1] || '';
+
+// Un flux n'est pas mis en tampon : le modèle y est relevé au passage, puis inscrit à la fin.
+export function watchModel(body, save) {
+  const decoder = new TextDecoder();
+  let tail = '';
+  let model = '';
+  return body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      controller.enqueue(chunk);
+      tail = (tail + decoder.decode(chunk, { stream: true })).slice(-4000);
+      model = findModel(tail) || model;
+    },
+    async flush() {
+      if (model) await save(model);
+    }
+  }));
+}
+
+const saveModel = (env, id) => async (model) => {
+  try {
+    await env.DB.prepare('UPDATE ai_usage_events SET model = ? WHERE id = ?').bind(model, id).run();
+  } catch (error) { /* best-effort */ }
+};
 
 // ---------------------------------------------------------------------------
 // Proxy IA protege : POST /ai/chat. Verifie la session, applique le rate limit,
@@ -1479,7 +1507,7 @@ async function logUsage(env, fields) {
 export function aiQuota(payload, userId, env) {
   return payload?.mode === 'event' && payload.event_type === 'chat_exported'
     ? { key: `export:${userId}`, limit: 100 }
-    : { key: `user:${userId}`, limit: Number(env.AI_RATE_LIMIT_USER || 50) };
+    : { key: `user:${userId}`, limit: Number(env.AI_RATE_LIMIT_USER || 200) };
 }
 
 export async function handleAiChat(request, env) {
@@ -1537,7 +1565,7 @@ export async function handleAiChat(request, env) {
   // statut dedie 'ok_stream' pour rester distinguable dans ai_usage.
   const upstreamContentType = aiResponse.headers.get('Content-Type') || '';
   if (aiResponse.ok && upstreamContentType.includes('text/event-stream') && aiResponse.body) {
-    await logUsage(env, {
+    const usageId = await logUsage(env, {
       userId: user.id,
       sessionId: user.sessionId,
       ipHash,
@@ -1547,7 +1575,7 @@ export async function handleAiChat(request, env) {
       status: 'ok_stream',
       errorCode: null
     });
-    return new Response(aiResponse.body, {
+    return new Response(watchModel(aiResponse.body, saveModel(env, usageId)), {
       status: aiResponse.status,
       headers: {
         ...authCorsHeaders(request, env),
@@ -1606,8 +1634,9 @@ export async function handleAiAgent(request, env) {
 
   // Le tri d'une demande a sa propre limite : il accompagne presque chaque message.
   const userLimit = payload?.route === true
-    ? await checkRateLimit(env, `agent-route:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT_ROUTE || 200))
-    : await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+    ? await checkRateLimit(env, `agent-route:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT_ROUTE || 400))
+    // Une mission compte comme un message : un seul quota, celui affiché dans « Utilisation ».
+    : await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 200));
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
   const body = JSON.stringify({
@@ -1643,13 +1672,20 @@ export async function handleAiAgent(request, env) {
     return authJson(request, env, { ok: false, error: 'ai_fetch_failed' }, 502);
   }
   // Le flux d'etapes est relaye sans tampon ; fermer la connexion arrete l'agent.
+  // Le tri d'une demande n'est pas un message : seules les missions sont journalisées.
+  const usageId = payload?.route === true || payload?.approval ? '' : await logUsage(env, {
+    userId: user.id, sessionId: user.sessionId, promptChars: String(payload?.objective || '').length,
+    status: aiResponse.ok ? 'ok' : 'error', errorCode: aiResponse.ok ? null : `http_${aiResponse.status}`
+  });
   if ((aiResponse.headers.get('Content-Type') || '').includes('text/event-stream')) {
-    return new Response(aiResponse.body, {
+    return new Response(usageId ? watchModel(aiResponse.body, saveModel(env, usageId)) : aiResponse.body, {
       status: aiResponse.status,
       headers: { ...authCorsHeaders(request, env, 'text/event-stream; charset=utf-8'), 'Cache-Control': 'no-cache' }
     });
   }
-  return new Response(await aiResponse.text(), {
+  const answered = await aiResponse.text();
+  if (usageId && findModel(answered)) await saveModel(env, usageId)(findModel(answered));
+  return new Response(answered, {
     status: aiResponse.status,
     headers: authCorsHeaders(request, env)
   });

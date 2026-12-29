@@ -3092,6 +3092,7 @@
       objective: String(value.objective).slice(0, 2000),
       answer: String(value.answer || '').slice(0, 1000),
       status: String(value.status || '').slice(0, 20),
+      model: String(value.model || '').slice(0, 80),
       at: Number(value.at) || Date.now(),
       seconds: Number(value.seconds) || 0,
       costUsd: Number(value.costUsd) || 0,
@@ -3134,6 +3135,7 @@
           if (agentQuestion) normalized.agentQuestion = agentQuestion;
           const agentRun = normalizeAgentRun(entry?.agentRun);
           if (agentRun) normalized.agentRun = agentRun;
+          if (entry?.model) normalized.model = String(entry.model).slice(0, 80);
         }
         return normalized;
       })
@@ -6286,6 +6288,7 @@
   function attachAgentRun(bubble, run, answer) {
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
+    showBubbleModel(bubble, run.model);
     if (run.mails?.length && window.DBSMissions) {
       if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
@@ -7206,6 +7209,7 @@
       // figurent pas dans chatHistory).
       // Une mission de l'agent non plus : la relance passerait par le chat et effacerait sa trace.
       attachAgentRun(restoredBubble, normalizeAgentRun(msg.agentRun), msg.content);
+      showBubbleModel(restoredBubble, msg.model);
       if (msg.role === 'assistant' && !msg.agentRun) markBubbleRegenerable(restoredBubble);
     }
   }
@@ -11773,6 +11777,17 @@
     return row;
   }
 
+  // « anthropic/claude-sonnet-5.6 » devient « Claude Sonnet 5.6 », sous la réponse.
+  function showBubbleModel(bubble, id) {
+    if (!bubble || !id || bubble.querySelector('.sky-model')) return;
+    const label = document.createElement('span');
+    label.className = 'sky-model';
+    label.textContent = String(id).split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
+      .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+    label.title = id;
+    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(label);
+  }
+
   function markBubbleRegenerable(bubble) {
     if (!bubble || bubble.dataset.regenerableApplied === '1') return bubble;
     bubble.dataset.regenerableApplied = '1';
@@ -13378,10 +13393,13 @@
         replaceCitationsWithSourceNames(botBubble, displaySources, normalizedWebSources);
         attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
         markBubbleRegenerable(botBubble);
+        const servedModel = data.resolved_model || data.model || '';
+        showBubbleModel(botBubble, servedModel);
         speakText(cleanedReply, botBubble);
         chatHistory.push({
           role: 'assistant',
           content: cleanedReply,
+          ...(servedModel ? { model: servedModel } : {}),
           ...(displaySources.length ? { ragSourcesUsed: displaySources } : {}),
           ...(normalizedWebSources.length ? { webSourcesUsed: normalizedWebSources } : {})
         });
@@ -13546,7 +13564,8 @@
 
   // Outils de la mission qui vient de répondre : « cherche la suite » doit la poursuivre.
   function getPreviousMissionTools() {
-    const last = chatHistory.findLast((entry) => entry.role === 'assistant');
+    // Les trois dernières réponses : un message de limite ou de panne ne coupe pas le fil.
+    const last = chatHistory.filter((entry) => entry.role === 'assistant').slice(-3).findLast((entry) => entry.agentRun);
     return (last?.agentRun?.steps || []).map((step) => step.tool);
   }
 

@@ -127,6 +127,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
   const seen = new Map();
   const steps = [];
   let toolCallCount = 0;
+  let servedModel = '';
   const produced = { tasks: [], files: [] };
   const totals = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
   const request = String(objective || '').trim();
@@ -162,7 +163,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
     const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys(), ...produced.files.flatMap((file) => [file.name, file.content])].join('\n')) : '';
     const mails = toolByName.get('read_mail')?.cards?.() || [];
-    return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), ...(mails.length ? { mails } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
+    return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), ...(mails.length ? { mails } : {}), ...(servedModel ? { model: servedModel } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 
   async function runTool(call) {
@@ -278,6 +279,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
       return finish('model_error', '');
     }
     for (const key of Object.keys(totals)) totals[key] += Number(reply?.usage?.[key]) || 0;
+    servedModel = reply?.model || servedModel;
     const toolCalls = lastStep ? [] : (reply?.toolCalls || []);
     if (!toolCalls.length) {
       const answer = String(reply?.content || '').trim();

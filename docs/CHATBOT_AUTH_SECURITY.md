@@ -214,7 +214,7 @@ options produit sont Google, GitHub et email générique par magic link.
 
 ## 9. Rate limiting
 
-Fenêtre horaire fixe (table `ai_rate_limits`) : `AI_RATE_LIMIT_USER` (défaut 50)
+Fenêtre horaire fixe (table `ai_rate_limits`) : `AI_RATE_LIMIT_USER` (défaut 200, missions de l'agent comprises)
 par utilisateur, `AI_RATE_LIMIT_IP` (défaut 10) pour les tentatives anonymes.
 Dépassement → `429 RATE_LIMITED`. Fail-open si D1 indisponible.
 

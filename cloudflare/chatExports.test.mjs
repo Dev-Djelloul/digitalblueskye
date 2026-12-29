@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordChatExport } from './chatExports.js';
-import { aiQuota } from './auth.js';
+import { aiQuota, watchModel } from './auth.js';
 
 test('un export de l’assistant est enregistré, un format inconnu est refusé', async () => {
   const rows = [];
@@ -24,6 +24,14 @@ test('la copie du fichier est gardée pour le Studio, pas celle d’un échec', 
 
 test('signaler un export n’entame pas le quota de messages', () => {
   assert.equal(aiQuota({ mode: 'event', event_type: 'chat_exported' }, 'u1', {}).key, 'export:u1');
-  assert.deepEqual(aiQuota({ mode: 'chat' }, 'u1', {}), { key: 'user:u1', limit: 50 });
+  assert.deepEqual(aiQuota({ mode: 'chat' }, 'u1', {}), { key: 'user:u1', limit: 200 });
   assert.equal(aiQuota({ mode: 'event', event_type: 'autre' }, 'u1', {}).key, 'user:u1');
+});
+
+test('le modèle est relevé dans un flux sans le modifier', async () => {
+  const sent = 'data: {"type":"meta","resolved_model":"openai/gpt-5-mini"}\n\ndata: {"type":"done"}\n\n';
+  let saved = '';
+  const body = watchModel(new Response(sent).body, async (model) => { saved = model; });
+  assert.equal(await new Response(body).text(), sent);
+  assert.equal(saved, 'openai/gpt-5-mini');
 });

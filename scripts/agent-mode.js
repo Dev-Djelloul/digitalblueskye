@@ -179,6 +179,7 @@
         record.status = result?.status || 'unavailable';
         if (result?.produced) record.produced = result.produced;
         if (result?.mails) record.mails = result.mails;
+        if (result?.model) record.model = result.model;
         if (!result?.answer) error = failures[result?.status] || failures.unavailable;
       }
     } catch (_) {

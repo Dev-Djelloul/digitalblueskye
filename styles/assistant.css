@@ -2170,3 +2170,10 @@ body.chat-page #ai-assistant-sources-panel .sky-src-more {
   opacity: 0.7;
   text-align: center;
 }
+
+body.chat-page .sky-model {
+  align-self: center;
+  font-size: 11.5px;
+  opacity: 0.6;
+  white-space: nowrap;
+}

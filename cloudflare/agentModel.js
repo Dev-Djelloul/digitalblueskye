@@ -37,6 +37,7 @@ async function readStream(response, onDelta) {
   let content = '';
   let finish = '';
   let usage = null;
+  let served = '';
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -49,6 +50,7 @@ async function readStream(response, onDelta) {
       try { data = JSON.parse(line.slice(5)); } catch (_) { continue; }
       if (data.error) throw new Error(`openrouter_flux: ${data.error.message || 'erreur'}`);
       if (data.usage) usage = data.usage;
+      if (data.model) served = data.model;
       const choice = data.choices?.[0];
       if (choice?.finish_reason) finish = choice.finish_reason;
       for (const part of choice?.delta?.tool_calls || []) {
@@ -64,7 +66,7 @@ async function readStream(response, onDelta) {
     }
   }
   if (!finish && !content && !calls.length) throw new Error('openrouter_flux: réponse vide');
-  return { choices: [{ finish_reason: finish, message: { content, tool_calls: calls.filter(Boolean) } }], usage };
+  return { model: served, choices: [{ finish_reason: finish, message: { content, tool_calls: calls.filter(Boolean) } }], usage };
 }
 
 export function createOpenRouterModel({ apiKey, model = AGENT_MODEL, maxTokens = 3000, timeoutMs = 30000, fetchImpl = fetch }) {
@@ -98,6 +100,7 @@ export function createOpenRouterModel({ apiKey, model = AGENT_MODEL, maxTokens =
         arguments: call.function?.arguments
       })),
       truncated: choice.finish_reason === 'length',
+      model: data.model || model,
       usage: {
         inputTokens: Number(data.usage?.prompt_tokens) || 0,
         outputTokens: Number(data.usage?.completion_tokens) || 0,

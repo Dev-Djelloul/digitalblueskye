@@ -561,7 +561,7 @@
           secured: ['Sécurisé', 'Secured'],
           usageDesc: ['Quotas et dernière activité, journalisés côté serveur.', 'Quotas and last activity, logged server-side.'],
           currentLimit: ['Limite actuelle', 'Current limit'],
-          currentLimitValue: ['50 messages / heure par utilisateur connecté', '50 messages / hour per signed-in user'],
+          currentLimitValue: ['200 messages / heure par utilisateur connecté', '200 messages / hour per signed-in user'],
           quotaResetsAt: ['Réinitialisation du quota :', 'Quota resets:'],
           status: ['Statut', 'Status'],
           secureAiAccess: ['Accès IA sécurisé via le Worker API', 'Secure AI access via the Worker API'],
@@ -1210,7 +1210,9 @@
             setText('[data-dbs-usage-this-hour]', `${usage.messagesThisHour} / ${usage.limit}`);
             setText('[data-dbs-usage-24h]', String(usage.messagesLast24h));
             setText('[data-dbs-usage-last-activity]', usage.lastActivityAt ? formatDateTime(usage.lastActivityAt) : t('neverConnected'));
-            setText('[data-dbs-usage-last-model]', usage.lastModel || t('managedByWorker'));
+            setText('[data-dbs-usage-last-model]', usage.lastModel
+              ? usage.lastModel.split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-').map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ')
+              : t('managedByWorker'));
             const nextResetAt = (Math.floor(Date.now() / 3600000) + 1) * 3600000;
             setText('[data-dbs-usage-reset]', formatDateTime(new Date(nextResetAt).toISOString()));
             const ratio = usage.limit > 0 ? usage.messagesThisHour / usage.limit : 0;
