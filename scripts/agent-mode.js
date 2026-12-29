@@ -11,13 +11,36 @@
 
   const demo = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     && new URLSearchParams(window.location.search).has('demo');
-  // Jeton posé par la connexion à /admin dans le même onglet ; le serveur reste seul juge.
+  // Jeton posé par la connexion à /admin dans le même onglet. Il ne sert qu'à faire
+  // reconnaître le compte une fois ; le serveur reste seul juge.
   const adminToken = () => sessionStorage.getItem('dbs_admin_token') || '';
-  if (!demo && !adminToken()) return;
 
   const en = document.documentElement.lang.startsWith('en');
   const t = (fr, english) => (en ? english : fr);
   const endpoint = (String(window.DBS_AI_ENDPOINT || '').trim() || 'https://api.digitalblueskye.com/ai/chat').replace(/chat$/, 'agent');
+  if (!demo && !adminToken() && !start.owner) {
+    // Compte déjà reconnu : pas besoin de repasser par /admin.
+    const check = async () => {
+      const data = await fetch(endpoint.replace(/ai\/agent$/, 'auth/me'), { credentials: 'include' })
+        .then((response) => response.json()).catch(() => null);
+      if (data?.user?.agent && !window.DBSAgent) { start.owner = true; start(); }
+    };
+    document.addEventListener('dbs-auth-changed', check);
+    check();
+    return;
+  }
+  // Dans l'onglet de /admin, le serveur retient le compte pour les visites suivantes.
+  if (!demo && adminToken()) {
+    const enroll = () => fetch(endpoint, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
+      body: JSON.stringify({ enroll: true })
+    }).catch(() => {});
+    document.addEventListener('dbs-auth-changed', enroll);
+    enroll();
+  }
+
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;

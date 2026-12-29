@@ -433,7 +433,9 @@ async function ensureSchema(env) {
     `CREATE TABLE IF NOT EXISTS ai_memories (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
       content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
-    `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`
+    `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`,
+    // Comptes reconnus comme administrateur de l'agent (jeton prouve une fois).
+    `CREATE TABLE IF NOT EXISTS agent_owners (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL)`
   ];
   for (const sql of stmts) {
     try { await env.DB.prepare(sql).run(); } catch (error) { /* best-effort */ }
@@ -582,6 +584,14 @@ async function getSessionUser(env, request) {
     provider: row.provider || '',
     preference: preferencesFromRow(row)
   };
+}
+
+async function isAgentOwner(env, userId) {
+  try {
+    return Boolean(await env.DB.prepare('SELECT user_id FROM agent_owners WHERE user_id = ?').bind(userId).first());
+  } catch (_) {
+    return false;
+  }
 }
 
 async function revokeSession(env, request) {
@@ -803,7 +813,8 @@ async function handleMe(request, env) {
       displayName: user.displayName,
       avatarUrl: user.avatarUrl,
       provider: user.provider,
-      preference: user.preference
+      preference: user.preference,
+      agent: await isAgentOwner(env, user.id)
     }
   });
 }
@@ -1468,8 +1479,9 @@ export async function handleAiChat(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Agent chef de projet : POST /ai/agent. Reserve a l'administrateur, qui doit
-// avoir une session (proprietaire des documents) ET le jeton ADMIN_TOKEN.
+// Agent chef de projet : POST /ai/agent. Reserve a l'administrateur : une session
+// (proprietaire des documents) et un compte reconnu. Le compte est reconnu apres
+// avoir presente une fois le jeton ADMIN_TOKEN avec sa session.
 // ---------------------------------------------------------------------------
 export async function handleAiAgent(request, env) {
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -1477,18 +1489,25 @@ export async function handleAiAgent(request, env) {
   const user = await getSessionUser(env, request);
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
 
-  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
-  if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
-
-  const authorization = request.headers.get('Authorization') || '';
-  const provided = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
-  const access = await checkSecretToken(env, request, provided, env.ADMIN_TOKEN);
-  if (access === 'locked') return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
-  if (access !== 'ok') return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
-  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+  if (!(await isAgentOwner(env, user.id))) {
+    const header = request.headers.get('Authorization') || '';
+    const provided = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const access = await checkSecretToken(env, request, provided, env.ADMIN_TOKEN);
+    if (access === 'locked') return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+    if (access !== 'ok') return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
+    await env.DB.prepare('INSERT OR IGNORE INTO agent_owners (user_id, created_at) VALUES (?, ?)').bind(user.id, nowIso()).run();
+  }
 
   let payload = {};
   try { payload = await request.json(); } catch (_) { payload = {}; }
+  // Simple reconnaissance du compte, sans mission.
+  if (payload?.enroll === true) return authJson(request, env, { ok: true, agent: true });
+
+  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+  if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+  // Le worker IA exige le jeton : l'API le pose elle-meme pour un compte reconnu.
+  const authorization = `Bearer ${env.ADMIN_TOKEN}`;
   const body = JSON.stringify({
     mode: 'agent',
     objective: payload?.objective,
