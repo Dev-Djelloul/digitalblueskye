@@ -3104,7 +3104,13 @@
         ...(String(step?.page?.url || '').startsWith('https://')
           ? { page: { url: String(step.page.url).slice(0, 500), title: String(step.page.title || '').slice(0, 200) } } : {}),
         found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
-      }))
+      })),
+      ...(value.produced ? { produced: {
+        tasks: normalizeTasks(value.produced.tasks).slice(0, 20),
+        files: (Array.isArray(value.produced.files) ? value.produced.files : []).slice(0, 3)
+          .filter((file) => file?.name && file?.content)
+          .map((file) => ({ name: String(file.name).slice(0, 100), content: String(file.content).slice(0, 20000) }))
+      } } : {})
     };
   }
 
@@ -6228,13 +6234,22 @@
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
     const projectId = getActiveSession()?.projectId;
-    const tasks = ['done', 'truncated'].includes(run.status) ? window.DBSMissions?.extractTasks(answer) || [] : [];
-    if (!tasks.length || !getProjectById(projectId)) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'sky-add-tasks';
-    button.textContent = currentLanguage === 'en' ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`;
-    button.addEventListener('click', () => {
+    const inProject = Boolean(getProjectById(projectId));
+    const finished = ['done', 'truncated'].includes(run.status);
+    const prepared = run.produced?.tasks || [];
+    const tasks = !finished || !inProject ? [] : prepared.length ? prepared : window.DBSMissions?.extractTasks(answer) || [];
+    const files = finished ? run.produced?.files || [] : [];
+    const en = currentLanguage === 'en';
+    const addButton = (label, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sky-add-tasks';
+      button.textContent = label;
+      button.addEventListener('click', () => action(button));
+      getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
+    };
+
+    if (tasks.length) addButton(en ? `Add to tasks (${tasks.length})` : `Ajouter aux tâches (${tasks.length})`, () => {
       const current = getProjectById(projectId)?.tasks || [];
       const known = new Set(current.map((task) => task.title.toLowerCase()));
       saveProjectTasks(projectId, [...current, ...tasks.filter((task) => !known.has(task.title.toLowerCase()))]);
@@ -6243,7 +6258,26 @@
       setWorkspaceView('project');
       renderProjectWorkspace();
     });
-    getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-left').appendChild(button);
+
+    files.forEach((file) => {
+      addButton(`${en ? 'Download' : 'Télécharger'} ${file.name}`, () => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([file.content], { type: 'text/plain;charset=utf-8' }));
+        link.download = file.name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+      if (inProject) addButton(`${en ? 'Keep in project' : 'Garder dans le projet'} : ${file.name}`, async (button) => {
+        button.disabled = true;
+        // Un nom déjà pris remplacerait le document de la personne : le fichier est numéroté.
+        const taken = new Set((knowledgeLibrary.documents || []).map((doc) => doc.name));
+        const [, base, extension] = file.name.match(/^(.*?)(\.[a-z]+)?$/i);
+        let name = file.name;
+        for (let index = 2; taken.has(name); index += 1) name = `${base} (${index})${extension || ''}`;
+        await importFilesToKnowledgeLibrary([new File([file.content], name, { type: 'text/plain' })], projectId);
+        button.textContent = `${en ? 'Kept' : 'Gardé'} : ${name}`;
+      });
+    });
   }
 
   function getProjectMissions(projectId) {

@@ -4,6 +4,7 @@
  * Le projet et l'utilisateur sont fixés par le serveur à la création des
  * outils : le modèle ne choisit que les mots de sa recherche.
  */
+import { createProduceTools } from './agentProduce.js';
 import { createActionTools } from './agentActions.js';
 import { createOpenPageTool, urlsIn } from './agentBrowser.js';
 import { MAX_WEB_QUERY_CHARS, webQueryBlocked } from './agentWebGuard.js';
@@ -80,6 +81,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
   }
 
   if (browser) tools.push(createOpenPageTool({ browser, allowedUrls }), ...createActionTools({ env, allowedUrls, userText: objective }));
+  tools.push(...createProduceTools({ projectId }));
 
   return tools;
 }

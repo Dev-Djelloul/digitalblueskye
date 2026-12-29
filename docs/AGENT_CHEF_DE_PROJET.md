@@ -42,6 +42,8 @@ Exemple : « Prépare le plan de lancement de la version 1 de ce projet, pour da
 
 Les trois sont en **lecture seule**. L'export et l'ajout aux tâches restent des boutons que tu actionnes.
 
+Depuis l'étape B, il peut aussi préparer des tâches et des fichiers texte quand on le lui demande. Rien n'est enregistré sans ton clic.
+
 ## Limites et garde-fous (à valider)
 
 - 6 étapes au maximum, dont 2 recherches web.

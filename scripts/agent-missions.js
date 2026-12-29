@@ -18,7 +18,9 @@
     search_web: t('Recherche sur le web', 'Searching the web'),
     open_page: t('Lecture d’une page', 'Reading a page'),
     inspect_page: t('Relevé des champs et boutons', 'Listing fields and buttons'),
-    propose_actions: t('Proposition d’actions', 'Proposing actions')
+    propose_actions: t('Proposition d’actions', 'Proposing actions'),
+    create_tasks: t('Préparation des tâches', 'Preparing tasks'),
+    create_file: t('Préparation d’un fichier', 'Preparing a file')
   })[tool] || tool;
 
   const statusLabel = (status) => ({

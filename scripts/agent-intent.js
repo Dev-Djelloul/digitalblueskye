@@ -7,6 +7,8 @@
     /(^|[^\p{L}])(v[ée]rifie|check|verify)(?![\p{L}])[^.?!\n]{0,60}(page|site|web|internet|officiel|en ligne|online|official)/iu,
     /(^|[^\p{L}])(fais (le|un) point|audite|passe en revue)(?![\p{L}])[^.?!\n]{0,40}(projet|document|source)/iu,
     /\b(make|draft) (me )?an? (action )?plan\b/i,
+    /(^|[^\p{L}])(cr[ée]e|g[ée]n[èe]re|ajoute|pr[ée]pare|fais|r[ée]dige)(-moi)?(?![\p{L}])[^.?!\n]{0,30}[^\p{L}](t[âa]ches|fichier)(?![\p{L}])/iu,
+    /\b(create|generate|add|make|write) (me )?(a |the |some )?(tasks?|file)\b/i,
     /https:\/\//i
   ];
   const isMission = (text) => MISSIONS.some((pattern) => pattern.test(String(text || '')));
