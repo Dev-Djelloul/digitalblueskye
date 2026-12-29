@@ -394,7 +394,7 @@ Pour comparer la recherche par mots du banc d'essai à la recherche par sens de 
 
 Fichiers joints à un message : quand leur texte est lisible, ils sont aussi indexés, dans le projet actif ou sinon dans la bibliothèque, et se retirent depuis la Bibliothèque. Aucun document existant n'est remplacé.
 
-**Essayer sur son ordinateur avec le vrai serveur** : `zsh cloudflare/local.sh` (demande la clé OpenRouter, puis Tavily), puis ouvrir http://localhost:8099/chat.html?local et se connecter par e-mail avec le lien affiché dans le terminal. La base et l'index des documents sont locaux, sans rapport avec la production ; les modèles et les vecteurs sont réels et consomment des crédits. `?local=0` revient à la normale, `?demo` reste la démonstration sans serveur.
+**Essayer sur son ordinateur avec le vrai serveur** : `zsh cloudflare/local.sh` (demande la clé OpenRouter, puis Tavily), puis ouvrir http://localhost:8099/chat.html?local et se connecter par e-mail : le lien, qui n'est pas envoyé, s'ouvre tout seul. La base et l'index des documents sont locaux, sans rapport avec la production ; les modèles et les vecteurs sont réels et consomment des crédits. `?local=0` revient à la normale, `?demo` reste la démonstration sans serveur.
 
 Questions de suivi : en mode Discussion, les documents sont cherchés avec la demande seule et avec la demande précédée de la question d'avant, puis les deux résultats sont mêlés (`cloudflare/knowledge/sources/ragSource.js`, mesure : `node cloudflare/followCompare.mjs --reel`, voir `docs/RAG.md`).
 

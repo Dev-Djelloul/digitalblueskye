@@ -28,9 +28,9 @@ if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
 fi
 
 echo "\n  Ouvre http://localhost:8099/chat.html?local"
-echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'affiche ici.\n"
+echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul.\n"
 
-# Affiche le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
+# Affiche et ouvre le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
 (
   newest() { local found=(cloudflare/.wrangler/tmp/email/*/email-text/*.txt(N.om)); echo $found[1]; }
   last=$(newest)
@@ -38,7 +38,10 @@ echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'affiche ici.\n
     mail=$(newest)
     [[ -n $mail && $mail != $last ]] || continue
     last=$mail
-    echo "\n  Lien de connexion : $(grep -oE 'http://localhost:8787/auth/email/verify\?token=[A-Za-z0-9_-]+' $mail | head -1)\n"
+    link=$(grep -oE 'http://localhost:8787/auth/email/verify\?token=[A-Za-z0-9_-]+' $mail | head -1)
+    [[ -n $link ]] || continue
+    echo "\n  Lien de connexion : $link\n"
+    open $link
   done
 ) &
 watcher=$!
