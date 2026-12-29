@@ -7171,6 +7171,7 @@
     </section>
   </main>
 
+  <script src="/scripts/local-api.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha256-KBLLiCX9xXRp6y97sFXpQpJE5ZmSBRHuR36ChJm2Mss=" crossorigin="anonymous"></script>
   <script src="studio-lisible.js?v=2"></script>
   <script>
@@ -7220,9 +7221,11 @@
       return "health";
     }
 
+    // Jetons séparés : celui du site en ligne ne part jamais vers le serveur local, et inversement.
+    const TOKEN_KEY = window.DBS_LOCAL_API ? "dbs_admin_token_local" : "dbs_admin_token";
     const state = {
-      apiBase: localStorage.getItem("dbs_admin_api_base") || window.DBS_API_BASE || DEFAULT_API_BASE,
-      token: sessionStorage.getItem("dbs_admin_token") || "",
+      apiBase: (window.DBS_LOCAL_API && window.DBS_API_BASE) || localStorage.getItem("dbs_admin_api_base") || window.DBS_API_BASE || DEFAULT_API_BASE,
+      token: sessionStorage.getItem(TOKEN_KEY) || "",
       tab: adminTabFromHash(),
       limit: 50,
       offset: 0,
@@ -14065,7 +14068,7 @@
     }
 
     function logout() {
-      sessionStorage.removeItem("dbs_admin_token");
+      sessionStorage.removeItem(TOKEN_KEY);
       state.token = "";
       $("#appView").classList.add("hidden");
       $("#scrollTopBtn").classList.add("hidden");
@@ -14080,8 +14083,8 @@
       event.preventDefault();
       state.apiBase = $("#apiBaseInput").value.trim().replace(/\/$/, "") || DEFAULT_API_BASE;
       state.token = $("#tokenInput").value.trim();
-      localStorage.setItem("dbs_admin_api_base", state.apiBase);
-      sessionStorage.setItem("dbs_admin_token", state.token);
+      if (!window.DBS_LOCAL_API) localStorage.setItem("dbs_admin_api_base", state.apiBase);
+      sessionStorage.setItem(TOKEN_KEY, state.token);
       try {
         showApp();
         await refreshAll();

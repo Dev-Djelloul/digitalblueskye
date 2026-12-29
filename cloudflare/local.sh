@@ -24,6 +24,12 @@ secret="$HOME/.digitalblueskye-local-secret"
 [[ -f $secret ]] || (umask 077; openssl rand -hex 32 > $secret)
 export OPENROUTER_API_KEY TAVILY_API_KEY KLIPY_APP_KEY AUTH_SESSION_SECRET="$(<$secret)"
 export CLOUDFLARE_INCLUDE_PROCESS_ENV=true
+
+# Jeton du Studio en local, sans rapport avec celui du site en ligne.
+admin="$HOME/.digitalblueskye-local-admin"
+[[ -f $admin ]] || (umask 077; openssl rand -hex 24 | tr -d '\n' > $admin)
+export ADMIN_TOKEN="$(<$admin)" KNOWLEDGE_ADMIN_TOKEN="$(<$admin)"
+printf %s "$ADMIN_TOKEN" | pbcopy
 # Par l'environnement : « --var » n'atteindrait que le Worker API, pas le Worker IA.
 export LOCAL_VECTORS=d1
 
@@ -42,7 +48,8 @@ if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
 fi
 
 echo "\n  Ouvre http://localhost:8099/chat.html?local"
-echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul.\n"
+echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul."
+echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papiers ; pour le recopier : pbcopy < $admin)\n"
 
 # Affiche et ouvre le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
 (
