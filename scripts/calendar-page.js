@@ -14,6 +14,15 @@
   // Une couleur par compte ; ses autres agendas en prennent d'autres, décalées.
   const colors = ['#5b9dff', '#ff7aa2', '#3ecf8e', '#ffb547', '#b58cff', '#35c5d6', '#ff8a5c', '#c5d84a', '#e879f9', '#2dd4a7', '#f87171', '#94a3ff'];
 
+  // Les comptes dépliés le restent après un rafraîchissement ou un aller-retour chez Google.
+  const OPEN_KEY = 'dbs_calendar_open';
+  const opened = new Set((() => { try { return JSON.parse(sessionStorage.getItem(OPEN_KEY)) || []; } catch (_) { return []; } })());
+  function remember(account, open) {
+    if (open) opened.add(account);
+    else opened.delete(account);
+    try { sessionStorage.setItem(OPEN_KEY, JSON.stringify([...opened])); } catch (_) { /* sans stockage, les cartes repartent repliées */ }
+  }
+
   async function call(path, options) {
     const response = await fetch(`${base()}${path}`, { credentials: 'include', ...options });
     const data = await response.json().catch(() => ({}));
@@ -67,7 +76,7 @@
       }
     };
 
-    all = checkbox(account, color, (selected) => choose(rows, selected));
+    all = checkbox(t('Tous les agendas', 'All calendars'), color, (selected) => choose(rows, selected));
     all.item.classList.add('pf-cal-owner');
     const unlink = element('button', 'pf-cal-unlink', t('Délier', 'Disconnect'));
     unlink.type = 'button';
@@ -76,8 +85,23 @@
       await post('/auth/calendar/disconnect', { account }).catch(() => {});
       refresh();
     });
-    const head = element('div', 'pf-cal-account-head');
-    head.append(all.item, unlink);
+    const body = element('div', 'pf-cal-body');
+    body.id = `pf-cal-body-${index}`;
+    const head = element('button', 'pf-cal-account-head');
+    head.type = 'button';
+    head.setAttribute('aria-controls', body.id);
+    head.append(element('span', '', account), element('i', 'pf-cal-chevron'));
+    const fold = (open) => {
+      body.hidden = !open;
+      head.setAttribute('aria-expanded', String(open));
+    };
+    head.addEventListener('click', () => {
+      fold(body.hidden);
+      remember(account, !body.hidden);
+    });
+    fold(opened.has(account));
+    const top = element('div', 'pf-cal-body-head');
+    top.append(all.item, unlink);
 
     const items = element('ul', 'pf-cal-list');
     calendars.forEach((calendar, i) => {
@@ -91,7 +115,8 @@
       li.append(row.item);
       items.append(li);
     });
-    block.append(head, items);
+    body.append(top, items);
+    block.append(head, body);
 
     // Cocher les mails demande un accord à Google ; décocher les retire aussitôt.
     const mails = checkbox(t('Mails Gmail', 'Gmail messages'), color, async (selected) => {
@@ -104,7 +129,7 @@
     });
     mails.item.classList.add('pf-cal-mail');
     mails.input.checked = mail === true;
-    block.append(mails.item);
+    body.append(mails.item);
     // Même principe pour l'écriture : l'agent propose, la personne ajoute d'un clic.
     const writing = checkbox(t('Créer des rendez-vous', 'Create events'), color, async (selected) => {
       if (selected) {
@@ -116,8 +141,8 @@
     });
     writing.item.classList.add('pf-cal-mail');
     writing.input.checked = write === true;
-    block.append(writing.item);
-    if (limited) block.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
+    body.append(writing.item);
+    if (limited) body.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
     sync();
     return block;
   }

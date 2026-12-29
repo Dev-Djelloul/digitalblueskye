@@ -348,6 +348,7 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 }
 
 .pf-cal-grid {
+  align-items: start;
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
@@ -359,14 +360,65 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   border-left: 3px solid var(--cal);
   border-radius: 12px;
   min-width: 0;
-  padding: 10px 12px 8px;
+  padding: 4px 12px;
 }
 
 .pf-cal-account.is-off {
   opacity: 0.65;
 }
 
-.pf-cal-account-head {
+.pf-app .pf-cal-account-head {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.pf-cal-account-head span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pf-app .pf-cal-account-head:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+.pf-cal-chevron {
+  border: solid var(--sky-muted);
+  border-width: 0 2px 2px 0;
+  flex: none;
+  height: 7px;
+  margin-right: 4px;
+  transform: rotate(45deg);
+  width: 7px;
+}
+
+.pf-cal-account-head[aria-expanded='true'] .pf-cal-chevron {
+  transform: rotate(225deg);
+}
+
+.pf-cal-body {
+  border-top: 1px solid var(--sky-line);
+  padding: 6px 0 4px;
+}
+
+.pf-cal-body[hidden] {
+  display: none;
+}
+
+.pf-cal-body-head {
   align-items: center;
   display: flex;
   gap: 8px;
