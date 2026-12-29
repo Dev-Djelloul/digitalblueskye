@@ -7173,7 +7173,7 @@
 
   <script src="/scripts/local-api.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha256-KBLLiCX9xXRp6y97sFXpQpJE5ZmSBRHuR36ChJm2Mss=" crossorigin="anonymous"></script>
-  <script src="studio-lisible.js?v=2"></script>
+  <script src="studio-lisible.js?v=3"></script>
   <script>
     const TABLES = {
       comments: {
@@ -9091,7 +9091,7 @@
     // Erreurs réellement enregistrées : chaque événement compte une seule fois.
     function countErrorEvents(days) {
       if (!Array.isArray(state.dailyActivity)) return null;
-      const since = days ? new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
+      const since = days ? new Date((globalThis.DBSStudio.dayNumber(new Date()) - (days - 1)) * 86400000).toISOString().slice(0, 10) : "";
       return state.dailyActivity.reduce((sum, row) => sum + (row.date >= since ? Number(row.errors || 0) : 0), 0);
     }
 

@@ -29,6 +29,7 @@ import { computeProjectPlan } from './aiProjectManager.js';
 import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import { computeServiceHealthScore } from './serviceHealth.js';
 import { BUILD_INFO } from './build-info.js';
+import { dayKey, parisParts } from './localDay.js';
 import { loadExportFile, deleteExportFiles, saveExportFile, toBase64 } from './chatExports.js';
 import { ARCHIVED_SESSIONS, ensureArchiveTable, isArchived, setArchived, duplicateConversation } from './conversationActions.js';
 import {
@@ -1141,10 +1142,8 @@ export function buildExecutionPlannerStatsFromEvents(rows) {
 
 function eventDayBuckets(rows, now = Date.now()) {
   const eventRows = Array.isArray(rows) ? rows : [];
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
+  const today = dayKey(now);
   const cutoffs = {
-    today: todayStart.getTime(),
     last_24h: now - 24 * 60 * 60 * 1000,
     last_7d: now - 7 * 24 * 60 * 60 * 1000,
     last_30d: now - 30 * 24 * 60 * 60 * 1000,
@@ -1154,7 +1153,7 @@ function eventDayBuckets(rows, now = Date.now()) {
     return Number.isFinite(ts) && ts >= cutoff;
   }).length;
   return {
-    today: countSince(cutoffs.today),
+    today: eventRows.filter((row) => dayKey(row.created_at) === today).length,
     last_24h: countSince(cutoffs.last_24h),
     last_7d: countSince(cutoffs.last_7d),
     last_30d: countSince(cutoffs.last_30d),
@@ -2466,7 +2465,7 @@ export function buildRagActivitySeries(rows, days = 30) {
   const relevant = eventRows.filter((row) => ["rag_query", "rag_match", "rag_no_match", "rag_context_used"].includes(row.event_type));
   const byDay = new Map();
   relevant.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, queries: 0, matches: 0, no_matches: 0 });
     const entry = byDay.get(day);
@@ -2772,7 +2771,7 @@ export function buildDocumentActivitySeries(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, uploaded: 0, indexed: 0, used: 0, deleted: 0, failed: 0 });
     const entry = byDay.get(day);
@@ -2977,7 +2976,7 @@ export function buildExportActivitySeries(rows, days = 30) {
   const exportRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   exportRows.forEach((row) => {
-    const day = String(row.generated_at || "").slice(0, 10);
+    const day = dayKey(row.generated_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, completed: 0, failed: 0, downloaded: 0, volume_bytes: 0, duration_samples: [] });
     const entry = byDay.get(day);
@@ -3115,7 +3114,7 @@ export function buildAnalyticsActivitySeries(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day) return;
     if (!byDay.has(day)) byDay.set(day, { date: day, total: 0, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
     const entry = byDay.get(day);
@@ -3133,7 +3132,7 @@ export function buildAnalyticsSessionsPerDay(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const byDay = new Map();
   eventRows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (!day || !row.session_id) return;
     if (!byDay.has(day)) byDay.set(day, new Set());
     byDay.get(day).add(row.session_id);
@@ -3222,7 +3221,7 @@ export function buildAnalyticsResponseTime(rows, days = 30) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const latencyRows = eventRows
     .filter((row) => row.event_type === "openrouter_model_success")
-    .map((row) => ({ day: String(row.created_at || "").slice(0, 10), latency: Number(parseEventMeta(row).latency_ms) }))
+    .map((row) => ({ day: dayKey(row.created_at), latency: Number(parseEventMeta(row).latency_ms) }))
     .filter((row) => row.day && Number.isFinite(row.latency));
 
   const byDay = new Map();
@@ -3241,16 +3240,16 @@ export function buildAnalyticsResponseTime(rows, days = 30) {
   return { series, average_latency_ms: overallAverage, sample_size: allValues.length };
 }
 
-// Heatmap reelle jour-de-semaine x heure, calculee depuis created_at (UTC).
+// Heatmap reelle jour-de-semaine x heure, a l'heure de Paris.
 // Jamais de matrice generee si aucun evenement.
 export function buildAnalyticsHeatmap(rows) {
   const eventRows = Array.isArray(rows) ? rows : [];
   const matrix = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));
   let hasData = false;
   eventRows.forEach((row) => {
-    const date = new Date(row.created_at);
-    if (Number.isNaN(date.getTime())) return;
-    matrix[date.getUTCDay()][date.getUTCHours()] += 1;
+    const parts = parisParts(row.created_at);
+    if (!parts) return;
+    matrix[parts.weekday][parts.hour] += 1;
     hasData = true;
   });
   return { matrix: hasData ? matrix : [], has_data: hasData };
@@ -3686,7 +3685,7 @@ export function buildServiceLatencySeries(rows, days = 30) {
     const successRows = eventRows.filter((row) => (service.successTypes || []).includes(row.event_type));
     const byDay = new Map();
     successRows.forEach((row) => {
-      const day = String(row.created_at || "").slice(0, 10);
+      const day = dayKey(row.created_at);
       const latency = Number(parseEventMeta(row)[service.latencyField]);
       if (!day || !Number.isFinite(latency) || latency <= 0) return;
       if (!byDay.has(day)) byDay.set(day, []);
@@ -3705,7 +3704,7 @@ export function buildServiceErrorRateSeries(rows, days = 30) {
   return OBSERVABILITY_SERVICES.filter((s) => !s.useAllRowsAsSuccess).map((service) => {
     const byDay = new Map();
     eventRows.forEach((row) => {
-      const day = String(row.created_at || "").slice(0, 10);
+      const day = dayKey(row.created_at);
       if (!day) return;
       const isSuccess = (service.successTypes || []).includes(row.event_type);
       const isError = (service.errorTypes || []).includes(row.event_type);

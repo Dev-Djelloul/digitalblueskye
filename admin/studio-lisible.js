@@ -102,15 +102,21 @@
   // p_refonte-digital-blue-skye_1vhmg -> « refonte digital blue skye ».
   const project = (id) => String(id || '').replace(/^p_/, '').replace(/_[a-z0-9]{4,6}$/, '').replace(/[-_]+/g, ' ');
 
+  // Jour de Paris, compté depuis le 1er janvier 1970 ; la base écrit l'heure universelle, parfois sans « Z ».
+  const PARIS = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dayNumber = (value) => {
+    const date = new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(value) ? `${value.replace(' ', 'T')}Z` : value);
+    return Number.isNaN(date.getTime()) ? NaN : Date.parse(PARIS.format(date)) / 86400000;
+  };
+
   // Nombre d'éléments par jour sur les `days` derniers jours connus.
   const dailyCounts = (dates, days = 14) => {
-    const stamps = dates.map((d) => Date.parse(d)).filter(Number.isFinite);
+    const stamps = dates.map(dayNumber).filter(Number.isFinite);
     if (!stamps.length) return [];
-    const day = 86400000;
-    const last = Math.floor(Math.max(...stamps) / day);
+    const last = Math.max(...stamps);
     const counts = new Array(days).fill(0);
     stamps.forEach((stamp) => {
-      const index = days - 1 - (last - Math.floor(stamp / day));
+      const index = days - 1 - (last - stamp);
       if (index >= 0) counts[index] += 1;
     });
     return counts;
@@ -128,12 +134,12 @@
     }).join(' ');
   };
 
-  // Calendrier d'activité sur 53 semaines, du dimanche au samedi (UTC).
+  // Calendrier d'activité sur 53 semaines, du dimanche au samedi.
   const calendar = (rows, now = new Date()) => {
     const DAY = 86400000;
     const byDay = new Map((rows || []).map((row) => [row.date, Number(row.total ??
       ((row.messages || 0) + (row.responses || 0) + (row.web_searches || 0) + (row.rag_queries || 0)))]));
-    const today = Math.floor(now.getTime() / DAY);
+    const today = dayNumber(now);
     const start = today - new Date(today * DAY).getUTCDay() - 52 * 7;
     const max = Math.max(1, ...byDay.values());
     const weeks = [];
@@ -151,5 +157,5 @@
     return { weeks, months, total };
   };
 
-  globalThis.DBSStudio = { event, value, line, project, dailyCounts, spark, calendar };
+  globalThis.DBSStudio = { event, value, line, project, dayNumber, dailyCounts, spark, calendar };
 })();

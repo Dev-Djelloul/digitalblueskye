@@ -1,3 +1,4 @@
+import { dayKey } from './localDay.js';
 function roundOne(value) {
   return Math.round(Number(value || 0) * 10) / 10;
 }
@@ -709,7 +710,7 @@ function calculateHistoricalEvolution(input = {}) {
   // Une courbe journaliere ; un jour avec moins de cinq evenements ne dit rien.
   const days = new Map();
   rows.forEach((row) => {
-    const day = String(row.created_at || "").slice(0, 10);
+    const day = dayKey(row.created_at);
     if (day.length === 10) days.set(day, [...(days.get(day) || []), row]);
   });
   const daily = [...days.entries()]
