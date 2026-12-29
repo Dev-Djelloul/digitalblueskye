@@ -7545,17 +7545,21 @@
       return `<span class="badge ${safe === "verified" ? "operational" : (safe === "failed" ? "unavailable" : "partial")}">${statusDot()}${escapeHtml(labels[safe])}</span>`;
     }
 
+    // La base note souvent l’heure universelle sans le dire : sans « Z », elle serait lue comme locale.
+    function parseDate(value) {
+      return new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d(\.\d+)?)?$/.test(value) ? `${value.replace(" ", "T")}Z` : value);
+    }
+
     function formatDate(value) {
       if (!value) return "";
-      // La base note l’heure universelle sans le dire : sans « Z », elle serait lue comme locale.
-      const date = new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?$/.test(value) ? `${value.replace(" ", "T")}Z` : value);
+      const date = parseDate(value);
       if (Number.isNaN(date.getTime())) return text(value);
       return date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
     }
 
     function formatTime(value) {
       if (!value) return "";
-      const date = new Date(value);
+      const date = parseDate(value);
       if (Number.isNaN(date.getTime())) return text(value);
       return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     }
