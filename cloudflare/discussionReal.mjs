@@ -88,7 +88,7 @@ try {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       message, messagePreview: message, webSearchQuery: message, history: [], conversationSummary: '',
-      language: 'fr', mode: 'chat', stream: true, compareModels: false, sessionId: 'banc-essai',
+      language: 'fr', mode: 'chat', stream: true, sessionId: 'banc-essai',
       currentDate: { isoDate: now.toISOString().slice(0, 10), localeDate: now.toLocaleDateString('fr-FR', { dateStyle: 'full' }), timezone: 'Europe/Paris' },
       projectId: 'refonte', projectName: 'Refonte Digital Blue Skye', projectMemory: memory, ragScope: 'project',
       hasFileContext: false, fileContextLength: 0, attachments: [], ragTelemetry: [],

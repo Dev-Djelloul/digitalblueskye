@@ -23,7 +23,7 @@ La lecture vocale n'a pas été essayée à l'oreille.
 
 | Fonction | Constat |
 |---|---|
-| Comparer deux modèles (coût × 2) | Aucun effet sur une mission. |
+| Comparer deux modèles (coût × 2) | Retirée le 2026-12-29. |
 | Image jointe | La demande reste en Discussion : pas d'outils (mails, agenda, web). |
 | Régénérer un message avec fichiers joints | Refusé : le contenu des fichiers n'est pas gardé. |
 
@@ -37,4 +37,4 @@ Menu d'un projet (partage, duplication, exports JSON et ZIP), actions de la bibl
 
 ## Ordre proposé
 
-1. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.
+Tous les points ci-dessus sont traités.

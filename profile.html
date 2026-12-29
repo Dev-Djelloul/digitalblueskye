@@ -66,7 +66,6 @@
           <symbol id="pf-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></symbol>
           <symbol id="pf-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
           <symbol id="pf-clip" viewBox="0 0 24 24"><path d="m20 11-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.8 6.6"/></symbol>
-          <symbol id="pf-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></symbol>
           <symbol id="pf-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
           <symbol id="pf-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L3 18v3h3l6.5-6.5a4 4 0 0 0 5-5L15 12l-3-3z"/></symbol>
           <symbol id="pf-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
@@ -275,15 +274,6 @@
                 </div>
               </form>
               <p class="pf-saved" data-dbs-ai-settings-saved role="status" hidden data-i18n="aiSettingsSaved">Paramètres enregistrés.</p>
-              <!-- Réglage local au navigateur, enregistré au clic : hors du formulaire et sans data-dbs-ai-pref, pour ne jamais partir en base. -->
-              <div class="pf-card">
-                <h2 data-i18n="aiSettingsGroupAdvanced">Avancé</h2>
-                  <div class="pf-row">
-                    <svg class="pf-ico" aria-hidden="true"><use href="#pf-compare"/></svg>
-                    <div><strong><span id="dbs-ai-compare-models-label" data-i18n="compareModels">Comparer deux modèles</span><span class="pf-tag" data-i18n="doubleCost">coût × 2</span></strong><p class="pf-hint" data-i18n="compareModelsHint">Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.</p></div>
-                    <input type="checkbox" class="pf-switch" id="dbs-ai-compare-models" data-dbs-compare-models-toggle aria-labelledby="dbs-ai-compare-models-label" />
-                  </div>
-              </div>
             </section>
 
             <section class="pf-panel" id="dbs-panel-memory" aria-labelledby="pf-title-memory" data-dbs-profile-panel="memory" hidden>
@@ -539,9 +529,6 @@
           aiSettingsDesc: ['Les réglages propres à un projet restent dans le projet.', 'Project-specific settings stay in the project.'],
           aiSettingsGroupVoice: ['Voix et audio', 'Voice and audio'],
           aiSettingsGroupDisplay: ['Affichage', 'Display'],
-          aiSettingsGroupAdvanced: ['Avancé', 'Advanced'],
-          compareModels: ['Comparer deux modèles', 'Compare two models'],
-          compareModelsHint: ['Affiche un second avis pour chaque message. Réglage propre à ce navigateur, désactivé par défaut.', 'Shows a second opinion for every message. Local to this browser, off by default.'],
           assistantVoice: ["Voix de l'assistant", 'Assistant voice'],
           autoVoice: ['Voix auto', 'Auto voice'],
           voicesHint: ['Les voix disponibles dépendent du navigateur et du système.', 'Available voices depend on the browser and system.'],
@@ -653,7 +640,6 @@
           companionActive: ['Actif', 'Active'],
           tryWith: ['Essayer avec ', 'Try with '],
           askQuestion: ['Poser la question', 'Ask the question'],
-          doubleCost: ['coût × 2', 'cost × 2'],
           appearanceDesc: ["L'ambiance s'applique à l'assistant et au profil.", 'The mood applies to the assistant and your profile.'],
           ambiance: ['Ambiance', 'Mood'],
           moodCalm: ['Calme', 'Calm'],
@@ -1090,23 +1076,6 @@
             } else if (key !== 'aiVoice') {
               field.value = prefs[key] || DEFAULT_AI_SETTINGS[key] || '';
             }
-          });
-        }
-
-        // Comparaison multi-modele : reglage LOCAL au navigateur uniquement
-        // (localStorage), jamais synchronise via DBSAuth.saveAssistantPreferences()
-        // ni la base D1 — evite toute migration de schema pour un toggle
-        // opt-in couteux (double le cout OpenRouter de chaque message). Meme
-        // cle que scripts/ai-assistant.js (isCompareModelsEnabled()).
-        // Sauvegarde immediate au clic, independamment du formulaire
-        // Parametres IA et de son bouton "Enregistrer".
-        const COMPARE_MODELS_STORAGE_KEY = 'dbs_compare_models_enabled';
-        function wireCompareModelsToggle() {
-          const toggle = document.querySelector('[data-dbs-compare-models-toggle]');
-          if (!toggle) return;
-          try { toggle.checked = localStorage.getItem(COMPARE_MODELS_STORAGE_KEY) === '1'; } catch (_) { toggle.checked = false; }
-          toggle.addEventListener('change', () => {
-            try { localStorage.setItem(COMPARE_MODELS_STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) { /* no-op */ }
           });
         }
 
@@ -1775,7 +1744,6 @@
           activateTab(initialTabFromHash(), false);
           wireForms();
           wireAvatarLightbox();
-          wireCompareModelsToggle();
           document.addEventListener('dbs-auth-changed', render);
           render();
           // Hydrate depuis le serveur au chargement (met a jour l'UI via l'evenement
