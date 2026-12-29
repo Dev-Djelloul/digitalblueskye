@@ -8,6 +8,7 @@ import { executeApproval } from './agentActions.js';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { createOpenRouterModel } from './agentModel.js';
+import { chooseMission } from './agentRouter.js';
 import { buildMemoriesBlock } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
@@ -32,6 +33,16 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   const projectId = String(body?.projectId || '').trim();
   if (!objective) return refuse(400, 'objective_required');
   if (!apiKey) return refuse(503, 'model_unavailable');
+
+  if (body?.route === true) {
+    try {
+      const callModel = createOpenRouterModel({ apiKey, fetchImpl, maxTokens: 8, timeoutMs: 4000 });
+      const mission = await chooseMission({ objective, hasProject: Boolean(projectId), hasFile: body?.hasFile === true, callModel });
+      return mission === null ? refuse(502, 'route_unclear') : { status: 200, body: { ok: true, mission } };
+    } catch (_) {
+      return refuse(502, 'route_unavailable');
+    }
+  }
 
   const clarification = readClarification(body?.clarification);
 
@@ -69,6 +80,7 @@ function streamRun(run) {
         const result = await run({
           signal: controller.signal,
           onStart: (step) => send({ type: 'step_start', ...step }),
+          onDelta: (text) => send({ type: 'delta', text }),
           onStep: (step) => send({ ...step, type: 'step', kind: step.type })
         });
         send({ type: 'result', ...result });

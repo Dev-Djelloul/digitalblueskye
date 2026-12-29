@@ -1505,7 +1505,10 @@ export async function handleAiAgent(request, env) {
   // Simple reconnaissance du compte, sans mission.
   if (payload?.enroll === true) return authJson(request, env, { ok: true, agent: owner });
 
-  const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
+  // Le tri d'une demande a sa propre limite : il accompagne presque chaque message.
+  const userLimit = payload?.route === true
+    ? await checkRateLimit(env, `agent-route:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT_ROUTE || 200))
+    : await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
   const body = JSON.stringify({
@@ -1514,12 +1517,14 @@ export async function handleAiAgent(request, env) {
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
     attachedText: payload?.attachedText,
+    route: payload?.route === true,
+    hasFile: payload?.hasFile === true,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
     approval: typeof payload?.approval === 'string' ? payload.approval : undefined,
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true },
-    userMemories: await loadUserMemories(env, user.id, payload?.projectId)
+    userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId)
   });
 
   let aiResponse;

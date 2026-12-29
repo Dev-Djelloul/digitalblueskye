@@ -19,6 +19,7 @@
  * - TAVILY_API_KEY (secret) - for real-time web search capability
  */
 
+import { unverifiedNote } from './unverifiedNames.js';
 import { handleAgentRequest } from './agentRoute.js';
 import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
@@ -538,7 +539,7 @@ export function buildKnowledgeCitationsPayload(knowledgeResult) {
   }));
 }
 
-export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete }) {
+export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete, closingNote }) {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -586,6 +587,11 @@ export function createOpenRouterSseRelay({ upstreamBody, metaPayload, onComplete
       }
     },
     flush(controller) {
+      const note = fullText && typeof closingNote === 'function' ? closingNote(fullText) : '';
+      if (note) {
+        fullText += `\n\n${note}`;
+        emitEvent(controller, { type: 'delta', text: `\n\n${note}` });
+      }
       emitEvent(controller, {
         type: 'done',
         reply_length: fullText.length,
@@ -3994,6 +4000,10 @@ export default {
         const relay = createOpenRouterSseRelay({
           upstreamBody: streamAttempt.body,
           metaPayload,
+          // Sur des documents ou le web : tout nom cité doit venir de ce que le modèle a lu.
+          closingNote: body?.projectId || projectHasIndexedDocuments || webSearchPerformed
+            ? (answer) => unverifiedNote(answer, [finalSystemPrompt, ...conversationMessages.filter((item) => item.role !== 'assistant').map((item) => (typeof item.content === 'string' ? item.content : JSON.stringify(item.content)))].join('\n'), language)
+            : undefined,
           onComplete: ({ fullText, finishReason, usage }) => {
             queueAiEvent(ctx, env, request, {
               event_type: 'assistant_response',

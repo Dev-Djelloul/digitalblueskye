@@ -1869,3 +1869,12 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+/* Réponse de l'agent en cours d'écriture. */
+.sky-run-live {
+  margin-top: 0.75rem;
+}
+
+.sky-run-live:empty {
+  display: none;
+}

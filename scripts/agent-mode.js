@@ -96,6 +96,18 @@
     }
   }
 
+  // true ou false selon le sens de la demande ; null si le tri n'a pas répondu.
+  async function classify(objective, { projectId = '', hasFile = false, signal } = {}) {
+    try {
+      const timeout = AbortSignal.timeout(5000);
+      const response = await post({ route: true, objective, projectId, hasFile }, signal ? AbortSignal.any([signal, timeout]) : timeout);
+      const data = await response.json();
+      return data?.ok && typeof data.mission === 'boolean' ? data.mission : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   const post = (payload, signal) => fetch(endpoint, {
     method: 'POST',
     credentials: 'include',
@@ -125,9 +137,21 @@
     const record = { objective, answer: clarification?.answer || '', status: 'unavailable', at: startedAt, seconds: 0, costUsd: 0, steps: [] };
     let result = null;
     let step = 0;
+    let written = '';
+    const live = element('div', 'sky-run-live');
+    card.append(live);
 
     const onEvent = (event) => {
       if (event.type === 'result') { result = event; return; }
+      // La réponse s'écrit sous les étapes ; un nouvel appel d'outil efface ce début.
+      if (event.type === 'delta') {
+        written += event.text;
+        if (window.DBSRenderMarkdown) live.innerHTML = window.DBSRenderMarkdown(written);
+        else live.textContent = written;
+        live.scrollIntoView({ block: 'end' });
+        return;
+      }
+      if (event.type === 'step_start') { written = ''; live.textContent = ''; }
       step = event.step || step;
       if (event.type === 'step_start') {
         record.steps.push({ tool: event.tool, query: event.query || '', found: [], ok: true, detail: '', running: true });
@@ -194,5 +218,5 @@
     };
   }
 
-  window.DBSAgent = { run };
+  window.DBSAgent = { run, classify };
 })();

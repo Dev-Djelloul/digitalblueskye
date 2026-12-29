@@ -13247,6 +13247,7 @@
     input.style.height = `${Math.max(34, nextHeight)}px`;
   }
 
+  window.DBSRenderMarkdown = (text) => renderMarkdownToHtml(normalizeAssistantMarkdown(text));
   window.DBSAssistantProject = () => getProjectById(getActiveSession()?.projectId) || null;
 
   window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
@@ -13294,6 +13295,26 @@
     }
   }
 
+  // true : mission ; false : discussion ; null : la personne a arrêté ou changé de conversation.
+  async function chooseAgent(text, hasFile, hasImage) {
+    // Une image demande la vision : elle reste en discussion.
+    if (!window.DBSAgent || hasImage) return false;
+    if (chatHistory.at(-2)?.agentQuestion) return true;
+    if (text.length < 15) return false;
+    const session = getActiveSession();
+    const project = window.DBSAssistantProject();
+    const controller = new AbortController();
+    activeAssistantRequestController = controller;
+    setAssistantRequestRunning(true);
+    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile, signal: controller.signal });
+    if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
+    setAssistantRequestRunning(false);
+    if (controller.signal.aborted || getActiveSession()?.id !== session?.id) return null;
+    // Sans réponse du tri, les tournures reconnues prennent le relais.
+    const intent = window.DBSAgentIntent;
+    return decided ?? Boolean(intent?.isMission(text) && (project || hasFile || intent.aboutDocuments(text)));
+  }
+
   document.getElementById('ai-assistant-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (activeAssistantRequestController) return;
@@ -13330,13 +13351,11 @@
     if (fileInput) fileInput.value = '';
     if (attachedFiles.length) indexAttachedFiles(attachedFiles, window.DBSAssistantProject()?.id || null);
     // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
-    // Une image demande la vision : elle reste en discussion.
-    const intent = window.DBSAgentIntent;
-    const useAgent = window.DBSAgent && !attachments.length
-      && (chatHistory.at(-2)?.agentQuestion || (intent?.isMission(submission.promptText)
-        && (window.DBSAssistantProject() || fileContext || intent.aboutDocuments(submission.promptText))));
-    if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata);
-    else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    chooseAgent(submission.promptText, Boolean(fileContext), attachments.length > 0).then((useAgent) => {
+      if (useAgent === null) return;
+      if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata);
+      else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
+    });
   });
 
   if (input) {

@@ -5,9 +5,11 @@
  * La boucle ne connaît ni le réseau ni le fournisseur : `callModel` et les
  * outils lui sont fournis, ce qui permet de la tester sans crédits.
  *
- * callModel({ messages, tools, allowTools })
+ * callModel({ messages, tools, allowTools, onDelta })
  *   -> { content, toolCalls: [{ id, name, arguments }], usage?, truncated? }
  */
+
+import { unverifiedNote } from './unverifiedNames.js';
 
 // Un passage peut commencer au milieu d'un mot et garder ses signes Markdown.
 export function cleanExcerpt(text) {
@@ -94,7 +96,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, clarification, canAsk = false, tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, now = Date.now }) {
+export async function runAgent({ objective, clarification, canAsk = false, tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -132,7 +134,9 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
     const known = new Set(sources.map((source) => source.id));
     const cited = [...new Set([...String(answer).matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
     const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : ASKS_TO_ACT.test(request) ? AGENT_READ_ONLY_NOTICE : '';
-    return { status, answer: answer && [answer, notice].filter(Boolean).join('\n\n'), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
+    // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
+    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...seen.keys()].join('\n')) : '';
+    return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 
   async function runTool(call) {
@@ -220,7 +224,7 @@ export async function runAgent({ objective, clarification, canAsk = false, tools
     const lastStep = step === max.maxSteps || totals.costUsd >= max.maxCostUsd;
     let reply;
     try {
-      reply = await callModel({ messages, tools: definitions, allowTools: !lastStep, signal });
+      reply = await callModel({ messages, tools: definitions, allowTools: !lastStep, signal, onDelta });
     } catch (error) {
       if (signal?.aborted) return finish('stopped', '');
       record({ step, type: 'error', detail: String(error?.message || error).slice(0, 200) });
