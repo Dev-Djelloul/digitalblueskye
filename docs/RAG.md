@@ -83,3 +83,13 @@ Ni adopté ni écarté par la règle. Elle avait un défaut : avec 16 sur 17 au 
 | 54 déjà utilisés | 43 | 46 |
 
 Aucun gain sur les neufs : **écarté** par la règle. Il déplace les réussites plus qu’il n’en ajoute : la demande H6 perd ses 3 passages, H2 et H10 en gagnent 2 chacune. Durée ajoutée : 247 ms en moyenne. L’assistant n’a pas été modifié.
+
+## Point 3 : questions de suivi (préparé, pas encore mesuré)
+
+En mode Discussion, le chat cherche dans les documents avec la seule demande en cours. `cloudflare/followCompare.mjs` compare cette recherche à la même demande précédée de la question d’avant : 12 suites qui ne se comprennent qu’avec elle (S1 à S12), et 8 changements de sujet (C1 à C8). Écrites avant toute mesure.
+
+Règle fixée d’avance :
+
+- **adopté** s’il gagne au moins 4 extraits sur les 12 suites et en perd au plus 1 sur les 8 changements de sujet ;
+- **écarté** s’il gagne 1 extrait au plus sur les suites, ou en perd 3 ou plus sur les changements ;
+- à rediscuter sinon.

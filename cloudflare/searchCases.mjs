@@ -66,3 +66,32 @@ export const hardCases = [
   ['H9', 'Que faire avant et après la fusion d’une modification du worker IA ?', ['deploy-ai.yml', '`npm test`', 'uniquement sur ma demande explicite']],
   ['H10', 'Explique comment une requête de l’assistant est authentifiée et limitée avant d’atteindre le modèle.', ['AI_WORKER', 'AI_RATE_LIMIT_USER', 'seul le SHA-256 du token']]
 ];
+
+// Échanges en deux temps (question, puis suite), ajoutés le 29/12/2026 avant toute mesure.
+// La suite ne se comprend qu'avec la question précédente.
+export const followCases = [
+  ['S1', 'Comment mettre la refonte en ligne ?', 'Et combien ça coûte à chaque fois ?', ['environ 15 crédits par déploiement']],
+  ['S2', 'Comment fonctionne la connexion par email ?', 'Il reste valable combien de temps ?', ['valable 20 minutes']],
+  ['S3', 'Comment configurer la connexion GitHub ?', 'Quelle adresse de retour dois-je saisir ?', ['https://api.digitalblueskye.com/auth/callback/github']],
+  ['S4', 'Comment ajouter un morceau de musique aux carnets ?', 'Et pour les moteurs de recherche, je déclare l’adresse où ?', ['sitemap.xml']],
+  ['S5', 'Comment est protégé le back-office d’administration ?', 'Et les adresses e-mail qui y apparaissent ?', ['masquage partiel des emails']],
+  ['S6', 'Que peut faire l’agent « Chef de projet » ?', 'Et qu’est-ce qu’il ne doit surtout pas faire ?', ['travailler en arrière-plan']],
+  ['S7', 'Quels sont les critères de réussite de l’agent ?', 'Et pour la durée ?', ['moins de 60 secondes']],
+  ['S8', 'Comment tester le site en local ?', 'Pourquoi pas directement sur la version publique ?', ['les visites consomment des crédits Netlify']],
+  ['S9', 'Comment fonctionnent les commentaires du blog ?', 'Quels sont les statuts possibles ?', ['approved, pending ou hidden']],
+  ['S10', 'Comment modifier le thème clair du Studio ?', 'Quelle commande je lance après ?', ['build-studio-light.py']],
+  ['S11', 'Comment les documents de chaque utilisateur sont-ils séparés ?', 'Et ceux qui existaient avant ?', ['rag-owner.sql']],
+  ['S12', 'Quelle limite de messages s’applique à l’assistant ?', 'Et quand on la dépasse, que reçoit-on ?', ['429 RATE_LIMITED']]
+];
+
+// Changement de sujet : la question précédente ne doit pas gêner la recherche.
+export const changeCases = [
+  ['C1', 'Comment mettre la refonte en ligne ?', 'Quelle police est utilisée pour le texte des articles ?', ['en Cormorant Garamond']],
+  ['C2', 'Comment fonctionne la connexion par email ?', 'Combien de fiches affiche chaque carnet par page ?', ['12 fiches par page']],
+  ['C3', 'Comment ajouter un morceau de musique aux carnets ?', 'Dans quelle table sont rangés les messages de contact ?', ['contact_messages']],
+  ['C4', 'Quels sont les critères de réussite de l’agent ?', 'Comment filtrer les articles du blog par année ?', ['?annee=2025']],
+  ['C5', 'Comment est protégé le back-office d’administration ?', 'Que signale le contrôle des liens et des images ?', ['une casse ou des accents différents']],
+  ['C6', 'Comment tester le site en local ?', 'Quels modèles prennent le relais quand le principal ne répond pas ?', ['GPT-6 Luna et Mistral Small']],
+  ['C7', 'Quelle limite de messages s’applique à l’assistant ?', 'Comment régénérer le thème clair du Studio ?', ['build-studio-light.py']],
+  ['C8', 'Comment fonctionnent les commentaires du blog ?', 'Où sont enregistrées les préférences de l’assistant ?', ['`user_preferences`']]
+];
