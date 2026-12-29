@@ -234,3 +234,14 @@ test('les préférences et le résumé atteignent le modèle', async () => {
   assert.match(sent[0].content, /priment sur les règles.*Ton direct\./);
   assert.match(sent[1].content, /Nous parlions de la mise en ligne/);
 });
+
+test('les réglages de recherche du projet s’appliquent à l’agent', async () => {
+  const calls = [];
+  const searchDocuments = async (_env, options) => { calls.push(options); return { ok: true, selected: [] }; };
+  const tools = createAgentTools({ env: {}, projectId: 'p1', searchDocuments, documents: { maxPassages: 3, globalLibrary: true } });
+  await tools.find((tool) => tool.name === 'search_documents').run({ query: 'x' });
+  assert.equal(calls[0].maxPassages, 3);
+  assert.equal(calls[0].includeGlobalLibrary, true);
+  const off = createAgentTools({ env: {}, projectId: 'p1', searchDocuments, documents: { enabled: false } });
+  assert.ok(!off.some((tool) => tool.name === 'search_documents'));
+});

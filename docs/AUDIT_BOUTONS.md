@@ -4,13 +4,13 @@ Branche `mails-lecture`. Lecture du code, sans appel à un modèle ; rien n'est 
 L'assistant a deux chemins : **Discussion** (`askAI`) et **mission de l'agent** (`askAgent`).
 Beaucoup de réglages datent d'avant l'agent et ne connaissent que le premier.
 
-## Sans aucun effet
+## Sans aucun effet à la date de l'audit
 
 | Réglage | Constat |
 |---|---|
-| Projet > RAG actif | Enregistré, jamais lu par la recherche (ni Discussion ni agent). |
-| Projet > Passages documentaires (3, 5, 8) | Lu seulement par `searchProjectRag`, qui n'est plus appelée. L'agent en prend 6, la Discussion 8 ou 16. |
-| Projet > Bibliothèque globale incluse | Seulement écrite dans un journal. L'agent l'exclut dès qu'un projet est actif ; la Discussion suit `ragScope`. |
+| Projet > RAG actif | Branché le 2026-12-29 : coupé, les documents du projet ne sont plus cherchés (agent et Discussion). |
+| Projet > Passages documentaires (3, 5, 8) | Branché le 2026-12-29 (agent et Discussion). |
+| Projet > Bibliothèque globale incluse | Branché le 2026-12-29 (agent et Discussion). |
 | Vue « Paramètres » de l'assistant | Plus aucun accès : son bouton est masqué. Sauvegarde et restauration replacées dans « Données locales » le 2026-12-29 ; la vue reste à retirer. |
 
 ## Ignorés par l'agent : corrigé le 2026-12-29
@@ -37,6 +37,5 @@ Menu d'un projet (partage, duplication, exports JSON et ZIP), actions de la bibl
 
 ## Ordre proposé
 
-1. Brancher les trois réglages de projet, ou les retirer (choix à faire).
-2. Retirer la vue « Paramètres » (sauvegarde et restauration déjà déplacées).
-3. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.
+1. Retirer la vue « Paramètres » (sauvegarde et restauration déjà déplacées).
+2. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.

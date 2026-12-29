@@ -59,6 +59,7 @@ export async function runKnowledgeOrchestrator(env, registry, {
   tokenBudget = 4000,
   language = 'fr',
   sources = null,
+  excludeSources = [],
   allSources = false,
   includeProjectMemory = true,
   tavilyIntent = null,
@@ -69,7 +70,7 @@ export async function runKnowledgeOrchestrator(env, registry, {
 } = {}) {
   const startedAt = Date.now();
   const selectedSourceKeys = sourceKeysFromPlans(sourcePlan, executionPlan, { sources, allSources, includeProjectMemory });
-  const activeSources = registry.enabled(selectedSourceKeys);
+  const activeSources = registry.enabled(selectedSourceKeys).filter((source) => !excludeSources.includes(source.key));
   const sourceOptions = {
     sourcePlan,
     capabilityPlan,

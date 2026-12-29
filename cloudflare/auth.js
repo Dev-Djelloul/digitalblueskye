@@ -1651,6 +1651,8 @@ export async function handleAiAgent(request, env) {
     // Préférences du profil : le worker IA n'en retient que les valeurs connues.
     preferences: payload?.preferences && typeof payload.preferences === 'object' ? payload.preferences : undefined,
     language: payload?.language === 'en' ? 'en' : 'fr',
+    // Réglages de recherche du projet ; une valeur inconnue est ignorée par l'agent.
+    documents: payload?.documents && typeof payload.documents === 'object' ? payload.documents : undefined,
     conversationSummary: typeof payload?.conversationSummary === 'string' ? payload.conversationSummary.slice(0, 1800) : undefined,
     previous: Array.isArray(payload?.previous) ? payload.previous.slice(0, 12).map(String) : undefined,
     searchWeb: payload?.searchWeb === true,

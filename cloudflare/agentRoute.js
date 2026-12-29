@@ -88,6 +88,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
       .filter(Boolean).join('\n\n'),
     searchDocuments,
+    documents: body?.documents || {},
     // Jetons d'une heure posés par le Worker API pour ce compte, jamais par le navigateur.
     calendarTokens: Array.isArray(body?.calendarTokens) ? body.calendarTokens : [],
     mailTokens: Array.isArray(body?.mailTokens) ? body.mailTokens : [],

@@ -13273,6 +13273,11 @@
         projectName: conversationProject?.name || '',
         projectMemory: conversationProject?.memory || '',
         ragScope: conversationProject?.ragScope || 'project',
+        ...(conversationProject ? {
+          ragEnabled: conversationProject.ragEnabled !== false,
+          ragMaxPassages: Number(conversationProject.ragMaxPassages) || 5,
+          ragUseGlobalLibrary: conversationProject.ragUseGlobalLibrary === true
+        } : {}),
         pageUrl: window.location.href,
         hasFileContext,
         fileContextLength: fileContext.length,

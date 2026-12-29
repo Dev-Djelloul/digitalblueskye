@@ -18,7 +18,7 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag, onSearch, calendarTokens = [], readCalendar = calendarTokens.length ? (options) => readAllCalendars(calendarTokens, options) : null, mailTokens = [], readMail = mailTokens.length ? (options) => readAllMail(mailTokens, options) : null, pageImage = null, openMail = ({ account, id }) => readMailMessage({ token: mailTokens.find((item) => item.account === account)?.token, id }) }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag, onSearch, calendarTokens = [], readCalendar = calendarTokens.length ? (options) => readAllCalendars(calendarTokens, options) : null, mailTokens = [], readMail = mailTokens.length ? (options) => readAllMail(mailTokens, options) : null, pageImage = null, documents = {}, openMail = ({ account, id }) => readMailMessage({ token: mailTokens.find((item) => item.account === account)?.token, id }) }) {
   // Les mails lus pendant la mission, chacun avec son repère : ils deviennent des cartes.
   const mails = [];
   // Un mail est écrit par n'importe qui : une fois lu, plus rien ne sort vers l'extérieur.
@@ -33,7 +33,11 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       description: projectId ? 'Cherche des passages dans les documents du projet.' : 'Cherche des passages dans les documents de l’utilisateur.',
       parameters: QUERY_PARAMETERS,
       async run({ query }) {
-        const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: !projectId, maxPassages: 6 });
+        const found = await searchDocuments(env, {
+          query, projectId,
+          includeGlobalLibrary: !projectId || documents.globalLibrary === true,
+          maxPassages: [3, 5, 8].includes(documents.maxPassages) ? documents.maxPassages : 6
+        });
         if (!found?.ok) throw new Error(found?.error || 'recherche_documentaire_indisponible');
         onSearch?.({ query, projectId, selected: found.selected });
         privateTexts.push(...found.selected.map((item) => String(item.text || '')));
@@ -156,6 +160,8 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
 
   if (browser) tools.push(createOpenPageTool({ browser, allowedUrls }), ...createActionTools({ env, allowedUrls, userText: objective }));
   tools.push(...createProduceTools({ projectId }));
+  // « RAG actif » coupé dans le projet : la recherche documentaire n’est pas proposée.
+  if (projectId && documents.enabled === false) tools.splice(tools.findIndex((tool) => tool.name === 'search_documents'), 1);
 
   for (const tool of tools) {
     if (!['search_web', 'open_page', 'inspect_page', 'propose_actions'].includes(tool.name)) continue;

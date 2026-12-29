@@ -3215,7 +3215,7 @@ export default {
             // dans scripts/ai-assistant.js, defaut 'project'). Sans projet
             // actif (conversation autonome), ragSource.js applique deja son
             // propre defaut (recherche globale), independamment de ce flag.
-            includeGlobalLibrary: (body?.ragScope || 'project') !== 'project',
+            includeGlobalLibrary: body?.ragUseGlobalLibrary === true || (body?.ragScope || 'project') !== 'project',
             // La memoire du projet a son propre message (projectMemoryMessage) :
             // ici, elle serait repetee avec un identifiant [Kx] qu'il est
             // interdit de citer.
@@ -3229,6 +3229,8 @@ export default {
           // documentBound force sourceFamilies = ['rag'] exactement et
           // desactive tavily/obsidian (sources: null -> inchangees sinon).
           sources: documentBound ? ['rag'] : null,
+          // « RAG actif » coupé dans le projet : ses documents ne sont pas cherchés.
+          excludeSources: body?.ragEnabled === false ? ['rag'] : [],
           includeProjectMemory: false,
           // Recall RAG elargi pour les requetes documentaires strictes
           // (bibliographie, liste de chercheurs, fin de document) : plus de
@@ -3241,7 +3243,7 @@ export default {
           // liees a un document — restait bloque sur l'ancien seuil trop
           // strict pour des chunks longs/denses (PDF), exactement le
           // scenario qui a motive la recalibration.
-          maxPassages: documentBound ? 16 : 8,
+          maxPassages: documentBound ? 16 : ([3, 5, 8].includes(body?.ragMaxPassages) ? body.ragMaxPassages : 8),
           similarityThreshold: documentBound ? 0.35 : undefined,
           // Retrieval structurel + document cible (inertes hors documentBound).
           structural: structuralQuery.isStructural ? structuralQuery : null,

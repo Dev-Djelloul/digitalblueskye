@@ -171,6 +171,7 @@
     let started = false;
     try {
       const response = await post({ objective, projectId: project?.id || '', projectMemory: project?.memory || '', attachedText, history, previous, searchWeb: webAllowed(), clarification, stream: true,
+        documents: project ? { enabled: project.ragEnabled !== false, maxPassages: Number(project.ragMaxPassages) || 5, globalLibrary: project.ragUseGlobalLibrary === true } : undefined,
         conversationSummary: conversationSummary || undefined, language: en ? 'en' : 'fr', preferences: window.DBSAuth?.getAssistantPreferences?.() || undefined }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
