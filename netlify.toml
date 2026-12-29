@@ -2,6 +2,11 @@
   publish = "."
   functions = "netlify/functions"
 
+# Clé Google Drive du navigateur : publique par nature et restreinte au domaine.
+# Seule cette valeur est attendue ; le scan de secrets reste actif pour le reste.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyBsG2hp0tLMPue10IACfL3UmlBzZuXwRY0"
+
 [[redirects]]
   from = "/projects/veille.html"
   to = "/projects/the-riots.html"
