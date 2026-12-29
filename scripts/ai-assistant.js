@@ -6287,6 +6287,7 @@
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
     if (run.mails?.length && window.DBSMissions) {
+      if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
       bubble._agentAnswer = window.DBSMissions.nameMails(answer, run.mails);
       bubble._assistantRawText = window.DBSMissions.nameMails(bubble._assistantRawText, run.mails);
@@ -12125,6 +12126,82 @@
     return wrap;
   }
 
+  // Panneau Sources : chaque carte a son type et un aperçu en tête.
+  const SOURCE_ICONS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    memory: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    attachment: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>'
+  };
+
+  // Le titre suffit aussi aux conversations enregistrées avant ces cartes.
+  function getRagSourceType(source) {
+    const name = String(source?.documentName || '');
+    if (source?.documentType === 'project_memory' || name === 'Mémoire projet') return 'memory';
+    if (/^(Mails Gmail|Mail : )/.test(name)) return 'mail';
+    if (name.startsWith('Agenda Google')) return 'calendar';
+    if (name === 'Fichiers joints') return 'attachment';
+    return 'document';
+  }
+
+  function buildSourceIcon(type) {
+    const icon = document.createElement('span');
+    icon.className = 'sky-src-icon';
+    icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SOURCE_ICONS[type]}</svg>`;
+    return icon;
+  }
+
+  function buildSourceRow({ type, title, detail, date, link }) {
+    const row = document.createElement(link ? 'a' : 'span');
+    row.className = 'sky-src-row';
+    if (link) {
+      row.href = link;
+      row.target = '_blank';
+      row.rel = 'noopener noreferrer';
+    }
+    const text = document.createElement('span');
+    text.className = 'sky-src-row-text';
+    [['strong', title], ['span', detail]].forEach(([tag, value]) => {
+      if (!value) return;
+      const line = document.createElement(tag);
+      line.textContent = value;
+      text.appendChild(line);
+    });
+    row.append(buildSourceIcon(type), text);
+    if (date) {
+      const when = document.createElement('time');
+      when.textContent = date;
+      row.appendChild(when);
+    }
+    return row;
+  }
+
+  // Mails et agenda : les premiers éléments lus, à défaut de leur extrait.
+  function buildSourceListPreview(type, source, mails) {
+    const preview = document.createElement('div');
+    preview.className = 'sky-src-preview sky-src-preview-list';
+    const single = String(source.documentName).startsWith('Mail : ') ? source.documentName.slice(7) : '';
+    const read = type === 'mail' ? (mails || []).filter((mail) => !single || mail.subject === single) : [];
+    const rows = read.length
+      ? read.slice(0, 4).map((mail) => ({
+        type,
+        title: mail.name,
+        detail: mail.subject,
+        date: new Date(mail.at).toLocaleDateString(currentLanguage === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' }),
+        link: `https://mail.google.com/mail/?authuser=${encodeURIComponent(mail.account)}#all/${encodeURIComponent(mail.threadId)}`
+      }))
+      : String(source.excerpt || '').split(' · ').filter(Boolean).slice(0, 4).map((title) => ({ type, title }));
+    rows.forEach((row) => preview.appendChild(buildSourceRow(row)));
+    if (!rows.length) preview.appendChild(buildSourceIcon(type));
+    if (read.length > rows.length) {
+      const more = document.createElement('span');
+      more.className = 'sky-src-more';
+      more.textContent = currentLanguage === 'en' ? `+ ${read.length - rows.length} more` : `+ ${read.length - rows.length} autres`;
+      preview.appendChild(more);
+    }
+    return preview;
+  }
+
   // Carte web entierement cliquable (toute la carte est un <a>), ouvre
   // l'URL source dans un nouvel onglet. Les cartes RAG (projet/bibliotheque)
   // restent des <article> non cliquables : elles n'ont pas d'URL reelle.
@@ -12174,7 +12251,10 @@
     badge.textContent = currentLanguage === 'en' ? 'WEB' : 'WEB';
     contentWrapper.appendChild(badge);
 
-    card.appendChild(contentWrapper);
+    const preview = document.createElement('div');
+    preview.className = 'sky-src-preview sky-src-preview-web';
+    preview.appendChild(buildSourceFaviconElement(domain));
+    card.append(preview, contentWrapper);
 
     return card;
   }
@@ -12312,14 +12392,18 @@
     return thumb;
   }
 
-  function buildRagSourcePanelCard(source, number) {
+  function buildRagSourcePanelCard(source, number, mails) {
     const en = currentLanguage === 'en';
     const isGlobal = source.sourceScope === 'global';
-    const doc = getKnowledgeDocumentById(source.documentId);
+    const type = getRagSourceType(source);
+    // L'agent ne donne que le nom : le document de la bibliothèque est retrouvé par lui.
+    const doc = getKnowledgeDocumentById(source.documentId)
+      || (type === 'document' ? (knowledgeLibrary.documents || []).find((item) => item.name === source.documentName) : null);
+    const target = doc && !source.documentId ? { ...source, documentId: doc.id } : source;
     const card = document.createElement('article');
     // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
-    const openable = Boolean(source.documentId);
-    card.className = `ai-source-card ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
+    const openable = Boolean(target.documentId);
+    card.className = `ai-source-card sky-src-${type} ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
     if (openable) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -12352,7 +12436,7 @@
     meta.textContent = (source.locators || []).join(', ');
     contentWrapper.appendChild(meta);
 
-    if (source.excerpt) {
+    if (source.excerpt && type !== 'mail' && type !== 'calendar') {
       const snippet = document.createElement('p');
       snippet.className = 'ai-source-snippet';
       snippet.textContent = source.excerpt;
@@ -12373,22 +12457,26 @@
 
     const badge = document.createElement('span');
     badge.className = `ai-source-badge ${isGlobal ? 'ai-source-badge-global' : 'ai-source-badge-project'}`;
-    badge.textContent = isGlobal
-      ? (en ? 'Global library' : 'Bibliothèque globale')
-      : (en ? 'Project' : 'Projet');
+    badge.textContent = {
+      mail: 'Gmail',
+      calendar: 'Google Agenda',
+      memory: en ? 'Memory' : 'Mémoire',
+      attachment: en ? 'Attached file' : 'Fichier joint',
+      document: isGlobal ? (en ? 'Global library' : 'Bibliothèque globale') : 'Document'
+    }[type];
     contentWrapper.appendChild(badge);
-
-    card.appendChild(contentWrapper);
 
     if (source.excerpt) card.dataset.excerpt = source.excerpt;
 
-    // Conteneur droit pour la vignette
-    const thumbWrapper = document.createElement('div');
-    thumbWrapper.className = 'ai-source-card-thumb-wrapper';
-    if (doc) {
-      thumbWrapper.appendChild(buildRagSourceThumb(source, doc));
-      card.appendChild(thumbWrapper);
+    let preview;
+    if (type === 'mail' || type === 'calendar') {
+      preview = buildSourceListPreview(type, source, mails);
+    } else {
+      preview = document.createElement('div');
+      preview.className = `sky-src-preview sky-src-preview-${type}`;
+      preview.appendChild(type === 'document' ? buildRagSourceThumb(source, doc) : buildSourceIcon(type));
     }
+    card.append(preview, contentWrapper);
 
     // Clic / Entrée -> ouvre le document local dans un nouvel onglet (fichier
     // original si disponible, sinon apercu). Cf. openRagSourceDocument,
@@ -12416,7 +12504,7 @@
       }, 2200);
     };
     const openDocument = async () => {
-      const opened = await openRagCitationTarget(source);
+      const opened = await openRagCitationTarget(target);
       if (!opened) showUnavailableFeedback();
     };
     if (!openable) return card;
@@ -12451,8 +12539,8 @@
     // avec le compteur "Sources · N" de l'en-tete (cf. ChatGPT).
     const groups = [
       { title: currentLanguage === 'en' ? 'Web sources' : 'Sources web', cards: webSources.map((source, index) => buildWebSourcePanelCard(source, index)) },
-      { title: currentLanguage === 'en' ? 'Project sources' : 'Sources projet', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)))) },
-      { title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)))) }
+      { title: 'Sources', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) },
+      { title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) }
     ].filter((group) => group.cards.length);
     const showSectionTitles = groups.length > 1;
 

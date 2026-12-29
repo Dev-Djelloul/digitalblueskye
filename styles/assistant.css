@@ -1043,9 +1043,16 @@ body.chat-page #ai-assistant-sources-panel .ai-sources-panel-body {
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-source-card {
+  align-items: stretch;
   background: var(--sky-soft);
   border-color: var(--sky-line);
   border-radius: 14px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-source-badge {
@@ -2033,4 +2040,113 @@ body.chat-page .sky-mail-more summary {
   cursor: pointer;
   font-size: 13px;
   padding: 6px 0;
+}
+
+/* Cartes du panneau Sources : aperçu en tête, contenu dessous. */
+body.chat-page #ai-assistant-sources-panel .ai-source-card-content {
+  padding: 12px 14px 14px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview {
+  align-items: center;
+  background: var(--sky-chip);
+  border-bottom: 1px solid var(--sky-line);
+  display: flex;
+  height: 116px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web {
+  background: linear-gradient(135deg, var(--sky-chip), var(--sky-hover));
+  height: 84px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web .ai-source-favicon {
+  height: 40px;
+  width: 40px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-web img {
+  height: 100%;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .ai-source-thumb {
+  height: 100%;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview .ai-assistant-doc-image {
+  object-fit: cover;
+  height: 100%;
+  object-position: top;
+  width: 100%;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-preview-list {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  justify-content: flex-start;
+  padding: 10px 12px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-icon {
+  color: var(--sky-accent);
+  display: flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row {
+  align-items: center;
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  color: inherit;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 9px;
+  text-decoration: none;
+}
+
+body.chat-page #ai-assistant-sources-panel a.sky-src-row:hover {
+  background: var(--sky-hover);
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row .sky-src-icon {
+  height: 18px;
+  width: 18px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row-text * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-row time {
+  flex: none;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-more {
+  font-size: 11px;
+  opacity: 0.7;
+  text-align: center;
 }

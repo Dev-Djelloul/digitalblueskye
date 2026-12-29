@@ -74,7 +74,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
         const found = await readCalendar({ days });
         privateTexts.push(...found.lines);
         const read = (found.accounts || []).map(({ account, calendars }) => `${account} : ${calendars ? calendars.join(', ') || 'aucun agenda coché' : 'agenda principal seul'}`);
-        return [{ title: `Agenda Google (${found.days} prochains jours)`, text: `${read.length ? `Comptes lus. ${read.join(' ; ')}.\n` : ''}${found.unread?.length ? `Illisibles : ${found.unread.join(', ')}.\n` : ''}Nous sommes ${found.today}.\n${found.lines.join('\n') || 'Aucun rendez-vous sur cette période.'}` }];
+        return [{ title: `Agenda Google (${found.days} prochains jours)`, text: `${read.length ? `Comptes lus. ${read.join(' ; ')}.\n` : ''}${found.unread?.length ? `Illisibles : ${found.unread.join(', ')}.\n` : ''}Nous sommes ${found.today}.\n${found.lines.join('\n') || 'Aucun rendez-vous sur cette période.'}`, excerpt: found.lines.slice(0, 5).map((line) => line.replace(/^- /, '')).join(' · ') }];
       }
     });
   }
