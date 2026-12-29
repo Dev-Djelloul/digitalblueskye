@@ -4,6 +4,17 @@
 # Tes clés restent en mémoire le temps du lancement. Les appels aux modèles sont réels.
 cd "$(dirname "$0")/.." || exit 1
 
+# Un lancement précédent garde le port et l'ancien code : il est remplacé.
+if lsof -nP -iTCP:8787 -sTCP:LISTEN >/dev/null; then
+  echo "Un serveur local tourne déjà : je l'arrête."
+  pkill -f "wrangler.*dev.*--port 8787"
+  for i in {1..20}; do lsof -nP -iTCP:8787 -sTCP:LISTEN >/dev/null || break; sleep 0.5; done
+  if lsof -nP -iTCP:8787 -sTCP:LISTEN >/dev/null; then
+    echo "Le port 8787 reste occupé. Ferme le programme qui l'utilise, puis relance."
+    exit 1
+  fi
+fi
+
 read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
 read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
 read -s "KLIPY_APP_KEY?Clé KLIPY pour les GIF (Entrée pour passer) : "; echo
