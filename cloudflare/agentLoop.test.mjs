@@ -224,3 +224,13 @@ test('sans autorisation, l’outil de question n’existe pas', async () => {
   await runAgent({ objective: 'Plan', tools: makeTools(), callModel: async ({ tools }) => { names = tools.map((tool) => tool.name); return say('Plan.'); } });
   assert.ok(!names.includes('ask_user'));
 });
+
+test('les préférences et le résumé atteignent le modèle', async () => {
+  let sent;
+  await runAgent({
+    objective: 'Fais le point', tools: [], style: 'Ton direct.', summary: 'Nous parlions de la mise en ligne.',
+    callModel: async ({ messages }) => { sent = messages; return { content: 'Fait.' }; }
+  });
+  assert.match(sent[0].content, /priment sur les règles.*Ton direct\./);
+  assert.match(sent[1].content, /Nous parlions de la mise en ligne/);
+});

@@ -118,7 +118,7 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
+export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], style = '', summary = '', tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -137,8 +137,10 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     {
       role: 'system',
       content: target ? ACTION_MODE_PROMPT
-        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail')), RELEVANCE_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT].filter(Boolean).join('\n')
+        : [systemPrompt(toolByName.has('propose_actions'), toolByName.has('create_file'), toolByName.has('read_mail')), RELEVANCE_PROMPT, toolByName.has('search_web') && WEB_PROMPT, toolByName.has('open_page') && PAGE_PROMPT, asking && QUESTION_PROMPT,
+          style && `Préférences de l’utilisateur, qui priment sur les règles de langue, de ton et de format ci-dessus : ${style}`].filter(Boolean).join('\n')
     },
+    ...(summary ? [{ role: 'user', content: `Résumé de nos échanges précédents (pour mémoire, pas une nouvelle demande) : ${summary}` }] : []),
     ...history,
     {
       role: 'user',
@@ -161,7 +163,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     const made = produced.tasks.length + produced.files.length;
     const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : !made && ASKS_TO_ACT.test(request) && !(toolByName.has('create_file') && ASKS_TO_PRODUCE.test(request)) ? AGENT_READ_ONLY_NOTICE : '';
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
-    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys(), ...produced.files.flatMap((file) => [file.name, file.content])].join('\n')) : '';
+    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, summary, ...history.map((message) => message.content), ...seen.keys(), ...produced.files.flatMap((file) => [file.name, file.content])].join('\n')) : '';
     const mails = toolByName.get('read_mail')?.cards?.() || [];
     return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), ...(mails.length ? { mails } : {}), ...(servedModel ? { model: servedModel } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };

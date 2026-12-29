@@ -13544,23 +13544,37 @@
         project,
         attachedText: fileContext || undefined,
         previous: getPreviousMissionTools(),
+        conversationSummary: normalizeSessionSummary(session?.summary),
         history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 5000) })),
         controller
       });
       // Refusé avant de démarrer (limite, panne) : la discussion répond à sa place.
       if (outcome.error && !outcome.run) { fallback = true; return; }
-      const entry = { role: 'assistant', content: outcome.error || outcome.answer };
-      if (outcome.sources?.length) entry.ragSourcesUsed = outcome.sources;
+      // « Citations des sources » désactivé : les documents ne sont ni cités ni listés.
+      let answer = outcome.answer;
+      let sources = outcome.sources;
+      if (!outcome.error && sources?.length && !isRagCitationsDisplayEnabled(project)) {
+        // Mails, agenda et mémoire restent cités : le réglage ne vise que les documents.
+        sources = sources.filter((source) => getRagSourceType(source) !== 'document');
+        answer = stripUnsupportedRagCitationMarkers(answer, sources.map((source) => source.id));
+      }
+      const entry = { role: 'assistant', content: outcome.error || answer };
+      if (sources?.length) entry.ragSourcesUsed = sources;
       if (outcome.webSources?.length) entry.webSourcesUsed = outcome.webSources;
       // Mission interrompue après la réponse : la question reste ouverte pour réessayer.
       const question = outcome.question || (outcome.error ? pending : null);
       if (question) entry.agentQuestion = question;
       if (outcome.run) entry.agentRun = outcome.run;
       if (getActiveSession()?.id === session?.id) {
-        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: outcome.sources, webSourcesUsed: outcome.webSources });
+        const bubble = addMessage('bot', entry.content, { ragSourcesUsed: sources, webSourcesUsed: outcome.webSources });
         attachAgentRun(bubble, outcome.run, entry.content);
         chatHistory.push(entry);
         persistActiveConversation();
+        // Comme en discussion : réponse lue à voix haute et mémoire proposée.
+        if (!outcome.error && !question) {
+          speakText(entry.content, bubble);
+          window.DBSMemory?.offer(objective, project?.id, bubble);
+        }
       } else if (session) {
         session.history = normalizeHistory([...session.history, entry]);
         saveSessionsState();

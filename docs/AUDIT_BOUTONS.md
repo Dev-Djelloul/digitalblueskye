@@ -13,17 +13,11 @@ Beaucoup de réglages datent d'avant l'agent et ne connaissent que le premier.
 | Projet > Bibliothèque globale incluse | Seulement écrite dans un journal. L'agent l'exclut dès qu'un projet est actif ; la Discussion suit `ragScope`. |
 | Vue « Paramètres » de l'assistant | Plus aucun accès : son bouton est masqué. La **sauvegarde complète et la restauration** n'y sont plus atteignables, et « Données locales » ne les propose pas. |
 
-## Ignorés pendant une mission de l'agent
+## Ignorés par l'agent : corrigé le 2026-12-29
 
-| Réglage ou fonction | Constat |
-|---|---|
-| Préférences > ton, style, détail, format | Non envoyées à l'agent. |
-| Compagnon | Non envoyé à l'agent. |
-| Langue de réponse | Non envoyée : l'agent répond dans la langue de la demande. |
-| Lecture vocale des réponses | Les missions ne sont jamais lues. |
-| Propositions de mémoire | Jamais proposées après une mission. La mémoire déjà enregistrée est bien utilisée. |
-| Résumé des longues conversations | L'agent reçoit seulement les 8 derniers messages. |
-| Citations des sources (réglage du projet) | Non appliqué aux réponses de mission. |
+Ton, style, détail, format, compagnon, langue de réponse, résumé des longues conversations, lecture vocale,
+propositions de mémoire et citations des documents s'appliquent désormais aux missions.
+La lecture vocale n'a pas été essayée à l'oreille.
 
 ## Limités à la Discussion, par construction
 
@@ -43,8 +37,6 @@ Menu d'un projet (partage, duplication, exports JSON et ZIP), actions de la bibl
 
 ## Ordre proposé
 
-1. Envoyer à l'agent les préférences, le compagnon et la langue.
-2. Appliquer aux missions la lecture vocale, la mémoire et les citations.
-3. Brancher les trois réglages de projet, ou les retirer (choix à faire).
-4. Retirer la vue « Paramètres » après avoir déplacé sauvegarde et restauration dans « Données locales ».
-5. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.
+1. Brancher les trois réglages de projet, ou les retirer (choix à faire).
+2. Retirer la vue « Paramètres » après avoir déplacé sauvegarde et restauration dans « Données locales ».
+3. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.

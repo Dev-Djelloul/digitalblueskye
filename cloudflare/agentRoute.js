@@ -4,6 +4,7 @@
  * L'identité (RAG_OWNER_ID) et le droit (RAG_ADMIN) sont posés par le worker,
  * jamais par le corps de la requête.
  */
+import { buildCompanionPromptBlock, buildPreferencesPromptBlock } from './promptPreferences.js';
 import { readPageImage } from './sourceImages.js';
 import { executeApproval } from './agentActions.js';
 import { runAgent } from './agentLoop.js';
@@ -96,9 +97,12 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     pageImage: (url) => readPageImage(url),
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
+  const language = body?.language === 'en' ? 'en' : 'fr';
+  const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language)}${buildPreferencesPromptBlock(body?.preferences, language)}`.trim();
+  const summary = String(body?.conversationSummary || '').replace(/\s+/g, ' ').trim().slice(0, 1800);
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });
-    const result = await runAgent({ objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: true, history: readHistory(body?.history), tools, callModel, ...hooks });
+    const result = await runAgent({ objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: true, history: readHistory(body?.history), style, summary, tools, callModel, ...hooks });
     return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };
