@@ -349,6 +349,11 @@ body.chat-page .ai-assistant-export-actions {
   gap: 6px;
 }
 
+body.chat-page .sky-task-export {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
 body.chat-page .sky-export-toggle[aria-expanded="false"] + .ai-assistant-export-actions {
   display: none !important;
 }

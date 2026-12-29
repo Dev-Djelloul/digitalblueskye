@@ -6204,13 +6204,62 @@
     if (activeProjectTab === 'documents') activeProjectTab = 'sources';
     if (activeProjectTab === 'conversations') renderProjectConversations(project, projectContent);
     else if (activeProjectTab === 'missions' && window.DBSMissions) window.DBSMissions.renderTab(projectContent, getProjectMissions(project.id));
-    else if (activeProjectTab === 'tasks' && window.DBSMissions) window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
+    else if (activeProjectTab === 'tasks' && window.DBSMissions) {
+      window.DBSMissions.renderTasks(projectContent, project.tasks || [], (tasks) => saveProjectTasks(project.id, tasks));
+      renderTaskExport(project, projectContent);
+    }
     else if (activeProjectTab === 'sources') renderProjectSources(project, projectContent);
     else if (activeProjectTab === 'memory') renderProjectMemory(project, projectContent);
     else if (activeProjectTab === 'rag') renderProjectRag(project, projectContent);
     else if (activeProjectTab === 'stats') renderProjectStatsDetail(project, stats, projectContent);
     else renderProjectSettings(project, projectContent);
     renderProjectList();
+  }
+
+  function renderTaskExport(project, container) {
+    const tasks = project.tasks || [];
+    if (!tasks.length) return;
+    const en = currentLanguage === 'en';
+    const heading = `${en ? 'Tasks' : 'Tâches'} : ${project.name}`;
+    const list = (title, done) => {
+      const lines = tasks.filter((task) => task.done === done)
+        .map((task) => `- **${task.title}**${task.detail ? ` : ${task.detail}` : ''}`);
+      return lines.length ? `## ${title}\n\n${lines.join('\n')}` : '';
+    };
+    const count = tasks.filter((task) => task.done).length;
+    const text = window.DBSMissions.superscript([
+      `${new Date().toLocaleDateString(en ? 'en-US' : 'fr-FR', { dateStyle: 'long' })} · ${count} ${en ? 'of' : 'sur'} ${tasks.length} ${en ? 'done' : 'faites'}`,
+      list(en ? 'To do' : 'À faire', false),
+      list(en ? 'Done' : 'Faites', true)
+    ].filter(Boolean).join('\n\n'));
+    const baseName = slugifyDocumentTitle(heading);
+    const row = document.createElement('div');
+    row.className = 'ai-assistant-export-actions sky-task-export';
+    row.setAttribute('aria-label', i18n.exportDocument);
+    [
+      ['MD', mdExportIconUrl, i18n.downloadMd, () => downloadBlob(new Blob([`# ${heading}\n\n${text}`], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`)],
+      ['HTML', htmlExportIconUrl, i18n.downloadHtml, async () => {
+        const { html, alreadyClean } = buildExportHtmlBody({ _assistantRawText: text });
+        downloadBlob(new Blob([buildExportHtml(html, baseName, { alreadyClean, signature: await loadSignatureAssets(), heading })], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
+      }],
+      ['PDF', pdfExportIconUrl, i18n.downloadPdf, () => downloadPdfDocument(text, baseName, null, heading)],
+      ['DOCX', docxExportIconUrl, i18n.downloadDocx, async () => downloadBlob(buildDocxBlob(text, null, await renderSignatureImage(), heading), `${baseName}.docx`)]
+    ].forEach(([format, icon, title, action]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ai-assistant-export-btn';
+      button.dataset.format = format;
+      button.innerHTML = `<img src="${icon}" alt="" aria-hidden="true"><span>${format}</span>`;
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      button.addEventListener('click', async () => {
+        lastDownload = null;
+        await action();
+        reportChatExport(format, false, { projectId: project.id });
+      });
+      row.appendChild(button);
+    });
+    container.appendChild(row);
   }
 
   function appendEmptyProjectState(container, text) {
