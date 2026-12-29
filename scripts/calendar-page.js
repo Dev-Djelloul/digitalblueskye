@@ -18,11 +18,14 @@
     return data;
   }
 
-  function show({ available, connected, account }) {
+  function show({ available, connected, account, calendars }) {
+    const scope = calendars
+      ? t(`Agendas lus : ${calendars.join(', ')}.`, `Calendars read: ${calendars.join(', ')}.`)
+      : t('Seul l’agenda principal est lu : délie puis relie pour les lire tous.', 'Only the primary calendar is read: disconnect and reconnect to read them all.');
     connect.hidden = connected || !available;
     disconnect.hidden = !connected;
     connect.href = `${base()}/auth/calendar/connect`;
-    if (connected) text.textContent = t(`Relié${account ? ` à ${account}` : ''}. L’assistant lit les rendez-vous de l’agenda principal, sans rien y modifier.`, `Connected${account ? ` to ${account}` : ''}. The assistant reads events from the primary calendar and cannot change them.`);
+    if (connected) text.textContent = `${t(`Relié${account ? ` à ${account}` : ''}, en lecture seule.`, `Connected${account ? ` to ${account}` : ''}, read-only.`)} ${scope}`;
     else if (!available) text.textContent = t('La liaison n’est pas encore disponible sur ce serveur.', 'Connecting is not available on this server yet.');
     else if (asked === 'erreur') text.textContent = t('La liaison a échoué. Réessaie en acceptant l’accès à l’agenda.', 'Connecting failed. Try again and allow calendar access.');
     else text.textContent = t('Non relié. L’assistant ne voit aucun rendez-vous.', 'Not connected. The assistant cannot see any event.');

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calendarAccessToken, hasCalendarLink, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
 import { createAgentTools } from './agentTools.js';
+import { calendarOnly } from './agentLoop.js';
 
 function fakeDb() {
   const rows = new Map();
@@ -46,7 +47,7 @@ test('les rendez-vous sont lus à l’heure de Paris, sur 31 jours au plus', asy
   let asked = '';
   const found = await readCalendarEvents('court', {
     days: 400, now: new Date('2026-12-29T18:00:00Z'),
-    fetchImpl: async (url) => { asked = url; return { ok: true, json: async () => ({ summary: 'essai@example.test', items: [
+    fetchImpl: async (url) => { if (url.includes('calendarList')) return { ok: false, status: 403 }; asked = url; return { ok: true, json: async () => ({ summary: 'essai@example.test', items: [
       { summary: 'Point client', location: 'Visio', start: { dateTime: '2026-12-30T09:00:00Z' }, end: { dateTime: '2026-12-30T10:00:00Z' } },
       { summary: 'Congé', start: { date: '2026-12-31' }, end: { date: '2027-01-01' } },
       { status: 'cancelled' }
@@ -71,4 +72,32 @@ test('l’outil n’existe que si l’agenda est relié, et le web ne peut pas r
   const [result] = await agenda.run({});
   assert.match(result.text, /entretien confidentiel/);
   await assert.rejects(web.run({ query: 'entretien confidentiel avec la société Exemple Recrutement' }), { agentError: 'requete_web_bloquee' });
+});
+
+test('tous les agendas du compte sont lus et fusionnés dans l’ordre', async () => {
+  const day = (hour, summary) => ({ summary, start: { dateTime: `2026-12-30T${hour}:00:00Z` }, end: { dateTime: `2026-12-30T${hour}:30:00Z` } });
+  const answers = {
+    calendarList: { items: [{ id: 'pro@group', summary: 'Travail' }, { id: 'essai@example.test', summary: 'essai@example.test', primary: true }, { id: 'ko', summary: 'Fermé' }] },
+    'pro%40group': { summary: 'Travail', items: [day('08', 'Revue')] },
+    'essai%40example.test': { summary: 'essai@example.test', items: [day('10', 'Dentiste')] }
+  };
+  const found = await readCalendarEvents('court', {
+    now: new Date('2026-12-29T18:00:00Z'),
+    fetchImpl: async (url) => {
+      const key = Object.keys(answers).find((name) => url.includes(name));
+      return { ok: Boolean(key), status: 404, json: async () => answers[key] };
+    }
+  });
+  assert.equal(found.calendar, 'essai@example.test');
+  assert.deepEqual(found.calendars, ['essai@example.test', 'Travail']);
+  assert.deepEqual(found.unread, ['Fermé']);
+  assert.match(found.lines[0], /Revue \[agenda « Travail »\]/);
+  assert.match(found.lines[1], /Dentiste$/);
+});
+
+test('une question sur l’agenda ne fouille pas les documents', () => {
+  assert.equal(calendarOnly('Qu’est-ce que j’ai cette semaine ?'), true);
+  assert.equal(calendarOnly('Mes rendez-vous de demain ?'), true);
+  assert.equal(calendarOnly('Prépare un plan du projet selon mon agenda'), false);
+  assert.equal(calendarOnly('Résume les règles de mise en ligne'), false);
 });

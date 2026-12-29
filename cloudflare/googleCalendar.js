@@ -3,6 +3,9 @@
  * au site ; le jeton longue durée est chiffré en base et ne quitte pas le Worker API.
  */
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events.readonly';
+// Facultatif : sans lui, seul l'agenda principal est lu.
+export const CALENDAR_LIST_SCOPE = 'https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 const encoder = new TextEncoder();
@@ -74,25 +77,50 @@ export async function calendarAccessToken(env, userId, fetchImpl = fetch) {
   }
 }
 
+// Les agendas du compte, ou null si la liste n'est pas autorisée.
+export async function listCalendars(accessToken, fetchImpl = fetch) {
+  const response = await fetchImpl(`${API}/users/me/calendarList?maxResults=100`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!response.ok) return null;
+  return ((await response.json()).items || [])
+    .filter((item) => item.id && item.accessRole !== 'freeBusyReader')
+    .sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)))
+    .slice(0, 20)
+    .map((item) => ({ id: item.id, name: String(item.summaryOverride || item.summary || item.id).slice(0, 80), primary: Boolean(item.primary) }));
+}
+
 export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fetch, now = new Date() } = {}) {
   const span = Math.min(31, Math.max(1, Math.round(Number(days)) || 7));
   const params = new URLSearchParams({
     timeMin: now.toISOString(), timeMax: new Date(now.getTime() + span * 86400000).toISOString(),
     singleEvents: 'true', orderBy: 'startTime', maxResults: '50', timeZone: 'Europe/Paris'
   });
-  const response = await fetchImpl(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params}`, {
-    headers: { Authorization: `Bearer ${accessToken}` }
-  });
-  if (!response.ok) throw new Error(`agenda_indisponible_${response.status}`);
+  const list = await listCalendars(accessToken, fetchImpl).catch(() => null);
+  const calendars = list?.length ? list : [{ id: 'primary', name: '', primary: true }];
+  const read = await Promise.all(calendars.map(async (calendar) => {
+    const response = await fetchImpl(`${API}/calendars/${encodeURIComponent(calendar.id)}/events?${params}`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    return response.ok ? { calendar, data: await response.json() } : { calendar, status: response.status };
+  }));
+  const done = read.filter((item) => item.data);
+  if (!done.length) throw new Error(`agenda_indisponible_${read[0].status}`);
   const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const allDay = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
-  const data = await response.json();
-  const lines = (data.items || []).filter((event) => event.status !== 'cancelled').map((event) => {
+  const events = done.flatMap(({ calendar, data }) => (data.items || []).filter((event) => event.status !== 'cancelled').map((event) => {
     const when = event.start?.dateTime
       ? `${format.format(new Date(event.start.dateTime))} → ${format.format(new Date(event.end.dateTime)).split(' ').pop()}`
       : `${allDay.format(new Date(`${event.start?.date}T00:00:00Z`))}, journée entière`;
-    return `- ${when} : ${String(event.summary || '(sans titre)').slice(0, 120)}${event.location ? ` (${String(event.location).slice(0, 80)})` : ''}`;
-  });
+    return {
+      at: Date.parse(event.start?.dateTime || `${event.start?.date}T00:00:00+01:00`) || 0,
+      line: `- ${when} : ${String(event.summary || '(sans titre)').slice(0, 120)}${event.location ? ` (${String(event.location).slice(0, 80)})` : ''}${calendar.primary ? '' : ` [agenda « ${calendar.name} »]`}`
+    };
+  })).sort((a, b) => a.at - b.at);
   // Pour l'agenda principal, Google donne l'adresse du compte comme nom.
-  return { calendar: String(data.summary || ''), days: span, today: format.format(now), lines };
+  const main = done.find((item) => item.calendar.primary);
+  return {
+    calendar: String(main?.data.summary || ''),
+    calendars: list ? done.map((item) => item.calendar.name) : null,
+    unread: read.filter((item) => !item.data).map((item) => item.calendar.name),
+    days: span, today: format.format(now), lines: events.slice(0, 80).map((event) => event.line)
+  };
 }

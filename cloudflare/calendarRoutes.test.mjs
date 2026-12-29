@@ -42,7 +42,7 @@ test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', 
 
   const start = await call('/auth/calendar/connect');
   const asked = new URL(start.headers.get('Location'));
-  assert.equal(asked.searchParams.get('scope'), 'https://www.googleapis.com/auth/calendar.events.readonly');
+  assert.equal(asked.searchParams.get('scope'), 'https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly');
   assert.equal(asked.searchParams.get('access_type'), 'offline');
   assert.equal(asked.searchParams.get('redirect_uri'), 'http://localhost:8787/auth/callback/google');
 
