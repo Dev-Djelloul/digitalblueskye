@@ -151,3 +151,36 @@ test('l’API transmet la précision de l’utilisateur à l’agent', async () 
   });
   assert.deepEqual(forwarded[0].clarification, clarification);
 });
+
+test('un compte reconnu une fois n’a plus besoin du jeton, et l’API le pose elle-même', async () => {
+  const owners = new Set();
+  const base = fakeDb();
+  const DB = {
+    ...base,
+    prepare(sql) {
+      if (!sql.includes('agent_owners') || sql.startsWith('CREATE')) return base.prepare(sql);
+      let id;
+      return {
+        bind(value) { id = value; return this; },
+        async first() { return owners.has(id) ? { user_id: id } : null; },
+        async run() { owners.add(id); return {}; }
+      };
+    }
+  };
+  const forwarded = [];
+  const env = {
+    DB,
+    ADMIN_TOKEN: 'secret-long',
+    AI_WORKER: { async fetch(request) { forwarded.push(request.headers.get('Authorization')); return new Response('{"ok":true}'); } }
+  };
+  const call = (headers, payload) => handleAiAgent(new Request('https://api.test/ai/agent', {
+    method: 'POST', headers, body: JSON.stringify(payload)
+  }), env);
+
+  assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 403);
+  assert.equal((await call({ Cookie: 'dbs_session=x', Authorization: 'Bearer secret-long' }, { enroll: true })).status, 200);
+  assert.equal(forwarded.length, 0);
+  assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 200);
+  assert.deepEqual(forwarded, ['Bearer secret-long']);
+  assert.equal((await call({}, mission)).status, 401);
+});
