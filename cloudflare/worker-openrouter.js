@@ -64,7 +64,6 @@ import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectM
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleMemoryProposalRequest } from './memoryProposals.js';
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
-import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
 // payant) : ce fallback code ne sert que si la variable d'env est absente.
@@ -2056,7 +2055,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- This conversation is not linked to a project: no project-scoped documents apply here, but the global library above exists.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Persistent project memory: ${hasProjectMemory ? 'present for this project' : 'not set for this conversation'}.`,
-    'Answer the user\'s question about your knowledge base from THIS inventory only. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. Files attached to a message are also indexed, in the active project or else in the library, when text can be read from them. If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
+    'If the question is about your knowledge base, answer it from THIS inventory. Never claim that nothing is saved or that every conversation starts from zero: indexed documents and project memory ARE persistent across conversations. Files attached to a message are also indexed, in the active project or else in the library, when text can be read from them. If document excerpts are also provided in the context, they complement this inventory — they never contradict it.'
   ] : [
     '',
     '',
@@ -2067,7 +2066,7 @@ export async function buildKnowledgeInventoryBlock(env, { projectId, projectName
       : '- Cette conversation n\'est liée à aucun projet : aucun document de projet ne s\'applique ici, mais la bibliothèque globale ci-dessus existe.',
     ...(listed.length ? [listed.map(formatDoc).join('\n') + truncatedNote] : []),
     `- Mémoire projet persistante : ${hasProjectMemory ? 'présente pour ce projet' : 'non renseignée pour cette conversation'}.`,
-    'Réponds à la question de l\'utilisateur sur ta base de connaissances à partir de CET inventaire uniquement. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Les fichiers joints à un message sont eux aussi indexés, dans le projet actif ou sinon dans la bibliothèque, quand leur texte est lisible. Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
+    'Si la question porte sur ta base de connaissances, réponds à partir de CET inventaire. Ne prétends jamais que rien n\'est enregistré ou que chaque conversation repart de zéro : les documents indexés et la mémoire projet SONT persistants d\'une conversation à l\'autre. Les fichiers joints à un message sont eux aussi indexés, dans le projet actif ou sinon dans la bibliothèque, quand leur texte est lisible. Si des passages documentaires sont également fournis dans le contexte, ils complètent cet inventaire — ils ne le contredisent jamais.'
   ];
   return lines.join('\n');
 }
@@ -2843,89 +2842,6 @@ export default {
     );
     if (!shouldSearchWeb) {
       tavilyRuntimeStats.skipped += 1;
-    }
-
-    // Phase 1 simplification documentaire : queryPlanner tourne en mode
-    // ombre uniquement. Sa sortie n'est jamais consommee par le pipeline de
-    // reponse ; elle sert a mesurer les divergences avec l'empilement actuel
-    // avant toute bascule comportementale.
-    try {
-      const legacyForceWeb = !documentBound && (
-        Boolean(webSearchDecision?.intent?.explicit || webSearchDecision?.intent?.mandatory)
-        || Boolean(executionPlan ? executionPlan.plan.forceWeb : sourcePlan?.plan?.forceWeb)
-        || Boolean(toolPlan?.plan?.toolsNeeded?.includes('web_search'))
-      );
-      const legacyForceRag = documentBound
-        || Boolean(executionPlan ? executionPlan.plan.forceRag : sourcePlan?.plan?.forceRag);
-      const legacyUseRag = documentBound
-        || projectHasIndexedDocuments
-        || Boolean(capabilityPlan?.capabilities?.needsRag)
-        || Boolean(sourcePlan?.plan?.useRag || sourcePlan?.plan?.forceRag)
-        || Boolean(executionPlan?.plan?.useRag || executionPlan?.plan?.forceRag)
-        || Boolean(toolPlan?.plan?.toolsNeeded?.includes('rag'));
-      const queryPlan = planQuery({
-        userMessage: message,
-        language,
-        attachments,
-        hasProjectDocuments: projectHasIndexedDocuments || ragTelemetry.length > 0 || attachments.length > 0,
-        hasRagSources: projectHasIndexedDocuments
-          || ragTelemetry.some((evt) => ['rag_match', 'rag_context_used'].includes(evt?.event_type)),
-        hasProjectMemory: Boolean(projectMemory && projectMemory.trim()),
-        documents: documentTarget?.candidates || [],
-        lastConsultedDocumentId: body?.lastConsultedDocumentId || null,
-        lastIndexedDocumentId: documentTarget?.documentId || null,
-        webAvailable: true,
-        ragAvailable: true
-      });
-      const comparison = compareQueryPlannerWithLegacy({
-        queryPlan,
-        legacyPlan: {
-          useRag: legacyUseRag,
-          useWeb: shouldSearchWeb,
-          forceRag: legacyForceRag,
-          forceWeb: legacyForceWeb,
-          sourceBudget: sourcePlan?.plan?.maxSources || (shouldSearchWeb || legacyUseRag ? 4 : 0),
-          documentTarget,
-          retrievalMode: documentBound
-            ? (structuralQuery?.retrieval === 'tail' ? 'tail' : (structuralQuery?.retrieval ? 'section' : 'normal'))
-            : 'none'
-        }
-      });
-      const queryPlannerMeta = {
-        hasDivergence: comparison.hasDivergence,
-        divergences: comparison.divergences,
-        legacy: comparison.legacy,
-        queryPlanner: comparison.queryPlanner,
-        reasons: queryPlan.reasons
-      };
-      queueAiEvent(ctx, env, request, {
-        event_type: 'query_planner_shadow_compared',
-        event_value: comparison.hasDivergence ? 'divergence' : 'aligned',
-        language,
-        page_url: pageUrl,
-        session_id: sessionId,
-        meta: queryPlannerMeta
-      });
-      if (comparison.hasDivergence) {
-        queueAiEvent(ctx, env, request, {
-          event_type: 'query_planner_shadow_divergence',
-          event_value: comparison.divergences.map((item) => item.field).join(',').slice(0, 255),
-          language,
-          page_url: pageUrl,
-          session_id: sessionId,
-          meta: queryPlannerMeta
-        });
-      }
-    } catch (error) {
-      console.warn('query_planner_shadow_failed', error instanceof Error ? error.message : String(error));
-      queueAiEvent(ctx, env, request, {
-        event_type: 'query_planner_shadow_error',
-        event_value: 'query_planner_failed',
-        language,
-        page_url: pageUrl,
-        session_id: sessionId,
-        meta: { error: compactText(error instanceof Error ? error.message : String(error), 300) }
-      });
     }
 
     if (!hasUsableOpenRouterKey(env)) {

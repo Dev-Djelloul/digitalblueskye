@@ -158,10 +158,10 @@ import {
 // --- buildToolExecutionPolicy : directives cohérentes -----------------------
 
 {
-  const plan = { requiresUserFile: true, toolsNeeded: [], toolsForbidden: [] };
+  const plan = { requiresUserImage: true, toolsNeeded: [], toolsForbidden: [] };
   const policy = buildToolExecutionPolicy({ plan, language: "fr" });
   assert.ok(policy.policyText.length > 0);
-  assert.ok(policy.directives.some((d) => d.includes("fichier")));
+  assert.ok(policy.directives.some((d) => d.includes("image")));
 }
 
 console.log("toolPlanner.test.mjs: all assertions passed");

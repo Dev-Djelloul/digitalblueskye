@@ -375,8 +375,8 @@ function pickLang(language) {
 
 const DIRECTIVES = {
   sourcesRequired: {
-    fr: "Les informations factuelles doivent être appuyées par des sources disponibles. N'invente aucun chiffre, prix, nom d'outil, limitation, document, hôtel, coût, citation ou lien.",
-    en: 'Factual claims must be backed by available sources. Never invent a figure, price, tool name, limitation, document, hotel, cost, citation or link.'
+    fr: "Les informations factuelles doivent être appuyées par des sources disponibles. N'invente aucun chiffre, prix, nom d'outil, limitation, document, coût, citation ou lien.",
+    en: 'Factual claims must be backed by available sources. Never invent a figure, price, tool name, limitation, document, cost, citation or link.'
   },
   ragPriority: {
     fr: 'Utilise prioritairement les sources du projet actif. Ne mélange pas les sources globales et les sources projet sauf autorisation explicite.',

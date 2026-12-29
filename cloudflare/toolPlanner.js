@@ -347,10 +347,6 @@ function pickLang(language) {
 }
 
 const POLICY_TEXT = {
-  needsUserFile: {
-    fr: "Aucun fichier n'a été fourni alors que l'analyse d'un document est demandée : demande explicitement à l'utilisateur de le téléverser plutôt que d'inventer son contenu.",
-    en: 'No file was provided although document analysis was requested: explicitly ask the user to upload it rather than inventing its content.'
-  },
   needsUserImage: {
     fr: "Aucune image n'a été fournie alors que son analyse est demandée : demande explicitement à l'utilisateur de la fournir plutôt que d'inventer son contenu.",
     en: 'No image was provided although image analysis was requested: explicitly ask the user to provide it rather than inventing its content.'
@@ -382,7 +378,6 @@ export function buildToolExecutionPolicy({ plan, language } = {}) {
   const lang = pickLang(language);
   const directives = [];
 
-  if (p.requiresUserFile) directives.push(POLICY_TEXT.needsUserFile[lang]);
   if (p.requiresUserImage) directives.push(POLICY_TEXT.needsUserImage[lang]);
   if (p.requiresClarification) directives.push(POLICY_TEXT.clarification[lang]);
   if (p.toolsNeeded?.some((t) => String(t).startsWith('export_'))) directives.push(POLICY_TEXT.exportReady[lang]);
