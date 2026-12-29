@@ -9630,6 +9630,15 @@
         if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
         node.parentNode.replaceChild(frag, node);
       });
+      // Plusieurs extraits d'un même document à la suite : une seule pastille.
+      root.querySelectorAll('.ai-citation-badge').forEach((chip) => {
+        let previous = chip.previousSibling;
+        while (previous?.nodeType === Node.TEXT_NODE && !previous.nodeValue.replace(/[\s,;]/g, '')) previous = previous.previousSibling;
+        if (previous?.classList?.contains('ai-citation-badge') && previous.dataset.sourceNumber === chip.dataset.sourceNumber) {
+          while (chip.previousSibling !== previous) chip.previousSibling.remove();
+          chip.remove();
+        }
+      });
     }
 
     if (webMap.size) {
@@ -12339,7 +12348,8 @@
   // PDF/DOCX) sous la reponse, pas se meler au texte rendu.
   function attachSourcesPanelTrigger(bubble, { ragSources = [], webSources = [] } = {}) {
     if (!bubble) return;
-    const count = (ragSources?.length || 0) + (webSources?.length || 0);
+    // Même compte que le panneau : un document cité par plusieurs extraits vaut une source.
+    const count = new Set((ragSources || []).map(ragSourceDedupeKey)).size + (webSources?.length || 0);
     if (!count || bubble.dataset.sourcesPanelReady === '1') return;
     bubble.dataset.sourcesPanelReady = '1';
     if (!bubble.dataset.messageId) bubble.dataset.messageId = String(++sourcesPanelMessageCounter);
