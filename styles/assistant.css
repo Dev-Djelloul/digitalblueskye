@@ -1092,27 +1092,8 @@ body.chat-page #ai-assistant-form .sky-agent-bar {
   grid-column: 1 / -1;
 }
 
-body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes {
-  background: var(--sky-chip);
-  border-radius: 10px;
-  display: inline-flex;
-  padding: 3px;
-}
-
-body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes button {
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  color: var(--sky-muted);
-  cursor: pointer;
-  font-size: 0.82rem;
-  padding: 4px 12px;
-}
-
-body.chat-page #ai-assistant-panel > #ai-assistant-form .sky-agent-modes button[aria-pressed="true"] {
-  background: var(--sky-surface);
-  color: var(--sky-accent);
-  font-weight: 600;
+body.chat-page #ai-assistant-form .sky-agent-bar[hidden] {
+  display: none;
 }
 
 body.chat-page #ai-assistant-form .sky-agent-replies {

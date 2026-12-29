@@ -434,7 +434,7 @@ async function ensureSchema(env) {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
       content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`,
-    // Comptes reconnus comme administrateur de l'agent (jeton prouve une fois).
+    // Comptes administrateurs (jeton prouve une fois) : eux seuls ont les actions sur les sites.
     `CREATE TABLE IF NOT EXISTS agent_owners (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL)`
   ];
   for (const sql of stmts) {
@@ -813,8 +813,7 @@ async function handleMe(request, env) {
       displayName: user.displayName,
       avatarUrl: user.avatarUrl,
       provider: user.provider,
-      preference: user.preference,
-      agent: await isAgentOwner(env, user.id)
+      preference: user.preference
     }
   });
 }
@@ -1479,9 +1478,9 @@ export async function handleAiChat(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Agent chef de projet : POST /ai/agent. Reserve a l'administrateur : une session
-// (proprietaire des documents) et un compte reconnu. Le compte est reconnu apres
-// avoir presente une fois le jeton ADMIN_TOKEN avec sa session.
+// Agent chef de projet : POST /ai/agent, ouvert a tout compte connecte, sur ses
+// seuls documents. Les actions sur les sites restent reservees aux comptes
+// reconnus avec le jeton ADMIN_TOKEN.
 // ---------------------------------------------------------------------------
 export async function handleAiAgent(request, env) {
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -1489,25 +1488,26 @@ export async function handleAiAgent(request, env) {
   const user = await getSessionUser(env, request);
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
 
-  if (!(await isAgentOwner(env, user.id))) {
-    const header = request.headers.get('Authorization') || '';
-    const provided = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  let owner = await isAgentOwner(env, user.id);
+  const header = request.headers.get('Authorization') || '';
+  const provided = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!owner && provided) {
     const access = await checkSecretToken(env, request, provided, env.ADMIN_TOKEN);
     if (access === 'locked') return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
-    if (access !== 'ok') return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
-    await env.DB.prepare('INSERT OR IGNORE INTO agent_owners (user_id, created_at) VALUES (?, ?)').bind(user.id, nowIso()).run();
+    if (access === 'ok') {
+      await env.DB.prepare('INSERT OR IGNORE INTO agent_owners (user_id, created_at) VALUES (?, ?)').bind(user.id, nowIso()).run();
+      owner = true;
+    }
   }
 
   let payload = {};
   try { payload = await request.json(); } catch (_) { payload = {}; }
   // Simple reconnaissance du compte, sans mission.
-  if (payload?.enroll === true) return authJson(request, env, { ok: true, agent: true });
+  if (payload?.enroll === true) return authJson(request, env, { ok: true, agent: owner });
 
   const userLimit = await checkRateLimit(env, `agent:${user.id}`, Number(env.AI_RATE_LIMIT_AGENT || 20));
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
-  // Le worker IA exige le jeton : l'API le pose elle-meme pour un compte reconnu.
-  const authorization = `Bearer ${env.ADMIN_TOKEN}`;
   const body = JSON.stringify({
     mode: 'agent',
     objective: payload?.objective,
@@ -1525,7 +1525,8 @@ export async function handleAiAgent(request, env) {
   try {
     aiResponse = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: authorization },
+      // Le jeton n'accompagne que les comptes reconnus : il ouvre les actions.
+      headers: { 'Content-Type': 'application/json', ...(owner ? { Authorization: `Bearer ${env.ADMIN_TOKEN}` } : {}) },
       body
     }));
   } catch (error) {

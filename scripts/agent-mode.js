@@ -1,4 +1,4 @@
-/* Mode Agent (chat.html) : interrupteur, étapes en direct et arrêt. Réservé à l'administrateur. */
+/* Agent (chat.html) : étapes en direct et arrêt. L'assistant le lance lui-même (agent-intent.js). */
 (function start() {
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, { once: true });
@@ -11,25 +11,13 @@
 
   const demo = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     && new URLSearchParams(window.location.search).has('demo');
-  // Jeton posé par la connexion à /admin dans le même onglet. Il ne sert qu'à faire
-  // reconnaître le compte une fois ; le serveur reste seul juge.
+  // Jeton posé par la connexion à /admin dans le même onglet : il ouvre les actions sur les sites.
   const adminToken = () => sessionStorage.getItem('dbs_admin_token') || '';
 
   const en = document.documentElement.lang.startsWith('en');
   const t = (fr, english) => (en ? english : fr);
   const endpoint = (String(window.DBS_AI_ENDPOINT || '').trim() || 'https://api.digitalblueskye.com/ai/chat').replace(/chat$/, 'agent');
-  if (!demo && !adminToken() && !start.owner) {
-    // Compte déjà reconnu : pas besoin de repasser par /admin.
-    const check = async () => {
-      const data = await fetch(endpoint.replace(/ai\/agent$/, 'auth/me'), { credentials: 'include' })
-        .then((response) => response.json()).catch(() => null);
-      if (data?.user?.agent && !window.DBSAgent) { start.owner = true; start(); }
-    };
-    document.addEventListener('dbs-auth-changed', check);
-    check();
-    return;
-  }
-  // Dans l'onglet de /admin, le serveur retient le compte pour les visites suivantes.
+  // Le serveur retient le compte pour les visites suivantes.
   if (!demo && adminToken()) {
     const enroll = () => fetch(endpoint, {
       method: 'POST',
@@ -48,35 +36,24 @@
     return node;
   };
 
-  let active = false;
   const bar = element('div', 'sky-agent-bar');
-  const modes = element('div', 'sky-agent-modes');
   const chip = element('span', 'sky-agent-chip');
   // Le globe de la discussion sert aussi à l'agent : éteint, aucune recherche web n'est possible.
   const globe = document.getElementById('ai-assistant-web-search');
   const webAllowed = () => globe?.getAttribute('aria-pressed') === 'true';
-  const buttons = [t('Discussion', 'Chat'), 'Agent'].map((label, index) => {
-    const button = element('button', '', label);
-    button.type = 'button';
-    button.addEventListener('click', () => { active = index === 1; refresh(); });
-    modes.append(button);
-    return button;
-  });
   // Réponses proposées par l'agent ; la réponse libre passe par la zone de saisie.
   const replies = element('div', 'sky-agent-replies');
-  bar.append(modes, chip, replies);
+  bar.append(chip, replies);
   form.append(bar);
 
   let shownQuestion = null;
   function showReplies(question) {
     if (question === shownQuestion) return;
     shownQuestion = question;
-    if (question) active = true;
     replies.replaceChildren(...(question ? [...question.options, t('Continue sans cette information', 'Continue without this information')] : []).map((label) => {
       const button = element('button', '', label);
       button.type = 'button';
       button.addEventListener('click', () => {
-        active = true;
         const input = document.getElementById('ai-assistant-input');
         input.value = label;
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -89,22 +66,14 @@
   function refresh() {
     const question = window.DBSAgentQuestion?.() || null;
     showReplies(question);
-    replies.hidden = !active || !question;
-    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(active === (index === 1))));
-    const project = window.DBSAssistantProject?.();
-    chip.hidden = !active;
-    chip.textContent = question ? t('L’agent attend ta réponse', 'The agent is waiting for your answer') : [
-      project ? `${t('Projet', 'Project')} : ${project.name}` : t('Aucun projet', 'No project'),
-      webAllowed() ? t('web autorisé', 'web allowed') : t('sans web', 'no web')
-    ].join(' · ');
+    bar.hidden = !question;
+    chip.textContent = question ? t('J’attends ta réponse', 'I am waiting for your answer') : '';
   }
   new MutationObserver(refresh).observe(messages, { childList: true });
-  if (globe) new MutationObserver(refresh).observe(globe, { attributeFilter: ['aria-pressed'] });
   refresh();
 
   const errors = {
     401: t('Connecte-toi à ton compte pour lancer une mission.', 'Sign in to run a mission.'),
-    403: t('Accès administrateur refusé : reconnecte-toi sur /admin dans cet onglet.', 'Admin access denied: sign in again on /admin in this tab.'),
     429: t('Limite de missions atteinte, réessaie plus tard.', 'Mission limit reached, try again later.')
   };
   const failures = {
@@ -141,7 +110,7 @@
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
     const details = element('details');
     details.open = true;
-    const summary = element('summary', '', t('L’agent travaille…', 'The agent is working…'));
+    const summary = element('summary', '', t('Je travaille dessus…', 'Working on it…'));
     const list = element('ol');
     const budget = element('p', 'sky-run-budget');
     const stop = element('button', 'sky-run-stop', t('Arrêter la mission', 'Stop mission'));
@@ -225,5 +194,5 @@
     };
   }
 
-  window.DBSAgent = { isActive: () => active, run };
+  window.DBSAgent = { run };
 })();

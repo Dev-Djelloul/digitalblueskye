@@ -1,0 +1,14 @@
+/* Demandes que l'assistant traite en mission (plan, vérification en ligne, point sur le projet). */
+(function expose(root) {
+  const MISSIONS = [
+    /(^|[^\p{L}])(pr[ée]pare|fais|propose|[ée]tablis|construis|r[ée]dige|donne)(-moi)?(?![\p{L}])[^.?!\n]{0,30}[^\p{L}](un|le|mon) (plan(?! (tarifaire|du))|planning|r[ée]troplanning)(?![\p{L}])/iu,
+    /(plan d[’' ]action|besoin d[’']un plan)/iu,
+    /(^|[^\p{L}-])(organise|planifie)(-moi)?(?![\p{L}])[^.?!\n]{0,20}[^\p{L}](ma|mon|mes|la|le|les|cette)(?![\p{L}])/iu,
+    /(^|[^\p{L}])(v[ée]rifie|check|verify)(?![\p{L}])[^.?!\n]{0,60}(page|site|web|internet|officiel|en ligne|online|official)/iu,
+    /(^|[^\p{L}])(fais (le|un) point|audite|passe en revue)(?![\p{L}])[^.?!\n]{0,40}(projet|document|source)/iu,
+    /\b(make|draft) (me )?an? (action )?plan\b/i,
+    /https:\/\//i
+  ];
+  const isMission = (text) => MISSIONS.some((pattern) => pattern.test(String(text || '')));
+  root.DBSAgentIntent = { isMission };
+})(globalThis);
