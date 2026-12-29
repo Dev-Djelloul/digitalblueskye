@@ -19,6 +19,7 @@
  * - TAVILY_API_KEY (secret) - for real-time web search capability
  */
 
+import { recordChatExport } from './chatExports.js';
 import { unverifiedNote } from './unverifiedNames.js';
 import { handleAgentRequest } from './agentRoute.js';
 import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
@@ -2575,6 +2576,10 @@ export default {
       // client, pour eviter d'exposer un logger D1 arbitraire sur un
       // endpoint public. Aucune autre valeur n'est acceptee.
       const eventType = String(body?.event_type || '');
+      if (eventType === 'chat_exported') {
+        const tracked = await recordChatExport(env, body).catch(() => false);
+        return jsonResponse({ ok: tracked, tracked }, tracked ? 200 : 400, corsHeaders);
+      }
       if (!DOCUMENT_TRACKED_EVENT_TYPES.includes(eventType)) {
         return jsonResponse({ ok: false, error: 'event_type_not_allowed' }, 400, corsHeaders);
       }

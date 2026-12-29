@@ -10068,7 +10068,10 @@
       .slice(0, 58) || 'digital-blue-skye-document';
   }
 
+  let lastDownload = null;
+
   function downloadBlob(blob, filename) {
+    lastDownload = { filename, size: blob.size };
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -11113,6 +11116,7 @@
         built.link(width - 17 - imageWidth, height - 13, imageWidth, imageHeight, { url: 'https://digitalblueskye.com/' });
       }
       built.save(filename);
+      lastDownload = { filename, size: built.output('blob').size };
     } catch (error) {
       openPrintablePdf(formatBotMessageHtml(source), title);
     }
@@ -11775,7 +11779,23 @@
         button.innerHTML = `<img src="${item.icon}" alt="" aria-hidden="true"><span>${item.label}</span>`;
         button.title = item.title;
         button.setAttribute('aria-label', item.title);
-        button.addEventListener('click', item.action);
+        button.addEventListener('click', async () => {
+          lastDownload = null;
+          let failed = false;
+          try {
+            await item.action();
+          } catch (error) {
+            failed = true;
+            throw error;
+          } finally {
+            // Le Studio compte les exports : le fichier lui-même reste dans le navigateur.
+            callRagRemote({
+              mode: 'event', event_type: 'chat_exported', format: item.label.toLowerCase(), failed,
+              sessionId: getActiveSession()?.id || '', projectId: getActiveSession()?.projectId || '',
+              ...lastDownload
+            }).catch(() => {});
+          }
+        });
         exportActions.appendChild(button);
       });
       getOrCreateBubbleActionsRow(bubble).querySelector('.ai-assistant-bubble-actions-right').appendChild(exportActions);
