@@ -155,6 +155,13 @@
                 <button type="button" class="pf-btn pf-btn-danger" data-dbs-revoke-others data-i18n="revokeOtherSessions">Terminer les autres sessions</button>
                 <p class="pf-saved" data-dbs-security-saved role="status" hidden></p>
               </div>
+              <div class="pf-card" data-calendar-card>
+                <div class="pf-row pf-row-wrap">
+                  <div><strong>Google Agenda</strong><p class="pf-hint" data-calendar-state role="status">…</p></div>
+                  <a class="pf-btn pf-btn-main" data-calendar-connect hidden>Relier mon agenda</a>
+                  <button type="button" class="pf-btn" data-calendar-disconnect hidden>Délier</button>
+                </div>
+              </div>
             </section>
 
             <section class="pf-panel" id="dbs-panel-companion" aria-labelledby="pf-title-companion" data-dbs-profile-panel="companion" hidden>
@@ -1725,6 +1732,7 @@
       })();
     </script>
     <script src="/scripts/memory-page.js?v=2"></script>
+    <script src="/scripts/calendar-page.js?v=1" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>

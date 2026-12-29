@@ -18,6 +18,11 @@ fi
 read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
 read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
 read -s "KLIPY_APP_KEY?Clé KLIPY pour les GIF (Entrée pour passer) : "; echo
+read "GOOGLE_CLIENT_ID?ID client Google pour l'agenda (Entrée pour passer) : "
+if [[ -n $GOOGLE_CLIENT_ID ]]; then
+  read -s "GOOGLE_CLIENT_SECRET?Secret client Google : "; echo
+  export GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
+fi
 
 # Secret des sessions locales, propre à cet ordinateur et hors du dépôt.
 secret="$HOME/.digitalblueskye-local-secret"

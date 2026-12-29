@@ -29,6 +29,7 @@
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
+import { CALENDAR_SCOPE, calendarAccessToken, hasCalendarLink, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -714,12 +715,15 @@ async function handleCallback(request, env, provider, url) {
   const meta = PROVIDERS[provider];
   const redirectUri = `${authBase(env, request)}/auth/callback/${provider}`;
 
-  let accessToken;
+  let tokens;
   try {
-    accessToken = await exchangeCode(env, meta, provider, code, redirectUri, payload.codeVerifier);
+    tokens = await exchangeCode(env, meta, provider, code, redirectUri, payload.codeVerifier);
   } catch (error) {
     return fail('token_exchange_failed');
   }
+  // Retour de la liaison d'agenda : elle ne crée pas de session.
+  if (payload.purpose === 'calendar') return finishCalendarLink(request, env, payload, tokens);
+  const accessToken = tokens.access_token;
   if (!accessToken) return fail('no_access_token');
 
   let profile;
@@ -756,8 +760,60 @@ async function exchangeCode(env, meta, provider, code, redirectUri, codeVerifier
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     body: body.toString()
   });
-  const data = await response.json().catch(() => ({}));
-  return data.access_token || null;
+  return response.json().catch(() => ({}));
+}
+
+// ---------------------------------------------------------------------------
+// Agenda Google (lecture seule) : accord demande a part, sur le meme retour OAuth.
+// ---------------------------------------------------------------------------
+async function handleCalendar(request, env, pathname) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
+
+  if (pathname === '/auth/calendar' && request.method === 'GET') {
+    return authJson(request, env, { ok: true, available, connected: await hasCalendarLink(env, user.id) });
+  }
+  if (pathname === '/auth/calendar/connect' && request.method === 'GET') {
+    if (!available) return authJson(request, env, { ok: false, error: 'provider_not_configured' }, 503);
+    const state = randomToken(16);
+    const codeVerifier = randomToken(32);
+    const params = new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      redirect_uri: `${authBase(env, request)}/auth/callback/google`,
+      response_type: 'code',
+      scope: CALENDAR_SCOPE,
+      state,
+      access_type: 'offline',
+      prompt: 'consent',
+      login_hint: user.email,
+      code_challenge: await pkceChallenge(codeVerifier),
+      code_challenge_method: 'S256'
+    });
+    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', userId: user.id, state, codeVerifier, ts: Date.now() });
+    return authRedirect(`${PROVIDERS.google.authorizeUrl}?${params.toString()}`, {
+      'Set-Cookie': buildCookie(OAUTH_COOKIE, cookie, request, env, Math.floor(OAUTH_STATE_TTL_MS / 1000))
+    });
+  }
+  // Le type JSON impose une verification d'origine au navigateur.
+  if (pathname === '/auth/calendar/disconnect' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    await removeCalendarLink(env, user.id);
+    return authJson(request, env, { ok: true, connected: false });
+  }
+  return authJson(request, env, { ok: false, error: 'not_found' }, 404);
+}
+
+async function finishCalendarLink(request, env, payload, tokens) {
+  const back = (result) => authRedirect(`${frontendBase(env)}/profile.html?agenda=${result}#security`, {
+    'Set-Cookie': clearCookie(OAUTH_COOKIE, request, env)
+  });
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user || user.id !== payload.userId) return back('erreur');
+  if (!tokens?.refresh_token || !String(tokens.scope || '').split(' ').includes(CALENDAR_SCOPE)) return back('erreur');
+  await saveCalendarLink(env, user.id, tokens.refresh_token);
+  return back('ok');
 }
 
 async function fetchProfile(meta, provider, accessToken) {
@@ -1534,6 +1590,8 @@ export async function handleAiAgent(request, env) {
     approval: typeof payload?.approval === 'string' ? payload.approval : undefined,
     stream: payload?.stream === true,
     user: { userId: user.id, email: user.email, verified: true },
+    // Pose par le serveur seul ; le tri d'une demande n'a pas besoin de l'agenda.
+    calendarToken: payload?.route === true ? undefined : await calendarAccessToken(env, user.id) || undefined,
     userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId)
   });
 
@@ -1669,6 +1727,8 @@ export async function handleMemoryProposal(request, env) {
 export async function handleAuthRoutes(request, env, url) {
   const { pathname } = url;
   if (!pathname.startsWith('/auth/')) return null;
+
+  if (pathname === '/auth/calendar' || pathname.startsWith('/auth/calendar/')) return handleCalendar(request, env, pathname);
 
   if (pathname === '/auth/providers') {
     return authJson(request, env, {

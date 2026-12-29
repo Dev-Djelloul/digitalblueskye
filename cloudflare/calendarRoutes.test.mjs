@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { handleAuthRoutes } from './auth.js';
+
+// D1 imité par SQLite, avec le schéma réel.
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('./d1/auth-schema.sql', import.meta.url), 'utf8'));
+  const prepare = (sql) => {
+    let values = [];
+    const statement = {
+      bind: (...args) => { values = args.map((value) => value ?? null); return statement; },
+      run: async () => ({ meta: db.prepare(sql).run(...values) }),
+      first: async () => db.prepare(sql).get(...values) || null,
+      all: async () => ({ results: db.prepare(sql).all(...values) })
+    };
+    return statement;
+  };
+  return { db, prepare, batch: async (list) => Promise.all(list.map((item) => item.run())) };
+}
+
+test('relier l’agenda : lecture seule demandée, jeton gardé, puis délié', async () => {
+  const env = {
+    DB: d1(), AUTH_SESSION_SECRET: 'secret', GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'sec',
+    AUTH_BASE_URL: 'http://localhost:8787', FRONTEND_ORIGIN: 'http://localhost:8099'
+  };
+  const now = new Date().toISOString();
+  env.DB.db.prepare('INSERT INTO users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)').run('u1', 'essai@example.test', now, now);
+  env.DB.db.prepare('INSERT INTO user_sessions (id, user_id, session_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
+    .run('s1', 'u1', createHash('sha256').update('jeton').digest('hex'), now, new Date(Date.now() + 3600000).toISOString());
+
+  const call = async (path, { cookie = 'dbs_session=jeton', ...options } = {}) => {
+    const url = new URL(`http://localhost:8787${path}`);
+    return handleAuthRoutes(new Request(url, { ...options, headers: { Cookie: cookie, ...options.headers } }), env, url);
+  };
+
+  assert.equal((await call('/auth/calendar', { cookie: '' })).status, 401);
+  assert.equal((await (await call('/auth/calendar')).json()).connected, false);
+
+  const start = await call('/auth/calendar/connect');
+  const asked = new URL(start.headers.get('Location'));
+  assert.equal(asked.searchParams.get('scope'), 'https://www.googleapis.com/auth/calendar.events.readonly');
+  assert.equal(asked.searchParams.get('access_type'), 'offline');
+  assert.equal(asked.searchParams.get('redirect_uri'), 'http://localhost:8787/auth/callback/google');
+
+  const oauth = start.headers.get('Set-Cookie').split(';')[0];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ refresh_token: 'long', scope: asked.searchParams.get('scope') }));
+  try {
+    const back = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: `dbs_session=jeton; ${oauth}` });
+    assert.equal(back.headers.get('Location'), 'http://localhost:8099/profile.html?agenda=ok#security');
+    assert.equal((await (await call('/auth/calendar')).json()).connected, true);
+
+    // Sans la session du compte qui a demandé, rien n'est enregistré.
+    const stolen = await call(`/auth/callback/google?code=abc&state=${asked.searchParams.get('state')}`, { cookie: oauth });
+    assert.match(stolen.headers.get('Location'), /agenda=erreur/);
+
+    assert.equal((await call('/auth/calendar/disconnect', { method: 'POST' })).status, 404);
+    await call('/auth/calendar/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal((await (await call('/auth/calendar')).json()).connected, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
