@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordChatExport } from './chatExports.js';
+import { aiQuota } from './auth.js';
 
 test('un export de l’assistant est enregistré, un format inconnu est refusé', async () => {
   const rows = [];
@@ -19,4 +20,10 @@ test('la copie du fichier est gardée pour le Studio, pas celle d’un échec', 
   await recordChatExport(env, { format: 'md', filename: 'plan.md', content: 'IyBQbGFu' });
   await recordChatExport(env, { format: 'pdf', failed: true, content: 'IyBQbGFu' });
   assert.deepEqual(saved, [[7, 'text/markdown;charset=utf-8', 'IyBQbGFu']]);
+});
+
+test('signaler un export n’entame pas le quota de messages', () => {
+  assert.equal(aiQuota({ mode: 'event', event_type: 'chat_exported' }, 'u1', {}).key, 'export:u1');
+  assert.deepEqual(aiQuota({ mode: 'chat' }, 'u1', {}), { key: 'user:u1', limit: 50 });
+  assert.equal(aiQuota({ mode: 'event', event_type: 'autre' }, 'u1', {}).key, 'user:u1');
 });

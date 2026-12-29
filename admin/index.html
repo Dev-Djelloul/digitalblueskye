@@ -8937,6 +8937,8 @@
         renderExports();
       } catch (error) {
         setNotice("#appNotice", error.message, "error");
+        // Le message est en haut de page : on l'amène sous les yeux.
+        document.querySelector("#appNotice").scrollIntoView({ block: "center", behavior: "smooth" });
       }
     }
 

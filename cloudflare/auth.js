@@ -1384,6 +1384,14 @@ async function logUsage(env, fields) {
 // journalise, puis relaie vers AI_WORKER via service binding. Le userId est
 // injecte cote serveur ; payload.user recu du front est ignore.
 // ---------------------------------------------------------------------------
+// Signaler un export ne coûte aucun appel au modèle : il a son propre compteur
+// et n'entame pas le quota de messages.
+export function aiQuota(payload, userId, env) {
+  return payload?.mode === 'event' && payload.event_type === 'chat_exported'
+    ? { key: `export:${userId}`, limit: 100 }
+    : { key: `user:${userId}`, limit: Number(env.AI_RATE_LIMIT_USER || 50) };
+}
+
 export async function handleAiChat(request, env) {
   if (request.method !== 'POST') {
     return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -1401,7 +1409,10 @@ export async function handleAiChat(request, env) {
     return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED', message: 'Connexion requise pour utiliser l’assistant IA.' }, 401);
   }
 
-  const userLimit = await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 50));
+  let payload = {};
+  try { payload = await request.json(); } catch (_) { payload = {}; }
+  const quota = aiQuota(payload, user.id, env);
+  const userLimit = await checkRateLimit(env, quota.key, quota.limit);
   if (!userLimit.allowed) {
     return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessayez plus tard.' }, 429);
   }
@@ -1410,8 +1421,6 @@ export async function handleAiChat(request, env) {
     return authJson(request, env, { ok: false, error: 'ai_unavailable', message: 'Service IA indisponible.' }, 502);
   }
 
-  let payload = {};
-  try { payload = await request.json(); } catch (_) { payload = {}; }
   // On ne fait jamais confiance au user envoye par le front : on le remplace
   // par l'identite verifiee cote serveur.
   payload.user = { userId: user.id, email: user.email, verified: true };
