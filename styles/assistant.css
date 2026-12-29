@@ -1883,3 +1883,154 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 .sky-run-live:empty {
   display: none;
 }
+
+/* Cartes de mails dans une réponse de l'agent. */
+body.chat-page .sky-mail-item {
+  list-style: none;
+  margin-left: -1.2em;
+}
+
+body.chat-page .sky-mail {
+  background: rgb(127 140 255 / 7%);
+  border: 1px solid rgb(127 140 255 / 24%);
+  border-radius: 14px;
+  margin: 8px 0;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+body.chat-page .sky-mail.is-unread {
+  border-color: rgb(127 140 255 / 55%);
+}
+
+body.chat-page .sky-mail-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+body.chat-page .sky-mail-avatar {
+  align-items: center;
+  background: var(--hue);
+  border-radius: 50%;
+  color: #10111a;
+  display: flex;
+  flex: none;
+  font-weight: 700;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+body.chat-page .sky-mail-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+body.chat-page .sky-mail-email {
+  font-size: 12px;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.chat-page .sky-mail-when {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.8;
+  text-align: right;
+}
+
+body.chat-page .sky-mail .sky-mail-subject {
+  font-weight: 600;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+body.chat-page .sky-mail-badge {
+  background: rgb(127 140 255 / 22%);
+  border-radius: 99px;
+  display: inline-block;
+  font-size: 11px;
+  margin-left: 8px;
+  padding: 0 9px;
+  vertical-align: 1px;
+}
+
+body.chat-page .sky-mail-badge.is-important {
+  background: rgb(255 181 71 / 24%);
+}
+
+body.chat-page .sky-mail .sky-mail-note {
+  margin: 4px 0 0;
+}
+
+body.chat-page .sky-mail .sky-mail-snippet {
+  border-left: 2px solid rgb(127 140 255 / 40%);
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  font-size: 12.5px;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin: 8px 0 0;
+  opacity: 0.72;
+  overflow: hidden;
+  padding-left: 10px;
+}
+
+body.chat-page .sky-mail-foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+body.chat-page .sky-mail-account {
+  align-items: center;
+  display: flex;
+  flex: 1 1 190px;
+  font-size: 12px;
+  gap: 6px;
+  min-width: 0;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+body.chat-page .sky-mail-account::before {
+  background: var(--hue);
+  border-radius: 50%;
+  content: '';
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+body.chat-page #ai-assistant-panel .sky-mail-action {
+  background: transparent;
+  border: 1px solid rgb(127 140 255 / 40%);
+  border-radius: 9px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 5px 11px;
+  text-decoration: none;
+}
+
+body.chat-page #ai-assistant-panel .sky-mail-action:hover {
+  background: rgb(127 140 255 / 16%);
+}
+
+body.chat-page .sky-mail-more summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 0;
+}

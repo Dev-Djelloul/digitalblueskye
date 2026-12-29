@@ -27,7 +27,7 @@ function readHistory(value) {
   let room = 12000;
   for (const message of (Array.isArray(value) ? value.slice(-8) : []).reverse()) {
     // Les numéros de sources d'une réponse passée désignent d'autres passages cette fois : ils sont retirés.
-    const text = String(message?.content || '').replace(message?.role === 'assistant' ? /[ \t]*\[S?\d{1,3}\]/g : /$^/, '');
+    const text = String(message?.content || '').replace(message?.role === 'assistant' ? /[ \t]*\[[SM]?\d{1,3}\]/g : /$^/, '');
     const content = text.trim().slice(0, Math.min(5000, room));
     if (!content || !['user', 'assistant'].includes(message.role)) continue;
     past.unshift({ role: message.role, content });

@@ -3105,6 +3105,10 @@
           ? { page: { url: String(step.page.url).slice(0, 500), title: String(step.page.title || '').slice(0, 200) } } : {}),
         found: (Array.isArray(step?.found) ? step.found : []).slice(0, 10).map((label) => String(label).slice(0, 160))
       })),
+      ...(Array.isArray(value.mails) && value.mails.length ? { mails: value.mails.slice(0, 60).map((mail) => ({
+        ...Object.fromEntries(['ref', 'id', 'threadId', 'account', 'name', 'email', 'subject', 'snippet'].map((key) => [key, String(mail?.[key] || '').slice(0, 220)])),
+        at: Number(mail?.at) || 0, unread: mail?.unread === true, important: mail?.important === true
+      })) } : {}),
       ...(value.produced ? { produced: {
         tasks: normalizeTasks(value.produced.tasks).slice(0, 20),
         files: (Array.isArray(value.produced.files) ? value.produced.files : []).slice(0, 3)
@@ -6282,6 +6286,17 @@
   function attachAgentRun(bubble, run, answer) {
     if (!bubble || !run) return;
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
+    if (run.mails?.length && window.DBSMissions) {
+      // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
+      bubble._agentAnswer = window.DBSMissions.nameMails(answer, run.mails);
+      bubble._assistantRawText = window.DBSMissions.nameMails(bubble._assistantRawText, run.mails);
+      window.DBSMissions.decorateMails(bubble, run.mails, (question) => {
+        input.value = question;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        resizeAssistantComposer();
+        input.focus();
+      });
+    }
     const projectId = getActiveSession()?.projectId;
     const inProject = Boolean(getProjectById(projectId));
     const finished = ['done', 'truncated'].includes(run.status);

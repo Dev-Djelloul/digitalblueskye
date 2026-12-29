@@ -57,48 +57,117 @@ const clean = (value, max) => String(value || '')
   .replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[lien]')
   .replace(/\s+/g, ' ').trim().slice(0, max);
 
-async function readMailbox({ account, token }, { query, fetchImpl, max }) {
+async function readMailbox({ account, token }, { query, fetchImpl, max, keep = max }) {
   const headers = { Authorization: `Bearer ${token}` };
   const listed = await fetchImpl(`${API}/messages?${new URLSearchParams({ q: query, maxResults: String(max) })}`, { headers });
   if (!listed.ok) throw new Error(`mails_indisponibles_${listed.status}`);
-  const { messages = [], resultSizeEstimate = 0 } = await listed.json();
+  const { messages: found = [], resultSizeEstimate = 0 } = await listed.json();
+  // `keep` garde la fin de la liste, donc les plus anciens.
+  const messages = found.slice(-keep);
   const read = await Promise.all(messages.map(async ({ id }) => {
-    const response = await fetchImpl(`${API}/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=Subject&metadataHeaders=From`, { headers });
+    const response = await fetchImpl(`${API}/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To`, { headers });
     return response.ok ? response.json() : null;
   }));
-  return { account, more: resultSizeEstimate > messages.length, messages: read.filter(Boolean) };
+  return { account, more: resultSizeEstimate > messages.length || found.length > messages.length, messages: read.filter(Boolean) };
 }
 
-export async function readAllMail(links, { days = 3, query = '', fetchImpl = fetch } = {}) {
-  const span = Math.min(31, Math.max(1, Math.round(Number(days)) || 3));
+const DAY = 86400000;
+const gmailDay = (time) => new Date(time).toISOString().slice(0, 10).replaceAll('-', '/');
+const isoDay = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) ? String(value) : '');
+
+// Gmail rend toujours les plus récents d'abord : on cherche par dichotomie la date avant laquelle tiennent les premiers messages.
+async function oldestSearch({ token }, { words, max, fetchImpl }) {
+  let low = Math.floor(Date.UTC(2004, 0, 1) / DAY);
+  let high = Math.floor(Date.now() / DAY) + 2;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    const found = await fetchImpl(`${API}/messages?${new URLSearchParams({ q: `before:${gmailDay(middle * DAY)} ${words}`.trim(), maxResults: String(max) })}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!found.ok) throw new Error(`mails_indisponibles_${found.status}`);
+    if (((await found.json()).messages || []).length >= max) high = middle;
+    else low = middle;
+  }
+  return `before:${gmailDay(high * DAY)} ${words}`.trim();
+}
+
+export async function readAllMail(links, { days, query = '', since, until, oldest = false, account = '', fetchImpl = fetch } = {}) {
   const words = String(query || '').trim().slice(0, 200);
-  // Sans recherche précise, les publicités et les réseaux sociaux sont écartés.
-  const search = `newer_than:${span}d ${words || '-category:promotions -category:social'}`;
-  const max = Math.max(3, Math.min(15, Math.floor(40 / links.length)));
-  const read = await Promise.all(links.map(async (link) => {
+  const from = isoDay(since);
+  const to = isoDay(until);
+  const asked = Math.round(Number(days)) || 0;
+  // Trois jours par défaut ; une recherche, des dates ou les premiers messages portent sur tout l'historique.
+  const span = asked > 0 ? Math.min(36500, asked) : (words || from || to || oldest ? 0 : 3);
+  const period = [
+    oldest && 'les plus anciens',
+    span && `${span} derniers jours`,
+    from && `depuis le ${from}`,
+    to && `jusqu’au ${to}`
+  ].filter(Boolean).join(', ') || 'tout l’historique';
+  const search = [
+    span && `newer_than:${span}d`,
+    from && `after:${from.replaceAll('-', '/')}`,
+    // `before:` exclut le jour donné : on avance d'un jour pour l'inclure.
+    to && `before:${gmailDay(Date.parse(to) + DAY)}`,
+    // Sans recherche précise, les publicités et les réseaux sociaux sont écartés des mails récents.
+    words || (span && span <= 31 && !oldest ? '-category:promotions -category:social' : '')
+  ].filter(Boolean).join(' ');
+  const wanted = links.filter((link) => link.account === String(account || '').trim().toLowerCase());
+  const chosen = wanted.length ? wanted : links;
+  const max = Math.max(3, Math.min(15, Math.floor(40 / chosen.length)));
+  const read = await Promise.all(chosen.map(async (link) => {
     try {
-      return await readMailbox(link, { query: search, fetchImpl, max });
+      if (!oldest) return await readMailbox(link, { query: search, fetchImpl, max });
+      return await readMailbox(link, { query: await oldestSearch(link, { words: search, max, fetchImpl }), fetchImpl, max: 100, keep: max });
     } catch (_) {
       return { account: link.account, failed: true };
     }
   }));
   const done = read.filter((box) => !box.failed);
   if (!done.length) throw new Error('mails_indisponibles');
-  const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const lines = done.flatMap((box) => box.messages.map((message) => {
+  const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const items = done.flatMap((box) => box.messages.map((message) => {
     const header = (name) => message.payload?.headers?.find((item) => item.name.toLowerCase() === name)?.value;
     const at = Number(message.internalDate) || 0;
-    const unread = message.labelIds?.includes('UNREAD') ? ' [non lu]' : '';
-    const sender = clean(header('from'), 90);
-    const subject = clean(header('subject'), 140) || '(sans objet)';
-    return { at, subject, line: `- ${format.format(new Date(at))}${unread} · ${sender} · « ${subject} » : ${clean(message.snippet, 180)}${done.length > 1 ? ` (compte ${box.account})` : ''}` };
-  })).sort((a, b) => b.at - a.at);
+    const labels = message.labelIds || [];
+    const sender = clean(header('from'), 120);
+    const [, name, email] = sender.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/) || [null, '', sender];
+    const mail = {
+      id: String(message.id || ''), threadId: String(message.threadId || message.id || ''), account: box.account,
+      name: name || email, email, to: clean(header('to'), 120), at,
+      subject: clean(header('subject'), 140) || '(sans objet)',
+      snippet: clean(message.snippet, 200),
+      unread: labels.includes('UNREAD'), important: labels.includes('IMPORTANT')
+    };
+    const line = `- ${format.format(new Date(at))}${mail.unread ? ' [non lu]' : ''} · ${sender} · « ${mail.subject} » : ${mail.snippet}${done.length > 1 ? ` (compte ${box.account})` : ''}`;
+    return { mail, line };
+  })).sort((a, b) => (oldest ? a.mail.at - b.mail.at : b.mail.at - a.mail.at));
   return {
-    days: span,
+    period,
     accounts: done.map((box) => box.account),
     partial: done.filter((box) => box.more).map((box) => box.account),
     unread: read.filter((box) => box.failed).map((box) => box.account),
-    subjects: lines.map((item) => item.subject),
-    lines: lines.map((item) => item.line)
+    mails: items.map((item) => item.mail),
+    lines: items.map((item) => item.line)
+  };
+}
+
+const decode = (data) => new TextDecoder().decode(Uint8Array.from(atob(String(data || '').replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)));
+
+// Le texte d'un message, pièces jointes citées par leur nom seulement.
+export async function readMailMessage({ token, id }, fetchImpl = fetch) {
+  const response = await fetchImpl(`${API}/messages/${encodeURIComponent(id)}?format=full`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(`mail_indisponible_${response.status}`);
+  const message = await response.json();
+  const parts = [];
+  const walk = (part) => {
+    if (!part) return;
+    parts.push(part);
+    (part.parts || []).forEach(walk);
+  };
+  walk(message.payload);
+  const body = (type) => parts.filter((part) => part.mimeType === type && !part.filename && part.body?.data).map((part) => decode(part.body.data)).join('\n');
+  const html = () => body('text/html').replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+  return {
+    text: clean(body('text/plain') || html(), 6000),
+    attachments: parts.filter((part) => part.filename).map((part) => clean(part.filename, 100)).slice(0, 10)
   };
 }

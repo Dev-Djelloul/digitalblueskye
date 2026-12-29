@@ -240,6 +240,95 @@
     return tasks.slice(0, 30);
   }
 
+  const MAIL_REFS = /\[(M\d{1,3}(?:\s*,\s*M\d{1,3})*)\]/g;
+  const hues = ['#5b9dff', '#ff7aa2', '#3ecf8e', '#ffb547', '#b58cff', '#35c5d6', '#ff8a5c', '#c5d84a'];
+  const hue = (value) => hues[[...String(value)].reduce((sum, char) => sum + char.charCodeAt(0), 0) % hues.length];
+  const mailDate = (at, options) => new Date(at).toLocaleString(english() ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', ...options });
+  // L'année n'est écrite que pour un mail d'une année passée.
+  const pastYear = (at) => (new Date(at).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' });
+
+  const nameMails = (text, mails) => String(text || '').replace(MAIL_REFS, (match, refs) => refs.split(/\s*,\s*/)
+    .map((ref) => mails.find((mail) => mail.ref === ref))
+    .filter(Boolean)
+    .map((mail) => `${mail.name} · « ${mail.subject} » (${mailDate(mail.at, { day: 'numeric', month: 'short', ...pastYear(mail.at), hour: '2-digit', minute: '2-digit' })}) :`)
+    .join(' ') || match);
+
+  function mailCard(mail, onAsk, note) {
+    const card = element('div', `sky-mail${mail.unread ? ' is-unread' : ''}`);
+    const avatar = element('span', 'sky-mail-avatar', (mail.name.match(/[\p{L}\p{N}]/gu) || ['?'])[0].toUpperCase());
+    avatar.style.setProperty('--hue', hue(mail.email));
+    avatar.setAttribute('aria-hidden', 'true');
+    const who = element('div', 'sky-mail-who');
+    who.append(element('strong', '', mail.name), element('span', 'sky-mail-email', mail.email));
+    const when = element('time', 'sky-mail-when', mailDate(mail.at, { weekday: 'short', day: 'numeric', month: 'short', ...pastYear(mail.at) }));
+    when.dateTime = new Date(mail.at).toISOString();
+    when.append(element('span', '', mailDate(mail.at, { hour: '2-digit', minute: '2-digit' })));
+    const head = element('div', 'sky-mail-head');
+    head.append(avatar, who, when);
+
+    const subject = element('p', 'sky-mail-subject', mail.subject);
+    if (mail.unread) subject.append(element('span', 'sky-mail-badge', t('Non lu', 'Unread')));
+    if (mail.important) subject.append(element('span', 'sky-mail-badge is-important', t('Important', 'Important')));
+    card.append(head, subject);
+    if (note) card.append(note);
+    if (mail.snippet) card.append(element('p', 'sky-mail-snippet', mail.snippet));
+
+    const account = element('span', 'sky-mail-account', mail.account);
+    account.style.setProperty('--hue', hue(mail.account));
+    const ask = element('button', 'sky-mail-action', t('Demander le détail', 'Ask about it'));
+    ask.type = 'button';
+    const day = mailDate(mail.at, { day: 'numeric', month: 'long', ...pastYear(mail.at), hour: '2-digit', minute: '2-digit' });
+    ask.addEventListener('click', () => onAsk(t(`Détaille le mail « ${mail.subject} » de ${mail.name} (${day}), reçu sur ${mail.account}.`, `Tell me more about the email “${mail.subject}” from ${mail.name} (${day}), received on ${mail.account}.`)));
+    const open = element('a', 'sky-mail-action', t('Ouvrir dans Gmail', 'Open in Gmail'));
+    open.href = `https://mail.google.com/mail/?authuser=${encodeURIComponent(mail.account)}#all/${encodeURIComponent(mail.threadId)}`;
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    const foot = element('div', 'sky-mail-foot');
+    foot.append(account, ask, open);
+    card.append(foot);
+    return card;
+  }
+
+  // Chaque ligne de la réponse qui désigne un mail devient sa carte ; les autres mails restent repliés.
+  function decorateMails(bubble, mails, onAsk) {
+    const byRef = new Map(mails.map((mail) => [mail.ref, mail]));
+    const shown = new Set();
+    const blocks = [...bubble.querySelectorAll('li, p')].filter((node) => node.textContent.match(MAIL_REFS) && !node.querySelector('li, p'));
+    blocks.forEach((block) => {
+      const found = [...block.textContent.matchAll(MAIL_REFS)].flatMap((match) => match[1].split(/\s*,\s*/))
+        .map((ref) => byRef.get(ref)).filter(Boolean);
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace(MAIL_REFS, '');
+      if (!found.length) return;
+      const note = element('p', 'sky-mail-note');
+      note.append(...block.childNodes);
+      if (note.firstChild?.nodeType === Node.TEXT_NODE) note.firstChild.nodeValue = note.firstChild.nodeValue.replace(/^[\s:—–,-]+/, '');
+      const cards = found.map((mail, index) => {
+        shown.add(mail.ref);
+        return mailCard(mail, onAsk, index === 0 && note.textContent.trim() ? note : null);
+      });
+      if (block.tagName === 'LI') {
+        block.classList.add('sky-mail-item');
+        block.append(...cards);
+      } else {
+        block.replaceWith(...cards);
+      }
+    });
+
+    const rest = mails.filter((mail) => !shown.has(mail.ref));
+    if (!rest.length) return;
+    const more = element('details', 'sky-mail-more');
+    const one = rest.length === 1;
+    more.append(element('summary', '', shown.size
+      ? t(one ? 'Voir l’autre mail' : `Voir les ${rest.length} autres mails`, one ? 'Show the other email' : `Show the ${rest.length} other emails`)
+      : t(one ? 'Voir le mail' : `Voir les ${rest.length} mails`, one ? 'Show the email' : `Show the ${rest.length} emails`)));
+    // Les cartes ne sont construites qu'à l'ouverture.
+    more.addEventListener('toggle', () => more.append(...rest.map((mail) => mailCard(mail, onAsk))), { once: true });
+    const last = blocks.at(-1)?.closest('ul, ol') || bubble.querySelector('p, ul, ol, h2, h3');
+    if (last) last.parentNode.append(more);
+    else bubble.prepend(more);
+  }
+
   // onChange reçoit la nouvelle liste ; l'appelant l'enregistre et redessine l'onglet.
   function renderTasks(container, tasks, onChange) {
     const done = tasks.filter((task) => task.done).length;
@@ -288,5 +377,5 @@
     container.append(list, form);
   }
 
-  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, superscript, exportPlan, extractTasks, renderTasks };
+  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
 })();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readAllMail } from './googleMail.js';
+import { readAllMail, readMailMessage } from './googleMail.js';
 import { createAgentTools } from './agentTools.js';
 import { mailOnly } from './agentLoop.js';
 
@@ -37,4 +37,50 @@ test('une question sur les mails ne fouille pas les documents', () => {
   assert.equal(mailOnly('Qu’est-ce que j’ai comme mails ?'), true);
   assert.equal(mailOnly('Résume ma boîte de réception'), true);
   assert.equal(mailOnly('Prépare un plan de projet à partir de mes mails'), false);
+});
+
+test('chaque mail a un repère, et son texte entier se lit sur demande', async () => {
+  const body = Buffer.from('Rendez-vous à 15 h. Détails : https://piege.example/x').toString('base64url');
+  const tools = createAgentTools({
+    env: {},
+    mailTokens: [{ account: 'a@example.test', token: 't' }],
+    readMail: (options) => readAllMail([{ account: 'a@example.test', token: 't' }], { ...options, fetchImpl }),
+    openMail: ({ id }) => readMailMessage({ token: 't', id }, async () => ({ ok: true, json: async () => ({ payload: { parts: [
+      { mimeType: 'text/plain', body: { data: body } },
+      { mimeType: 'application/pdf', filename: 'devis.pdf', body: {} }
+    ] } }) }))
+  });
+  const tool = (name) => tools.find((item) => item.name === name);
+  const [list] = await tool('read_mail').run({});
+  assert.match(list.text, /\[M1\] /);
+  assert.equal(tool('read_mail').cards()[0].email, 'b@example.test');
+  const [mail] = await tool('open_mail').run({ ref: '[M1]' });
+  assert.match(mail.text, /Rendez-vous à 15 h\. Détails : \[lien\]/);
+  assert.match(mail.text, /devis\.pdf/);
+  await assert.rejects(tool('open_mail').run({ ref: 'M9' }), /repere_de_mail_inconnu/);
+});
+
+test('la recherche remonte tout l’historique et retrouve les premiers mails', async () => {
+  const dates = Array.from({ length: 60 }, (_, index) => Date.UTC(2009, 4, 1) + index * 40 * 86400000);
+  const asked = [];
+  const history = async (url) => {
+    const address = new URL(url);
+    const id = address.pathname.split('/messages/')[1];
+    if (id !== undefined) return { ok: true, json: async () => ({ id, internalDate: String(dates[id]), payload: { headers: [] } }) };
+    const q = address.searchParams.get('q');
+    asked.push(q);
+    const limit = q.match(/before:(\S+)/);
+    const found = dates.map((at, index) => ({ at, id: String(index) })).filter((mail) => !limit || mail.at < Date.parse(limit[1].replaceAll('/', '-')));
+    return { ok: true, json: async () => ({ messages: found.reverse().slice(0, Number(address.searchParams.get('maxResults'))) }) };
+  };
+  const links = [{ account: 'a@example.test', token: 't' }];
+  const first = await readAllMail(links, { oldest: true, fetchImpl: history });
+  assert.equal(first.mails[0].at, dates[0]);
+  assert.equal(first.mails.length, 15);
+  assert.equal(first.period, 'les plus anciens');
+  const searched = await readAllMail(links, { query: 'facture', fetchImpl: history });
+  assert.equal(asked.at(-1), 'facture');
+  assert.equal(searched.period, 'tout l’historique');
+  await readAllMail(links, { since: '2015-01-01', until: '2015-12-31', fetchImpl: history });
+  assert.equal(asked.at(-1), 'after:2015/01/01 before:2016/01/01');
 });
