@@ -1865,29 +1865,72 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
   color: initial;
 }
 
-.sky-menu-export-label {
-  align-items: center;
-  display: flex;
-  font-size: 0.8125rem;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 10px 2px;
-  text-align: left;
-  white-space: nowrap;
+.sky-menu-export {
+  position: relative;
 }
 
-.sky-menu-export > div {
-  display: grid;
-  gap: 4px;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 2px 6px 4px;
+.sky-menu-export-toggle i {
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+  height: 6px;
+  margin-left: auto;
+  opacity: 0.6;
+  transform: rotate(45deg);
+  width: 6px;
 }
 
-.ai-assistant-session-context-menu .sky-menu-export-format {
+/* Sous-menu à droite ; aligné vers le haut pour ne pas sortir en bas de l'écran. */
+.sky-menu-export-sub {
+  background: #17171e;
   border: 1px solid var(--sky-line);
-  font-size: 0.75rem;
-  justify-content: center;
-  padding: 6px 4px;
+  border-radius: 13px;
+  bottom: -46px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 42%);
+  display: none;
+  left: calc(100% + 12px);
+  min-width: 170px;
+  padding: 7px;
+  position: absolute;
+}
+
+[data-theme="light"] .sky-menu-export-sub {
+  background: #fff;
+}
+
+/* Pont invisible : le survol tient entre le menu et le sous-menu. */
+.sky-menu-export-sub::before {
+  content: "";
+  inset: 0 100% 0 auto;
+  position: absolute;
+  width: 14px;
+}
+
+.sky-menu-export:hover .sky-menu-export-sub,
+.sky-menu-export:focus-within .sky-menu-export-sub,
+.sky-menu-export.is-open .sky-menu-export-sub {
+  display: grid;
+}
+
+@media (width <= 640px) {
+  .sky-menu-export-sub {
+    bottom: auto;
+    box-shadow: none;
+    left: auto;
+    position: static;
+  }
+
+  .sky-menu-export-sub::before {
+    content: none;
+  }
+
+  .sky-menu-export:hover .sky-menu-export-sub,
+  .sky-menu-export:focus-within .sky-menu-export-sub {
+    display: none;
+  }
+
+  .sky-menu-export.is-open .sky-menu-export-sub {
+    display: grid;
+  }
 }
 
 /* Réponse de l'agent en cours d'écriture. */

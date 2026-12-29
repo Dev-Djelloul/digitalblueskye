@@ -433,13 +433,17 @@
             <img src="${createNewIconUrl}" alt="" aria-hidden="true">
             <span>${i18n.renameDiscussion}</span>
           </button>
-          <div id="ai-assistant-session-menu-export" class="sky-menu-export" role="group" aria-label="${i18n.exportDiscussion}">
-            <p class="sky-menu-export-label"><img src="${filesIconUrl}" alt="" aria-hidden="true"><span>${i18n.exportDiscussion}</span></p>
-            <div>
-              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="MD">MD</button>
-              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="HTML">HTML</button>
-              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="PDF">PDF</button>
-              <button type="button" role="menuitem" class="sky-menu-export-format" data-session-export="DOCX">Word</button>
+          <div id="ai-assistant-session-menu-export" class="sky-menu-export">
+            <button type="button" role="menuitem" class="sky-menu-export-toggle" aria-haspopup="true" aria-expanded="false">
+              <img src="${filesIconUrl}" alt="" aria-hidden="true">
+              <span>${i18n.exportDiscussion}</span>
+              <i aria-hidden="true"></i>
+            </button>
+            <div class="sky-menu-export-sub" role="menu" aria-label="${i18n.exportDiscussion}">
+              <button type="button" role="menuitem" data-session-export="MD">Markdown (.md)</button>
+              <button type="button" role="menuitem" data-session-export="HTML">Page web (.html)</button>
+              <button type="button" role="menuitem" data-session-export="PDF">PDF (.pdf)</button>
+              <button type="button" role="menuitem" data-session-export="DOCX">Word (.docx)</button>
             </div>
           </div>
           <button id="ai-assistant-session-menu-delete" type="button" role="menuitem">
@@ -2664,6 +2668,9 @@
     event.preventDefault();
     closeProjectContextMenu();
     activeContextSessionId = sessionId;
+    const exportGroup = sessionContextMenu.querySelector('.sky-menu-export');
+    exportGroup?.classList.remove('is-open');
+    exportGroup?.querySelector('[aria-expanded]')?.setAttribute('aria-expanded', 'false');
     sessionContextMenu.classList.add('is-open');
     sessionContextMenu.setAttribute('aria-hidden', 'false');
     const panelRect = historyPanel.getBoundingClientRect();
@@ -7596,6 +7603,13 @@
   }
   if (sessionMenuExportButton) {
     sessionMenuExportButton.addEventListener('click', (event) => {
+      const toggle = event.target.closest('.sky-menu-export-toggle');
+      if (toggle) {
+        // Au doigt, il n'y a pas de survol : le clic ouvre et referme le sous-menu.
+        event.stopPropagation();
+        toggle.setAttribute('aria-expanded', String(sessionMenuExportButton.classList.toggle('is-open')));
+        return;
+      }
       const format = event.target.closest('[data-session-export]')?.dataset.sessionExport;
       if (!format) return;
       if (activeContextSessionId) exportConversationById(activeContextSessionId, format);
