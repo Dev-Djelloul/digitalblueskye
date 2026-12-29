@@ -29,7 +29,8 @@ import { computeProjectPlan } from './aiProjectManager.js';
 import { buildMaturityDashboardPayload } from './maturityEngine.js';
 import { computeServiceHealthScore } from './serviceHealth.js';
 import { BUILD_INFO } from './build-info.js';
-import { loadExportFile, deleteExportFiles } from './chatExports.js';
+import { loadExportFile, deleteExportFiles, saveExportFile, toBase64 } from './chatExports.js';
+import { ARCHIVED_SESSIONS, ensureArchiveTable, isArchived, setArchived, duplicateConversation } from './conversationActions.js';
 import {
   handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
@@ -1540,8 +1541,11 @@ const CONVERSATION_SORT_COLUMNS = {
 // en memoire) : une 1ere requete GROUP BY pagine les session_id, une 2e
 // requete bornee recupere uniquement les evenements des session_id de la
 // page courante pour calculer modele/apercu/erreurs.
-async function buildConversationList(env, { limit = 20, offset = 0, q = "", model = "", hasErrors = false, dateFrom = "", dateTo = "", sort = "last_at" } = {}) {
-  const { whereSql, bindings } = buildConversationWhereClauses({ q, model, hasErrors, dateFrom, dateTo });
+async function buildConversationList(env, { limit = 20, offset = 0, q = "", model = "", hasErrors = false, dateFrom = "", dateTo = "", sort = "last_at", archived = false } = {}) {
+  const where = buildConversationWhereClauses({ q, model, hasErrors, dateFrom, dateTo });
+  const { bindings } = where;
+  await ensureArchiveTable(env);
+  const whereSql = `(${where.whereSql}) AND session_id ${archived ? "IN" : "NOT IN"} (${ARCHIVED_SESSIONS})`;
   const orderBy = CONVERSATION_SORT_COLUMNS[sort] || CONVERSATION_SORT_COLUMNS.last_at;
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 20));
   const safeOffset = Math.max(0, Number(offset) || 0);
@@ -5549,6 +5553,7 @@ function parseConversationListParams(url) {
     dateFrom: String(url.searchParams.get("date_from") || "").trim(),
     dateTo: String(url.searchParams.get("date_to") || "").trim(),
     sort: String(url.searchParams.get("sort") || "last_at").trim(),
+    archived: url.searchParams.get("archived") === "true",
   };
 }
 
@@ -5679,7 +5684,7 @@ async function handleAdminConversationDetails(request, env, sessionId) {
   }
   return jsonResponse(request, env, {
     ok: true,
-    conversation: details,
+    conversation: { ...details, archived: await isArchived(env, sessionId) },
     conversation_debug: {
       events_used: details.message_count,
       time_window: "historique complet de la session",
@@ -5747,11 +5752,12 @@ async function handleAdminConversationExport(request, env, sessionId) {
     const columns = ["id", "session_id", "event_type", "event_value", "created_at"];
     const body = toCsv(columns, rows);
     await logExportEvent(env, "export_completed", sessionId, { sessionId, format, size_bytes: body.length }, requestedBy);
-    await insertExportRecord(env, {
+    const exportId = await insertExportRecord(env, {
       export_type: "conversation", export_format: format, source_module: "conversations", conversation_id: sessionId,
       filename: `conversation-${sessionId.slice(0, 8)}.csv`, size_bytes: body.length, generated_by: requestedBy,
       status: "completed", duration_ms: Date.now() - startedAt,
     });
+    await saveExportFile(env, exportId, "csv", toBase64(body));
     return new Response(body, {
       status: 200,
       headers: { ...corsHeaders(request, env, "text/csv; charset=utf-8") },
@@ -5759,11 +5765,12 @@ async function handleAdminConversationExport(request, env, sessionId) {
   }
   const jsonBody = JSON.stringify({ ok: true, session_id: sessionId, items: rows });
   await logExportEvent(env, "export_completed", sessionId, { sessionId, format, size_bytes: jsonBody.length }, requestedBy);
-  await insertExportRecord(env, {
+  const exportId = await insertExportRecord(env, {
     export_type: "conversation", export_format: format, source_module: "conversations", conversation_id: sessionId,
     filename: `conversation-${sessionId.slice(0, 8)}.json`, size_bytes: jsonBody.length, generated_by: requestedBy,
     status: "completed", duration_ms: Date.now() - startedAt,
   });
+    await saveExportFile(env, exportId, "json", toBase64(jsonBody));
   return jsonResponse(request, env, { ok: true, session_id: sessionId, items: rows });
 }
 
@@ -6250,6 +6257,7 @@ async function handleAdminConversationsBulkDelete(request, env) {
     env.DB.prepare(`DELETE FROM ai_assistant_events WHERE session_id IN (${placeholders})`).bind(...sessionIds).run(),
     env.DB.prepare(`DELETE FROM conversation_exports WHERE session_id IN (${placeholders})`).bind(...sessionIds).run().catch(() => null),
   ]);
+  await Promise.all(sessionIds.map((id) => setArchived(env, id, false)));
   return jsonResponse(request, env, { ok: true, deleted_sessions: sessionIds.length, deleted_events: Number(eventsResult.meta?.changes || 0) });
 }
 
@@ -6891,6 +6899,20 @@ async function handleAdminConversations(request, env, url) {
   if (sessionId) return await handleAdminConversationFeedback(request, env, sessionId);
   sessionId = conversationSessionIdFromPath(pathname, "/export");
   if (sessionId) return await handleAdminConversationExport(request, env, sessionId);
+
+  sessionId = conversationSessionIdFromPath(pathname, "/archive");
+  if (sessionId) {
+    if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
+    const archived = (await readJsonBody(request))?.archived !== false;
+    await setArchived(env, sessionId, archived);
+    return jsonResponse(request, env, { ok: true, archived });
+  }
+  sessionId = conversationSessionIdFromPath(pathname, "/duplicate");
+  if (sessionId) {
+    if (request.method !== "POST") return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
+    const copyId = await duplicateConversation(env, sessionId);
+    return jsonResponse(request, env, copyId ? { ok: true, session_id: copyId } : { ok: false, error: "Conversation not found" }, copyId ? 200 : 404);
+  }
 
   sessionId = conversationSessionIdFromPath(pathname);
   if (sessionId) return await handleAdminConversationDetails(request, env, sessionId);

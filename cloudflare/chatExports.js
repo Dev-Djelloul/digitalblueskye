@@ -7,11 +7,27 @@ const FORMATS = ['md', 'html', 'pdf', 'docx'];
 const MAX_CONTENT = 1_900_000;
 const TYPES = {
   md: 'text/markdown;charset=utf-8',
+  json: 'application/json',
+  csv: 'text/csv;charset=utf-8',
   html: 'text/html;charset=utf-8',
   pdf: 'application/pdf',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 };
 const FILES_TABLE = 'CREATE TABLE IF NOT EXISTS export_files (export_id INTEGER PRIMARY KEY, content_type TEXT NOT NULL, data TEXT NOT NULL)';
+
+export async function saveExportFile(env, exportId, format, content) {
+  if (!exportId || !content || content.length > MAX_CONTENT) return;
+  await env.DB.prepare(FILES_TABLE).run();
+  await env.DB.prepare('INSERT OR REPLACE INTO export_files (export_id, content_type, data) VALUES (?, ?, ?)')
+    .bind(exportId, TYPES[format], content).run();
+}
+
+export function toBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  return btoa(binary);
+}
 
 export async function loadExportFile(env, exportId) {
   await env.DB.prepare(FILES_TABLE).run();
@@ -41,10 +57,6 @@ export async function recordChatExport(env, body) {
   ).run();
   const content = typeof body.content === 'string' ? body.content : '';
   const id = inserted?.meta?.last_row_id;
-  if (!failed && id && content && content.length <= MAX_CONTENT) {
-    await env.DB.prepare(FILES_TABLE).run();
-    await env.DB.prepare('INSERT OR REPLACE INTO export_files (export_id, content_type, data) VALUES (?, ?, ?)')
-      .bind(id, TYPES[format], content).run();
-  }
+  if (!failed) await saveExportFile(env, id, format, content);
   return true;
 }

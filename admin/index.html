@@ -8116,8 +8116,8 @@
           <section class="detail-inner">
             <div class="action-cluster">
               <button type="button" data-rag-action="export-metadata" data-payload="${exportPayload}">Exporter les métadonnées</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Réindexer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+              <button type="button" data-rag-action="reindex" data-id="${escapeHtml(source.id)}">Réindexer</button>
+              <button class="danger" type="button" data-rag-action="delete" data-id="${escapeHtml(source.id)}" data-name="${escapeHtml(source.title || source.id)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -8428,8 +8428,8 @@
           <section class="detail-inner">
             <div class="action-cluster">
               <button type="button" data-doc-action="export-metadata" data-payload="${exportPayload}" data-id="${escapeHtml(doc.id)}">Exporter les métadonnées</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Réindexer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+              <button type="button" data-doc-action="reindex" data-id="${escapeHtml(doc.id)}">Réindexer</button>
+              <button class="danger" type="button" data-doc-action="delete" data-id="${escapeHtml(doc.id)}" data-name="${escapeHtml(doc.title || doc.id)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -11184,10 +11184,10 @@
             <div class="quick-actions-grid">
               <button type="button" data-conv-action="export" data-id="${escapeHtml(detail.session_id)}" data-format="json">Exporter (JSON)</button>
               <button type="button" data-conv-action="export" data-id="${escapeHtml(detail.session_id)}" data-format="csv">Exporter (CSV)</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Archiver</button>
-              <button class="danger" type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Dupliquer</button>
-              <button type="button" disabled title="Non implémenté dans ce lot">Partager</button>
+              <button type="button" data-conv-action="archive" data-id="${escapeHtml(detail.session_id)}" data-archived="${detail.archived ? "true" : "false"}">${detail.archived ? "Désarchiver" : "Archiver"}</button>
+              <button class="danger" type="button" data-conv-action="delete" data-id="${escapeHtml(detail.session_id)}" data-name="${escapeHtml(detail.session_label)}">Supprimer</button>
+              <button type="button" data-conv-action="duplicate" data-id="${escapeHtml(detail.session_id)}">Dupliquer</button>
+              <button type="button" data-conv-action="share">Partager</button>
             </div>
           </section>
           ${debug ? `
@@ -11239,6 +11239,7 @@
       if (conv.q) params.set("q", conv.q);
       if (conv.model) params.set("model", conv.model);
       if (conv.hasErrors) params.set("has_errors", "true");
+      if (conv.archived) params.set("archived", "true");
       const payload = await apiFetch(`/admin/conversations?${params.toString()}`);
       conv.items = payload.items || [];
       conv.total = payload.total || 0;
@@ -11262,6 +11263,21 @@
       state.conversations.selectedId = sessionId;
       await loadConversationDetail(sessionId);
       renderAiDashboard();
+    }
+
+    // Aucun lien public : le texte part par le partage du système ou le presse-papiers.
+    async function shareConversation(detail) {
+      if (!detail) return;
+      const lines = (detail.timeline || [])
+        .filter((entry) => entry.event_value && /^(user_message|assistant_response|openrouter_response)$/.test(entry.step))
+        .map((entry) => `${entry.step === "user_message" ? "Moi" : "Assistant"} : ${entry.event_value}`);
+      const text = [`${detail.session_label} (extraits)`, ...lines].join("\n\n");
+      if (navigator.share) {
+        await navigator.share({ title: detail.session_label, text }).catch(() => {});
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setNotice("#appNotice", "Conversation copiée dans le presse-papiers.", "success");
     }
 
     async function exportConversation(sessionId, format = "json") {
@@ -11306,6 +11322,7 @@
               ${(conv.filters?.models || []).map((m) => `<option value="${escapeHtml(m)}" ${conv.model === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
             </select>
             <label><input type="checkbox" id="convErrorFilter" ${conv.hasErrors ? "checked" : ""}> Avec erreurs (${escapeHtml(conv.filters?.conversations_with_errors ?? 0)})</label>
+            <label><input type="checkbox" id="convArchivedFilter" ${conv.archived ? "checked" : ""}> Archivées</label>
             <input id="convSearchInput" type="search" placeholder="Rechercher (session, aperçu)..." value="${escapeHtml(conv.q)}" aria-label="Rechercher une conversation">
             <select id="convSortSelect" aria-label="Trier">
               <option value="last_at" ${conv.sort === "last_at" ? "selected" : ""}>Dernier message</option>
@@ -14227,6 +14244,13 @@
           state.conversations.page = 0;
           await renderAiDashboard();
         }
+        if (event.target.id === "convArchivedFilter") {
+          state.conversations.archived = event.target.checked;
+          state.conversations.page = 0;
+          state.conversations.selectedId = null;
+          state.conversations.detail = null;
+          await renderAiDashboard();
+        }
         if (event.target.id === "convSortSelect") {
           state.conversations.sort = event.target.value;
           await renderAiDashboard();
@@ -14305,6 +14329,22 @@
         try {
           if (action === "open") await selectConversation(id);
           if (action === "export") await exportConversation(id, convButton.dataset.format || "json");
+          if (action === "archive") {
+            const archived = convButton.dataset.archived !== "true";
+            await apiFetch(`/admin/conversations/${encodeURIComponent(id)}/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived }) });
+            state.conversations.selectedId = null;
+            state.conversations.detail = null;
+            await renderAiDashboard();
+            setNotice("#appNotice", archived ? "Conversation archivée : coche « Archivées » pour la retrouver." : "Conversation désarchivée.", "success");
+          }
+          if (action === "duplicate") {
+            const copy = await apiFetch(`/admin/conversations/${encodeURIComponent(id)}/duplicate`, { method: "POST" });
+            state.conversations.selectedId = copy.session_id;
+            await loadConversationDetail(copy.session_id);
+            await renderAiDashboard();
+            setNotice("#appNotice", "Conversation dupliquée.", "success");
+          }
+          if (action === "share") await shareConversation(state.conversations.detail);
           if (action === "page-prev") { state.conversations.page = Math.max(0, state.conversations.page - 1); await renderAiDashboard(); }
           if (action === "page-next") { state.conversations.page += 1; await renderAiDashboard(); }
           if (action === "delete") {
