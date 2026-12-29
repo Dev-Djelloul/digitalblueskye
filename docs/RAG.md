@@ -93,3 +93,12 @@ Règle fixée d’avance :
 - **adopté** s’il gagne au moins 4 extraits sur les 12 suites et en perd au plus 1 sur les 8 changements de sujet ;
 - **écarté** s’il gagne 1 extrait au plus sur les suites, ou en perd 3 ou plus sur les changements ;
 - à rediscuter sinon.
+
+### Résultat (29/12/2026) : à rediscuter
+
+| Série | Demande seule | Avec la question précédente |
+|-------|---------------|-----------------------------|
+| 12 suites | 4 | **11** |
+| 8 changements de sujet | 7 | **5** |
+
+Gain de 7 sur les suites (4 exigés), mais 2 extraits perdus sur les changements de sujet (1 au plus pour adopter, 3 pour écarter) : ni adopté ni écarté, rien n’est branché. Piste à mesurer : faire les deux recherches et mêler leurs résultats, pour garder ceux de la demande seule.
