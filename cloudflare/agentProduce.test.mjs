@@ -38,3 +38,11 @@ test('créer des tâches ou un fichier lance une mission', () => {
   for (const demand of ['Crée les tâches de ce plan', 'Génère-moi un fichier avec la liste', 'Add some tasks']) assert.equal(isMission(demand), true, demand);
   assert.equal(isMission('C’est quoi un fichier CSV ?'), false);
 });
+
+test('la mention de lecture seule ne suit ni une question ni une demande de tâches', async () => {
+  const answer = async (objective, reply) => (await runAgent({ objective, canAsk: true, tools: createProduceTools({ projectId: 'p' }),
+    callModel: async () => ({ toolCalls: [], content: '', ...reply }) })).answer;
+  assert.equal(await answer('Crée les tâches de ce plan', { toolCalls: [{ id: '1', name: 'ask_user', arguments: '{"question":"Quel plan ?"}' }] }), 'Quel plan ?');
+  assert.equal(await answer('Crée les tâches de ce plan', { content: 'Il me manque le plan.' }), 'Il me manque le plan.');
+  assert.match(await answer('Déploie le site', { content: 'Voici comment faire.' }), /Je n’ai rien modifié ni mis en ligne\./);
+});

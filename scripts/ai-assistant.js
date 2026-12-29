@@ -316,7 +316,7 @@
       openRouterFallbackMention: 'Mode secours sans reformulation LLM complète.',
       fallbackConnectionError: 'Problème de connexion',
       assistantDown: "L'assistant est indisponible actuellement.",
-      greeting: 'Bonjour ! Comment puis-je vous aider ?',
+      greeting: 'Bonjour ! Comment puis-je t’aider ?',
       webSearch: 'Rechercher sur le web',
       webSearching: 'Recherche...',
       webNoResults: 'Aucun résultat web trouvé.'

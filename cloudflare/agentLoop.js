@@ -86,9 +86,11 @@ function readQuestion(call) {
 }
 
 // Ajoutée par le code, pas par le modèle : la mention doit figurer dans chaque réponse.
-export const AGENT_READ_ONLY_NOTICE = 'Je n’ai rien modifié ni mis en ligne : je ne fais que lire.';
+export const AGENT_READ_ONLY_NOTICE = 'Je n’ai rien modifié ni mis en ligne.';
 // Rappelé seulement quand la demande est d'agir : sinon il met une distance inutile.
 const ASKS_TO_ACT = /(^|[^\p{L}])(supprime|efface|modifie|corrige|d[ée]ploie|publie|envoie|ajoute|cr[ée]e|mets [àa] jour|mets[- ](?:le |la |les )?en ligne|fusionne|delete|remove|deploy|publish|send|update)($|[^\p{L}])/iu;
+// Créer des tâches ou un fichier, il sait le faire : la mention serait fausse.
+const ASKS_TO_PRODUCE = /(t[âa]ches|fichier|\btasks?\b|\bfile\b)/iu;
 export const AGENT_APPROVAL_NOTICE = 'Rien n’a été saisi ni cliqué : la liste attend ton accord.';
 
 function parseArguments(raw) {
@@ -141,7 +143,7 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
     const known = new Set(sources.map((source) => source.id));
     const cited = [...new Set([...String(answer).matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
     const made = produced.tasks.length + produced.files.length;
-    const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : !made && ASKS_TO_ACT.test(request) ? AGENT_READ_ONLY_NOTICE : '';
+    const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : !made && ASKS_TO_ACT.test(request) && !(toolByName.has('create_file') && ASKS_TO_PRODUCE.test(request)) ? AGENT_READ_ONLY_NOTICE : '';
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
     const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys()].join('\n')) : '';
     return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), ...(made ? { produced } : {}), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
