@@ -1,4 +1,5 @@
 import { createCloudflareVectorizeProvider } from './cloudflareVectorizeProvider.js';
+import { createLocalD1Provider } from './localD1Provider.js';
 
 /**
  * Factory de provider vectoriel. Retourne `null` si aucun backend n'est
@@ -11,6 +12,8 @@ import { createCloudflareVectorizeProvider } from './cloudflareVectorizeProvider
  * n'a besoin de changer.
  */
 export function getVectorStoreProvider(env) {
+  if (env?.LOCAL_VECTORS === 'd1' && env?.DB) return createLocalD1Provider(env.DB);
+
   const providerName = String(env?.VECTOR_STORE_PROVIDER || 'cloudflare-vectorize').trim();
 
   switch (providerName) {

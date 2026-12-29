@@ -1,0 +1,50 @@
+#!/bin/zsh
+# Le vrai assistant sur ton ordinateur : site, API et agent. Rien n'est déployé.
+#   zsh cloudflare/local.sh
+# Tes clés restent en mémoire le temps du lancement. Les appels aux modèles sont réels.
+cd "$(dirname "$0")/.." || exit 1
+
+read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
+read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+
+# Secret des sessions locales, propre à cet ordinateur et hors du dépôt.
+secret="$HOME/.digitalblueskye-local-secret"
+[[ -f $secret ]] || (umask 077; openssl rand -hex 32 > $secret)
+export OPENROUTER_API_KEY TAVILY_API_KEY AUTH_SESSION_SECRET="$(<$secret)"
+export CLOUDFLARE_INCLUDE_PROCESS_ENV=true
+
+state="$PWD/.wrangler/local-state"
+for file in schema auth-schema user-preferences-v2 comment-emoji-reactions; do
+  npx wrangler d1 execute digitalblueskye --local --persist-to "$state" -c cloudflare/wrangler.api.toml --file=cloudflare/d1/$file.sql >/dev/null 2>&1
+done
+
+site=""
+watcher=""
+trap 'kill $site $watcher 2>/dev/null' EXIT
+
+if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
+  python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &
+  site=$!
+fi
+
+echo "\n  Ouvre http://localhost:8099/chat.html?local"
+echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'affiche ici.\n"
+
+# Affiche le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
+(
+  newest() { local found=(cloudflare/.wrangler/tmp/email/*/email-text/*.txt(N.om)); echo $found[1]; }
+  last=$(newest)
+  while sleep 1; do
+    mail=$(newest)
+    [[ -n $mail && $mail != $last ]] || continue
+    last=$mail
+    echo "\n  Lien de connexion : $(grep -oE 'http://localhost:8787/auth/email/verify\?token=[A-Za-z0-9_-]+' $mail | head -1)\n"
+  done
+) &
+watcher=$!
+
+npx wrangler dev -c cloudflare/wrangler.api.toml -c cloudflare/wrangler.ai.toml --port 8787 \
+  --persist-to "$state" \
+  --var AUTH_BASE_URL:http://localhost:8787 \
+  --var FRONTEND_ORIGIN:http://localhost:8099 \
+  --var LOCAL_VECTORS:d1
