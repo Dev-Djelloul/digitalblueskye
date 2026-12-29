@@ -5210,11 +5210,6 @@
       background: rgba(7, 12, 26, 0.34);
     }
 
-    .settings-tool-card.is-unavailable {
-      opacity: 0.72;
-      background: rgba(7, 12, 26, 0.24);
-    }
-
     .settings-tool-card.is-enabled {
       border-color: rgba(48, 209, 88, 0.3);
       background:
@@ -5222,20 +5217,16 @@
         rgba(7, 12, 26, 0.34);
     }
 
-    .settings-tool-head {
-      display: flex;
-      align-items: start;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .settings-tool-head strong,
     .settings-audit-card strong {
       color: #f8fbff;
       font-size: 15px;
       line-height: 1.25;
       overflow-wrap: anywhere;
+    }
+
+    .settings-tool-card strong {
+      color: #f8fbff;
+      font-size: 15px;
     }
 
     .settings-tool-card p,
@@ -5245,46 +5236,6 @@
       font-size: 13px;
       line-height: 1.45;
       overflow-wrap: anywhere;
-    }
-
-    .tool-toggle {
-      position: relative;
-      width: 48px;
-      min-width: 48px;
-      height: 28px;
-      padding: 0;
-      border: 1px solid rgba(104, 128, 170, 0.24);
-      border-radius: 999px;
-      background: rgba(104, 128, 170, 0.16);
-      cursor: pointer;
-      transition: 200ms ease;
-    }
-
-    .tool-toggle::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: #98a6c7;
-      transition: 200ms ease;
-    }
-
-    .tool-toggle[aria-checked="true"] {
-      border-color: rgba(48, 209, 88, 0.45);
-      background: rgba(48, 209, 88, 0.22);
-    }
-
-    .tool-toggle[aria-checked="true"]::after {
-      transform: translateX(20px);
-      background: #30d158;
-    }
-
-    .tool-toggle:disabled {
-      cursor: not-allowed;
-      opacity: 0.48;
     }
 
     .settings-tool-meta {
@@ -5303,39 +5254,6 @@
       color: #c8d3ec;
       font-size: 13px;
       line-height: 1.5;
-    }
-
-    .settings-tool-state {
-      display: grid;
-      gap: 6px;
-      padding-top: 2px;
-      border-top: 1px solid rgba(104, 128, 170, 0.12);
-    }
-
-    .settings-tool-state div {
-      display: grid;
-      grid-template-columns: 74px minmax(0, 1fr);
-      gap: 10px;
-      align-items: center;
-      min-width: 0;
-      color: #dce6f8;
-      font-size: 12px;
-    }
-
-    .settings-tool-state span {
-      color: #98a6c7;
-      overflow-wrap: anywhere;
-    }
-
-    .settings-tool-state strong {
-      color: #f8fbff;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .settings-tool-card.is-unavailable .settings-tool-state strong,
-    .settings-tool-card.is-unavailable .settings-tool-head strong {
-      color: #c8d3ec;
     }
 
     .decision-focus {
@@ -12572,29 +12490,6 @@
       return `<span class="intel-badge ${item.className}">${escapeHtml(item.label)}</span>`;
     }
 
-    function settingsToolPrefs() {
-      try {
-        const storage = window.localStorage;
-        if (!storage) return {};
-        const parsed = JSON.parse(storage.getItem("dbs_tool_activation") || "{}");
-        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveSettingsToolPref(key, enabled) {
-      const prefs = settingsToolPrefs();
-      prefs[key] = Boolean(enabled);
-      try {
-        window.localStorage?.setItem("dbs_tool_activation", JSON.stringify(prefs));
-        return true;
-      } catch {
-        setNotice("#appNotice", "Préférence locale non persistée : localStorage indisponible.", "error");
-        return false;
-      }
-    }
-
     function documentSupport(health, format) {
       const docs = Array.isArray(health?.documents) ? health.documents : [];
       return docs.find((item) => String(item.format || "").toUpperCase() === format);
@@ -12609,104 +12504,56 @@
       return Number.isFinite(number) && number > 0;
     }
 
-    function makeSettingsTool(key, title, backendAvailable, backendDetail, detail) {
-      const prefs = settingsToolPrefs();
-      const hasLocalPreference = Object.prototype.hasOwnProperty.call(prefs, key);
-      const localPreference = hasLocalPreference ? prefs[key] === true : false;
-      const isBackendKnown = backendAvailable === true || backendAvailable === false;
-      const effectiveEnabled = backendAvailable === true && localPreference === true;
-      const backendState = backendAvailable === true
-        ? "Disponible"
-        : (backendAvailable === false ? "Non exposé backend" : "Backend inconnu");
-      const effectiveState = effectiveEnabled
-        ? "Actif"
-        : (backendAvailable === true ? "Inactif localement" : (backendAvailable === false ? "Non implémenté" : "Non exposé backend"));
-      return {
-        key,
-        title,
-        backendAvailable: backendAvailable === true,
-        isBackendKnown,
-        backendState,
-        backendDetail,
-        detail,
-        localPreference,
-        localPreferenceLabel: hasLocalPreference ? (localPreference ? "Activée" : "Désactivée") : "Non définie",
-        effectiveEnabled,
-        effectiveState,
-        persistence: hasLocalPreference ? "localStorage: dbs_tool_activation" : "Préférence par défaut locale",
-      };
-    }
+    const TOOL_STATES = {
+      ok: ["Fonctionne", "actif"],
+      off: ["Désactivé", "non exposé"],
+      unknown: ["Non vérifiable ici", "aucune donnée"],
+      absent: ["Absent", "non exposé"],
+      idea: ["Proposition", "disponible"],
+    };
 
+    // État lu dans /admin/health ou tiré de ce que l'assistant embarque : rien ne se règle ici.
     function settingsTools(health = {}) {
-      const backendKnown = Boolean(health?.checked_at && !health?.fallback);
       const config = health.configuration || {};
-      const ai = health.ai_state || {};
-      const tool = ai.tool_planner || {};
       const rag = health.rag_usage || {};
       const tavily = health.tavily_usage || {};
-      const pdf = documentSupport(health, "PDF");
-      const docx = documentSupport(health, "DOCX");
-      const exportsCount = activityCount(health, ["export"]);
-      const toolPlannerAvailable = backendKnown && Boolean(
-        plannerCount(tool, ["plans_created_count"]) !== null
-        || Array.isArray(tool.tool_usage_breakdown)
-        || hasMeasuredValue(tool.last_primary_tool)
-      );
-      const tavilyAvailable = backendKnown && Boolean(
-        config.tavily_api_key_configured === true
-        || measuredPositive(tavily.searches_executed)
-        || hasMeasuredValue(tavily.endpoint)
-      );
-      const ragAvailable = backendKnown && Boolean(
-        rag.project_rag_active === true
-        || measuredPositive(rag.searches_performed)
-        || measuredPositive(rag.contexts_used)
-      );
-      const exportsAvailable = backendKnown && Boolean(exportsCount > 0 || health.exports_enabled === true || health.exports_available === true);
-      const knowledge = health.knowledge_orchestrator || {};
-      const knowledgeAvailable = backendKnown && knowledge.enabled === true;
-      const obsidianAvailable = backendKnown && knowledge.obsidian_enabled === true;
+      // La santé détaillée de l'IA n'est lue qu'avec AI_HEALTH_TOKEN, absent en local.
+      const aiReached = typeof config.tavily_api_key_configured === "boolean";
+      const planned = plannerCount(health.ai_state?.tool_planner || {}, ["plans_created_count"]) > 0;
+      const searched = rag.project_rag_active === true || measuredPositive(rag.searches_performed);
+      const webSeen = config.tavily_api_key_configured === true || measuredPositive(tavily.searches_executed);
+      const notReached = "La santé détaillée de l’IA n’est pas accessible depuis ce serveur.";
       return [
-        makeSettingsTool("tool_planner", "Tool Planner", backendKnown ? toolPlannerAvailable : null, toolPlannerAvailable ? "ai_state.tool_planner mesuré" : "ai_state.tool_planner absent ou non mesuré", "Planification d’outils lue depuis /admin/health."),
-        makeSettingsTool("knowledge_orchestrator", "Knowledge Orchestrator", backendKnown ? knowledgeAvailable : null, knowledgeAvailable ? "KNOWLEDGE_ORCHESTRATOR_ENABLED actif" : "Knowledge Orchestrator non activé côté backend", "Préférence locale Studio pour le cerveau documentaire."),
-        makeSettingsTool("obsidian", "Obsidian", backendKnown ? obsidianAvailable : null, obsidianAvailable ? "KNOWLEDGE_OBSIDIAN_ENABLED actif" : "Connecteur Obsidian non activé côté backend", "Source documentaire native Obsidian."),
-        makeSettingsTool("web_search", "Web Search / Tavily", backendKnown ? tavilyAvailable : null, tavilyAvailable ? "Tavily configuré ou activité mesurée" : "Tavily non exposé comme disponible", "Recherche web disponible seulement si Tavily est exposé ou mesuré."),
-        makeSettingsTool("rag", "RAG", backendKnown ? ragAvailable : null, ragAvailable ? "Signaux RAG mesurés" : "Aucun signal RAG disponible", "Recherche documentaire basée sur les signaux RAG de /admin/health."),
-        makeSettingsTool("pdf", "PDF", backendKnown ? Boolean(pdf) : null, pdf ? `Document support: ${pdf.status || "détecté"}` : "Support PDF non exposé", "Support document PDF exposé par /admin/health."),
-        makeSettingsTool("docx", "DOCX", backendKnown ? Boolean(docx) : null, docx ? `Document support: ${docx.status || "détecté"}` : "Support DOCX non exposé", "Support document DOCX exposé par /admin/health."),
-        makeSettingsTool("exports", "Exports", backendKnown ? exportsAvailable : null, exportsAvailable ? "Exports mesurés ou explicitement disponibles" : "Disponibilité exports non exposée par /admin/health", "Les actions réelles restent dans l’onglet Exports."),
-        makeSettingsTool("ocr", "OCR", backendKnown ? false : null, "Aucun compteur OCR exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("vision", "Vision", backendKnown ? false : null, "Aucun provider Vision exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("images", "Images", backendKnown ? false : null, "Aucun pipeline image mesuré par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("calculator", "Calculatrice", backendKnown ? false : null, "Aucun outil calculatrice exposé par /admin/health", "Impossible à activer sans signal backend."),
-        makeSettingsTool("github", "GitHub", backendKnown ? false : null, "Aucune intégration GitHub admin exposée par /admin/health", "Impossible à activer sans signal backend."),
+        { title: "Recherche dans les documents (RAG)", state: searched ? "ok" : "unknown", detail: searched ? "Des recherches sont enregistrées." : "Aucune recherche enregistrée récemment." },
+        { title: "Recherche web (Tavily)", state: webSeen ? "ok" : (aiReached ? "off" : "unknown"), detail: webSeen ? "Clé configurée ou recherches enregistrées." : (aiReached ? "Aucune clé Tavily configurée." : notReached) },
+        { title: "Lecture PDF et Word", state: "ok", detail: "Intégrée à l’assistant, dans le navigateur." },
+        { title: "Lecture du texte d’une image (OCR)", state: "ok", detail: "Tesseract, dans le navigateur." },
+        { title: "Images jointes (Vision)", state: "ok", detail: "L’image est envoyée au modèle avec la question." },
+        { title: "Exports", state: "ok", detail: "MD, HTML, PDF et Word, copie gardée pour le Studio." },
+        { title: "Planificateur d’outils", state: planned ? "ok" : "unknown", detail: planned ? "Mode Discussion : des plans sont enregistrés." : "Mode Discussion : aucun plan enregistré récemment." },
+        { title: "Orchestrateur de connaissances", state: health.knowledge_orchestrator?.enabled === true ? "ok" : (aiReached ? "off" : "unknown"), detail: health.knowledge_orchestrator?.enabled === true ? "Mode Discussion. L’agent ne l’utilise pas." : (aiReached ? "Désactivé côté serveur." : notReached) },
+        { title: "Génération d’images", state: "absent", detail: "Aucun outil de ce type." },
+        { title: "Calculatrice", state: "absent", detail: "Aucun outil de calcul." },
+        { title: "GitHub", state: "absent", detail: "GitHub ne sert qu’à la connexion." },
       ];
     }
 
-    function renderSettingsStateRow(label, value) {
-      return `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
-    }
+    const PROPOSED_TOOLS = [
+      { title: "Agenda", detail: "Lire tes rendez-vous et proposer des créneaux pour les tâches du projet. Demande ton autorisation Google Agenda." },
+      { title: "Missions programmées", detail: "Un point projet chaque matin, sans le demander. Consomme des crédits à chaque passage." },
+      { title: "Boîte mail", detail: "Résumer les messages et préparer des brouillons, sans jamais envoyer sans ton accord." },
+      { title: "GitHub (lecture)", detail: "Lire les Pull Requests et l’état des contrôles pour préparer une mise en ligne." },
+      { title: "Calculatrice", detail: "Calculs exacts pour budgets, crédits et durées, au lieu d’une estimation du modèle." },
+      { title: "Rappels d’échéance", detail: "Te prévenir par e-mail quand une tâche du projet arrive à sa date." },
+    ];
 
     function renderSettingsToolCard(tool) {
-      const cardClass = tool.effectiveEnabled ? "is-enabled" : (tool.backendAvailable ? "" : "is-unavailable");
-      const backendLabel = tool.backendAvailable ? "Disponible" : "Non exposé";
-      const studioLabel = tool.localPreferenceLabel;
-      const effectiveLabel = tool.effectiveEnabled ? "Actif" : (tool.backendAvailable ? "Inactif" : "Non implémenté");
+      const [label, tone] = TOOL_STATES[tool.state || "idea"];
       return `
-        <article class="settings-tool-card ${cardClass}">
-          <div class="settings-tool-head">
-            <strong>${escapeHtml(tool.title)}</strong>
-            <button class="tool-toggle" type="button" role="switch" aria-label="Préférence locale ${escapeHtml(tool.title)}" aria-checked="${tool.localPreference ? "true" : "false"}" data-tool-key="${escapeHtml(tool.key)}" ${tool.backendAvailable ? "" : "disabled"}></button>
-          </div>
-          <div class="settings-tool-state">
-            ${renderSettingsStateRow("Backend", backendLabel)}
-            ${renderSettingsStateRow("Studio", tool.backendAvailable ? studioLabel : `${studioLabel} ignorée`)}
-            ${renderSettingsStateRow("Effectif", effectiveLabel)}
-            ${renderSettingsStateRow("Persistance", tool.persistence)}
-          </div>
-          <div class="settings-tool-meta">
-            ${renderIntelBadge(tool.effectiveEnabled ? "actif" : (tool.backendAvailable ? "disponible" : "non exposé"))}
-          </div>
+        <article class="settings-tool-card ${tool.state === "ok" ? "is-enabled" : ""}">
+          <strong>${escapeHtml(tool.title)}</strong>
+          <p>${escapeHtml(tool.detail)}</p>
+          <div class="settings-tool-meta"><span class="intel-badge ${intelStatus(tone).className}">${label}</span></div>
         </article>
       `;
     }
@@ -13743,14 +13590,12 @@
     function renderSettingsDashboard(health = {}) {
       const config = health.configuration || {};
       const tools = settingsTools(health);
-      const activeTools = tools.filter((tool) => tool.effectiveEnabled).length;
-      const availableTools = tools.filter((tool) => tool.backendAvailable).length;
+      const workingTools = tools.filter((tool) => tool.state === "ok").length;
       const backendKnown = Boolean(health?.checked_at && !health?.fallback);
       const items = [
         ["Endpoint consommé", "/admin/health uniquement. Aucun endpoint d’écriture détecté pour les paramètres.", "lecture seule"],
-        ["Persistance", "Activation des outils enregistrée dans localStorage pour ce navigateur.", "branché local"],
         ["Backend connu", backendKnown ? `Dernier état reçu le ${formatDate(health.checked_at) || "n/a"}` : "Backend inconnu ou /admin/health indisponible.", backendKnown ? "actif" : "aucune donnée"],
-        ["Outils effectifs", `${activeTools} actif(s) sur ${availableTools} disponible(s) backend.`, activeTools ? "actif" : "aucune donnée"],
+        ["Outils", `${workingTools} outil(s) sur ${tools.length} fonctionnent.`, workingTools ? "actif" : "aucune donnée"],
         ["Modèles IA", `OpenRouter: ${config.openrouter_api_key_configured === true ? "configuré" : "non mesuré"}. Sélection de modèle non modifiable ici.`, "lecture seule"],
         ["Recherche web", `Tavily: ${config.tavily_api_key_configured === true ? "configuré" : "non mesuré"}. Quotas non modifiables ici.`, "lecture seule"],
         ["Sécurité", "Secrets masqués. Aucun secret n’est affiché ni éditable dans le Studio.", "lecture seule"],
@@ -13759,7 +13604,7 @@
         <div class="intelligence-header">
           <div class="intelligence-title">
             <h1>${iconSvg("shield")} Paramètres <span class="realtime-badge">${statusDot()}Honnête</span></h1>
-            <p>Audit de configuration et activation locale des outils disponibles dans le Studio.</p>
+            <p>Configuration et état réel des outils de l’assistant.</p>
           </div>
           <div class="dashboard-header-actions">
             <div class="premium-actions" aria-label="Contrôles Paramètres">
@@ -13782,13 +13627,16 @@
           </div>
         </article>
         <article class="intelligence-card">
-          <header><h2>Activation des outils</h2><span>${escapeHtml(`${activeTools} / ${availableTools} actifs`)}</span></header>
-          <div class="settings-note">
-            Ces switches configurent uniquement les préférences locales du Studio. Ils ne modifient pas les Workers Cloudflare et n’activent aucun endpoint backend. Règle appliquée : effectiveEnabled = backendAvailable === true && localPreference === true.
-          </div>
+          <header><h2>État des outils</h2><span>${escapeHtml(`${workingTools} / ${tools.length} fonctionnent`)}</span></header>
           <div class="settings-tools-grid">
             ${tools.map((tool) => renderSettingsToolCard(tool)).join("")}
           </div>
+        </article>
+        <article class="intelligence-card">
+          <header><h2>Outils à développer</h2><span>${PROPOSED_TOOLS.length} propositions</span></header>
+          <div class="settings-note">Aucun de ces outils n’existe encore.</div>
+          <div class="settings-tools-grid">
+            ${PROPOSED_TOOLS.map((tool) => renderSettingsToolCard(tool)).join("")}
         </article>
       `;
     }
@@ -13806,27 +13654,14 @@
     }
 
     function renderSettings(health = {}) {
-      $("#settingsMeta").textContent = "Activation locale des outils";
+      $("#settingsMeta").textContent = "État des outils";
       const content = $("#settingsContent");
       content.className = "health health-dashboard intelligence-dashboard";
       content.innerHTML = renderSettingsDashboard(health);
-      bindSettingsToolToggles();
       const refreshButton = $("#settingsRefreshInline");
       if (refreshButton) refreshButton.addEventListener("click", async () => {
         await loadSettings();
         setNotice("#appNotice", "Paramètres actualisés.", "success");
-      });
-    }
-
-    function bindSettingsToolToggles() {
-      document.querySelectorAll("#settingsContent .tool-toggle[data-tool-key]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const key = button.dataset.toolKey;
-          const next = button.getAttribute("aria-checked") !== "true";
-          const saved = saveSettingsToolPref(key, next);
-          renderSettings(state.settings || {});
-          if (saved) setNotice("#appNotice", `Préférence locale ${next ? "activée" : "désactivée"} pour ${key}.`, "success");
-        });
       });
     }
 

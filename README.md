@@ -136,6 +136,8 @@ message
 
 Le thème clair (`admin/studio-clair.css`) est généré : après une modification des couleurs de `admin/index.html`, lancer `python3 scripts/build-studio-light.py`.
 
+L’onglet **Paramètres** affiche en lecture seule l’état des outils (fonctionne, désactivé, non vérifiable ici, absent) et les outils proposés mais pas encore développés.
+
 L’accès opérationnel est protégé par un token administrateur configuré côté Cloudflare Worker via ADMIN_TOKEN.
 
 Les sources que la page peut charger ou appeler sont listées dans `netlify.toml` (`Content-Security-Policy`), et la mise en cadre est interdite. Chart.js est verrouillé par une empreinte : changer de version demande de mettre à jour l’empreinte et l’adresse dans les deux fichiers.
