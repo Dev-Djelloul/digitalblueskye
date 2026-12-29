@@ -11,7 +11,7 @@ Beaucoup de réglages datent d'avant l'agent et ne connaissent que le premier.
 | Projet > RAG actif | Enregistré, jamais lu par la recherche (ni Discussion ni agent). |
 | Projet > Passages documentaires (3, 5, 8) | Lu seulement par `searchProjectRag`, qui n'est plus appelée. L'agent en prend 6, la Discussion 8 ou 16. |
 | Projet > Bibliothèque globale incluse | Seulement écrite dans un journal. L'agent l'exclut dès qu'un projet est actif ; la Discussion suit `ragScope`. |
-| Vue « Paramètres » de l'assistant | Plus aucun accès : son bouton est masqué. La **sauvegarde complète et la restauration** n'y sont plus atteignables, et « Données locales » ne les propose pas. |
+| Vue « Paramètres » de l'assistant | Plus aucun accès : son bouton est masqué. Sauvegarde et restauration replacées dans « Données locales » le 2026-12-29 ; la vue reste à retirer. |
 
 ## Ignorés par l'agent : corrigé le 2026-12-29
 
@@ -38,5 +38,5 @@ Menu d'un projet (partage, duplication, exports JSON et ZIP), actions de la bibl
 ## Ordre proposé
 
 1. Brancher les trois réglages de projet, ou les retirer (choix à faire).
-2. Retirer la vue « Paramètres » après avoir déplacé sauvegarde et restauration dans « Données locales ».
+2. Retirer la vue « Paramètres » (sauvegarde et restauration déjà déplacées).
 3. Comparaison de modèles : la retirer, ou la garder en Discussion et le dire.

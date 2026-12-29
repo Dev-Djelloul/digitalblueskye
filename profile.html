@@ -411,6 +411,17 @@
                   <button type="button" class="pf-btn pf-btn-danger" data-dbs-reset-experience data-i18n="reset">Réinitialiser</button>
                 </div>
               </div>
+              <div class="pf-card">
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="backupTitle">Sauvegarder mes données</strong><p class="pf-hint" data-i18n="backupDesc">Télécharge un fichier avec vos conversations, projets, réglages et bibliothèque de ce navigateur.</p></div>
+                  <button type="button" class="pf-btn" data-dbs-backup data-i18n="backupAction">Télécharger</button>
+                </div>
+                <div class="pf-row pf-row-wrap">
+                  <div><strong data-i18n="restoreTitle">Restaurer une sauvegarde</strong><p class="pf-hint" data-i18n="restoreDesc">Remplace les données de ce navigateur par celles du fichier. L'état actuel est d'abord téléchargé.</p></div>
+                  <button type="button" class="pf-btn" data-dbs-restore data-i18n="restoreAction">Choisir un fichier</button>
+                </div>
+                <p class="pf-hint" data-dbs-backup-status role="status" hidden></p>
+              </div>
               <p class="pf-saved" data-dbs-local-saved role="status" hidden data-i18n="localDataCleared">Préférences locales supprimées.</p>
             </section>
 
@@ -443,6 +454,7 @@
     -->
     <script src="/scripts/answer-languages.js?v=2"></script>
     <script src="/scripts/sky-dialog.js?v=3"></script>
+    <script src="/scripts/local-backup.js?v=1"></script>
     <script src="/scripts/dbs-auth.js?v=format-1"></script>
     <script>
       (function () {
@@ -561,6 +573,15 @@
           secured: ['Sécurisé', 'Secured'],
           usageDesc: ['Quotas et dernière activité, journalisés côté serveur.', 'Quotas and last activity, logged server-side.'],
           currentLimit: ['Limite actuelle', 'Current limit'],
+          backupTitle: ['Sauvegarder mes données', 'Back up my data'],
+          backupDesc: ['Télécharge un fichier avec vos conversations, projets, réglages et bibliothèque de ce navigateur.', 'Downloads a file with the conversations, projects, settings and library of this browser.'],
+          backupAction: ['Télécharger', 'Download'],
+          restoreTitle: ['Restaurer une sauvegarde', 'Restore a backup'],
+          restoreDesc: ["Remplace les données de ce navigateur par celles du fichier. L'état actuel est d'abord téléchargé.", 'Replaces the data of this browser with the file. The current state is downloaded first.'],
+          restoreAction: ['Choisir un fichier', 'Choose a file'],
+          restoreConfirm: ['Restaurer cette sauvegarde ?', 'Restore this backup?'],
+          restoreInvalid: ['Ce fichier n’est pas une sauvegarde de l’assistant.', 'This file is not an assistant backup.'],
+          restoreDone: ['Sauvegarde restaurée. Ouvrez l’assistant pour la retrouver.', 'Backup restored. Open the assistant to see it.'],
           currentLimitValue: ['200 messages / heure par utilisateur connecté', '200 messages / hour per signed-in user'],
           quotaResetsAt: ['Réinitialisation du quota :', 'Quota resets:'],
           status: ['Statut', 'Status'],
@@ -1546,6 +1567,36 @@
             }
           });
 
+
+          const backupScope = () => window.DBSBackup.scopeOf(window.DBSAuth?.getCachedUser?.());
+          const downloadBackup = () => {
+            const link = document.createElement('a');
+            const bundle = window.DBSBackup.build(localStorage, backupScope());
+            link.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
+            link.download = `digitalblueskye-ai-backup-${bundle.exportedAt.slice(0, 10)}.json`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+          };
+          const backupStatus = (key) => {
+            const el = document.querySelector('[data-dbs-backup-status]');
+            if (el) { el.textContent = t(key); el.hidden = false; }
+          };
+          document.querySelector('[data-dbs-backup]')?.addEventListener('click', downloadBackup);
+          document.querySelector('[data-dbs-restore]')?.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json,.json';
+            input.addEventListener('change', async () => {
+              let bundle = null;
+              try { bundle = JSON.parse(await input.files[0].text()); } catch (_) { bundle = null; }
+              if (!window.DBSBackup.isValid(bundle)) { backupStatus('restoreInvalid'); return; }
+              if (!await window.DBSDialog.confirm({ title: t('restoreConfirm'), message: t('restoreDesc'), confirmLabel: t('restoreTitle'), danger: true })) return;
+              downloadBackup();
+              window.DBSBackup.restore(localStorage, backupScope(), bundle);
+              backupStatus('restoreDone');
+            });
+            input.click();
+          });
 
           document.querySelector('[data-dbs-clear-preferences]')?.addEventListener('click', async () => {
             if (!await window.DBSDialog.confirm({
