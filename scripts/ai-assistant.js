@@ -11923,7 +11923,7 @@
       // que les segments reellement presents pour eviter les tirets orphelins
       // (et un crash si `locators` est absent).
       const locatorLabel = (source.locators || []).join(', ');
-      return [`- [S${source.id}] ${source.documentName}`, source.documentType, locatorLabel]
+      return [`- [S${source.id}] ${source.documentName}`, source.documentType === 'rag' ? '' : source.documentType, locatorLabel]
         .filter(Boolean)
         .join(' — ');
     });
@@ -13268,7 +13268,7 @@
         clarification: pending ? { question: pending.question, answer: objective } : undefined,
         project,
         attachedText: fileContext || undefined,
-        history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 2000) })),
+        history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 5000) })),
         controller
       });
       // Refusé avant de démarrer (limite, panne) : la discussion répond à sa place.

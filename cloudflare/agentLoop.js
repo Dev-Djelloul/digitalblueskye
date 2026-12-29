@@ -137,7 +137,7 @@ export async function runAgent({ objective, clarification, canAsk = false, histo
     const cited = [...new Set([...String(answer).matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
     const notice = status === 'approval' ? AGENT_APPROVAL_NOTICE : ASKS_TO_ACT.test(request) ? AGENT_READ_ONLY_NOTICE : '';
     // Une question ou une liste d'actions n'affirme rien : seule la réponse est vérifiée.
-    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...seen.keys()].join('\n')) : '';
+    const doubt = status === 'done' || status === 'truncated' ? unverifiedNote(answer, [request, clarification?.answer, ...history.map((message) => message.content), ...seen.keys()].join('\n')) : '';
     return { status, answer: answer && [answer, doubt, notice].filter(Boolean).join('\n\n'), sources, steps, usage: totals, unknownCitations: cited.filter((id) => !known.has(id)) };
   };
 

@@ -30,12 +30,23 @@ test('l’historique envoyé est nettoyé et borné, les missions prennent le mo
   assert.equal('temperature' in sent, false);
   const past = sent.messages.slice(1, sent.messages.findIndex((message) => message.content === 'Fais le point'));
   assert.equal(past[0].role, 'user');
-  assert.ok(past.length <= 8 && past.every((message) => message.role !== 'system' && message.content.length <= 2000));
-  assert.ok(past.reduce((total, message) => total + message.content.length, 0) <= 10000);
+  assert.ok(past.length <= 8 && past.every((message) => message.role !== 'system' && message.content.length <= 5000));
+  assert.ok(past.reduce((total, message) => total + message.content.length, 0) <= 12000);
 });
 
 test('le tri des demandes reste sur le petit modèle', async () => {
   let model;
   await createOpenRouterModel({ apiKey: 'k', fetchImpl: async (_url, init) => { model = JSON.parse(init.body).model; return sse(); } })({ messages: [] });
   assert.notEqual(model, MISSION_MODEL);
+});
+
+test('une suite ne reprend pas les anciens numéros de sources et ne signale pas ce qui a déjà été dit', async () => {
+  const bodies = [];
+  await handleAgentRequest({ objective: 'Et en une journée ?', history: [{ role: 'user', content: 'Plan [S9]' }, { role: 'assistant', content: 'Vérifie netlify.toml [S2].' }] },
+    { RAG_OWNER_ID: 'u' }, { apiKey: 'k', fetchImpl: async (_url, init) => { bodies.push(JSON.parse(init.body)); return sse(); } });
+  assert.equal(bodies[0].messages[1].content, 'Plan [S9]');
+  assert.equal(bodies[0].messages[2].content, 'Vérifie netlify.toml.');
+  const result = await runAgent({ objective: 'Et en une journée ?', tools: [], history: [{ role: 'assistant', content: 'Vérifie netlify.toml.' }],
+    callModel: async () => ({ content: 'Relis netlify.toml.', toolCalls: [] }) });
+  assert.equal(result.answer, 'Relis netlify.toml.');
 });

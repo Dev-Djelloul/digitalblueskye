@@ -24,9 +24,11 @@ function readClarification(value) {
 // Les derniers échanges, pour que la mission comprenne les suites (« et pour la durée ? »).
 function readHistory(value) {
   const past = [];
-  let room = 10000;
+  let room = 12000;
   for (const message of (Array.isArray(value) ? value.slice(-8) : []).reverse()) {
-    const content = String(message?.content || '').trim().slice(0, Math.min(2000, room));
+    // Les numéros de sources d'une réponse passée désignent d'autres passages cette fois : ils sont retirés.
+    const text = String(message?.content || '').replace(message?.role === 'assistant' ? /[ \t]*\[S?\d{1,3}\]/g : /$^/, '');
+    const content = text.trim().slice(0, Math.min(5000, room));
     if (!content || !['user', 'assistant'].includes(message.role)) continue;
     past.unshift({ role: message.role, content });
     room -= content.length;
