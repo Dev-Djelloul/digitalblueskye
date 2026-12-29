@@ -68,7 +68,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       async run({ days } = {}) {
         const found = await readCalendar({ days });
         privateTexts.push(...found.lines);
-        return [{ title: `Agenda Google (${found.days} prochains jours)`, text: `Nous sommes ${found.today}.\n${found.lines.join('\n') || 'Aucun rendez-vous sur cette période.'}` }];
+        return [{ title: `Agenda Google (${found.days} prochains jours)`, text: `Agenda lu : l’agenda principal${found.calendar ? ` de ${found.calendar}` : ''}, et lui seul.\nNous sommes ${found.today}.\n${found.lines.join('\n') || 'Aucun rendez-vous sur cette période.'}` }];
       }
     });
   }

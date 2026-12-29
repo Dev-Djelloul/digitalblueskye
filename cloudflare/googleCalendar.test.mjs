@@ -46,13 +46,14 @@ test('les rendez-vous sont lus à l’heure de Paris, sur 31 jours au plus', asy
   let asked = '';
   const found = await readCalendarEvents('court', {
     days: 400, now: new Date('2026-12-29T18:00:00Z'),
-    fetchImpl: async (url) => { asked = url; return { ok: true, json: async () => ({ items: [
+    fetchImpl: async (url) => { asked = url; return { ok: true, json: async () => ({ summary: 'essai@example.test', items: [
       { summary: 'Point client', location: 'Visio', start: { dateTime: '2026-12-30T09:00:00Z' }, end: { dateTime: '2026-12-30T10:00:00Z' } },
       { summary: 'Congé', start: { date: '2026-12-31' }, end: { date: '2027-01-01' } },
       { status: 'cancelled' }
     ] }) }; }
   });
   assert.equal(found.days, 31);
+  assert.equal(found.calendar, 'essai@example.test');
   assert.equal(found.lines.length, 2);
   assert.match(found.lines[0], /30 décembre.*10:00 → 11:00 : Point client \(Visio\)/);
   assert.match(found.lines[1], /31 décembre, journée entière : Congé/);

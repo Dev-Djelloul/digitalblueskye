@@ -86,11 +86,13 @@ export async function readCalendarEvents(accessToken, { days = 7, fetchImpl = fe
   if (!response.ok) throw new Error(`agenda_indisponible_${response.status}`);
   const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const allDay = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
-  const lines = ((await response.json()).items || []).filter((event) => event.status !== 'cancelled').map((event) => {
+  const data = await response.json();
+  const lines = (data.items || []).filter((event) => event.status !== 'cancelled').map((event) => {
     const when = event.start?.dateTime
       ? `${format.format(new Date(event.start.dateTime))} → ${format.format(new Date(event.end.dateTime)).split(' ').pop()}`
       : `${allDay.format(new Date(`${event.start?.date}T00:00:00Z`))}, journée entière`;
     return `- ${when} : ${String(event.summary || '(sans titre)').slice(0, 120)}${event.location ? ` (${String(event.location).slice(0, 80)})` : ''}`;
   });
-  return { days: span, today: format.format(now), lines };
+  // Pour l'agenda principal, Google donne l'adresse du compte comme nom.
+  return { calendar: String(data.summary || ''), days: span, today: format.format(now), lines };
 }

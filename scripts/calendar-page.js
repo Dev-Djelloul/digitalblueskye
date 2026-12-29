@@ -18,11 +18,11 @@
     return data;
   }
 
-  function show({ available, connected }) {
+  function show({ available, connected, account }) {
     connect.hidden = connected || !available;
     disconnect.hidden = !connected;
     connect.href = `${base()}/auth/calendar/connect`;
-    if (connected) text.textContent = t('Relié. L’assistant peut lire tes rendez-vous, sans rien y modifier.', 'Connected. The assistant can read your events and cannot change them.');
+    if (connected) text.textContent = t(`Relié${account ? ` à ${account}` : ''}. L’assistant lit les rendez-vous de l’agenda principal, sans rien y modifier.`, `Connected${account ? ` to ${account}` : ''}. The assistant reads events from the primary calendar and cannot change them.`);
     else if (!available) text.textContent = t('La liaison n’est pas encore disponible sur ce serveur.', 'Connecting is not available on this server yet.');
     else if (asked === 'erreur') text.textContent = t('La liaison a échoué. Réessaie en acceptant l’accès à l’agenda.', 'Connecting failed. Try again and allow calendar access.');
     else text.textContent = t('Non relié. L’assistant ne voit aucun rendez-vous.', 'Not connected. The assistant cannot see any event.');

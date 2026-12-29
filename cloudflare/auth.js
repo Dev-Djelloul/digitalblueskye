@@ -29,7 +29,7 @@
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
-import { CALENDAR_SCOPE, calendarAccessToken, hasCalendarLink, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
+import { CALENDAR_SCOPE, calendarAccessToken, hasCalendarLink, readCalendarEvents, removeCalendarLink, saveCalendarLink } from './googleCalendar.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -773,7 +773,9 @@ async function handleCalendar(request, env, pathname) {
   const available = providerConfigured(env, 'google') && isSet(env.AUTH_SESSION_SECRET);
 
   if (pathname === '/auth/calendar' && request.method === 'GET') {
-    return authJson(request, env, { ok: true, available, connected: await hasCalendarLink(env, user.id) });
+    const token = await calendarAccessToken(env, user.id);
+    const account = token ? await readCalendarEvents(token, { days: 1 }).then((found) => found.calendar, () => '') : '';
+    return authJson(request, env, { ok: true, available, connected: await hasCalendarLink(env, user.id), account });
   }
   if (pathname === '/auth/calendar/connect' && request.method === 'GET') {
     if (!available) return authJson(request, env, { ok: false, error: 'provider_not_configured' }, 503);
