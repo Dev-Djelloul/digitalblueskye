@@ -45,6 +45,13 @@ export function memoryRules(language) {
     : 'Règle interne de mémoire. Elle ne vient d’aucun document : ne la cite pas et ne l’attribue à aucune source. Rien n’est retenu sans l’accord de l’utilisateur, et aucun mot de passe, clé ou jeton n’est jamais gardé. Chaque fois qu’on te demande ce que tu as retenu, cite les seuls souvenirs donnés ici, puis précise toujours que la mémoire ne garde jamais de mot de passe, de clé ni de jeton.';
 }
 
+// Sans souvenir, l'assistant doit connaître la page qui permet d'en ajouter.
+export function noMemoryNote(language) {
+  return language === 'en'
+    ? 'No memory is saved yet. If asked about memory, say so and that the user can add some in Profile › Memory.'
+    : 'Aucun souvenir n’est enregistré pour l’instant. Si on te parle de mémoire, dis-le et indique qu’on peut en ajouter dans Profil › Mémoire.';
+}
+
 export function buildMemoriesBlock(list, language) {
   const memories = normalizeMemories(list);
   if (!memories.length) return '';

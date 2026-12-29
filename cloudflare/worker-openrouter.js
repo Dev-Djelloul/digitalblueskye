@@ -60,7 +60,7 @@ import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
-import { buildMemoriesBlock, memoryRules } from './userMemories.js';
+import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleMemoryProposalRequest } from './memoryProposals.js';
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
@@ -3785,7 +3785,7 @@ export default {
 
     // La liste n'est présente que pour un compte connecté (posée par l'API).
     const memoriesBlock = Array.isArray(body?.userMemories)
-      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language)].filter(Boolean).join('\n')
+      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language) || noMemoryNote(language)].filter(Boolean).join('\n')
       : '';
     const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
 
