@@ -16,7 +16,7 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', attachedText = '', searchWeb, browser, searchDocuments = queryRag, onSearch }) {
   // Tout ce que l'agent a pu lire de privé : une requête web ne doit pas le recopier.
   const privateTexts = [String(projectMemory), String(attachedText)];
   // Les seules adresses que le navigateur peut ouvrir ; jamais celles d'un document.
@@ -29,6 +29,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       async run({ query }) {
         const found = await searchDocuments(env, { query, projectId, includeGlobalLibrary: !projectId, maxPassages: 6 });
         if (!found?.ok) throw new Error(found?.error || 'recherche_documentaire_indisponible');
+        onSearch?.({ query, projectId, selected: found.selected });
         privateTexts.push(...found.selected.map((item) => String(item.text || '')));
         return found.selected.map((item) => ({ title: [item.documentName, item.locator].filter(Boolean).join(' › '), text: item.text }));
       }

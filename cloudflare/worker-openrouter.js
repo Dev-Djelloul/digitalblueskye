@@ -2598,7 +2598,7 @@ export default {
     }
 
     if (mode === 'agent') {
-      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env), searchWeb: (query) => performWebSearch(query, env) });
+      const { status, body: result, stream } = await handleAgentRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env), searchWeb: (query) => performWebSearch(query, env), logEvent: (event) => queueAiEvent(ctx, env, request, event) });
       if (stream) return new Response(stream, { status, headers: { ...corsHeaders, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
       return jsonResponse(result, status, corsHeaders);
     }

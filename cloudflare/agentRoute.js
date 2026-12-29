@@ -39,7 +39,22 @@ function readHistory(value) {
 
 const refuse = (status, error) => ({ status, body: { ok: false, error } });
 
-export async function handleAgentRequest(body, env, { apiKey, searchDocuments, searchWeb, fetchImpl } = {}) {
+// Les mêmes événements que la recherche du mode Discussion, lus par le Studio. Sans
+// session : une mission n'ajoute pas de conversation à la liste.
+export function searchEvents({ query, projectId, selected }) {
+  const documents = new Map(selected.map((item) => [item.documentId || item.documentName, item]));
+  const base = { projectId, source: 'agent' };
+  return [
+    { event_type: 'rag_query', event_value: query, meta: base },
+    { event_type: selected.length ? 'rag_match' : 'rag_no_match', event_value: query, meta: base },
+    ...[...documents.values()].map((item) => ({
+      event_type: 'rag_context_used', event_value: item.documentName,
+      meta: { ...base, documentId: item.documentId, documentName: item.documentName }
+    }))
+  ];
+}
+
+export async function handleAgentRequest(body, env, { apiKey, searchDocuments, searchWeb, fetchImpl, logEvent } = {}) {
   if (!env.RAG_OWNER_ID) return refuse(401, 'auth_required');
   // Accord de l'utilisateur sur une liste proposée : exécution sans modèle.
   if (body?.approval) {
@@ -71,6 +86,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
       .filter(Boolean).join('\n\n'),
     searchDocuments,
+    onSearch: logEvent && ((search) => searchEvents(search).forEach(logEvent)),
     // Le web est un choix de l'utilisateur, mission par mission.
     searchWeb: body?.searchWeb === true ? searchWeb : undefined,
     browser: body?.searchWeb === true ? env.BROWSER : undefined
