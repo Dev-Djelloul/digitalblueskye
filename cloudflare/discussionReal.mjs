@@ -5,7 +5,9 @@
 // Usage : OPENROUTER_API_KEY=… [TAVILY_API_KEY=…] node cloudflare/discussionReal.mjs "demande"
 // DISCUSSION_MODE=factice : modèle, web et vecteurs simulés, sans clé, sans réseau ni crédits.
 // DISCUSSION_MEMORY : mémoire du projet. DISCUSSION_PLANNERS=non : planificateurs éteints.
+// DISCUSSION_USER_MEMORIES : souvenirs validés (tableau JSON). DISCUSSION_DOCUMENT : un document de plus.
 import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { loadDocuments, openSenseSearch } from './senseSearch.mjs';
 import worker from './worker-openrouter.js';
 
@@ -23,7 +25,10 @@ const planners = process.env.DISCUSSION_PLANNERS === 'non' ? 'false' : 'true';
 const config = await readFile(new URL('./wrangler.ai.toml', import.meta.url), 'utf8');
 const vars = Object.fromEntries([...config.split(/^\[vars\]$/m)[1].matchAll(/^([A-Z_]+) = "([^"]*)"/gm)].map(([, name, value]) => [name, value]));
 if (vars.KNOWLEDGE_ORCHESTRATOR_ENABLED !== 'true' || !vars.EMBEDDING_MODEL) stop('Réglages introuvables dans wrangler.ai.toml.');
-const sense = await openSenseSearch(await loadDocuments(), { real: !fake });
+const extra = process.env.DISCUSSION_DOCUMENT;
+const documents = [...await loadDocuments(), ...(extra ? [{ name: basename(extra), text: await readFile(extra, 'utf8') }] : [])];
+const userMemories = process.env.DISCUSSION_USER_MEMORIES ? JSON.parse(process.env.DISCUSSION_USER_MEMORIES) : undefined;
+const sense = await openSenseSearch(documents, { real: !fake });
 const env = {
   ...sense.env,
   ...vars,
@@ -92,7 +97,8 @@ try {
         projectStyle: 'digital_project_manager', favoriteFormat: 'auto', detailLevel: 'balanced',
         preferredLanguage: 'fr', tone: 'standard', companion: 'skye'
       },
-      user: { userId: sense.env.RAG_OWNER_ID, verified: true }
+      user: { userId: sense.env.RAG_OWNER_ID, verified: true },
+      userMemories
     })
   }), env, { waitUntil: (task) => pending.push(task) });
 
@@ -113,6 +119,7 @@ try {
   for (const passage of passages) print(`    ${passage.documentName} — ${passage.locator} : ${(passage.text.match(/^#{1,3} .+$/m)?.[0] || passage.text.trim()).replace(/\s+/g, ' ').slice(0, 70)}`);
   if (!passages.length) print('    aucun');
   print(`Mémoire transmise : ${memory ? `${system.split(memory).length - 1} fois` : 'vide'}`);
+  if (userMemories) print(`Souvenirs transmis : ${userMemories.filter((item) => system.includes(`- ${item}`)).length} sur ${userMemories.length}`);
   print(`Web : ${meta.web_search_performed ? `« ${meta.web_search_query} »` : meta.web_search_error || 'non utilisé'}\n`);
   print(`${reply || '(pas de réponse)'}\n`);
   for (const citation of citations) print(`[${citation.id}] ${citation.title}`);
@@ -123,7 +130,10 @@ try {
   failed = !reply || Boolean(error);
   print(`\nStatut : ${failed ? `échec technique (${error || 'réponse vide'})` : 'répondu'} · intention : ${meta.assistant_intent || 'aucune'}`);
   for (const refusal of refusals) print(`Refus : ${refusal}`);
-  print(`Modèle : ${meta.model || 'aucun'}${meta.fallback_model_used ? ' (modèle de secours : essai à écarter)' : ''} · appels : ${calls.length}`);
+  const note = meta.fallback_model_used
+    ? ` (modèle de secours après échec de ${calls[0]?.model} : essai à écarter)`
+    : meta.model && meta.model !== vars.OPENROUTER_MODEL ? ' (choisi d’emblée par le routeur : essai valable)' : '';
+  print(`Modèle : ${meta.model || 'aucun'}${note} · appels : ${calls.length}`);
   print(`Citations inconnues : ${unknown.join(', ') || 'aucune'}`);
   print(`Tokens : ${usage?.prompt_tokens ?? '?'} envoyés, ${usage?.completion_tokens ?? '?'} reçus`);
   print(`Coût : ${typeof usage?.cost === 'number' ? `${usage.cost.toFixed(5)} $` : 'non communiqué'} · Durée : ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);

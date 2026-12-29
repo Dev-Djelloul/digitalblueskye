@@ -27,11 +27,25 @@ function countEvents(rows, matcher) {
   return rows.filter((row) => matcher(String(row?.event_type || ""), parseMeta(row), row)).length;
 }
 
-function eventText(row) {
-  return [row?.event_type, row?.event_value, row?.meta]
-    .map((value) => String(value || "").toLowerCase())
-    .join(" ");
+// Mots entiers du type et de la valeur courte de l'evenement. Jamais le meta :
+// ses cles (max_tokens, error: null...) et ses textes libres ne decrivent pas
+// ce qui s'est passe.
+function eventWords(row) {
+  const value = String(row?.event_value || "");
+  const format = parseMeta(row).format;
+  return [row?.event_type, value.length <= 40 ? value : "", format]
+    .join(" ")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
 }
+
+function hasWord(row, ...words) {
+  return eventWords(row).some((word) => words.includes(word));
+}
+
+const FAILURE_WORDS = ["error", "errors", "failed", "failure", "failures", "exception"];
+const DOCUMENT_WORDS = ["pdf", "docx", "xlsx", "csv", "html", "markdown", "export", "exports", "renderer", "ast"];
 
 function scoreRate(success, total) {
   if (!total) return null;
@@ -144,7 +158,7 @@ const DOMAIN_STATUS_LABELS = {
   degraded: "Dégradé",
   quality_issue: "Qualité à surveiller",
   limited_maturity: "Maturité limitée",
-  not_developed: "Fonctionnalité non développée",
+  not_developed: "Maturité non mesurée",
   no_data: "Aucune donnée",
 };
 
@@ -165,11 +179,13 @@ function calculateDomainScores(input = {}) {
   const sourcePlanner = aiState.source_planner || {};
   const executionPlanner = aiState.execution_planner || {};
 
-  const openRouterAttempts = (modelRouter.success_rate_by_model || []).reduce((sum, item) => sum + Number(item.attempts || 0), 0);
-  const openRouterSuccesses = (modelRouter.success_rate_by_model || []).reduce((sum, item) => sum + Number(item.successes || 0), 0);
-  const cloudflareAiAttempts = Number(modelRouter.cloudflare_ai_attempts || 0);
-  const cloudflareAiSuccesses = Number(modelRouter.cloudflare_ai_successes || 0);
-  const aiSuccesses = openRouterSuccesses + cloudflareAiSuccesses + countEvents(rows, (type) => type === "assistant_response" || type === "openrouter_response");
+  // success_rate_by_model couvre deja les deux fournisseurs. Une meme reponse
+  // emet plusieurs evenements : on n'en compte qu'une seule sorte.
+  const routerAttempts = (modelRouter.success_rate_by_model || []).reduce((sum, item) => sum + Number(item.attempts || 0), 0);
+  const routerSuccesses = (modelRouter.success_rate_by_model || []).reduce((sum, item) => sum + Number(item.successes || 0), 0);
+  const aiSuccesses = countEvents(rows, (type) => type === "assistant_response")
+    || countEvents(rows, (type) => type === "openrouter_response")
+    || routerSuccesses;
   // Incidents fournisseur (quota/rate-limit) : signal informatif distinct,
   // jamais compte comme un echec de disponibilite — un 429/402 absorbe par
   // le fallback ne signifie pas que le pipeline IA est casse.
@@ -181,17 +197,18 @@ function calculateDomainScores(input = {}) {
     + countEvents(rows, (type) => type.includes("error")
       && (type.includes("openrouter") || type.includes("cloudflare_ai") || type.includes("assistant"))
       && !type.includes("rate_limit") && !type.includes("credit_limit"));
-  const aiAttempts = openRouterAttempts + cloudflareAiAttempts + aiSuccesses + aiHardFailures;
+  const aiAttempts = Math.max(routerAttempts, aiSuccesses + aiHardFailures);
   const rqcAverage = Number(responseQuality.recent_24h_average_score ?? responseQuality.average_score);
   // Les event_type reels emis par completionGuard.js sont completion_truncated /
   // completion_continued / completion_continuation_failed / completion_structure_closed
   // (aucun ne contient le substring "completion_guard") — prefixe correct ci-dessous.
   const completionGuardSignals = countEvents(rows, (type) => type.startsWith("completion_"));
-  const interruptions = countEvents(rows, (type, meta, row) => {
-    const text = eventText(row);
-    return text.includes("interrupted") || text.includes("truncated") || text.includes("max_tokens") || meta.finish_reason === "length";
-  });
-  const aiLatency = Number(statistics.average_response_ms ?? aiState.average_latency_ms ?? checks.openrouter?.latency_ms ?? 0);
+  // completion_truncated et finish_reason "length" decrivent la meme coupure.
+  const interruptions = Math.max(
+    countEvents(rows, (type, meta, row) => hasWord(row, "truncated", "interrupted")),
+    countEvents(rows, (type, meta) => meta.finish_reason === "length")
+  );
+  const aiLatency = Number(statistics.average_response_ms ?? aiState.average_latency_ms ?? 0);
 
   // Disponibilite : le pipeline produit-il une reponse, hors incidents
   // fournisseur ponctuels (quota/rate-limit absorbes par le fallback) ?
@@ -253,18 +270,18 @@ function calculateDomainScores(input = {}) {
   if (!webExplanationParts.length) webExplanationParts.push("Aucune recherche web observée sur la fenêtre analysée.");
   const webExplanation = webExplanationParts.join(" ");
 
-  const documentEventRows = rows.filter((row) => /(pdf|docx|xlsx|csv|html|markdown|export|renderer|ast)/i.test(eventText(row)));
-  const documentErrors = documentEventRows.filter((row) => /error|failed|exception/i.test(eventText(row))).length;
+  const documentEventRows = rows.filter((row) => hasWord(row, ...DOCUMENT_WORDS));
+  const documentErrors = documentEventRows.filter((row) => hasWord(row, ...FAILURE_WORDS)).length;
   const exportsCount = countEvents(rows, (type) => type.includes("export"));
-  const rendererAst = countEvents(rows, (type, meta, row) => eventText(row).includes("ast") || eventText(row).includes("renderer"));
+  const rendererAst = countEvents(rows, (type, meta, row) => hasWord(row, "ast", "renderer"));
   const documentCounters = Number(runtime.pdfCount || 0) + Number(runtime.docxCount || 0) + Number(runtime.xlsxCount || 0);
   const documentEvidence = documentEventRows.length + documentCounters;
   const usedDocumentFormats = [
-    Number(runtime.pdfCount || 0) > 0 || documentEventRows.some((row) => eventText(row).includes("pdf")),
-    Number(runtime.docxCount || 0) > 0 || documentEventRows.some((row) => eventText(row).includes("docx")),
-    Number(runtime.xlsxCount || 0) > 0 || documentEventRows.some((row) => eventText(row).includes("xlsx")),
-    documentEventRows.some((row) => eventText(row).includes("html")),
-    documentEventRows.some((row) => eventText(row).includes("markdown")),
+    Number(runtime.pdfCount || 0) > 0 || documentEventRows.some((row) => hasWord(row, "pdf")),
+    Number(runtime.docxCount || 0) > 0 || documentEventRows.some((row) => hasWord(row, "docx")),
+    Number(runtime.xlsxCount || 0) > 0 || documentEventRows.some((row) => hasWord(row, "xlsx")),
+    documentEventRows.some((row) => hasWord(row, "html")),
+    documentEventRows.some((row) => hasWord(row, "markdown")),
   ].filter(Boolean).length;
   // Disponibilite : les documents traites le sont-ils sans erreur ?
   const documentAvailabilityScore = scoreInverseRate(documentErrors, documentEvidence);
@@ -285,8 +302,8 @@ function calculateDomainScores(input = {}) {
 
   const memorySignals = Number(runtime.conversationCount || 0)
     + Number(ragUsage.searches_performed || 0)
-    + countEvents(rows, (type, meta, row) => /memory|history|summary|conversation|context/i.test(eventText(row)) || Boolean(meta.summary || meta.context_length));
-  const memoryErrors = countEvents(rows, (type, meta, row) => /memory|history|summary|conversation|context|rag/i.test(eventText(row)) && /error|failed/i.test(eventText(row)));
+    + countEvents(rows, (type, meta, row) => hasWord(row, "memory", "history", "summary", "conversation", "context") || Boolean(meta.summary || meta.context_length));
+  const memoryErrors = countEvents(rows, (type, meta, row) => hasWord(row, "memory", "history", "summary", "conversation", "context", "rag") && hasWord(row, ...FAILURE_WORDS));
   // Disponibilite : la memoire/le RAG fonctionnent-ils sans erreur ?
   const memoryAvailabilityScore = scoreInverseRate(memoryErrors, memorySignals);
   // Qualite : quand le RAG est utilise, quel est son taux de correspondance ?
@@ -308,8 +325,8 @@ function calculateDomainScores(input = {}) {
   const memoryExplanation = memoryExplanationParts.join(" ");
 
   const uxService = services.find((service) => /netlify|frontend/i.test(service.name || ""));
-  const uxEvents = rows.filter((row) => /markdown|renderer|ast|scroll|export|frontend|ui|ux|js_error|javascript/i.test(eventText(row)));
-  const uxErrors = uxEvents.filter((row) => /error|failed|exception/i.test(eventText(row))).length;
+  const uxEvents = rows.filter((row) => hasWord(row, "markdown", "renderer", "ast", "scroll", "export", "frontend", "ui", "ux", "js", "javascript"));
+  const uxErrors = uxEvents.filter((row) => hasWord(row, ...FAILURE_WORDS)).length;
   // Disponibilite : le frontend (Netlify) est-il operationnel ?
   const uxAvailabilityScore = uxService ? (uxService.status === "operational" ? 10 : uxService.status === "partial" ? 5 : 0) : null;
   // Qualite : taux d'erreurs JS/rendu parmi les evenements UX observes.
@@ -327,8 +344,9 @@ function calculateDomainScores(input = {}) {
   if (!uxExplanationParts.length) uxExplanationParts.push("Aucune donnée UX observée sur la fenêtre analysée.");
   const uxExplanation = uxExplanationParts.join(" ");
 
-  const securityEvents = rows.filter((row) => /guard|policy|token|auth|consent|unsupported|forbid|security|moderation/i.test(eventText(row)));
-  const securityFailures = securityEvents.filter((row) => /error|failed|unauthorized|unsupported/i.test(eventText(row))).length
+  const securityEvents = rows.filter((row) => !String(row?.event_type || "").startsWith("completion_")
+    && hasWord(row, "guard", "policy", "token", "auth", "consent", "unsupported", "forbid", "forbidden", "security", "moderation"));
+  const securityFailures = securityEvents.filter((row) => hasWord(row, ...FAILURE_WORDS, "unauthorized", "unsupported")).length
     + (runtime.dbConfigured ? 0 : 1)
     + (runtime.adminConfigured ? 0 : 1);
   const configuredChecks = [runtime.dbConfigured, runtime.adminConfigured].filter(Boolean).length;
@@ -409,8 +427,8 @@ function calculateDomainScores(input = {}) {
   //    agents autonomes specialises n'existe — jamais remplacee par une
   //    estimation chiffree, le statut "not_developed" porte cette
   //    information a la place d'une penalite numerique inventee.
-  const agentEvents = rows.filter((row) => /agent|tool|pipeline|planner|orchestrator|capability|execution/i.test(eventText(row)));
-  const agentErrors = agentEvents.filter((row) => /error|failed/i.test(eventText(row))).length;
+  const agentEvents = rows.filter((row) => hasWord(row, "agent", "tool", "pipeline", "planner", "orchestrator", "capability", "execution"));
+  const agentErrors = agentEvents.filter((row) => hasWord(row, ...FAILURE_WORDS)).length;
   const appliedPlans = Number(executionPlanner.applied_count || 0);
   const agentAvailabilityScore = scoreInverseRate(agentErrors, agentEvents.length);
   const agentQualityScore = scorePresence(appliedPlans, Math.max(1, Number(executionPlanner.plans_created_count || 0)));
@@ -419,7 +437,7 @@ function calculateDomainScores(input = {}) {
   const agentExplanationParts = [];
   if (plannerAnalyses > 0) agentExplanationParts.push(`Fondations (planners/orchestrateur) opérationnelles : ${plannerAnalyses} analyse(s) réalisée(s), ${agentErrors} erreur(s).`);
   if (appliedPlans > 0) agentExplanationParts.push(`${appliedPlans} plan(s) d'exécution appliqué(s).`);
-  agentExplanationParts.push("Aucun agent autonome spécialisé n'est encore développé (aucune instrumentation dédiée) — la maturité de ce domaine reste donc non mesurable, sans pénaliser le score des fondations déjà opérationnelles.");
+  agentExplanationParts.push("Le mode Agent existe (/ai/agent) mais n'enregistre pas encore d'événements : sa maturité n'est pas mesurée.");
   const agentExplanation = agentExplanationParts.join(" ");
 
   const domainSpecs = [
@@ -432,7 +450,9 @@ function calculateDomainScores(input = {}) {
       explanation: aiExplanation,
       evidence_count: aiAttempts + Number(responseQuality.analyzed_count || 0),
       metrics: {
-        success_rate: calculateSuccessRate(aiSuccesses, aiAttempts),
+        success_rate: routerAttempts
+          ? calculateSuccessRate(routerSuccesses, routerAttempts)
+          : calculateSuccessRate(aiSuccesses, aiSuccesses + aiHardFailures),
         responses: aiSuccesses,
         average_latency_ms: aiLatency || null,
         // BUG CORRIGE : last_grade vient du dernier evenement
@@ -674,12 +694,30 @@ function calculateHistoricalEvolution(input = {}) {
       points: [],
     };
   }
-  const previousDomains = calculateDomainScores({ ...input, events: previous });
-  const currentDomains = calculateDomainScores({ ...input, events: current });
+  // Les compteurs cumules ne se coupent pas en deux : chaque moitie est notee
+  // sur ses seuls evenements, pour comparer des bases identiques.
+  const half = (events) => calculateDomainScores({
+    events,
+    services: input.services,
+    runtime: { dbConfigured: input.runtime?.dbConfigured, adminConfigured: input.runtime?.adminConfigured },
+  });
+  const previousDomains = half(previous);
+  const currentDomains = half(current);
   const previousScore = calculateGlobalMaturity(previousDomains);
   const currentScore = calculateGlobalMaturity(currentDomains);
   const trend = calculateTrend(currentScore, previousScore);
+  // Une courbe journaliere ; un jour avec moins de cinq evenements ne dit rien.
+  const days = new Map();
+  rows.forEach((row) => {
+    const day = String(row.created_at || "").slice(0, 10);
+    if (day.length === 10) days.set(day, [...(days.get(day) || []), row]);
+  });
+  const daily = [...days.entries()]
+    .filter(([, events]) => events.length >= 5)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, events]) => ({ label: day.slice(5), score: calculateGlobalMaturity(half(events)), events: events.length }));
   return {
+    daily,
     previous_score: previousScore,
     current_score: currentScore,
     ...trend,
@@ -719,6 +757,7 @@ function buildRadarMetrics(domains = []) {
 function buildMiniCharts(domains = [], evolution = {}) {
   return {
     maturity_evolution: evolution.points || [],
+    maturity_daily: evolution.daily || [],
     domain_scores: domains.map((domain) => ({
       label: domain.domain,
       value: domain.score,
@@ -731,7 +770,7 @@ function buildDashboardScorecard(input = {}) {
   const domains = calculateDomainScores(input);
   const globalScore = calculateGlobalMaturity(domains);
   const evolution = calculateHistoricalEvolution(input);
-  const trend = calculateTrend(globalScore, evolution.previous_score);
+  const trend = calculateTrend(evolution.current_score, evolution.previous_score);
   return {
     domains: domains.map((domain) => ({
       domain: domain.domain,

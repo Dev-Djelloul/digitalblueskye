@@ -23,7 +23,7 @@ import { handleAgentRequest } from './agentRoute.js';
 import { ANSWER_LANGUAGES, answerLanguageName } from './answerLanguages.js';
 import { computeProjectPlan, DEFAULT_V3_PLACEHOLDERS } from './aiProjectManager.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
-import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams } from './modelRouter.js';
+import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams, buildModelChain } from './modelRouter.js';
 import { detectUserIntent, planCapabilities, composeSystemPrompt, isOrchestratorEnabled } from './promptOrchestrator.js';
 import {
   detectCapabilities,
@@ -60,6 +60,8 @@ import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
+import { buildMemoriesBlock, memoryRules } from './userMemories.js';
+import { handleMemoryProposalRequest } from './memoryProposals.js';
 import { createObsidianKnowledgeSource } from './knowledge/sources/obsidianSource.js';
 import { planQuery, compareQueryPlannerWithLegacy } from './queryPlanner.js';
 
@@ -2588,6 +2590,11 @@ export default {
       return jsonResponse(result, status, corsHeaders);
     }
 
+    if (mode === 'memory') {
+      const { status, body: result } = await handleMemoryProposalRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      return jsonResponse(result, status, corsHeaders);
+    }
+
     if (mode === 'rag_diagnose') {
       // Bout-en-bout, sans toucher OpenRouter : testable meme si le LLM est
       // en 429/402.
@@ -3171,6 +3178,8 @@ export default {
     }
 
     const primaryModel = env.OPENROUTER_MODEL || DEFAULT_MODEL;
+    // Premier modèle que le routeur doit essayer : pour une demande simple, pas le principal.
+    let preferredModel = primaryModel;
     const dateContext = normalizeDateContext(body?.currentDate);
     const systemPrompt = buildSystemPrompt(language, dateContext);
     const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language);
@@ -3774,7 +3783,14 @@ export default {
       }]
       : [];
 
+    // La liste n'est présente que pour un compte connecté (posée par l'API).
+    const memoriesBlock = Array.isArray(body?.userMemories)
+      ? [memoryRules(language), buildMemoriesBlock(body.userMemories, language)].filter(Boolean).join('\n')
+      : '';
+    const userMemoriesMessage = memoriesBlock ? [{ role: 'system', content: memoriesBlock }] : [];
+
     const conversationMessages = [
+      ...userMemoriesMessage,
       ...projectMemoryMessage,
       ...memoryMessage,
       ...history,
@@ -3823,7 +3839,7 @@ export default {
             resolved_model: payload?.resolved_model || payload?.model,
             latency_ms: payload?.latency_ms || 0,
             reply_length: payload?.content_length || 0,
-            fallback_model_used: payload?.model !== primaryModel,
+            fallback_model_used: payload?.model !== preferredModel,
             max_tokens: payload?.tokens_requested,
             status_code: payload?.status_code,
             // usage tel que renvoye par OpenRouter (prompt_tokens/completion_tokens/
@@ -3889,6 +3905,8 @@ export default {
       }
     }
 
+    preferredModel = buildModelChain(env, undefined, effectiveModelTier)[0] || primaryModel;
+
     // expectedAnswerLength -> budget de continuations du Completion Guard
     // (DEFAULT_MAX_CONTINUATIONS=2, HARD_MAX_CONTINUATIONS=3, cf.
     // completionGuard.js) : une reponse courte n'a quasiment jamais besoin de
@@ -3949,7 +3967,7 @@ export default {
           provider: 'openrouter',
           model: streamAttempt.model,
           resolved_model: streamAttempt.model,
-          fallback_model_used: streamAttempt.model !== primaryModel,
+          fallback_model_used: streamAttempt.model !== preferredModel,
           streamed: true,
           // Intention detectee par le Prompt Orchestrator (Lot 5+) — additif,
           // consomme cote front pour des suggestions de suivi contextuelles
@@ -3987,7 +4005,7 @@ export default {
                 model: streamAttempt.model,
                 streamed: true,
                 finish_reason: finishReason,
-                fallback: streamAttempt.model !== primaryModel,
+                fallback: streamAttempt.model !== preferredModel,
                 web_search_performed: webSearchPerformed,
                 usage: usage || null
               }
@@ -4471,7 +4489,7 @@ export default {
       provider: resolvedProvider,
       model: resolvedModel,
       resolved_model: resolvedModel,
-      fallback_model_used: resolvedModel !== primaryModel,
+      fallback_model_used: resolvedModel !== preferredModel,
       // Cf. commentaire equivalent sur metaPayload (chemin streaming) plus haut.
       assistant_intent: orchestratorIntent?.primaryIntent || ''
     };

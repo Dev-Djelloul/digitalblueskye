@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=local-1" />
+    <link rel="stylesheet" href="/styles/profile.css?v=memory-3" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -83,6 +83,7 @@
             <button type="button" class="pf-link" id="dbs-tab-companion" aria-controls="dbs-panel-companion" data-dbs-profile-tab="companion"><img class="pf-ico pf-ico-img" src="/assets/images/logo/Robot-icon.webp" alt="" width="20" height="20"><span data-i18n="tabCompanion">Compagnon</span></button>
             <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabPreferences">Réponses</span></button>
             <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabAiSettings">Voix et affichage</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-memory" aria-controls="dbs-panel-memory" data-dbs-profile-tab="memory"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><span data-i18n="tabMemory">Mémoire</span></button>
             <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-conversation-64.png" alt="" width="20" height="20"><span data-i18n="tabUsage">Utilisation</span></button>
             <p class="pf-group" data-i18n="groupApp">Application</p>
             <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="20" height="20"><span data-i18n="tabAppearance">Apparence</span></button>
@@ -275,6 +276,31 @@
               </div>
             </section>
 
+            <section class="pf-panel" id="dbs-panel-memory" aria-labelledby="pf-title-memory" data-dbs-profile-panel="memory" hidden>
+              <h1 id="pf-title-memory" data-i18n="tabMemory">Mémoire</h1>
+              <p class="pf-lead" data-i18n="memoryDesc">Ce que l'assistant retient d'une conversation à l'autre. Rien n'est ajouté sans vous.</p>
+              <form class="pf-card pf-memory-form" data-memory-form>
+                <label for="pf-memory-content" data-i18n="memoryAddLabel">Une chose à retenir</label>
+                <textarea id="pf-memory-content" maxlength="300" rows="3" required data-i18n-placeholder="memoryPlaceholder" placeholder="Ex. : la page Services présentera trois offres."></textarea>
+                <p class="pf-hint" data-i18n="memorySecretHint">Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.</p>
+                <div class="pf-memory-actions">
+                  <label for="pf-memory-scope" data-i18n="memoryScope">Portée</label>
+                  <select id="pf-memory-scope"></select>
+                  <button type="button" class="pf-btn" data-memory-cancel hidden data-i18n="cancel">Annuler</button>
+                  <button type="submit" class="pf-btn pf-btn-main" data-i18n="memoryAdd">Ajouter</button>
+                </div>
+                <p class="pf-hint pf-memory-status" data-memory-status role="status" hidden></p>
+              </form>
+              <div class="pf-card">
+                <label class="pf-memory-toggle"><input type="checkbox" data-memory-proposals checked /> <span data-i18n="memoryProposals">Proposer des souvenirs pendant les conversations</span></label>
+                <p class="pf-hint" data-i18n="memoryProposalsHint">Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.</p>
+              </div>
+              <div class="pf-card">
+                <h2><span data-i18n="memoryListTitle">Souvenirs retenus</span> (<span data-memory-count>0</span>)</h2>
+                <div data-memory-list></div>
+              </div>
+            </section>
+
             <section class="pf-panel" id="dbs-panel-usage" aria-labelledby="pf-title-usage" data-dbs-profile-panel="usage" hidden>
               <h1 id="pf-title-usage" data-i18n="tabUsage">Utilisation</h1>
               <p class="pf-lead" data-i18n="usageDesc">Quotas et dernière activité, journalisés côté serveur.</p>
@@ -458,6 +484,16 @@
           tabCompanion: ['Compagnon', 'Companion'],
           tabSecurity: ['Sécurité et connexions', 'Security and sign-ins'],
           tabUsage: ['Utilisation', 'Usage'],
+          tabMemory: ['Mémoire', 'Memory'],
+          memoryDesc: ["Ce que l'assistant retient d'une conversation à l'autre. Rien n'est ajouté sans vous.", 'What the assistant remembers from one conversation to the next. Nothing is added without you.'],
+          memoryAddLabel: ['Une chose à retenir', 'Something to remember'],
+          memoryPlaceholder: ['Ex. : la page Services présentera trois offres.', 'E.g. the Services page will present three offers.'],
+          memorySecretHint: ['Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.', 'One sentence, 300 characters at most. Never a password or a key.'],
+          memoryScope: ['Portée', 'Scope'],
+          memoryAdd: ['Ajouter', 'Add'],
+          memoryProposals: ['Proposer des souvenirs pendant les conversations', 'Suggest memories during conversations'],
+          memoryProposalsHint: ['Après certains messages, un petit appel au modèle propose « Retenir : … ». Réglage propre à ce navigateur.', 'After some messages, a small model call suggests “Remember: …”. This setting applies to this browser.'],
+          memoryListTitle: ['Souvenirs retenus', 'Saved memories'],
           tabLocalData: ['Données locales', 'Local data'],
           identityDesc: ["Votre compte et le nom affiché par l'assistant.", 'Your account and the name the assistant shows.'],
           profilePhoto: ['Photo de profil', 'Profile photo'],
@@ -647,7 +683,7 @@
           google: '/assets/images/ui/icons8-google-50.png',
           github: '/assets/images/ui/icons8-github-96.png'
         };
-        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'usage', 'appearance', 'language', 'local-data'];
+        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'memory', 'usage', 'appearance', 'language', 'local-data'];
         const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';
         // 256px suffisait pour le petit avatar circulaire, mais le rendait flou
         // une fois agrandi dans le lightbox (600px+). 768px reste largement
@@ -1687,6 +1723,7 @@
         }
       })();
     </script>
+    <script src="/scripts/memory-page.js?v=2"></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>
   </body>

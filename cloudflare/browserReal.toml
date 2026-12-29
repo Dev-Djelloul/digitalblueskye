@@ -1,0 +1,7 @@
+# Banc d'essai du navigateur seulement : liaison vers Browser Run, rien n'est déployé.
+name = "digitalblueskye-navigateur-essai"
+compatibility_date = "2026-06-18"
+
+[browser]
+binding = "BROWSER"
+remote = true

@@ -14,15 +14,88 @@
   const toolLabel = (tool) => ({
     search_documents: t('Recherche dans les documents', 'Searching documents'),
     read_project_memory: t('Lecture de la mémoire du projet', 'Reading project memory'),
-    search_web: t('Recherche sur le web', 'Searching the web')
+    search_web: t('Recherche sur le web', 'Searching the web'),
+    open_page: t('Lecture d’une page', 'Reading a page'),
+    inspect_page: t('Relevé des champs et boutons', 'Listing fields and buttons'),
+    propose_actions: t('Proposition d’actions', 'Proposing actions')
   })[tool] || tool;
 
   const statusLabel = (status) => ({
     done: t('Terminée', 'Completed'),
     truncated: t('Réponse coupée', 'Answer cut'),
     question: t('En pause, une question', 'Paused, one question'),
+    approval: t('Actions proposées', 'Actions proposed'),
     stopped: t('Arrêtée', 'Stopped')
   })[status] || t('Non terminée', 'Not completed');
+
+  // Page visitée : son lien, et sa capture tant que la mission reste à l'écran.
+  function visitedPage({ page, preview }) {
+    const link = element('a', 'sky-run-page');
+    link.href = page.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (/^data:image\/(jpeg|svg\+xml)[;,]/.test(preview || '')) {
+      const image = element('img', 'sky-run-shot');
+      image.src = preview;
+      image.alt = `${t('Capture de la page', 'Screenshot of the page')} ${page.title}`;
+      link.append(image);
+    }
+    link.append(element('span', 'sky-run-url', page.url));
+    return link;
+  }
+
+  function preview(source, label) {
+    if (!/^data:image\/(jpeg|svg\+xml)[;,]/.test(source || '')) return null;
+    const image = element('img', 'sky-run-shot');
+    image.src = source;
+    image.alt = label;
+    return image;
+  }
+
+  // Liste proposée par l'agent : rien ne part avant « Accepter et exécuter ». `execute` envoie l'accord.
+  function approvalBlock(approval, execute) {
+    const node = element('section', 'sky-approval');
+    node.append(element('strong', '', t('Actions en attente de ton accord', 'Actions waiting for your approval')));
+    node.append(element('span', 'sky-run-url', approval.url));
+    const list = element('ol');
+    approval.actions.forEach((action) => list.append(element('li', '', action.type === 'fill'
+      ? t(`Saisir « ${action.value} » dans « ${action.label} »`, `Type “${action.value}” into “${action.label}”`)
+      : t(`Cliquer sur « ${action.label} »`, `Click “${action.label}”`))));
+    const state = element('p', 'sky-run-budget', t('Rien n’a encore été saisi ni cliqué.', 'Nothing has been typed or clicked yet.'));
+    state.setAttribute('role', 'status');
+    const accept = element('button', 'sky-run-stop', t('Accepter et exécuter', 'Approve and run'));
+    const refuse = element('button', 'sky-run-stop', t('Refuser', 'Reject'));
+    const buttons = element('div', 'sky-approval-buttons');
+    accept.type = 'button';
+    refuse.type = 'button';
+    buttons.append(accept, refuse);
+    node.append(list, buttons, state);
+    refuse.addEventListener('click', () => {
+      buttons.remove();
+      state.textContent = t('Refusé : rien n’a été exécuté.', 'Rejected: nothing was run.');
+    });
+    accept.addEventListener('click', async () => {
+      buttons.remove();
+      state.textContent = t('Exécution en cours…', 'Running…');
+      const result = await execute().catch(() => ({ status: 'unknown' }));
+      const done = Number(result.done) || 0;
+      state.textContent = ({
+        executed: t(`Exécuté : ${done} action${done > 1 ? 's' : ''}.`, `Done: ${done} action${done > 1 ? 's' : ''}.`),
+        page_changed: t('La page a changé depuis ta validation : rien n’a été exécuté.', 'The page changed: nothing was run.'),
+        approval_invalid: t('Accord expiré : rien n’a été exécuté. Relance la mission.', 'Approval expired: nothing was run.'),
+        already_used: t('Cet accord a déjà servi.', 'This approval was already used.'),
+        site_refused: t('Ce site n’est plus autorisé : rien n’a été exécuté.', 'This site is no longer allowed: nothing was run.')
+      })[result.status] || t(`Échec après ${done} action(s). Vérifie le site avant de recommencer.`, `Failed after ${done} action(s). Check the site before retrying.`);
+      const shot = preview(result.preview, t('Capture après exécution', 'Screenshot after running'));
+      if (shot) node.append(shot);
+      if (result.text) {
+        const page = element('details');
+        page.append(element('summary', '', `${t('Texte de la page', 'Page text')} : ${result.title || result.url}`), element('p', 'sky-approval-text', result.text));
+        node.append(page);
+      }
+    });
+    return node;
+  }
 
   function stepList(steps) {
     const list = element('ol');
@@ -38,6 +111,7 @@
             : t('Aucun résultat', 'No result')));
         }
         item.append(found);
+        if (step.page?.url?.startsWith('https://')) item.append(visitedPage(step));
       }
       list.append(item);
     });
@@ -205,5 +279,5 @@
     container.append(list, form);
   }
 
-  globalThis.DBSMissions = { card, stepList, renderTab, money, calls, exportPlan, extractTasks, renderTasks };
+  globalThis.DBSMissions = { approvalBlock, preview, card, stepList, renderTab, money, calls, exportPlan, extractTasks, renderTasks };
 })();

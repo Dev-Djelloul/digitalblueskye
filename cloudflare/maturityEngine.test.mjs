@@ -78,7 +78,7 @@ assert.equal(payload.scorecard.domains.some((domain) => domain.domain === "IA"),
 assert.equal(payload.scorecard.domains.some((domain) => domain.domain === "Recherche Web"), true);
 assert.equal(Number.isFinite(payload.maturity.score), true);
 assert.equal(payload.maturity.score > 0, true);
-assert.equal(payload.scorecard.delta_since_last_audit, "0");
+assert.equal(payload.scorecard.delta_since_last_audit, payload.scorecard.historical_evolution.delta);
 
 // Regression dediee (fixture isolee pour ne pas alterer le score du payload
 // principal teste ci-dessus) : les vrais event_type emis par

@@ -3,9 +3,11 @@
  * L'identité (RAG_OWNER_ID) et le droit (RAG_ADMIN) sont posés par le worker,
  * jamais par le corps de la requête.
  */
+import { executeApproval } from './agentActions.js';
 import { runAgent } from './agentLoop.js';
 import { createAgentTools } from './agentTools.js';
 import { createOpenRouterModel } from './agentModel.js';
+import { buildMemoriesBlock } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
 const MAX_MEMORY_CHARS = 4000;
@@ -21,6 +23,8 @@ const refuse = (status, error) => ({ status, body: { ok: false, error } });
 export async function handleAgentRequest(body, env, { apiKey, searchDocuments, searchWeb, fetchImpl } = {}) {
   if (!env.RAG_ADMIN) return refuse(403, 'admin_required');
   if (!env.RAG_OWNER_ID) return refuse(401, 'auth_required');
+  // Accord de l'utilisateur sur une liste proposée : exécution sans modèle.
+  if (body?.approval) return { status: 200, body: await executeApproval(env, body.approval) };
   const objective = String(body?.objective || '').trim().slice(0, MAX_OBJECTIVE_CHARS);
   const projectId = String(body?.projectId || '').trim();
   if (!objective || !projectId) return refuse(400, 'objective_and_project_required');
@@ -33,14 +37,16 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     projectId,
     // Ce que l'utilisateur a écrit lui-même peut partir dans une requête web.
     objective: clarification ? `${objective}\n${clarification.answer}` : objective,
-    projectMemory: String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS),
+    projectMemory: [buildMemoriesBlock(body?.userMemories), String(body?.projectMemory || '').slice(0, MAX_MEMORY_CHARS)]
+      .filter(Boolean).join('\n\n'),
     searchDocuments,
     // Le web est un choix de l'utilisateur, mission par mission.
-    searchWeb: body?.searchWeb === true ? searchWeb : undefined
+    searchWeb: body?.searchWeb === true ? searchWeb : undefined,
+    browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
   const run = async (hooks) => {
     const result = await runAgent({ objective, clarification, canAsk: true, tools, callModel: createOpenRouterModel({ apiKey, fetchImpl }), ...hooks });
-    return { ok: ['done', 'truncated', 'question'].includes(result.status), ...result };
+    return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };
   return { status: 200, body: await run() };

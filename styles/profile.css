@@ -1168,3 +1168,83 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
     flex-basis: 100%;
   }
 }
+
+/* Mémoire */
+.pf-memory-form > label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.pf-app .pf-memory-form textarea,
+.pf-app .pf-memory-form select {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-strong);
+  border-radius: 11px;
+  color: var(--sky-text);
+  font: inherit;
+  font-size: 14px;
+  margin: 0;
+}
+
+.pf-app .pf-memory-form textarea {
+  display: block;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  resize: vertical;
+  width: 100%;
+}
+
+.pf-memory-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pf-memory-actions label {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pf-app .pf-memory-actions select {
+  flex: 1 1 160px;
+  height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.pf-memory {
+  overflow-wrap: anywhere;
+}
+
+/* Sur petit écran, la phrase prend toute la ligne et les boutons passent dessous. */
+@media (width <= 600px) {
+  .pf-memory > :first-child {
+    flex-basis: 100%;
+  }
+}
+
+.pf-app .pf-memory-status {
+  margin-top: 10px;
+}
+
+.pf-app .pf-memory-status.is-error {
+  color: #ff8fa3;
+}
+
+[data-theme="light"] .pf-app .pf-memory-status.is-error {
+  color: #b4233c;
+}
+
+.pf-app .pf-memory-toggle {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 13.5px;
+  font-weight: 500;
+  gap: 10px;
+  margin-bottom: 6px;
+}

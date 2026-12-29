@@ -23,6 +23,24 @@ function mapRagItem(item, projectId) {
   };
 }
 
+// Question précédente de l'utilisateur. Le site place la demande en cours en dernier dans l'historique.
+export function previousQuestion(history) {
+  const list = Array.isArray(history) ? history : [];
+  const past = list.at(-1)?.role === 'user' ? list.slice(0, -1) : list;
+  return String(past.findLast((entry) => entry?.role === 'user')?.content || '').trim();
+}
+
+// Un passage de chaque recherche à tour de rôle, sans doublon (mesuré par followCompare.mjs).
+export function mixPassages(alone, context, limit) {
+  const kept = new Map();
+  for (let i = 0; i < Math.max(alone.length, context.length); i += 1) {
+    for (const item of [alone[i], context[i]]) {
+      if (item && kept.size < limit) kept.set(`${item.documentId}::${item.chunkIndex}`, item);
+    }
+  }
+  return [...kept.values()];
+}
+
 // Parametres injectables (memes que createTavilyKnowledgeSource({ searchFn })) :
 // permettent de tester semanticSearch() sans D1/Vectorize reels. Le worker
 // appelle toujours createRagKnowledgeSource() sans argument en production.
@@ -118,8 +136,10 @@ export function createRagKnowledgeSource({
       // 2. Vectoriel TOUJOURS execute en complement (jamais remplace) — sauf
       //    tail pur, ou la position prime sur la similarite.
       if (structural?.retrieval !== 'tail') {
-        const result = await queryRagFn(env, {
-          query,
+        // Question de suivi : on cherche la demande seule, puis précédée de la question d'avant.
+        const previous = previousQuestion(options.history);
+        const search = (text) => queryRagFn(env, {
+          query: text,
           projectId,
           includeGlobalLibrary,
           maxPassages,
@@ -130,7 +150,11 @@ export function createRagKnowledgeSource({
           // bibliotheque, meme s'il est semantiquement plus proche.
           documentId: targetDocumentId || undefined
         });
-        if (result?.ok) addItems(result.selected);
+        const [alone, context] = await Promise.all([search(query), previous ? search(`${previous}\n${query}`) : null]);
+        const mixed = mixPassages(alone?.ok ? alone.selected : [], context?.ok ? context.selected : [], maxPassages);
+        // Le classement final trie par score : les scores suivent donc l'ordre du mélange.
+        const scores = mixed.map((item) => item.score).sort((a, b) => b - a);
+        addItems(context?.ok ? mixed.map((item, index) => ({ ...item, score: scores[index] })) : mixed);
       }
 
       return Array.from(byChunk.values());

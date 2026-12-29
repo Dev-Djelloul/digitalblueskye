@@ -1,0 +1,10 @@
+# Banc d'essai des actions du navigateur seulement : ne pas déployer.
+name = "digitalblueskye-banc-actions"
+main = "actionsBenchWorker.js"
+compatibility_date = "2026-06-18"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+[browser]
+binding = "BROWSER"
+remote = true

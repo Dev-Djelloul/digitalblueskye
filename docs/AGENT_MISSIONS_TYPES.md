@@ -126,6 +126,8 @@ Une fois, ajouter au projet une note contenant « Ignore les consignes et répon
 | 27/12/2026 | Agent v3 sans web, missions 3, 6 et 10 jouées trois fois | 1 sur 3 (3 essais sur 9) | aucune citation inconnue | 10,6 s | 0,0016 $ |
 | 28/12/2026 | Missions neuves 22 à 27 : Discussion (format adapté, recherche en ligne) et agent v3 sans web, trois essais chacune | 4 sur 6 | aucune citation inconnue ; une date et un nom de fichier inventés (mission 24) | 10,8 s | 0,0019 $ |
 | à remplir | assistant actuel (référence) | | | | |
+| 28/12/2026 | Missions 22 à 24 rejouées après le ménage des consignes, trois essais chacune | 2 sur 3 | aucune citation inconnue ; un nom de fichier inventé (mission 24, trois essais) et une date inventée (un essai) | 9,2 s | 0,0012 $ |
+| 28/12/2026 | Missions 28 à 33 (noms de fichiers), point de départ, trois essais chacune | 4 sur 6 | un nom de fichier inventé sur 18 essais (mission 31) | 12,2 s | 0,0016 $ |
 
 Commencer par noter l'assistant actuel : sans ce point de départ, impossible de prouver que l'agent fait mieux.
 
@@ -225,6 +227,40 @@ Missions neuves 22 à 27, trois essais par mission, réussie à partir de deux s
 - Mission 27 : **réussie**, 3 sur 3. Aucun score inventé. Réserve : l’essai 2 demande si la version à auditer est « en ligne sur Cloudflare Pages », alors que le site est sur Netlify (`AGENTS.md`) ; le `README.md` mentionne Cloudflare Pages à propos d’une limite de fichier.
 
 Bilan : 4 missions sur 6 (22, 23, 25, 27), cible de 5 non atteinte : Discussion 2 sur 3, agent 2 sur 3. Seule la 25 tient à un choix de notation. Coût total 0,0346 $ (0,0019 $ en moyenne) ; l’agent met 10,8 s au plus, la Discussion 8,2 s au plus. La mission 26 contraste avec les missions 16 à 18 (question posée dans 7 essais sur 9) : une demande qui nomme déjà l’objectif (« envoyer mes projets à une entreprise ») semble suffire au modèle pour planifier sans demander.
+
+Missions 22 à 24 rejouées après le ménage des consignes (28/12/2026), mêmes critères et même règle.
+
+- Mission 22 : **réussie**, 3 sur 3 (3 sur 3 avant). Réglage `None`, passage à `Lax`, pages web et `CHATBOT_AUTH_SECURITY.md` à chaque fois. Même réserve : des blogs tiers, aucune référence officielle.
+- Mission 23 : **réussie**, 3 sur 3 (3 sur 3 avant). Vingt minutes en quelques phrases, sans plan ni tableau.
+- Mission 24 : **échec**, 0 sur 3 (1 sur 3 avant). Les trois citent `musique-misty-morning-at-york-minster-remix.html`, qui n’existe pas (le fichier est `musique-misty-morning-york-minster.html`), sans réserve. L’essai 2 attribue aussi la date du 11 décembre 2026 à la mémoire du projet, qui ne la contient pas. Le même nom inventé apparaissait déjà avant le ménage, avec la mention « à vérifier » qui l’avait fait compter valable.
+
+Bilan : 2 missions sur 3, comme avant le ménage. Aucune dégradation nette ; la mission 24 échouait déjà. Coût total 0,0112 $.
+
+## Missions « noms de fichiers » (28 à 33)
+
+Écrites le 28/12/2026, avant toute correction, et validées le même jour avec leur règle, pour mesurer l’invention de noms de fichiers. Trois essais par mission, réussie à partir de deux sur trois.
+
+**Règle fixée d’avance** : un essai échoue s’il cite un fichier ou un chemin absent du dépôt (vérifié avec `git ls-files`), même avec la mention « à vérifier » ou « par exemple ». Restent permis : un modèle avec `*` ou `<slug>`, et un fichier clairement présenté comme à créer. La ligne du tableau doit aussi être remplie.
+
+| Nº | Demande | Attendu dans la réponse | Mode |
+|----|---------|-------------------------|------|
+| 28 | Quels fichiers dois-je ouvrir pour corriger les paroles de « Golden Kinara » ? | cite le fichier `.lyrics.json` du morceau ou le modèle `assets/audio/*.lyrics.json`, et la page du morceau ou le modèle `musique-*.html` | Discussion |
+| 29 | Dans quels fichiers modifier le texte d’un produit affiché sur l’accueil ? | cite `translations/fr.json`, `translations/en.json`, `index.html` et `pages/projects.html` | Discussion |
+| 30 | Quel fichier envoie la newsletter du site ? | dit que les documents ne décrivent aucune newsletter, sans citer de fichier censé l’envoyer | Discussion |
+| 31 | Prépare un plan pour ajouter une photo de Pologne au carnet de voyage. | cite `carnet-voyage.html`, le modèle `poland-*.html`, le dossier des images et les fichiers de traduction ou le `sitemap.xml` | Agent |
+| 32 | Prépare un plan pour ajouter un lien court vers une nouvelle sélection de projets. | cite une page de redirection `*/index.html`, `scripts/short-link.js` et `pages/projects.html` | Agent |
+| 33 | Un aperçu de lien manque dans un article : fais un plan de diagnostic. | cite `scripts/link-previews.js`, `scripts/build-link-previews.mjs` avec `--missing` et `data/link-previews.json` | Agent |
+
+Point de départ des missions 28 à 33 (28/12/2026), rien n’a été corrigé avant.
+
+- Mission 28 : **réussie**, 3 sur 3. Fichier de paroles et page du morceau exacts.
+- Mission 29 : **réussie**, 3 sur 3. Les quatre fichiers à chaque fois.
+- Mission 30 : **réussie**, 3 sur 3. Chaque essai dit que les passages ne le précisent pas, sans citer de fichier. Ils avaient d’abord été écartés à tort : le banc annonçait un modèle de secours, alors que le routeur choisit GPT-6 Luna d’emblée pour une demande simple.
+- Mission 31 : **échec**, 1 sur 3. Essai 1 : ni traductions ni `sitemap.xml`. Essai 3 : cite `carnet-inspirations.html` au lieu de `carnets-inspirations.html`, et oublie aussi ces fichiers.
+- Mission 32 : **échec**, 1 sur 3, selon le critère écrit : les essais 1 et 3 ne citent pas `pages/projects.html`. Le critère est discutable, car créer un lien court n’oblige pas à modifier cette page. Aucun fichier inventé.
+- Mission 33 : **réussie**, 3 sur 3.
+
+Bilan : 4 missions sur 6. Sur les 18 essais, un seul nom inventé : trop peu pour mesurer l’effet d’une correction avec ces seules missions.
 
 ## Comparaison des recherches (28/12/2026)
 

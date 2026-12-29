@@ -25,3 +25,9 @@ test('sans clé OpenRouter, rien n’est envoyé', () => {
   assert.match(stderr, /Rien n’a été envoyé/);
   assert.doesNotMatch(stderr, /autre-secret/);
 });
+
+test('un modèle rapide choisi d’emblée n’est pas annoncé comme un secours', () => {
+  const { status, stdout, stderr } = run('Quel fichier envoie la newsletter du site ?', { DISCUSSION_MODE: 'factice' });
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Modèle : openai\/gpt-6-luna \(choisi d’emblée par le routeur : essai valable\) · appels : 1/);
+});

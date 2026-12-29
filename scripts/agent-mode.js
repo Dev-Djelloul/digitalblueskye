@@ -104,6 +104,15 @@
     }
   }
 
+  const post = (payload, signal) => fetch(endpoint, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
+    signal,
+    body: JSON.stringify(payload)
+  });
+  const send = async (payload) => (await post(payload)).json();
+
   // Renvoie { answer, sources, run } ou { error, run } ; la carte des étapes reste dans la discussion.
   async function run({ objective, clarification, project, controller }) {
     const card = element('article', 'ai-assistant-message ai-assistant-message-bot sky-run');
@@ -134,7 +143,7 @@
         record.costUsd = event.costUsd || record.costUsd;
         const current = record.steps.at(-1);
         if (event.kind === 'tool' && current?.running) {
-          Object.assign(current, { running: false, ok: event.ok !== false, detail: event.detail || '', found: event.found || [] });
+          Object.assign(current, { running: false, ok: event.ok !== false, detail: event.detail || '', found: event.found || [], page: event.page, preview: event.preview });
         }
       }
       list.replaceChildren(...missions.stepList(record.steps).children);
@@ -145,13 +154,7 @@
     let error = '';
     let started = false;
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
-        signal: controller.signal,
-        body: JSON.stringify({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), clarification, stream: true })
-      });
+      const response = await post({ objective, projectId: project.id, projectMemory: project.memory || '', searchWeb: webAllowed(), clarification, stream: true }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
         error = errors[response.status] || failures.unavailable;
       } else {
@@ -175,6 +178,13 @@
     const finished = missions.card(record);
     finished.querySelector('details').open = Boolean(error);
     card.replaceWith(finished);
+    if (result?.status === 'approval' && result.approval) {
+      // La capture de la page inspectée accompagne la liste, hors du détail replié.
+      const block = missions.approvalBlock(result.approval, () => send({ approval: result.approval.token }));
+      const shot = missions.preview(record.steps.findLast((entry) => entry.preview)?.preview, t('Capture de la page', 'Screenshot of the page'));
+      if (shot) block.querySelector('ol').before(shot);
+      finished.append(block);
+    }
     if (error) return { error, run: record };
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
     // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.

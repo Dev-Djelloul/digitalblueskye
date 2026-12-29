@@ -33,8 +33,10 @@ import {
   handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
+  handleMemories,
+  handleMemoryProposal,
   handleDocumentsGet, handleDocumentsPush,
-  authOptionsResponse, isAuthOrAiPath
+  authOptionsResponse, isAuthOrAiPath, checkSecretToken
 } from './auth.js';
 
 const REACTION_MAP = Object.freeze({
@@ -3110,8 +3112,9 @@ export function buildAnalyticsActivitySeries(rows, days = 30) {
   eventRows.forEach((row) => {
     const day = String(row.created_at || "").slice(0, 10);
     if (!day) return;
-    if (!byDay.has(day)) byDay.set(day, { date: day, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
+    if (!byDay.has(day)) byDay.set(day, { date: day, total: 0, messages: 0, responses: 0, rag_queries: 0, web_searches: 0, errors: 0 });
     const entry = byDay.get(day);
+    entry.total += 1;
     if (row.event_type === "user_message") entry.messages += 1;
     if (row.event_type === "assistant_response") entry.responses += 1;
     if (row.event_type === "rag_query") entry.rag_queries += 1;
@@ -3856,13 +3859,6 @@ function commentsRequireApproval(env) {
   return parseBoolEnv(env.COMMENTS_REQUIRE_APPROVAL, false);
 }
 
-function isAdminAuthorized(request, env) {
-  if (!env.ADMIN_TOKEN) return false;
-  const header = request.headers.get("Authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  return token.length > 0 && token === env.ADMIN_TOKEN;
-}
-
 function parsePagination(url) {
   const rawLimit = Number(url.searchParams.get("limit") || 50);
   const rawOffset = Number(url.searchParams.get("offset") || 0);
@@ -3933,7 +3929,9 @@ function parseAdminStringIds(input) {
 
 function csvEscape(value) {
   const raw = value == null ? "" : String(value);
-  const escaped = raw.replaceAll('"', '""');
+  // Un tableur execute une cellule qui commence ainsi : l'apostrophe la laisse en texte.
+  const safe = typeof value === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const escaped = safe.replaceAll('"', '""');
   return `"${escaped}"`;
 }
 
@@ -4242,9 +4240,9 @@ async function handleExportCsv(request, env, url) {
     return textResponse(request, env, "Export disabled.", 503);
   }
   const token = String(url.searchParams.get("token") || "");
-  if (token !== env.EXPORT_TOKEN) {
-    return textResponse(request, env, "Forbidden", 403);
-  }
+  const access = await checkSecretToken(env, request, token, env.EXPORT_TOKEN);
+  if (access === "locked") return textResponse(request, env, "Too many attempts.", 429);
+  if (access !== "ok") return textResponse(request, env, "Forbidden", 403);
 
   const table = String(url.searchParams.get("table") || "").trim();
   const columns = ALLOWED_EXPORT_TABLES[table];
@@ -4267,10 +4265,12 @@ async function handleExportCsv(request, env, url) {
 }
 
 async function requireAdmin(request, env) {
-  if (!isAdminAuthorized(request, env)) {
-    return adminForbidden(request, env);
-  }
-  return null;
+  if (!env.ADMIN_TOKEN) return adminForbidden(request, env);
+  const header = request.headers.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const access = await checkSecretToken(env, request, token, env.ADMIN_TOKEN);
+  if (access === "locked") return jsonResponse(request, env, { ok: false, error: "Too many attempts" }, 429);
+  return access === "ok" ? null : adminForbidden(request, env);
 }
 
 // Helper partage entre handleAdminSummary et buildAdminHealthPayload : evite
@@ -4880,8 +4880,8 @@ async function buildAdminHealthPayload(request, env) {
       { key: "docx_count", label: "Nombre de DOCX analysés", value: docxCount, unit: "" },
       { key: "xlsx_count", label: "Nombre de XLSX analysés", value: xlsxCount, unit: "" },
       { key: "openrouter_request_count", label: "Nombre de requêtes OpenRouter", value: openRouterCount || aiEventCount, unit: "" },
-      { key: "average_response_ms", label: "Temps moyen de réponse", value: averageResponseMs ?? effectiveOpenRouterCheck?.latency_ms ?? null, unit: "ms" },
-      { key: "average_web_search_ms", label: "Temps moyen de recherche web", value: averageWebSearchMs ?? tavilyCheck?.latency_ms ?? null, unit: "ms" },
+      { key: "average_response_ms", label: "Temps moyen de réponse", value: averageResponseMs ?? null, unit: "ms" },
+      { key: "average_web_search_ms", label: "Temps moyen de recherche web", value: averageWebSearchMs ?? null, unit: "ms" },
       { key: "knowledge_documents_count", label: "Documents Knowledge Orchestrator", value: knowledgeOrchestrator.documents_count ?? null, unit: "" },
       { key: "knowledge_chunks_count", label: "Chunks Knowledge Orchestrator", value: knowledgeOrchestrator.chunks_count ?? null, unit: "" },
     ],
@@ -4899,7 +4899,7 @@ async function buildAdminHealthPayload(request, env) {
     last_successful_call_at: latestOpenRouterResponse?.at || aiHealthResult.payload?.ai_state?.last_successful_call_at || null,
     openrouter_error_count: effectiveOpenRouterCheck?.verification === "failed" ? 1 : 0,
     fallback_used_count: aiHealthResult.payload?.ai_state?.fallback_used_count ?? 0,
-    average_latency_ms: aiHealthResult.payload?.ai_state?.average_latency_ms ?? effectiveOpenRouterCheck?.latency_ms ?? null,
+    average_latency_ms: aiHealthResult.payload?.ai_state?.average_latency_ms ?? null,
     last_check: effectiveOpenRouterCheck,
     model_router: openRouterModelStats,
     model_tiers: modelTierStats,
@@ -4944,8 +4944,8 @@ async function buildAdminHealthPayload(request, env) {
     documents,
     checks,
     statistics: {
-      average_response_ms: averageResponseMs ?? effectiveOpenRouterCheck?.latency_ms ?? null,
-      average_web_search_ms: averageWebSearchMs ?? tavilyCheck?.latency_ms ?? null,
+      average_response_ms: averageResponseMs ?? null,
+      average_web_search_ms: averageWebSearchMs ?? null,
     },
     runtime: {
       dbConfigured,
@@ -6646,7 +6646,7 @@ async function handleAdminAnalyticsActivity(request, env, url) {
   if (request.method !== "GET") {
     return jsonResponse(request, env, { ok: false, error: "Method not allowed" }, 405);
   }
-  const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days")) || 30));
+  const days = Math.min(366, Math.max(1, Number(url.searchParams.get("days")) || 30));
   const rows = await fetchRecentAnalyticsEvents(env);
   return jsonResponse(request, env, {
     ok: true,
@@ -6957,6 +6957,8 @@ export default {
       if (pathname === "/ai/conversations/push") return await handleConversationsPush(request, env);
       if (pathname === "/ai/projects") return await handleProjectsGet(request, env);
       if (pathname === "/ai/projects/push") return await handleProjectsPush(request, env);
+      if (pathname === "/ai/memories" || pathname === "/ai/memories/delete") return await handleMemories(request, env);
+      if (pathname === "/ai/memories/propose") return await handleMemoryProposal(request, env);
       if (pathname === "/ai/documents") return await handleDocumentsGet(request, env);
       if (pathname === "/ai/documents/push") return await handleDocumentsPush(request, env);
       if (pathname.startsWith("/auth/")) return await handleAuthRoutes(request, env, url);

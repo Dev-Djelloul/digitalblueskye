@@ -1,5 +1,6 @@
 # Configuration de searchCompare.mjs seulement : donne accès à Workers AI depuis l'ordinateur. Ne se déploie pas.
 name = "comparaison-recherche-locale"
+main = "embedRemote.js"
 compatibility_date = "2026-06-18"
 
 [ai]

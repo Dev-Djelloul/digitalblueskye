@@ -27,6 +27,7 @@
  */
 
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
+import { cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER } from './userMemories.js';
 
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
@@ -427,7 +428,12 @@ async function ensureSchema(env) {
     `CREATE INDEX IF NOT EXISTS idx_user_identities_user ON user_identities(user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_conversations_user ON ai_conversations(user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_projects_user ON ai_projects(user_id)`,
-    `CREATE INDEX IF NOT EXISTS idx_ai_documents_user ON ai_documents(user_id)`
+    `CREATE INDEX IF NOT EXISTS idx_ai_documents_user ON ai_documents(user_id)`,
+    // Souvenirs valides par l'utilisateur ; project_id NULL = tous les projets.
+    `CREATE TABLE IF NOT EXISTS ai_memories (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
+      content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`
   ];
   for (const sql of stmts) {
     try { await env.DB.prepare(sql).run(); } catch (error) { /* best-effort */ }
@@ -1335,6 +1341,25 @@ async function checkRateLimit(env, key, limit) {
   }
 }
 
+const SECRET_FAILURES_PER_HOUR = 20;
+
+// Jeton partage (admin, export) : seuls les jetons faux sont comptes, par
+// adresse. Au-dela de la limite, l'adresse attend l'heure suivante, meme avec
+// le bon jeton, sinon les essais continueraient a renseigner l'attaquant.
+export async function checkSecretToken(env, request, provided, expected) {
+  if (!provided) return 'denied';
+  const key = `secret-fail:${request.headers.get('CF-Connecting-IP') || 'unknown'}`;
+  const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+  try {
+    await ensureSchema(env);
+    const row = await env.DB.prepare('SELECT window_start, count FROM ai_rate_limits WHERE rate_key = ?').bind(key).first();
+    if (row?.window_start === windowStart && row.count >= SECRET_FAILURES_PER_HOUR) return 'locked';
+  } catch (error) { /* sans base, le jeton reste exige */ }
+  if (expected && provided === expected) return 'ok';
+  await checkRateLimit(env, key, SECRET_FAILURES_PER_HOUR);
+  return 'denied';
+}
+
 async function logUsage(env, fields) {
   if (!env.DB) return;
   try {
@@ -1380,6 +1405,8 @@ export async function handleAiChat(request, env) {
   // On ne fait jamais confiance au user envoye par le front : on le remplace
   // par l'identite verifiee cote serveur.
   payload.user = { userId: user.id, email: user.email, verified: true };
+  // Lus en base pour ce compte : le navigateur ne peut pas en glisser.
+  payload.userMemories = await loadUserMemories(env, user.id, payload.projectId);
 
   const promptChars = JSON.stringify(payload.messages || payload.message || '').length;
 
@@ -1454,9 +1481,10 @@ export async function handleAiAgent(request, env) {
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
 
   const authorization = request.headers.get('Authorization') || '';
-  if (!env.ADMIN_TOKEN || authorization !== `Bearer ${env.ADMIN_TOKEN}`) {
-    return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
-  }
+  const provided = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+  const access = await checkSecretToken(env, request, provided, env.ADMIN_TOKEN);
+  if (access === 'locked') return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (access !== 'ok') return authJson(request, env, { ok: false, error: 'ADMIN_REQUIRED' }, 403);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
 
   let payload = {};
@@ -1468,8 +1496,10 @@ export async function handleAiAgent(request, env) {
     projectMemory: payload?.projectMemory,
     searchWeb: payload?.searchWeb === true,
     clarification: payload?.clarification,
+    approval: typeof payload?.approval === 'string' ? payload.approval : undefined,
     stream: payload?.stream === true,
-    user: { userId: user.id, email: user.email, verified: true }
+    user: { userId: user.id, email: user.email, verified: true },
+    userMemories: await loadUserMemories(env, user.id, payload?.projectId)
   });
 
   let aiResponse;
@@ -1493,6 +1523,108 @@ export async function handleAiAgent(request, env) {
     status: aiResponse.status,
     headers: authCorsHeaders(request, env)
   });
+}
+
+// ---------------------------------------------------------------------------
+// Memoire persistante : GET /ai/memories, POST /ai/memories (ajout ou
+// modification), POST /ai/memories/delete (suppression reelle de la ligne).
+// ---------------------------------------------------------------------------
+async function loadUserMemories(env, userId, projectId) {
+  try {
+    const result = await env.DB.prepare(
+      `SELECT content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
+       ORDER BY updated_at DESC LIMIT 50`
+    ).bind(userId, String(projectId || '')).all();
+    return (result?.results || []).map((row) => row.content);
+  } catch (_) {
+    return [];
+  }
+}
+
+export async function handleMemories(request, env) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const remove = new URL(request.url).pathname.endsWith('/delete');
+
+  if (request.method === 'GET' && !remove) {
+    const result = await env.DB.prepare(
+      'SELECT id, project_id, content, created_at, updated_at FROM ai_memories WHERE user_id = ? ORDER BY updated_at DESC'
+    ).bind(user.id).all();
+    const memories = (result?.results || []).map((row) => ({
+      id: row.id, projectId: row.project_id || null, content: row.content, createdAt: row.created_at, updatedAt: row.updated_at
+    }));
+    return authJson(request, env, { ok: true, memories });
+  }
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const id = String(body?.id || '').trim();
+
+  if (remove) {
+    await env.DB.prepare('DELETE FROM ai_memories WHERE id = ? AND user_id = ?').bind(id, user.id).run();
+    return authJson(request, env, { ok: true });
+  }
+
+  const content = cleanMemoryContent(body?.content);
+  if (!content) return authJson(request, env, { ok: false, error: 'content_required' }, 400);
+  if (looksSecret(content)) return authJson(request, env, { ok: false, error: 'secret_refused' }, 400);
+  const projectId = String(body?.projectId || '').trim().slice(0, 100) || null;
+  const now = nowIso();
+
+  if (id) {
+    await env.DB.prepare('UPDATE ai_memories SET content = ?, project_id = ?, updated_at = ? WHERE id = ? AND user_id = ?')
+      .bind(content, projectId, now, id, user.id).run();
+    return authJson(request, env, { ok: true, id });
+  }
+  const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM ai_memories WHERE user_id = ?').bind(user.id).first();
+  if (Number(count?.total || 0) >= MAX_MEMORIES_PER_USER) return authJson(request, env, { ok: false, error: 'memory_full' }, 400);
+  const newId = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO ai_memories (id, user_id, project_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(newId, user.id, projectId, content, now, now).run();
+  return authJson(request, env, { ok: true, id: newId });
+}
+
+// POST /ai/memories/propose : demande au worker IA des souvenirs a valider.
+export async function handleMemoryProposal(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const limit = await checkRateLimit(env, `memory:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 30));
+  if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const rows = (await env.DB.prepare(
+    `SELECT id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
+     ORDER BY updated_at DESC LIMIT 50`
+  ).bind(user.id, String(body?.projectId || '')).all())?.results || [];
+
+  let data;
+  try {
+    const response = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'memory',
+        message: body?.message,
+        existing: rows.map((row) => row.content),
+        user: { userId: user.id, email: user.email, verified: true }
+      })
+    }));
+    data = await response.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!data?.ok) return authJson(request, env, { ok: false, error: 'proposal_failed' }, 502);
+  const proposals = (data.proposals || []).map((proposal) => ({
+    content: proposal.content,
+    replaces: rows[proposal.replaces] ? { id: rows[proposal.replaces].id, content: rows[proposal.replaces].content } : null
+  }));
+  return authJson(request, env, { ok: true, proposals });
 }
 
 // ---------------------------------------------------------------------------
@@ -1544,7 +1676,8 @@ const SYNC_AI_PATHS = new Set([
   '/ai/chat', '/ai/agent',
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
-  '/ai/documents', '/ai/documents/push'
+  '/ai/documents', '/ai/documents/push',
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose'
 ]);
 
 export function isAuthOrAiPath(pathname) {

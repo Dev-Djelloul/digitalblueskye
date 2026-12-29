@@ -1,9 +1,11 @@
 /*
- * Les trois outils en lecture seule de l'agent.
+ * Les outils en lecture seule de l'agent.
  *
  * Le projet et l'utilisateur sont fixés par le serveur à la création des
  * outils : le modèle ne choisit que les mots de sa recherche.
  */
+import { createActionTools } from './agentActions.js';
+import { createOpenPageTool, urlsIn } from './agentBrowser.js';
 import { MAX_WEB_QUERY_CHARS, webQueryBlocked } from './agentWebGuard.js';
 import { queryRag } from './ragPipeline.js';
 
@@ -13,9 +15,11 @@ const QUERY_PARAMETERS = {
   required: ['query']
 };
 
-export function createAgentTools({ env, projectId, objective = '', projectMemory = '', searchWeb, searchDocuments = queryRag }) {
+export function createAgentTools({ env, projectId, objective = '', projectMemory = '', searchWeb, browser, searchDocuments = queryRag }) {
   // Tout ce que l'agent a pu lire de privé : une requête web ne doit pas le recopier.
   const privateTexts = [String(projectMemory)];
+  // Les seules adresses que le navigateur peut ouvrir ; jamais celles d'un document.
+  const allowedUrls = new Set(urlsIn(objective));
   const tools = [
     {
       name: 'search_documents',
@@ -30,7 +34,7 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
     },
     {
       name: 'read_project_memory',
-      description: 'Lit le contexte et les décisions enregistrés pour le projet.',
+      description: 'Lit les souvenirs validés par l’utilisateur, le contexte et les décisions enregistrés pour le projet.',
       parameters: { type: 'object', properties: {} },
       async run() {
         const memory = String(projectMemory).trim();
@@ -51,7 +55,9 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
         const found = await searchWeb(query, env);
         if (found?.error) throw new Error(found.error);
         const today = new Date().toISOString().slice(0, 10);
-        return (found?.results || []).slice(0, 5).map((item) => ({
+        const results = (found?.results || []).slice(0, 5);
+        for (const link of results.flatMap((item) => urlsIn(item.link || item.url))) allowedUrls.add(link);
+        return results.map((item) => ({
           title: item.title || item.link || item.url,
           url: item.link || item.url || '',
           text: `${item.publishedDate ? `Publié : ${item.publishedDate}. ` : ''}Consulté le ${today}. ${item.snippet || item.content || ''}`
@@ -59,6 +65,8 @@ export function createAgentTools({ env, projectId, objective = '', projectMemory
       }
     });
   }
+
+  if (browser) tools.push(createOpenPageTool({ browser, allowedUrls }), ...createActionTools({ env, allowedUrls, userText: objective }));
 
   return tools;
 }

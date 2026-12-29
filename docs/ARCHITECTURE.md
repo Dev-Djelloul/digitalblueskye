@@ -89,6 +89,10 @@ configuré/non configuré, des compteurs, des latences et des diagnostics.
 
 `/admin/health` indique aussi, sous `prompt_flags`, lesquels des interrupteurs qui changent la consigne du modèle sont allumés (orchestrateur de consigne, planificateurs de capacités, de sources, d'exécution et d'outils) : vrai ou faux, jamais une valeur secrète.
 
+Vingt jetons faux en une heure bloquent l'adresse jusqu'à l'heure suivante (429), sur `/admin/*`, l'export CSV et l'agent. Les cellules d'un export CSV qui commenceraient une formule sont précédées d'une apostrophe.
+
+Habillage : `admin/studio-ciel.css` (ambiances Ciel, Aurore, Calme) et `admin/studio-ciel.js`. Les codes techniques des journaux sont traduits par `admin/studio-lisible.js` ; tout nouvel événement doit y recevoir une phrase (un test le vérifie).
+
 Si une donnée n'est pas présente dans `/admin/health`, le Studio affiche un état
 explicite comme `Non mesuré`, `Indisponible` ou `À brancher` plutôt qu'une
 métrique simulée.

@@ -126,28 +126,19 @@ message
 
 🔐 Back-office d’administration
 
-Un back-office global a été créé pour administrer les données principales du site.
+**Digital Blue Skye Studio** (`admin/index.html`) pilote le site et l’assistant.
 
-Il permet de consulter et gérer :
+* **Suivi** : score de maturité, activité jour par jour (calendrier façon GitHub, nombre de contributions au survol), sessions, modèles, temps de réponse et erreurs ;
+* **Données** : conversations, documents, sources de recherche, exports, commentaires, messages de contact et consentements ;
+* **Journaux en clair** : chaque événement technique est traduit en français, le code d’origine restant visible ;
+* **Habillage** : thème sombre ou clair et trois ambiances (Ciel, Aurore, Calme), au choix en bas du menu.
+* **Menu** : replié, il s’ouvre au survol ; l’épingle le garde ouvert (sur écran tactile, il se replie au clic).
 
-* les commentaires ;
-* les messages de contact ;
-* les consentements ;
-* les logs liés à l’assistant IA.
-
-Fonctionnalités prévues ou disponibles :
-
-* connexion par token administrateur ;
-* tableau de bord avec compteurs ;
-* filtres par table ;
-* consultation des données ;
-* masquage partiel des emails et adresses IP ;
-* export JSON ;
-* actions de modération ;
-* suppression ciblée de certaines données ;
-* consultation des logs techniques.
+Le thème clair (`admin/studio-clair.css`) est généré : après une modification des couleurs de `admin/index.html`, lancer `python3 scripts/build-studio-light.py`.
 
 L’accès opérationnel est protégé par un token administrateur configuré côté Cloudflare Worker via ADMIN_TOKEN.
+
+Les sources que la page peut charger ou appeler sont listées dans `netlify.toml` (`Content-Security-Policy`), et la mise en cadre est interdite. Chart.js est verrouillé par une empreinte : changer de version demande de mettre à jour l’empreinte et l’adresse dans les deux fichiers.
 
 ⸻
 
@@ -352,17 +343,15 @@ digitalblueskye
 
 🧭 Évolution prévue
 
-Le projet est en amélioration continue. Les prochaines évolutions possibles incluent :
+Déjà en place : connexion par compte (e-mail, Google, GitHub, Facebook), assistant IA avec projets, documents et mode Agent, recherche web, exports et refonte du back-office.
 
-* amélioration du back-office ;
-* ajout d’une authentification plus robuste ;
-* meilleure gestion des rôles administrateur ;
-* amélioration de l’assistant IA ;
-* ajout de fonctionnalités de recherche ;
+Prochaines évolutions possibles :
+
+* gestion des rôles administrateur ;
+* événements du mode Agent visibles dans le back-office ;
 * enrichissement du blog ;
 * optimisation SEO ;
 * renforcement RGPD ;
-* création d’exports avancés ;
 * documentation technique plus détaillée.
 
 ⸻
@@ -385,6 +374,12 @@ Les trois ambiances (Calme, Ciel, Aurore) se choisissent dans Profil → Apparen
 
 Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?demo>. Les réponses sont factices et aucun appel ne part vers les serveurs (`scripts/assistant-demo.js`, actif en local seulement).
 
+### Mémoire persistante (lots 1 et 2)
+
+L'onglet « Mémoire » du profil permet d'ajouter, modifier et effacer ce que l'assistant retient d'une conversation à l'autre, pour tous les projets ou un seul. Les souvenirs sont en base (table `ai_memories`, créée au premier appel), lus par l'API pour le compte connecté et transmis en Discussion et en Agent comme des données, jamais des consignes. L'effacement supprime la ligne. Une phrase qui ressemble à un mot de passe ou à une clé est refusée (filtre par motifs, pas infaillible). Après une réponse en Discussion, il peut proposer au plus deux souvenirs (« Retenir : … »), tirés du seul message envoyé : rien n'est enregistré sans un clic. La proposition coûte un appel au modèle rapide, sauf pour un message court, une simple question ou un secret reconnu ; 30 par heure et par compte (`AI_RATE_LIMIT_MEMORY`), désactivable dans l'onglet « Mémoire ». Voir [docs/MEMOIRE_PERSISTANTE.md](docs/MEMOIRE_PERSISTANTE.md).
+
+L'onglet « Mémoire » d'un projet réunit ses « Notes du projet » (texte libre, inchangé) et ses souvenirs, à ajouter, modifier ou effacer sur place ; ceux de tous les projets y sont rappelés.
+
 ### Tests
 
 `npm test` lance tous les tests (`cloudflare/` et `tests/`), sans réseau ni crédits IA. Le code de sortie vaut 1 dès qu’un test échoue. Node 22 ou plus récent est nécessaire.
@@ -396,6 +391,14 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 Pour essayer le mode Discussion sur les mêmes documents, `cloudflare/discussionReal.mjs` fait tourner le vrai worker sur l'ordinateur, sans rien déployer : `OPENROUTER_API_KEY=… node cloudflare/discussionReal.mjs "demande"` (consomme des crédits ; `TAVILY_API_KEY=…` en plus pour le web, `DISCUSSION_MEMORY=…` pour la mémoire du projet). `DISCUSSION_MODE=factice` simule le modèle, le web et les vecteurs, sans clé ni réseau. Les planificateurs, dont le réglage en ligne n'est pas visible, sont supposés allumés ; `DISCUSSION_PLANNERS=non` les éteint. Le modèle de secours de Cloudflare est désactivé.
 
 Pour comparer la recherche par mots du banc d'essai à la recherche par sens de l'assistant en ligne et à une fusion des deux, sur 14 missions et sans modèle de langage : `node cloudflare/searchCompare.mjs` (vecteurs factices, hors ligne) ou, avec `--reel`, les vrais vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler). Rien n'est déployé, ni D1 ni Vectorize ne sont touchés.
+
+Questions de suivi : en mode Discussion, les documents sont cherchés avec la demande seule et avec la demande précédée de la question d'avant, puis les deux résultats sont mêlés (`cloudflare/knowledge/sources/ragSource.js`, mesure : `node cloudflare/followCompare.mjs --reel`, voir `docs/RAG.md`).
+
+Découpage des documents (`chunkKnowledgeText`, `scripts/ai-assistant.js`) : un passage par section Markdown, vectorisé avec le nom du document et ses titres. Mesure avant/après : `node cloudflare/chunkCompare.mjs --reel` (voir `docs/RAG.md`).
+
+**Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer, sauf sur la documentation officielle de Cloudflare et de Netlify (sans paramètres). Essayé avec le vrai navigateur par le banc `cloudflare/browserReal.mjs`, pas en ligne. Chaque page lue s'affiche dans les étapes avec son lien et une capture, non gardée avec la conversation. Voir `docs/NAVIGATEUR_AGENT.md`.
+
+**Actions du navigateur (lot 3)** : sur les seuls sites listés dans `AGENT_ACTION_SITES` (vide par défaut), l'agent propose au plus 5 actions (saisies, puis un clic) ; rien n'est exécuté sans l'accord de l'utilisateur. Ni mot de passe, ni paiement, ni connexion. Demande `@cloudflare/puppeteer` et `nodejs_compat`. Essayé avec le vrai navigateur sur des pages simulées, jamais en ligne.
 
 ### Déploiement automatique des workers
 
