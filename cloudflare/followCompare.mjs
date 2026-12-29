@@ -2,6 +2,7 @@
 // Aucun modèle de langage ; rien n'est déployé ni écrit en ligne.
 // Usage : node cloudflare/followCompare.mjs --reel   → vecteurs de Cloudflare Workers AI
 //         node cloudflare/followCompare.mjs          → factices, pour vérifier le script
+import { mixPassages } from './knowledge/sources/ragSource.js';
 import { queryRag } from './ragPipeline.js';
 import { changeCases, followCases, newChangeCases, newFollowCases } from './searchCases.mjs';
 import { loadDocuments, openSenseSearch } from './senseSearch.mjs';
@@ -12,16 +13,6 @@ const sets = [
   ['Questions de suivi neuves', newFollowCases], ['Changements de sujet neufs', newChangeCases],
   ['Questions de suivi déjà utilisées', followCases], ['Changements de sujet déjà utilisés', changeCases]
 ];
-// Un passage de chaque recherche à tour de rôle, sans doublon, jusqu'à 6.
-const mix = (alone, context) => {
-  const kept = new Map();
-  for (let i = 0; i < 6; i += 1) {
-    for (const item of [alone[i], context[i]]) {
-      if (item && kept.size < 6) kept.set(`${item.documentName}::${item.chunkIndex}`, item);
-    }
-  }
-  return [...kept.values()];
-};
 const documents = await loadDocuments();
 const corpus = documents.map((doc) => flat(doc.text));
 for (const [id, , , expected] of sets.flatMap(([, set]) => set)) {
@@ -45,7 +36,7 @@ try {
         if (!found.ok) throw new Error(`Recherche : ${found.detail || found.error}`);
         lists[name] = found.selected;
       }
-      lists['mêlée'] = mix(lists.seule, lists['avec la précédente']);
+      lists['mêlée'] = mixPassages(lists.seule, lists['avec la précédente'], 6);
       for (const extract of expected) {
         const ranks = Object.entries(lists).map(([name, list]) => {
           const rank = list.findIndex((item) => flat(item.text.slice(0, 3000)).includes(flat(extract))) + 1;

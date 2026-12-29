@@ -392,6 +392,8 @@ Pour essayer le mode Discussion sur les mêmes documents, `cloudflare/discussion
 
 Pour comparer la recherche par mots du banc d'essai à la recherche par sens de l'assistant en ligne et à une fusion des deux, sur 14 missions et sans modèle de langage : `node cloudflare/searchCompare.mjs` (vecteurs factices, hors ligne) ou, avec `--reel`, les vrais vecteurs de Cloudflare Workers AI (compte connecté dans Wrangler). Rien n'est déployé, ni D1 ni Vectorize ne sont touchés.
 
+Questions de suivi : en mode Discussion, les documents sont cherchés avec la demande seule et avec la demande précédée de la question d'avant, puis les deux résultats sont mêlés (`cloudflare/knowledge/sources/ragSource.js`, mesure : `node cloudflare/followCompare.mjs --reel`, voir `docs/RAG.md`).
+
 Découpage des documents (`chunkKnowledgeText`, `scripts/ai-assistant.js`) : un passage par section Markdown, vectorisé avec le nom du document et ses titres. Mesure avant/après : `node cloudflare/chunkCompare.mjs --reel` (voir `docs/RAG.md`).
 
 **Navigateur (lot 1, lecture seule)** : avec la recherche web activée, l'agent peut ouvrir au plus 3 pages publiques en `https` avec `open_page` (Cloudflare Browser Run, liaison `BROWSER`). Il n'ouvre que les adresses écrites par l'utilisateur ou trouvées dans une recherche ou une page lue : il ne peut pas en composer, sauf sur la documentation officielle de Cloudflare et de Netlify (sans paramètres). Essayé avec le vrai navigateur par le banc `cloudflare/browserReal.mjs`, pas en ligne. Chaque page lue s'affiche dans les étapes avec son lien et une capture, non gardée avec la conversation. Voir `docs/NAVIGATEUR_AGENT.md`.

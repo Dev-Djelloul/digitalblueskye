@@ -112,3 +112,14 @@ Règle fixée d’avance, par rapport à la demande seule :
 - **adoptée** si elle gagne au moins 4 extraits sur les suites neuves et en perd au plus 1 sur les changements neufs ;
 - **écartée** si elle gagne 1 extrait au plus, ou en perd 3 ou plus ;
 - à rediscuter sinon. Si la demande seule trouve plus de 8 suites sur 12, la mesure ne pourra pas conclure.
+
+### Résultat de la double recherche (29/12/2026) : adoptée
+
+| Série | Demande seule | Avec la précédente | Mêlée |
+|-------|---------------|--------------------|-------|
+| 12 suites neuves | 7 | 11 | **11** |
+| 8 changements neufs | 8 | 6 | **7** |
+| 12 suites déjà utilisées | 4 | 11 | 9 |
+| 8 changements déjà utilisés | 7 | 5 | 7 |
+
+Gain de 4 sur les suites neuves et 1 extrait perdu (D5) sur les changements neufs : **les deux seuils sont atteints tout juste**. Branchée dans `cloudflare/knowledge/sources/ragSource.js`, pour le mode Discussion, dès qu’une question précède ; elle ajoute un vecteur et une requête Vectorize, lancés en parallèle. Différence avec la mesure : le chat demande jusqu’à 8 passages et non 6. Pas encore essayée dans le chat réel, ni en ligne.
