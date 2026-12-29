@@ -8700,8 +8700,8 @@
               <button class="icon-action" type="button" data-export-action="open" data-id="${escapeHtml(exp.id)}" aria-label="Voir détails">${iconSvg("workflow")}</button>
               <button class="icon-action" type="button" data-export-action="download" data-id="${escapeHtml(exp.id)}" aria-label="Télécharger">${iconSvg("download")}</button>
               ${exp.status === "failed"
-                ? `<button class="icon-action" type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}" aria-label="Relancer">↻</button>`
-                : `<button class="icon-action" type="button" disabled title="Non implémenté dans ce lot" aria-label="Relancer">↻</button>`}
+                ? `<button class="icon-action" type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}" title="Relancer" aria-label="Relancer">↻</button>`
+                : `<button class="icon-action" type="button" data-export-action="refresh" data-id="${escapeHtml(exp.id)}" title="Actualiser" aria-label="Actualiser">↻</button>`}
               <button class="icon-action icon-action-danger" type="button" data-export-action="delete" data-id="${escapeHtml(exp.id)}" data-name="${escapeHtml(exp.filename || `export-${exp.id}`)}" title="Supprimer définitivement" aria-label="Supprimer">🗑</button>
             </div>
           </td>
@@ -8775,8 +8775,8 @@
               <button type="button" data-export-action="download" data-id="${escapeHtml(exp.id)}">Télécharger</button>
               ${exp.status === "failed"
                 ? `<button type="button" data-export-action="retry" data-id="${escapeHtml(exp.id)}">Relancer</button>`
-                : `<button type="button" disabled title="Non implémenté dans ce lot">Relancer</button>`}
-              <button type="button" disabled title="Non implémenté dans ce lot">Supprimer</button>
+                : `<button type="button" data-export-action="refresh" data-id="${escapeHtml(exp.id)}">Actualiser</button>`}
+              <button type="button" data-export-action="delete" data-id="${escapeHtml(exp.id)}" data-name="${escapeHtml(exp.filename || `export-${exp.id}`)}">Supprimer</button>
             </div>
           </section>
         </article>
@@ -14704,6 +14704,7 @@
           if (action === "open") await selectExport(id);
           if (action === "download") await downloadExport(id);
           if (action === "retry") await retryExport(id);
+          if (action === "refresh") { await loadExportList(); await selectExport(id); setNotice("#appNotice", "", ""); }
           if (action === "page-prev") { state.exportsAdmin.items.page = Math.max(0, state.exportsAdmin.items.page - 1); await loadExportList(); renderExports(); }
           if (action === "page-next") { state.exportsAdmin.items.page += 1; await loadExportList(); renderExports(); }
           if (action === "delete") {
