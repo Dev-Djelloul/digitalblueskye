@@ -323,6 +323,16 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   filter: brightness(1.08);
 }
 
+.pf-app a[data-calendar-connect] {
+  color: #fff;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+.pf-app a[data-calendar-connect][hidden] {
+  display: none;
+}
+
 .pf-app .pf-btn-danger {
   border-color: rgb(255 143 163 / 45%);
   color: #ff8fa3;
