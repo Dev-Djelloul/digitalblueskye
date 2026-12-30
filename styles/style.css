@@ -24046,3 +24046,10 @@ a.link-preview:focus-visible {
   font-weight: 600;
 }
 /* stylelint-enable no-descending-specificity */
+
+/* Titre « Données collectées » : le lien garde la taille et la graisse des autres titres. */
+.legal-container h2 a.admin-export-link-inline {
+  font-size: inherit;
+  font-weight: 700 !important;
+  margin-left: 0;
+}
