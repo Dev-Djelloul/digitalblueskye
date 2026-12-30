@@ -253,3 +253,22 @@ test('une image jointe accompagne la demande envoyée au modèle', async () => {
   await runAgent({ objective: 'Que montre cette capture ?', images: [url], tools: [], callModel: async ({ messages }) => { first ??= messages.at(-1); return { content: 'Un bouton.', toolCalls: [], usage: {} }; } });
   assert.deepEqual(first.content, [{ type: 'text', text: 'Que montre cette capture ?' }, { type: 'image_url', image_url: { url } }]);
 });
+
+test('le relecteur corrige la réponse, ou la laisse telle quelle', async () => {
+  const tool = { name: 'search_documents', description: '', parameters: {}, run: async () => [{ title: 'Fiche', text: 'Le site a 3 pages.' }] };
+  const play = async (review, verdict) => {
+    const replies = [
+      { content: '', toolCalls: [{ id: '1', name: 'search_documents', arguments: '{"query":"site"}' }] },
+      { content: 'Le site a 9 pages [S1].', toolCalls: [] },
+      { content: verdict, toolCalls: [] }
+    ];
+    return runAgent({ objective: 'Combien de pages ?', tools: [tool], review, callModel: async () => ({ usage: { costUsd: 0.01 }, ...replies.shift() }) });
+  };
+  const fixed = await play(true, 'Le site a 3 pages [S1].');
+  assert.match(fixed.answer, /^Le site a 3 pages/);
+  assert.equal(fixed.reviewed, 'corrected');
+  assert.ok(fixed.usage.costUsd > 0.025);
+  assert.equal((await play(true, 'OK.')).reviewed, 'ok');
+  assert.match((await play(true, 'Non.')).answer, /^Le site a 9 pages/);
+  assert.equal((await play(false, 'inutile')).reviewed, undefined);
+});
