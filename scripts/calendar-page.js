@@ -1,4 +1,4 @@
-/* Carte « Agenda Google » de l'onglet Sécurité et connexions. */
+/* Carte « Agenda Google » de l’onglet Connexions. */
 (function () {
   const card = document.querySelector('[data-calendar-card]');
   if (!card) return;

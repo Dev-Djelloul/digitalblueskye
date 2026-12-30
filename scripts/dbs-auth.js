@@ -803,7 +803,7 @@
       localData: en ? 'Local data' : 'Données locales',
       preferences: en ? 'Answers' : 'Réponses',
       aiSettings: en ? 'Voice and display' : 'Voix et affichage',
-      security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
+      security: en ? 'Security' : 'Sécurité',
       appearance: en ? 'Appearance' : 'Apparence',
       back: en ? 'Back to the assistant' : 'Retour à l’assistant',
       collapse: en ? 'Hide menu' : 'Masquer le menu',

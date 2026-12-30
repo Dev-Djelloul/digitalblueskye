@@ -854,7 +854,7 @@ async function handleCalendar(request, env, pathname) {
 }
 
 async function finishCalendarLink(request, env, payload, tokens) {
-  const back = (result) => authRedirect(`${frontendBase(env)}/profile.html?agenda=${result}#security`, {
+  const back = (result) => authRedirect(`${frontendBase(env)}/profile.html?agenda=${result}#connections`, {
     'Set-Cookie': clearCookie(OAUTH_COOKIE, request, env)
   });
   await ensureSchema(env);
