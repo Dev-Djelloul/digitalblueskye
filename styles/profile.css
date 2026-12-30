@@ -1583,3 +1583,21 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 .pf-app .pf-card summary:focus:not(:focus-visible) {
   outline: none;
 }
+
+/* Fréquence et boutons d'une mission : même police que la date, aérés. */
+.pf-app .pf-card h2 + :is(.pf-hint) {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 1.15rem;
+  font-style: italic;
+  margin: 10px 0 16px;
+}
+
+.pf-app .pf-card .pf-sched-actions .pf-btn {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 1.1rem;
+  padding: 8px 20px;
+}
+
+.pf-app .pf-card .pf-sched-actions {
+  gap: 12px;
+}
