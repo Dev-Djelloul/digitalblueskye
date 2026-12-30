@@ -396,7 +396,7 @@ Par jour (heure de Paris) et réglables dans `cloudflare/wrangler.api.toml` : 5 
 
 ### Missions planifiées
 
-Profil › Missions planifiées : chaque jour, chaque semaine ou une fois, à une heure de Paris, 5 par compte. Le Worker API passe toutes les heures (`[triggers]`), joue au plus 5 missions par passage (les suivantes au passage d'après), garde les 20 derniers résultats et les envoie par e-mail si demandé. En arrière-plan l'agent lit seulement : ni tâche, ni fichier, ni rendez-vous, ni action, ni question (`cloudflare/scheduledMissions.js`). En local, le déclencheur horaire ne part pas seul : utilise « Lancer maintenant ». Tant que l'application Google est en mode « Test », les accès Gmail et agenda expirent au bout de 7 jours.
+Profil › Missions planifiées : chaque jour, chaque semaine ou une fois, à une heure de Paris, 5 par compte. Le Worker API passe toutes les heures (`[triggers]`), joue au plus 5 missions par passage (les suivantes au passage d'après), garde les 20 derniers résultats et les envoie par e-mail si demandé. En arrière-plan l'agent lit seulement : ni tâche, ni fichier, ni rendez-vous, ni action, ni question (`cloudflare/scheduledMissions.js`). En local, le déclencheur horaire ne part pas seul : utilise « Lancer maintenant ». L'application Google est « En production » mais non validée : écran d'avertissement à la connexion, 100 utilisateurs au plus pour les accès Gmail et agenda. Un compte relié quand elle était en mode « Test » doit être relié à nouveau, sinon son accès expire au bout de 7 jours.
 
 ### Agent « Chef de projet » (en construction)
 

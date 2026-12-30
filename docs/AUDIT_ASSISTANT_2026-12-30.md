@@ -99,7 +99,7 @@ Ces notes ont été obtenues avec Claude Haiku 5.5. Elles ne disent rien de l'ag
 |---|---|---|
 | Coût non borné | 5 $ par jour au total, 20 missions et 200 messages par compte ; `/ai/chat` ne relaie plus de mission | limite de dépense sur la clé OpenRouter, à poser par toi |
 | Confidentialité | section « Assistant IA » dans `pages/privacy.html` | à relire avant la mise en ligne |
-| Accès Google | vérifié : mode « Test », 11 testeurs, 100 au plus | accès expirés au bout de 7 jours tant que l'application reste en test |
+| Accès Google | application passée « En production » le 30 décembre, liens publics renseignés ; non validée, 100 utilisateurs au plus | relier à nouveau les comptes déjà reliés ; validation Google pour ouvrir à tous |
 | GitHub | laissé de côté, paiement prévu vers le 10 janvier 2027 | |
 | Modèle de secours | Mistral Small remplacé par Gemini 3.5 Flash-Lite (0,30 $ et 2,50 $ par million de tokens, environ 2 et 4 fois plus cher) | jamais essayé en réel |
 | Missions planifiées | serveur, onglet du profil, e-mail, lecture seule, tests | aucun passage réel |
