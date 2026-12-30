@@ -107,6 +107,7 @@
   const project = select([['', t('Aucun projet', 'No project')]]);
   const web = check(t('Autoriser la recherche web', 'Allow web search'), false);
   const email = check(t('M’envoyer le résultat par e-mail', 'Email me the result'), true);
+  const team = check(t('Travailler en équipe : plus fouillé, mais coûte plusieurs fois plus', 'Work as a team: more thorough, but costs several times more'), false);
   const weekdayField = labelled(t('Jour', 'Day'), weekday);
   const dateField = labelled(t('Date', 'Date'), date);
   const status = node('p', { className: 'pf-hint', hidden: true });
@@ -114,7 +115,7 @@
   const form = node('form', { className: 'pf-card pf-sched-form' },
     labelled(t('Que doit faire l’agent ?', 'What should the agent do?'), objective),
     node('div', { className: 'pf-sched-row' }, labelled(t('Fréquence', 'Frequency'), frequency), weekdayField, dateField, labelled(t('Heure de Paris', 'Paris time'), hour), labelled(t('Projet', 'Project'), project)),
-    web.label, email.label,
+    web.label, team.label, email.label,
     node('p', { className: 'pf-hint', textContent: t('En arrière-plan, l’agent lit et répond : il ne crée rien, ne modifie rien et ne pose pas de question.', 'In the background the agent reads and answers: it creates nothing, changes nothing and asks no question.') }),
     node('div', { className: 'pf-sched-actions' }, node('button', { type: 'submit', className: 'pf-btn pf-btn-main', textContent: t('Planifier', 'Schedule') })),
     status);
@@ -237,7 +238,7 @@
     const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      await request('/ai/schedules', { objective: objective.value, frequency: frequency.value, hour: Number(hour.value), weekday: Number(weekday.value), date: date.value, projectId: project.value || null, searchWeb: web.input.checked, sendEmail: email.input.checked });
+      await request('/ai/schedules', { objective: objective.value, frequency: frequency.value, hour: Number(hour.value), weekday: Number(weekday.value), date: date.value, projectId: project.value || null, searchWeb: web.input.checked, team: team.input.checked, sendEmail: email.input.checked });
       objective.value = '';
       await load();
       say(t('Mission planifiée.', 'Mission scheduled.'));

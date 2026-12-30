@@ -15,7 +15,7 @@ export async function ensureScheduleTables(env) {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, objective TEXT NOT NULL, project_id TEXT,
       frequency TEXT NOT NULL, hour INTEGER NOT NULL, weekday INTEGER, run_date TEXT,
       search_web INTEGER NOT NULL DEFAULT 0, send_email INTEGER NOT NULL DEFAULT 1,
-      enabled INTEGER NOT NULL DEFAULT 1, last_day TEXT, created_at TEXT NOT NULL)`
+      enabled INTEGER NOT NULL DEFAULT 1, last_day TEXT, created_at TEXT NOT NULL, team INTEGER NOT NULL DEFAULT 0)`
   ).run();
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS scheduled_runs (
@@ -23,6 +23,7 @@ export async function ensureScheduleTables(env) {
       status TEXT NOT NULL, answer TEXT, cost_usd REAL, created_at TEXT NOT NULL, model TEXT, sources TEXT)`
   ).run();
   // Base créée avant l'ajout de la colonne : l'erreur « déjà présente » est attendue.
+  await env.DB.prepare('ALTER TABLE scheduled_missions ADD COLUMN team INTEGER NOT NULL DEFAULT 0').run().catch(() => {});
   await env.DB.prepare('ALTER TABLE scheduled_runs ADD COLUMN model TEXT').run().catch(() => {});
   await env.DB.prepare('ALTER TABLE scheduled_runs ADD COLUMN sources TEXT').run().catch(() => {});
 }
@@ -54,6 +55,7 @@ export function readSchedule(body) {
     runDate: frequency === 'once' ? runDate : null,
     projectId: String(body?.projectId || '').slice(0, 100) || null,
     searchWeb: body?.searchWeb === true,
+    team: body?.team === true,
     sendEmail: body?.sendEmail !== false
   };
 }
@@ -158,7 +160,7 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: 'agent', background: true, objective: row.objective, projectId: row.project_id || '',
-          projectMemory: extra.projectMemory, searchWeb: row.search_web === 1, language: 'fr',
+          projectMemory: extra.projectMemory, searchWeb: row.search_web === 1, team: row.team === 1, language: 'fr',
           user: { userId: row.user_id, email: user.email, verified: true },
           calendarTokens: extra.calendarTokens, mailTokens: extra.mailTokens,
           userMemories: extra.userMemories, userBio: extra.userBio
@@ -166,6 +168,7 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
       }));
       const result = await response.json();
       answer = String(result?.answer || '').slice(0, 20000);
+      if (answer && result?.team) answer += `\n\nTravail d’équipe : ${result.team} agents et un rédacteur.`;
       status = response.ok && answer ? 'done' : 'error';
       costUsd = Number(result?.usage?.costUsd) || 0;
       model = String(result?.model || '').slice(0, 100);
@@ -240,7 +243,7 @@ export async function handleScheduleRequest(env, { userId, method, action, body,
   const newId = crypto.randomUUID();
   // Une heure déjà passée aujourd'hui ne se rattrape pas : la première fois est la prochaine.
   const passed = parisParts(now).hour >= schedule.hour && schedule.frequency !== 'once' ? dayKey(now) : null;
-  await env.DB.prepare('INSERT INTO scheduled_missions (id, user_id, objective, project_id, frequency, hour, weekday, run_date, search_web, send_email, enabled, last_day, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)')
-    .bind(newId, userId, schedule.objective, schedule.projectId, schedule.frequency, schedule.hour, schedule.weekday, schedule.runDate, schedule.searchWeb ? 1 : 0, schedule.sendEmail ? 1 : 0, passed, now.toISOString()).run();
+  await env.DB.prepare('INSERT INTO scheduled_missions (id, user_id, objective, project_id, frequency, hour, weekday, run_date, search_web, send_email, enabled, last_day, created_at, team) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)')
+    .bind(newId, userId, schedule.objective, schedule.projectId, schedule.frequency, schedule.hour, schedule.weekday, schedule.runDate, schedule.searchWeb ? 1 : 0, schedule.sendEmail ? 1 : 0, passed, now.toISOString(), schedule.team ? 1 : 0).run();
   return { status: 200, body: { ok: true, id: newId } };
 }
