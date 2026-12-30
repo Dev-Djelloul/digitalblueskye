@@ -24061,3 +24061,25 @@ a.link-preview:focus-visible {
   margin-top: auto;
   padding: 3px 12px;
 }
+
+/* Fenêtre des cookies : une carte par catégorie, refuser et accepter à égalité. */
+.consent-toggle .consent-toggle-icon {
+  flex: none;
+}
+
+.consent-toggle .consent-toggle-text {
+  flex: 1;
+  text-align: left;
+}
+
+.consent-toggle .consent-toggle-desc {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.consent-banner .consent-banner-actions .consent-btn[data-action="reject"],
+.consent-banner .consent-banner-actions .consent-btn[data-action="accept"] {
+  background: linear-gradient(95deg, #4b63e6, #8a45e8, #c83fb6);
+  border-color: transparent;
+  color: #fff;
+}
