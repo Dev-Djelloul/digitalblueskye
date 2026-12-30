@@ -200,7 +200,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
       if (/^OK\W*$/i.test(text)) return { answer, reviewed: 'ok' };
       // Une correction bien plus courte est un commentaire, pas la réponse.
       if (!text || reply.truncated || text.length < answer.length * 0.5) return { answer };
-      return { answer: text, reviewed: 'corrected' };
+      return { answer: text, reviewed: 'corrected', draft: answer };
     } catch (_) {
       return { answer };
     }
@@ -328,7 +328,7 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
       if (reply.truncated) return finish('truncated', answer);
       if (!review || !sources.length) return finish('done', answer);
       const checked = await secondLook(answer);
-      return { ...finish('done', checked.answer), ...(checked.reviewed ? { reviewed: checked.reviewed } : {}) };
+      return { ...finish('done', checked.answer), ...(checked.reviewed ? { reviewed: checked.reviewed } : {}), ...(checked.draft ? { draft: checked.draft } : {}) };
     }
     if (lastStep) return finish('step_limit', '');
     // Seule, la question met la mission en pause ; avec d'autres outils, le modèle lit d'abord leurs résultats.
