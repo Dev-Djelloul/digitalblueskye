@@ -1590,3 +1590,9 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 .pf-app .pf-card .pf-sched-actions {
   gap: 12px;
 }
+
+.pf-app .pf-sched-templates {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}

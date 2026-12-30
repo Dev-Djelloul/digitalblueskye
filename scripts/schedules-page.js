@@ -119,6 +119,31 @@
     node('div', { className: 'pf-sched-actions' }, node('button', { type: 'submit', className: 'pf-btn pf-btn-main', textContent: t('Planifier', 'Schedule') })),
     status);
   const list = node('div');
+
+  const TEMPLATES = [
+    { label: t('Brief du matin', 'Morning brief'), frequency: 'daily', hour: 8, web: false,
+      text: t('Fais mon brief du matin : mes rendez-vous du jour, les mails reçus depuis hier qui demandent une réponse, et les trois priorités que tu me conseilles.', 'Give me my morning brief: today’s meetings, emails since yesterday that need a reply, and the three priorities you recommend.') },
+    { label: t('Veille web', 'Web watch'), frequency: 'weekly', hour: 9, weekday: 1, web: true,
+      text: t('Fais une veille sur les agents IA et le no-code : les nouveautés des sept derniers jours, avec leur date et leur source, et ce qu’elles changent pour mon projet.', 'Watch AI agents and no-code: what is new in the last seven days, with date and source, and what it changes for my project.') },
+    { label: t('Bilan de la semaine', 'Weekly review'), frequency: 'weekly', hour: 17, weekday: 5, web: false,
+      text: t('Fais le bilan de ma semaine : ce qui a avancé, ce qui bloque et les prochaines actions, d’après mes documents, mes notes de projet, mon agenda et mes mails.', 'Review my week: what moved, what is stuck and the next actions, from my documents, project notes, calendar and emails.') }
+  ];
+  const templates = node('div', { className: 'pf-sched-actions pf-sched-templates' },
+    node('span', { className: 'pf-hint', textContent: t('Partir d’un modèle :', 'Start from a template:') }),
+    ...TEMPLATES.map((model) => {
+      const button = node('button', { type: 'button', className: 'pf-btn', textContent: model.label });
+      button.addEventListener('click', () => {
+        objective.value = model.text;
+        frequency.value = model.frequency;
+        hour.value = String(model.hour);
+        if (model.weekday !== undefined) weekday.value = String(model.weekday);
+        web.input.checked = model.web;
+        frequency.dispatchEvent(new Event('change'));
+        objective.focus();
+      });
+      return button;
+    }));
+  form.prepend(templates);
   root.append(form, list);
 
   const say = (message, isError) => {
