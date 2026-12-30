@@ -106,7 +106,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   const readOnly = (all) => (background ? all.filter((tool) => !['create_tasks', 'create_file', 'propose_event'].includes(tool.name)) : all);
   const tools = readOnly(makeTools());
   const language = body?.language === 'en' ? 'en' : 'fr';
-  const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language)}${buildPreferencesPromptBlock(body?.preferences, language)}`.trim();
+  const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language, body?.companionNotes)}${buildPreferencesPromptBlock(body?.preferences, language)}`.trim();
   const summary = String(body?.conversationSummary || '').replace(/\s+/g, ' ').trim().slice(0, 1800);
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });

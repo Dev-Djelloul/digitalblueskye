@@ -182,7 +182,8 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
           projectMemory: extra.projectMemory, searchWeb: row.search_web === 1, team: row.team === 1, language: 'fr',
           user: { userId: row.user_id, email: user.email, verified: true },
           calendarTokens: extra.calendarTokens, mailTokens: extra.mailTokens,
-          userMemories: extra.userMemories, userBio: extra.userBio
+          userMemories: extra.userMemories, userBio: extra.userBio,
+          preferences: { companion: extra.companion }, companionNotes: extra.companionNotes
         })
       }));
       const result = await response.json();

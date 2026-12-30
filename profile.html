@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=mission-12" />
+    <link rel="stylesheet" href="/styles/profile.css?v=companions-1" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=long-1" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -176,6 +176,12 @@
               <h1 id="pf-title-companion" data-i18n="tabCompanion">Compagnon</h1>
               <p class="pf-lead" data-i18n="companionDesc">Le mode de travail actif guide chaque réponse.</p>
               <div class="pf-companions" data-dbs-companion-grid></div>
+              <form class="pf-card pf-companion-notes" data-companion-notes hidden>
+                <label for="pf-companion-text"></label>
+                <textarea id="pf-companion-text" maxlength="4000" rows="6"></textarea>
+                <p class="pf-hint"></p>
+                <div class="pf-companion-notes-actions"><button type="submit" class="pf-btn pf-btn-main"></button><span role="status"></span></div>
+              </form>
               <div class="pf-card pf-try">
                 <div>
                   <h2 data-pf-try-title></h2>
@@ -978,8 +984,6 @@
           { key: 'guardian', name: 'Guardian', icon: '🛡️', desc: 'Mode sécurité : authentification, conformité, résilience, bonnes pratiques.', tags: ['Sécurité', 'Conformité', 'Bonnes pratiques'], example: 'Audite mon authentification OAuth et signale les risques de sécurité.' }
         ];
 
-        const COMPANION_ICONS = { skye: 'compass', pilot: 'folder', builder: 'tool', scout: 'search', muse: 'pen', guardian: 'shield' };
-
         // ---------------------------------------------------------------
         // Onglets pilotes par le hash (#identity, #preferences, ...). Ne
         // touche jamais a la visibilite de la coquille connecte/deconnecte.
@@ -1177,12 +1181,13 @@
           const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.companion : '';
           grid.innerHTML = COMPANIONS.map((c) => `
             <button type="button" class="pf-companion" data-companion="${c.key}" aria-pressed="${c === active}">
-              <span class="pf-companion-head"><span class="pf-companion-icon"><svg class="pf-ico" aria-hidden="true"><use href="#pf-${COMPANION_ICONS[c.key]}"></use></svg></span>${escapeHtml(c.name)}<em aria-hidden="true">${escapeHtml(t('companionActive'))}</em></span>
+              <span class="pf-companion-head"><img class="pf-companion-avatar" src="/assets/images/companions/${c.key}.svg" alt="" width="44" height="44">${escapeHtml(c.name)}<em aria-hidden="true">${escapeHtml(t('companionActive'))}</em></span>
               <span class="pf-companion-desc">${escapeHtml(c.desc)}</span>
             </button>`).join('');
           if (focused) grid.querySelector(`[data-companion="${focused}"]`)?.focus();
           const tryButton = document.querySelector('[data-pf-try]');
           if (tryButton) tryButton.dataset.pfTry = active.key;
+          document.dispatchEvent(new CustomEvent('dbs:companion', { detail: { key: active.key, name: active.name } }));
           setText('[data-pf-try-title]', `${t('tryWith')}${active.name}`);
           setText('[data-pf-try-example]', EN ? `“${active.example}”` : `« ${active.example} »`);
         }
@@ -1801,6 +1806,7 @@
     </script>
     <script src="/scripts/memory-proposals.js?v=4"></script>
     <script src="/scripts/memory-page.js?v=4"></script>
+    <script src="/scripts/companion-notes.js?v=1"></script>
     <script src="/scripts/schedules-page.js?v=10"></script>
     <script src="/scripts/calendar-page.js?v=comptes-replies-1" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>

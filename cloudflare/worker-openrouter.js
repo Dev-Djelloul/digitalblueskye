@@ -2846,7 +2846,7 @@ export default {
     let preferredModel = primaryModel;
     const dateContext = normalizeDateContext(body?.currentDate);
     const systemPrompt = buildSystemPrompt(language, dateContext);
-    const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language);
+    const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language, body?.companionNotes);
     const preferencesBlock = buildPreferencesPromptBlock(body?.preferences, language);
     const configuredMaxTokens = Number(env.OPENROUTER_MAX_TOKENS);
     const requestedMaxTokens = Number(body?.maxTokens);
