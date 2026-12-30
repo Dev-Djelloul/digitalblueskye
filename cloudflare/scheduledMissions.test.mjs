@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from './spendGuard.test.mjs';
-import { emailHtml, handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
+import { citedSources, emailHtml, handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
 import { handleAgentRequest } from './agentRoute.js';
 
 const morning = new Date('2026-12-30T06:00:00Z'); // 7 h à Paris, un mercredi
@@ -84,4 +84,12 @@ test('l’e-mail est mis en forme et échappe le contenu', () => {
 
 test('le modèle qui a répondu est nommé dans l’e-mail', () => {
   assert.match(emailHtml('Bilan', 'Fait.', 'https://example.test/m', 'anthropic/claude-sonnet-5.6', 0.0421), /générée par Claude Sonnet 5\.6 · 0,042 \$/);
+});
+
+test('les sources citées donnent la légende des petits chiffres', () => {
+  const sources = citedSources('Fait [S3][S1].', [{ id: 'S1', title: 'Fiche' }, { id: 'S2', title: 'Ignorée' }, { id: 'S3', title: '<Audit>', url: 'javascript:alert(1)' }]);
+  assert.deepEqual(sources.map((source) => [source.n, source.url]), [[1, ''], [3, '']]);
+  const html = emailHtml('Bilan', 'Fait [S3][S1].', 'https://example.test/m', '', 0, sources);
+  assert.match(html, /Sources<\/strong>/);
+  assert.ok(html.includes('&lt;Audit&gt;') && !html.includes('Ignorée'));
 });

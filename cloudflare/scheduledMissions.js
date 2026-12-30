@@ -20,14 +20,24 @@ export async function ensureScheduleTables(env) {
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS scheduled_runs (
       id TEXT PRIMARY KEY, mission_id TEXT NOT NULL, user_id TEXT NOT NULL,
-      status TEXT NOT NULL, answer TEXT, cost_usd REAL, created_at TEXT NOT NULL, model TEXT)`
+      status TEXT NOT NULL, answer TEXT, cost_usd REAL, created_at TEXT NOT NULL, model TEXT, sources TEXT)`
   ).run();
   // Base créée avant l'ajout de la colonne : l'erreur « déjà présente » est attendue.
   await env.DB.prepare('ALTER TABLE scheduled_runs ADD COLUMN model TEXT').run().catch(() => {});
+  await env.DB.prepare('ALTER TABLE scheduled_runs ADD COLUMN sources TEXT').run().catch(() => {});
 }
 
 export const modelName = (id) => String(id || '').split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
   .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+
+// Les seules sources citées dans la réponse, avec leur numéro : la légende des petits chiffres.
+export function citedSources(answer, sources) {
+  const cited = new Set([...String(answer).matchAll(/\[S(\d+)\]/g)].map((match) => Number(match[1])));
+  return (Array.isArray(sources) ? sources : [])
+    .map((source) => ({ n: Number(String(source?.id || '').slice(1)), title: String(source?.title || '').slice(0, 200), url: /^https?:\/\//i.test(source?.url || '') ? String(source.url).slice(0, 500) : '' }))
+    .filter((source) => cited.has(source.n))
+    .sort((a, b) => a.n - b.n);
+}
 
 export function readSchedule(body) {
   const objective = String(body?.objective || '').trim().slice(0, 2000);
@@ -59,7 +69,7 @@ export function isDue(row, now = new Date()) {
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Markdown simple vers HTML d'e-mail : styles en ligne, texte toujours échappé.
-export function emailHtml(objective, answer, link, model, costUsd) {
+export function emailHtml(objective, answer, link, model, costUsd, sources = []) {
   const inline = (text) => escapeHtml(text)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(?:\[S\d+\])+/g, (marks) => `<sup style="color:#8a45e8">${marks.match(/\d+/g).join(',')}</sup>`);
@@ -90,6 +100,14 @@ export function emailHtml(objective, answer, link, model, costUsd) {
     }
   }
   close();
+  if (sources.length) {
+    body.push('<div style="margin:24px 0 0;padding-top:14px;border-top:1px solid #e6e2f5;font-size:13px;color:#55516f"><strong>Sources</strong>');
+    for (const source of sources) {
+      const title = escapeHtml(source.title);
+      body.push(`<div style="margin-top:6px"><sup style="color:#8a45e8">${source.n}</sup> ${source.url ? `<a href="${escapeHtml(source.url)}" style="color:#4b63e6">${title}</a>` : title}</div>`);
+    }
+    body.push('</div>');
+  }
   return `<div style="background:#f4f2fb;padding:24px 12px;font-family:'Google Sans',Helvetica,Arial,sans-serif;color:#1f1d36">
 <div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
 <div style="background:#6b4de6;background-image:linear-gradient(95deg,#4b63e6,#8a45e8,#c83fb6);color:#ffffff;padding:22px 28px">
@@ -102,7 +120,7 @@ export function emailHtml(objective, answer, link, model, costUsd) {
 </div></div></div>`;
 }
 
-async function sendResult(env, email, objective, answer, model, costUsd) {
+async function sendResult(env, email, objective, answer, model, costUsd, sources) {
   if (!env.EMAIL || !email) return;
   const title = objective.replace(/\s+/g, ' ').slice(0, 80);
   try {
@@ -111,7 +129,7 @@ async function sendResult(env, email, objective, answer, model, costUsd) {
       from: { email: String(env.EMAIL_FROM_ADDRESS || '').trim() || 'connexion@digitalblueskye.com', name: 'Digital Blue Skye AI' },
       subject: `Ta mission : ${title}`,
       text: `${answer.replace(/\*\*/g, '')}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
-      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model, costUsd)
+      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model, costUsd, sources)
     });
   } catch (error) {
     console.warn('schedule_email_failed', String(error?.message || error));
@@ -128,6 +146,7 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
   let answer = '';
   let costUsd = 0;
   let model = '';
+  let sources = [];
   if (!spend.ok) {
     status = spend.error;
     answer = spendMessage(spend.error);
@@ -150,17 +169,18 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
       status = response.ok && answer ? 'done' : 'error';
       costUsd = Number(result?.usage?.costUsd) || 0;
       model = String(result?.model || '').slice(0, 100);
+      sources = citedSources(answer, result?.sources);
       await spend.settle(result?.usage?.costUsd);
     } catch (error) {
       console.warn('schedule_run_failed', String(error?.message || error));
     }
   }
-  const run = { id: crypto.randomUUID(), status, answer, costUsd, model, createdAt: now.toISOString() };
-  await env.DB.prepare('INSERT INTO scheduled_runs (id, mission_id, user_id, status, answer, cost_usd, created_at, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(run.id, row.id, row.user_id, status, answer, costUsd, run.createdAt, model).run();
+  const run = { id: crypto.randomUUID(), status, answer, costUsd, model, sources: JSON.stringify(sources), createdAt: now.toISOString() };
+  await env.DB.prepare('INSERT INTO scheduled_runs (id, mission_id, user_id, status, answer, cost_usd, created_at, model, sources) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(run.id, row.id, row.user_id, status, answer, costUsd, run.createdAt, model, run.sources).run();
   await env.DB.prepare(`DELETE FROM scheduled_runs WHERE mission_id = ? AND id NOT IN (SELECT id FROM scheduled_runs WHERE mission_id = ? ORDER BY created_at DESC LIMIT ${KEPT_RUNS})`)
     .bind(row.id, row.id).run();
-  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer, model, costUsd);
+  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer, model, costUsd, sources);
   return run;
 }
 
@@ -191,7 +211,7 @@ export async function handleScheduleRequest(env, { userId, method, action, body,
 
   if (method === 'GET' && !action) {
     const missions = (await env.DB.prepare('SELECT * FROM scheduled_missions WHERE user_id = ? ORDER BY created_at DESC').bind(userId).all())?.results || [];
-    const runs = (await env.DB.prepare('SELECT id, mission_id, status, answer, cost_usd, created_at, model FROM scheduled_runs WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(userId).all())?.results || [];
+    const runs = (await env.DB.prepare('SELECT id, mission_id, status, answer, cost_usd, created_at, model, sources FROM scheduled_runs WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(userId).all())?.results || [];
     return { status: 200, body: { ok: true, missions, runs, max: MAX_SCHEDULES_PER_USER } };
   }
   if (method !== 'POST') return fail(405, 'method_not_allowed');

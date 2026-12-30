@@ -50,6 +50,15 @@
 
   const cost = (usd) => (Number(usd) > 0 ? `${Number(usd).toLocaleString(en ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 3, minimumFractionDigits: 3 })} $` : '');
 
+  const legend = (json) => {
+    let sources = [];
+    try { sources = JSON.parse(json || '[]'); } catch (error) { return null; }
+    if (!sources.length) return null;
+    return node('div', { className: 'pf-hint pf-sched-sources' }, node('strong', { textContent: 'Sources' }),
+      ...sources.map((source) => node('div', {}, node('sup', { textContent: source.n }), ' ',
+        /^https?:\/\//i.test(source.url) ? node('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer', textContent: source.title }) : source.title)));
+  };
+
   const answerBlock = (answer) => {
     const root = node('div', { className: 'pf-sched-answer' });
     let list = null;
@@ -157,6 +166,7 @@
     const results = runs.map((run) => node('details', {},
       node('summary', { textContent: `${new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' })}${run.status === 'done' ? '' : t(' · échec', ' · failed')}` }),
       answerBlock(run.answer || t('Aucune réponse.', 'No answer.')),
+      legend(run.sources),
       run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: [modelName(run.model), cost(run.cost_usd)].filter(Boolean).join(' · ') }) : null));
     return node('div', { className: 'pf-card' },
       node('h2', { textContent: mission.objective }),
