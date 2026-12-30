@@ -50,23 +50,79 @@
 
   const cost = (usd) => (Number(usd) > 0 ? `${Number(usd).toLocaleString(en ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 3, minimumFractionDigits: 3 })} $` : '');
 
+  const readSources = (json) => {
+    try { return JSON.parse(json || '[]'); } catch (error) { return []; }
+  };
+  // Comparaison sans les marques Markdown ni les espaces, que l'extrait ne garde pas tels quels.
+  const flat = (text) => String(text || '').replace(/[*#…\s]+/g, '').toLowerCase();
+
+  // Ouvre le document de la source et surligne le passage lu.
+  async function showPassage(source) {
+    const [name, locator = ''] = source.title.split(' › ');
+    const body = node('div', { className: 'pf-sched-doc' }, node('p', { className: 'pf-hint', textContent: t('Ouverture du document…', 'Opening the document…') }));
+    const close = node('button', { type: 'button', className: 'pf-btn', textContent: t('Fermer', 'Close') });
+    const dialog = node('dialog', { className: 'pf-card pf-sched-dialog' }, node('h2', { textContent: source.title }), body, node('div', { className: 'pf-sched-actions' }, close));
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove());
+    (panel.closest('.pf-app') || document.body).append(dialog);
+    dialog.showModal();
+    let chunks = [];
+    try {
+      const data = await request('/ai/documents');
+      const found = (data.documents || []).find((entry) => entry.name === name);
+      chunks = (Array.isArray(found?.chunks) ? found.chunks : []).map((chunk) => String(chunk?.text ?? chunk));
+    } catch (error) { /* le document reste introuvable : l'extrait gardé suffit */ }
+    const wanted = flat(source.excerpt).slice(10, 90);
+    let index = wanted ? chunks.findIndex((chunk) => flat(chunk).includes(wanted)) : -1;
+    // Anciens résultats sans extrait : le numéro du passage sert de repère.
+    if (index < 0 && !wanted) index = (Number(locator.match(/\d+/)?.[0]) || 0) - 1;
+    if (!chunks[index]) {
+      body.replaceChildren(node('p', { className: 'pf-hint', textContent: t('Passage introuvable dans le document actuel. Voici l’extrait lu par l’agent :', 'Passage not found in the current document. Here is what the agent read:') }), node('mark', { textContent: source.excerpt || '—' }));
+      return;
+    }
+    body.replaceChildren(...chunks.map((chunk, position) => node(position === index ? 'mark' : 'p', { textContent: chunk })));
+    body.children[index].scrollIntoView({ block: 'start' });
+  }
+
+  const sourceTitle = (source) => {
+    if (/^https?:\/\//i.test(source.url)) return node('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer', textContent: source.title });
+    if (!source.title.includes(' › ') && !source.excerpt) return source.title;
+    const open = node('button', { type: 'button', className: 'pf-sched-source', textContent: source.title });
+    open.addEventListener('click', () => showPassage(source));
+    return open;
+  };
+
   const legend = (json) => {
-    let sources = [];
-    try { sources = JSON.parse(json || '[]'); } catch (error) { return null; }
+    const sources = readSources(json);
     if (!sources.length) return null;
     return node('div', { className: 'pf-hint pf-sched-sources' }, node('strong', { textContent: 'Sources' }),
-      ...sources.map((source) => node('div', {}, node('sup', { textContent: source.n }), ' ',
-        /^https?:\/\//i.test(source.url) ? node('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer', textContent: source.title }) : source.title)));
+      ...sources.map((source) => node('div', {}, node('sup', { textContent: source.n }), ' ', sourceTitle(source))));
   };
 
   const answerBlock = (answer) => {
     const root = node('div', { className: 'pf-sched-answer' });
     let list = null;
     let item = null;
+    let table = null;
+    const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
     String(answer).split('\n').forEach((line) => {
+      if (/^\s*\|.*\|\s*$/.test(line)) {
+        // La ligne |---|---| sépare les titres : elle ne s'affiche pas.
+        if (/^[\s|:-]+$/.test(line)) return;
+        const head = !table;
+        if (head) {
+          table = node('table');
+          root.append(node('div', { className: 'pf-sched-table' }, table));
+          list = null;
+          item = null;
+        }
+        table.append(node('tr', {}, ...cells(line).map((cell) => node(head ? 'th' : 'td', {}, ...inline(cell)))));
+        return;
+      }
       const entry = line.match(/^(\s*)(?:(\d+)\.|[-*•])\s+(.*)$/);
       if (entry) {
         const [, indent, number, text] = entry;
+        table = null;
         const element = node('li', {}, ...inline(text));
         if (indent && item) {
           if (item.lastElementChild?.tagName !== 'UL') item.append(node('ul', {}));
@@ -83,6 +139,7 @@
         return;
       }
       if (!line.trim()) return;
+      table = null;
       list = null;
       item = null;
       const heading = line.match(/^#{1,6}\s+(.*)$/);
@@ -188,12 +245,50 @@
     return element;
   }
 
+  const EXPORT_CSS = 'body{font-family:"Google Sans",Helvetica,Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;line-height:1.7;color:#1f1d36}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9d5ee;padding:8px;text-align:left;vertical-align:top}sup{color:#7a3fd1}a{color:#3f55d1}.meta{color:#77738f;font-size:13px}';
+
+  function exportRun(format, mission, run) {
+    const date = new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' });
+    const meta = [date, run.model ? modelName(run.model) : '', cost(run.cost_usd)].filter(Boolean).join(' · ');
+    const sources = readSources(run.sources);
+    const fileName = `mission-${run.created_at.slice(0, 10)}`;
+    const save = (content, type, extension) => {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      node('a', { href: url, download: `${fileName}.${extension}` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    if (format === 'md') {
+      const list = sources.map((source) => `- [S${source.n}] ${source.title}${source.url ? ` : ${source.url}` : ''}`).join('\n');
+      save(`# ${mission.objective}\n\n_${meta}_\n\n${run.answer}\n${list ? `\n## Sources\n\n${list}\n` : ''}`, 'text/markdown;charset=utf-8', 'md');
+      return;
+    }
+    // Le document est bâti avec les mêmes nœuds que l'écran : aucun texte n'est interprété comme du HTML.
+    const page = node('div', {}, node('h1', { textContent: mission.objective }), node('p', { className: 'meta', textContent: meta }), answerBlock(run.answer),
+      sources.length ? node('h2', { textContent: 'Sources' }) : null,
+      ...sources.map((source) => node('p', { className: 'meta' }, node('sup', { textContent: source.n }), ' ',
+        /^https?:\/\//i.test(source.url) ? node('a', { href: source.url, textContent: source.title }) : source.title)));
+    const html = `<!doctype html><html lang="${en ? 'en' : 'fr'}"><head><meta charset="utf-8"><title>${fileName}</title><style>${EXPORT_CSS}</style></head><body>${page.innerHTML}</body></html>`;
+    if (format === 'html') { save(html, 'text/html;charset=utf-8', 'html'); return; }
+    if (format === 'doc') { save(`\ufeff${html}`, 'application/msword', 'doc'); return; }
+    const printer = window.open('', '_blank');
+    if (!printer) { say(t('Autorise les fenêtres pour enregistrer en PDF.', 'Allow pop-ups to save as PDF.'), true); return; }
+    printer.document.write(html);
+    printer.document.close();
+    printer.focus();
+    printer.print();
+  }
+
+  const exportBar = (mission, run) => (run.answer ? node('div', { className: 'pf-sched-actions pf-sched-export' },
+    node('span', { className: 'pf-hint', textContent: t('Exporter :', 'Export:') }),
+    ...[['md', 'Markdown'], ['html', 'HTML'], ['pdf', 'PDF'], ['doc', 'Word']].map(([format, label]) => button(label, () => exportRun(format, mission, run)))) : null);
+
   function card(mission, runs) {
     const results = runs.map((run) => node('details', {},
       node('summary', { textContent: `${new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' })}${run.status === 'done' ? '' : t(' · échec', ' · failed')}` }),
       answerBlock(run.answer || t('Aucune réponse.', 'No answer.')),
       legend(run.sources),
-      run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: [modelName(run.model), cost(run.cost_usd)].filter(Boolean).join(' · ') }) : null));
+      run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: [modelName(run.model), cost(run.cost_usd)].filter(Boolean).join(' · ') }) : null,
+      exportBar(mission, run)));
     return node('div', { className: 'pf-card' },
       node('h2', { textContent: mission.objective }),
       node('p', { className: 'pf-hint', textContent: `${when(mission)}${mission.enabled ? '' : t(' · en pause', ' · paused')}` }),

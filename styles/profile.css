@@ -1596,3 +1596,75 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   flex-wrap: wrap;
   margin-bottom: 14px;
 }
+
+.pf-app .pf-sched-table {
+  margin: 0 0 18px;
+  overflow-x: auto;
+}
+
+.pf-app .pf-sched-table table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  width: 100%;
+}
+
+.pf-app .pf-sched-table :is(th, td) {
+  border: 1px solid var(--sky-hair, rgb(150 140 220 / 25%));
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pf-app .pf-sched-export {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pf-app button.pf-sched-source {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.pf-app dialog.pf-sched-dialog {
+  color: inherit;
+  margin: auto;
+  max-height: 85vh;
+  width: min(760px, 92vw);
+}
+
+.pf-app .pf-sched-doc {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.pf-app .pf-sched-doc mark {
+  background: rgb(250 204 21 / 22%);
+  border-radius: 8px;
+  color: inherit;
+  display: block;
+  padding: 10px;
+}
+
+/* La carte est translucide : la fenêtre d'un document doit rester lisible. */
+.pf-app dialog.pf-card.pf-sched-dialog {
+  background: #191933;
+}
+
+.pf-app dialog.pf-sched-dialog::backdrop {
+  background: rgb(6 6 16 / 70%);
+}
+
+[data-theme="light"] .pf-app dialog.pf-card.pf-sched-dialog {
+  background: #fff;
+}

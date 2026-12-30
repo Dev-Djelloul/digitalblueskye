@@ -35,7 +35,7 @@ export const modelName = (id) => String(id || '').split('/').pop().replace(/[-:]
 export function citedSources(answer, sources) {
   const cited = new Set([...String(answer).matchAll(/\[S(\d+)\]/g)].map((match) => Number(match[1])));
   return (Array.isArray(sources) ? sources : [])
-    .map((source) => ({ n: Number(String(source?.id || '').slice(1)), title: String(source?.title || '').slice(0, 200), url: /^https?:\/\//i.test(source?.url || '') ? String(source.url).slice(0, 500) : '' }))
+    .map((source) => ({ n: Number(String(source?.id || '').slice(1)), title: String(source?.title || '').slice(0, 200), url: /^https?:\/\//i.test(source?.url || '') ? String(source.url).slice(0, 500) : '', excerpt: String(source?.excerpt || '').slice(0, 300) }))
     .filter((source) => cited.has(source.n))
     .sort((a, b) => a.n - b.n);
 }
@@ -78,7 +78,19 @@ export function emailHtml(objective, answer, link, model, costUsd, sources = [])
   const body = [];
   let list = '';
   const close = () => { if (list) body.push(`</${list}>`); list = ''; };
+  let table = false;
+  const endTable = () => { if (table) body.push('</table>'); table = false; };
   for (const line of String(answer).split('\n')) {
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      if (/^[\s|:-]+$/.test(line)) continue;
+      close();
+      const tag = table ? 'td' : 'th';
+      if (!table) body.push('<table style="border-collapse:collapse;width:100%;margin:0 0 18px;font-size:13px">');
+      table = true;
+      body.push(`<tr>${line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => `<${tag} style="border:1px solid #e6e2f5;padding:8px;text-align:left;vertical-align:top">${inline(cell.trim())}</${tag}>`).join('')}</tr>`);
+      continue;
+    }
+    if (line.trim()) endTable();
     const entry = line.match(/^(\s*)(?:(\d+)\.|[-*•])\s+(.*)$/);
     if (entry) {
       const [, indent, number, text] = entry;
@@ -102,6 +114,7 @@ export function emailHtml(objective, answer, link, model, costUsd, sources = [])
     }
   }
   close();
+  endTable();
   if (sources.length) {
     body.push('<div style="margin:24px 0 0;padding-top:14px;border-top:1px solid #e6e2f5;font-size:13px;color:#55516f"><strong>Sources</strong>');
     for (const source of sources) {

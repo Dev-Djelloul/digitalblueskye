@@ -93,3 +93,9 @@ test('les sources citées donnent la légende des petits chiffres', () => {
   assert.match(html, /Sources<\/strong>/);
   assert.ok(html.includes('&lt;Audit&gt;') && !html.includes('Ignorée'));
 });
+
+test('un tableau de la réponse devient un vrai tableau dans l’e-mail', () => {
+  const html = emailHtml('Bilan', '| A | B |\n|---|---|\n| un | deux |\n\nFin.', 'https://example.test/m');
+  assert.match(html, /<th [^>]*>A<\/th>.*<td [^>]*>un<\/td>/s);
+  assert.ok(!html.includes('---'));
+});
