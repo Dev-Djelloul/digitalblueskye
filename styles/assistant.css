@@ -699,7 +699,7 @@ body.chat-page .sky-card small {
 
 @media (width >= 1100px) {
   body.chat-page #ai-assistant-panel.has-sources-open {
-    padding-right: 320px;
+    padding-right: var(--sky-side-w);
   }
 }
 
@@ -971,7 +971,7 @@ body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
   color: var(--sky-text);
   right: 0;
   top: 0;
-  width: 320px;
+  width: var(--sky-side-w);
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-sources-panel-header {
@@ -1051,7 +1051,7 @@ body.chat-page :is(.ai-source-number-badge, .ai-citation-badge) {
   body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
     background: var(--sky-surface);
     left: auto;
-    width: min(320px, 90%);
+    width: min(var(--sky-side-w), 90%);
     z-index: 32;
   }
 }
@@ -1240,6 +1240,10 @@ body.chat-page .sky-tasks small {
   display: block;
   font-size: 0.82rem;
   margin-top: 3px;
+}
+
+body.chat-page #ai-assistant-panel .sky-tasks strong {
+  font-size: 0.76rem;
 }
 
 body.chat-page #ai-assistant-panel .sky-tasks .is-done strong {
@@ -2236,4 +2240,41 @@ body.chat-page .sky-model {
   font-size: 11.5px;
   opacity: 0.6;
   white-space: nowrap;
+}
+
+/* Onglets Tâches et Mémoire : mêmes tailles de texte que les autres onglets du projet. */
+body.chat-page #ai-assistant-panel .sky-tasks small {
+  font-size: 0.66rem;
+}
+
+body.chat-page #ai-assistant-panel .sky-tasks .sky-tasks-remove {
+  font-size: 1rem;
+}
+
+body.chat-page #ai-assistant-panel .sky-tasks-add input,
+body.chat-page #ai-assistant-panel .ai-project-memories-input {
+  font-size: 0.8rem;
+}
+
+body.chat-page #ai-assistant-panel .sky-tasks-add .sky-tasks-submit,
+body.chat-page #ai-assistant-panel .ai-project-memories .ai-memory-proposal-btn,
+body.chat-page #ai-assistant-panel .ai-project-memories .ai-memory-proposal-note,
+body.chat-page #ai-assistant-panel .ai-project-memories-link {
+  font-size: 0.72rem;
+}
+
+body.chat-page #ai-assistant-panel .ai-project-memories-title {
+  font-size: 0.92rem;
+}
+
+body.chat-page #ai-assistant-panel .ai-project-memories .ai-memory-proposal-text {
+  font-size: 0.76rem;
+}
+
+/* Sous 16 px, iOS zoome sur le champ saisi. */
+@media (width <= 768px) {
+  body.chat-page #ai-assistant-panel .sky-tasks-add input,
+  body.chat-page #ai-assistant-panel .ai-project-memories-input {
+    font-size: 1rem;
+  }
 }
