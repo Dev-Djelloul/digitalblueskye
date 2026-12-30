@@ -1225,9 +1225,9 @@ body.chat-page .sky-tasks label {
 body.chat-page .sky-tasks input {
   accent-color: var(--sky-accent);
   flex: none;
-  height: 18px;
-  margin: 2px 0 0;
-  width: 18px;
+  height: 13px;
+  margin: 3px 0 0;
+  width: 13px;
 }
 
 body.chat-page .sky-tasks label span {
