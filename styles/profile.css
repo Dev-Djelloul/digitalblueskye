@@ -1697,3 +1697,11 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 .pf-app .pf-sched-sources {
   margin-top: 18px;
 }
+
+/* Étirable en hauteur seulement : en largeur, elle sortait de la carte. */
+.pf-app .pf-sched-form textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  resize: vertical;
+  width: 100%;
+}
