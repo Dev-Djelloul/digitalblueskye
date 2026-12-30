@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Le vrai assistant sur ton ordinateur : site, API et agent. Rien n'est déployé.
 #   zsh cloudflare/local.sh
-# Tes clés restent en mémoire le temps du lancement. Les appels aux modèles sont réels.
+# Tes clés restent en mémoire le temps du lancement. Par défaut, le modèle est simulé.
 cd "$(dirname "$0")/.." || exit 1
 
 # Un lancement précédent garde le port et l'ancien code : il est remplacé.
@@ -15,8 +15,17 @@ if lsof -nP -iTCP:8787 -sTCP:LISTEN >/dev/null; then
   fi
 fi
 
-read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
-read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+# Simulé par défaut : aucune clé demandée pour OpenRouter ni Tavily, aucune dépense.
+read "paid?Utiliser les vrais modèles, qui consomment des crédits ? (o/N) : "
+if [[ $paid == [oO]* ]]; then
+  unset SIMULATE_AI
+  read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
+  read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+else
+  export SIMULATE_AI=1
+  OPENROUTER_API_KEY=sk-or-simule TAVILY_API_KEY=tvly-simule
+  echo "  Mode simulé : réponses factices, OpenRouter et Tavily ne sont pas appelés."
+fi
 read -s "KLIPY_APP_KEY?Clé KLIPY pour les GIF (Entrée pour passer) : "; echo
 read "GOOGLE_CLIENT_ID?ID client Google pour l'agenda (Entrée pour passer) : "
 if [[ -n $GOOGLE_CLIENT_ID ]]; then

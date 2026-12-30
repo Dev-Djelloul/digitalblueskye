@@ -63,6 +63,7 @@ import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleMemoryProposalRequest } from './memoryProposals.js';
+import { installSimulation } from './simulate.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
 // payant) : ce fallback code ne sert que si la variable d'env est absente.
@@ -2225,6 +2226,7 @@ export async function handleKnowledgeRoute(request, env, url, body = null) {
 
 export default {
   async fetch(request, env, ctx) {
+    installSimulation(env);
     const url = new URL(request.url);
     const corsHeaders = buildCorsHeaders(request, env);
     const allowedOrigin = env.ALLOWED_ORIGIN || 'https://digitalblueskye.com/';
