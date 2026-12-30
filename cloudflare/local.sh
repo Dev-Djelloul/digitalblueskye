@@ -43,9 +43,18 @@ for file in schema auth-schema user-preferences-v2 comment-emoji-reactions; do
   npx wrangler d1 execute digitalblueskye --local --persist-to "$state" -c cloudflare/wrangler.api.toml --file=cloudflare/d1/$file.sql >/dev/null 2>&1
 done
 
+# Par défaut les e-mails sont simulés. Sur demande, ils partent vraiment par Cloudflare :
+# les missions comme les liens de connexion arrivent alors dans ta boîte.
+config=cloudflare/wrangler.api.toml
+read "real?Envoyer de vrais e-mails ? (o/N) : "
+if [[ $real == [oO]* ]]; then
+  config=cloudflare/wrangler.api.local-mail.toml
+  sed 's/^name = "EMAIL"$/name = "EMAIL"\nremote = true/' cloudflare/wrangler.api.toml > $config
+fi
+
 site=""
 watcher=""
-trap 'kill $site $watcher 2>/dev/null' EXIT
+trap 'kill $site $watcher 2>/dev/null; rm -f cloudflare/wrangler.api.local-mail.toml' EXIT
 
 if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
   python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &
@@ -53,7 +62,11 @@ if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
 fi
 
 echo "\n  Ouvre http://localhost:8099/chat.html?local"
-echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul."
+if [[ $real == [oO]* ]]; then
+  echo "  E-mails réels : le lien de connexion arrive dans ta boîte."
+else
+  echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul."
+fi
 echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papiers ; pour le recopier : pbcopy < $admin)\n"
 
 # Affiche et ouvre le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
@@ -72,7 +85,7 @@ echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papier
 ) &
 watcher=$!
 
-npx wrangler dev -c cloudflare/wrangler.api.toml -c cloudflare/wrangler.ai.toml --port 8787 \
+npx wrangler dev -c $config -c cloudflare/wrangler.ai.toml --port 8787 \
   --persist-to "$state" \
   --var AUTH_BASE_URL:http://localhost:8787 \
   --var FRONTEND_ORIGIN:http://localhost:8099
