@@ -2278,3 +2278,16 @@ body.chat-page #ai-assistant-panel .ai-project-memories .ai-memory-proposal-text
     font-size: 1rem;
   }
 }
+
+/* Onglet Missions : mêmes tailles. */
+body.chat-page #ai-assistant-panel .ai-assistant-project-content .sky-mission summary strong {
+  font-size: 0.76rem;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-content .sky-mission summary span {
+  font-size: 0.66rem;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-content .sky-mission :is(li, .sky-run-found span, .sky-run-stop) {
+  font-size: 0.72rem;
+}
