@@ -1522,3 +1522,16 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
     font-size: 16px;
   }
 }
+
+/* Titres du menu en violet dégradé. */
+.pf-app p.pf-group {
+  background: var(--sky-grad);
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+
+[data-theme="light"] .pf-app p.pf-group {
+  background-clip: text;
+  background-image: linear-gradient(95deg, #3f5ae0, #7a3be0 55%, #b8309f);
+}

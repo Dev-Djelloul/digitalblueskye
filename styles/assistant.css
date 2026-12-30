@@ -2291,3 +2291,16 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-content .sky-mission su
 body.chat-page #ai-assistant-panel .ai-assistant-project-content .sky-mission :is(li, .sky-run-found span, .sky-run-stop) {
   font-size: 0.72rem;
 }
+
+/* Titres du menu du compte en violet dégradé, comme dans le profil. */
+body.chat-page #dbs-account-popover p.dbs-account-popover-group {
+  background: var(--sky-grad);
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+
+[data-theme="light"] body.chat-page #dbs-account-popover p.dbs-account-popover-group {
+  background-clip: text;
+  background-image: linear-gradient(95deg, #3f5ae0, #7a3be0 55%, #b8309f);
+}
