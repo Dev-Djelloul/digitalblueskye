@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { dayKey } from './localDay.js';
 import {
   documentIdFromEvent,
   buildDocumentTypeDistributionFromRows,
@@ -71,7 +72,7 @@ const realEvents = [
 {
   const activity = buildDocumentActivitySeries(realEvents, 30);
   assert.equal(activity.length, 1);
-  assert.equal(activity[0].date, now.slice(0, 10));
+  assert.equal(activity[0].date, dayKey(now));
   assert.equal(activity[0].uploaded, 1);
   assert.equal(activity[0].indexed, 1);
   assert.equal(activity[0].used, 1);

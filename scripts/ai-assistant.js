@@ -9490,6 +9490,12 @@
         link.textContent = label;
         link.title = src.title || label;
         sup.replaceWith(link);
+        // Deux repères à la suite : on les sépare, sinon les noms se collent.
+        let previous = link.previousSibling;
+        while (previous?.nodeType === Node.TEXT_NODE && !previous.nodeValue.trim()) previous = previous.previousSibling;
+        if (!previous?.classList?.contains('ai-source-ref-web')) return;
+        if (previous.textContent === link.textContent) link.remove();
+        else link.before(', ');
       });
     }
   }
@@ -10490,7 +10496,7 @@
 
   function stripMarkdownForPdf(value) {
     const markdownFree = String(value || '')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1 ($2)')
+      .replace(/\[((?:\\.|[^\]\\])+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, (_, label, url) => `${label.replace(/\\([[\]\\])/g, '$1')} (${url})`)
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/\*([^*]+)\*/g, '$1')
       .replace(/`([^`]+)`/g, '$1');
@@ -10504,12 +10510,13 @@
   // Découpe une ligne Markdown en segments stylés ; les liens gardent leur adresse.
   function parseInlineRuns(value) {
     const runs = [];
-    const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g;
+    // Un titre web peut contenir des crochets échappés (« \[PDF\] ») et une adresse des parenthèses.
+    const pattern = /\[((?:\\.|[^\]\\])+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g;
     const source = String(value || '');
     let cursor = 0;
     for (const match of source.matchAll(pattern)) {
       if (match.index > cursor) runs.push({ text: source.slice(cursor, match.index) });
-      if (match[1]) runs.push({ text: match[1], url: match[2] });
+      if (match[1]) runs.push({ text: match[1].replace(/\\([[\]\\])/g, '$1'), url: match[2] });
       else if (match[3]) match[3].split(/`([^`]+)`/).forEach((part, index) => { if (part) runs.push({ text: part, bold: true, code: index % 2 === 1 }); });
       else if (match[4]) runs.push({ text: match[4], code: true });
       else if (match[5]) runs.push({ text: match[5], italic: true });
