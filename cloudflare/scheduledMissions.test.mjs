@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from './spendGuard.test.mjs';
-import { citedSources, emailHtml, handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
+import { citedSources, emailHtml, mailSubject, handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
 import { handleAgentRequest } from './agentRoute.js';
 
 const morning = new Date('2026-12-30T06:00:00Z'); // 7 h à Paris, un mercredi
@@ -98,4 +98,10 @@ test('un tableau de la réponse devient un vrai tableau dans l’e-mail', () => 
   const html = emailHtml('Bilan', '| A | B |\n|---|---|\n| un | deux |\n\nFin.', 'https://example.test/m');
   assert.match(html, /<th [^>]*>A<\/th>.*<td [^>]*>un<\/td>/s);
   assert.ok(!html.includes('---'));
+});
+
+test('l’objet de l’e-mail est court et ne coupe pas un mot', () => {
+  assert.equal(mailSubject('Fais le bilan de ma semaine : ce qui a avancé, ce qui bloque.'), 'Ta mission : Fais le bilan de ma semaine');
+  assert.equal(mailSubject('Résume mes mails.'), 'Ta mission : Résume mes mails');
+  assert.match(mailSubject('Prépare le plan détaillé de mise en ligne de la refonte complète du site et de son assistant'), /^Ta mission : .{40,60}…$/);
 });

@@ -40,6 +40,13 @@ export function citedSources(answer, sources) {
     .sort((a, b) => a.n - b.n);
 }
 
+// Objet court : la première partie de la demande, coupée entre deux mots.
+export function mailSubject(objective) {
+  const first = String(objective || '').replace(/\s+/g, ' ').trim().split(/\s*[:.?!;]\s/)[0].replace(/[\s.:?!;,]+$/, '');
+  const short = first.length <= 60 ? first : `${first.slice(0, 60).replace(/\s+\S*$/, '')}…`;
+  return `Ta mission : ${short}`;
+}
+
 export function readSchedule(body) {
   const objective = String(body?.objective || '').trim().slice(0, 2000);
   const frequency = ['once', 'daily', 'weekly'].includes(body?.frequency) ? body.frequency : '';
@@ -125,7 +132,7 @@ export function emailHtml(objective, answer, link, model, costUsd, sources = [])
   }
   return `<div style="background:#f4f2fb;padding:24px 12px;font-family:'Google Sans',Helvetica,Arial,sans-serif;color:#1f1d36">
 <div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
-<div style="background:#6b4de6;background-image:linear-gradient(95deg,#4b63e6,#8a45e8,#c83fb6);color:#ffffff;padding:22px 28px">
+<div style="background:#6b4de6;background-image:linear-gradient(95deg,#4b63e6,#8a45e8,#c83fb6);color:#ffffff;-webkit-text-fill-color:#ffffff;padding:22px 28px">
 <div style="font-size:13px;opacity:0.85">Digital Blue Skye AI · Mission planifiée</div>
 <div style="font-size:19px;font-weight:bold;margin-top:6px;line-height:1.4">${escapeHtml(objective)}</div>
 </div>
@@ -137,12 +144,11 @@ export function emailHtml(objective, answer, link, model, costUsd, sources = [])
 
 async function sendResult(env, email, objective, answer, model, costUsd, sources) {
   if (!env.EMAIL || !email) return;
-  const title = objective.replace(/\s+/g, ' ').slice(0, 80);
   try {
     await env.EMAIL.send({
       to: email,
       from: { email: String(env.EMAIL_FROM_ADDRESS || '').trim() || 'connexion@digitalblueskye.com', name: 'Digital Blue Skye AI' },
-      subject: `Ta mission : ${title}`,
+      subject: mailSubject(objective),
       text: `${answer.replace(/\*\*/g, '')}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
       html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model, costUsd, sources)
     });
