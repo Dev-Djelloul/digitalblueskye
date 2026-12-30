@@ -1562,3 +1562,24 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   background-clip: text;
   background-image: linear-gradient(95deg, #3f5ae0, #7a3be0 55%, #b8309f);
 }
+
+/* Date d'un passage de mission : détachée des boutons, même police que le résumé. */
+.pf-app .pf-card details {
+  border-top: 1px solid rgb(155 92 246 / 25%);
+  margin-top: 20px;
+  padding-top: 8px;
+}
+
+.pf-app .pf-card summary {
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 1.15rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  padding: 10px 8px;
+}
+
+.pf-app .pf-card summary:focus:not(:focus-visible) {
+  outline: none;
+}
