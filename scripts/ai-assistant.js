@@ -7626,7 +7626,7 @@
     document.addEventListener('click', (event) => {
       if (sessionContextMenu.classList.contains('is-open') && !sessionContextMenu.contains(event.target)) closeSessionContextMenu();
       if (projectContextMenu?.classList.contains('is-open') && !projectContextMenu.contains(event.target)) closeProjectContextMenu();
-      if (sourcesPanel?.classList.contains('ai-sources-panel-open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger')) closeSourcesPanel();
+      if (sourcesPanel?.classList.contains('ai-sources-panel-open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger, #ai-assistant-history-toggle, #ai-assistant-rail, .sky-brand button')) closeSourcesPanel();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeSessionContextMenu();
