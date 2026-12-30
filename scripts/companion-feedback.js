@@ -46,7 +46,9 @@
       });
       if (!accepted) { note.textContent = t('Consigne refusée.', 'Instruction refused.'); return; }
       const current = (await request('/ai/companions')).notes?.[companion] || '';
-      const notes = [current, `- ${accepted}`].filter(Boolean).join('\n');
+      // Une ligne vide après le texte libre ; les consignes ajoutées restent groupées.
+      const gap = /(^|\n)- [^\n]*$/.test(current) ? '\n' : '\n\n';
+      const notes = current ? `${current}${gap}- ${accepted}` : `- ${accepted}`;
       if (notes.length > MAX) { note.textContent = t('Consignes pleines : allège-les dans Profil › Compagnon.', 'Instructions are full: trim them in Profile › Companion.'); return; }
       await request('/ai/companions', { companion, notes });
       note.textContent = t(`Ajoutée aux consignes de ${name}.`, `Added to ${name}’s instructions.`);
