@@ -56,8 +56,6 @@ const mission = (clarification) => runAgent({
   canAsk: true,
   tools: makeTools(clarification ? `${objective}\n${clarification.answer}` : objective),
   callModel: createOpenRouterModel({ apiKey, model: process.env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 }),
-  // AGENT_REVIEW=1 : un second agent relit la réponse, comme pour les missions planifiées.
-  review: process.env.AGENT_REVIEW === '1',
   onStep: (step) => {
     const label = step.type === 'tool' ? step.tool : ({ answer: 'rédaction de la réponse', question: 'question à l’utilisateur' })[step.type] || step.detail;
     console.log(`Étape ${step.step} : ${label}${step.query ? ` « ${step.query} »` : ''}${step.ok === false ? ` (${step.detail})` : ''}`);
@@ -85,10 +83,7 @@ if (result.question && (presetAnswer !== undefined || process.stdin.isTTY)) {
   }
 }
 
-if (result.draft) console.log(`\n--- Avant relecture ---\n${result.draft}\n--- Après relecture ---`);
 console.log(`\n${result.answer || '(pas de réponse)'}\n`);
-if (process.env.AGENT_REVIEW === '1') console.log(`Relecture : ${{ ok: 'rien à corriger', corrected: 'réponse corrigée' }[result.reviewed] || 'non faite'}`);
-console.log(`Coût : ${result.usage.costUsd.toFixed(4)} $ · modèle ${result.model || '?'}`);
 for (const source of result.sources) console.log(`[${source.id}] ${source.title}${source.url ? ` — ${source.url}` : ''}`);
 console.log(`\nStatut : ${result.status}`);
 console.log(`Citations inconnues : ${result.unknownCitations.join(', ') || 'aucune'}`);

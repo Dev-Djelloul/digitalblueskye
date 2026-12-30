@@ -166,7 +166,6 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
       }));
       const result = await response.json();
       answer = String(result?.answer || '').slice(0, 20000);
-      if (answer && result?.reviewed) answer += `\n\n${result.reviewed === 'corrected' ? 'Relu et corrigé' : 'Relu'} par un second agent.`;
       status = response.ok && answer ? 'done' : 'error';
       costUsd = Number(result?.usage?.costUsd) || 0;
       model = String(result?.model || '').slice(0, 100);
