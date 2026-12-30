@@ -1496,8 +1496,35 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 }
 
 .pf-app .pf-sched-answer {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 16.5px; /* Cormorant : même taille à l’œil que le 13,5 px de l’onglet. */
+  line-height: 1.75;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  padding: 16px 4px 4px;
+}
+
+.pf-app .pf-sched-answer :is(p, li, strong, h3, sup) {
+  font-family: inherit !important;
+}
+
+.pf-app .pf-sched-answer :is(strong) {
+  font-weight: 700 !important;
+}
+
+.pf-app .pf-sched-answer :is(p, ol, ul) {
+  margin: 0 0 1em;
+}
+
+.pf-app .pf-sched-answer li {
+  margin-bottom: 0.9em;
+}
+
+.pf-app .pf-sched-answer :is(ol, ul) {
+  padding-left: 1.4em;
+}
+
+.pf-app .pf-sched-answer ul ul {
+  margin: 0.6em 0 0;
 }
 
 @media (width <= 768px) {

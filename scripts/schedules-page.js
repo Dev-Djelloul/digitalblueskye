@@ -38,6 +38,45 @@
     element.append(...children.filter((child) => child !== null && child !== undefined));
     return element;
   }
+  // Markdown simple (gras, titres, listes, repères de source) rendu sans innerHTML.
+  const inline = (text) => String(text).split(/(\*\*[^*]+\*\*|(?:\[S\d+\])+)/).filter(Boolean).map((part) => {
+    if (/^\*\*.+\*\*$/.test(part)) return node('strong', {}, ...inline(part.slice(2, -2)));
+    if (/^(\[S\d+\])+$/.test(part)) return node('sup', { textContent: part.match(/\d+/g).join(',') });
+    return document.createTextNode(part);
+  });
+
+  const answerBlock = (answer) => {
+    const root = node('div', { className: 'pf-sched-answer' });
+    let list = null;
+    let item = null;
+    String(answer).split('\n').forEach((line) => {
+      const entry = line.match(/^(\s*)(?:(\d+)\.|[-*•])\s+(.*)$/);
+      if (entry) {
+        const [, indent, number, text] = entry;
+        const element = node('li', {}, ...inline(text));
+        if (indent && item) {
+          if (item.lastElementChild?.tagName !== 'UL') item.append(node('ul', {}));
+          item.lastElementChild.append(element);
+          return;
+        }
+        const tag = number ? 'OL' : 'UL';
+        if (list?.tagName !== tag) {
+          list = node(tag.toLowerCase(), number ? { start: Number(number) } : {});
+          root.append(list);
+        }
+        list.append(element);
+        item = element;
+        return;
+      }
+      if (!line.trim()) return;
+      list = null;
+      item = null;
+      const heading = line.match(/^#{1,6}\s+(.*)$/);
+      root.append(node(heading ? 'h3' : 'p', {}, ...inline(heading ? heading[1] : line.trim())));
+    });
+    return root;
+  };
+
   const labelled = (text, field) => node('label', { className: 'pf-sched-field' }, node('span', { textContent: text }), field);
   const select = (options) => node('select', {}, ...options.map(([value, text]) => new Option(text, value)));
   const check = (text, checked) => {
@@ -112,7 +151,7 @@
   function card(mission, runs) {
     const results = runs.map((run) => node('details', {},
       node('summary', { textContent: `${new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' })}${run.status === 'done' ? '' : t(' · échec', ' · failed')}` }),
-      node('p', { className: 'pf-sched-answer', textContent: run.answer || t('Aucune réponse.', 'No answer.') })));
+      answerBlock(run.answer || t('Aucune réponse.', 'No answer.'))));
     return node('div', { className: 'pf-card' },
       node('h2', { textContent: mission.objective }),
       node('p', { className: 'pf-hint', textContent: `${when(mission)}${mission.enabled ? '' : t(' · en pause', ' · paused')}` }),
