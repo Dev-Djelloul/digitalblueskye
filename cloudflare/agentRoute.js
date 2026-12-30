@@ -78,6 +78,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   }
 
   const clarification = readClarification(body?.clarification);
+  const images = readImages(body?.images);
 
   // En arrière-plan, personne ne peut répondre ni cliquer : lecture seule.
   const background = body?.background === true;
@@ -106,11 +107,18 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
   const summary = String(body?.conversationSummary || '').replace(/\s+/g, ' ').trim().slice(0, 1800);
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });
-    const result = await runAgent({ about: buildMemoriesBlock([], language, body?.userBio), objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: !background, history: readHistory(body?.history), style, summary, tools, callModel, ...hooks });
+    const result = await runAgent({ about: buildMemoriesBlock([], language, body?.userBio), objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: !background, history: readHistory(body?.history), images, style, summary, tools, callModel, ...hooks });
     return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };
   return { status: 200, body: await run() };
+}
+
+// Images jointes au message : intégrées seulement, jamais une adresse à aller chercher.
+export function readImages(images) {
+  return (Array.isArray(images) ? images : [])
+    .filter((url) => typeof url === 'string' && url.length <= 6_000_000 && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(url))
+    .slice(0, 4);
 }
 
 // Flux SSE : une ligne par étape, puis le résultat. Fermer le flux arrête l'agent.

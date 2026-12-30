@@ -1698,6 +1698,7 @@ export async function handleAiAgent(request, env) {
     projectId: payload?.projectId,
     projectMemory: payload?.projectMemory,
     attachedText: payload?.attachedText,
+    images: Array.isArray(payload?.images) ? payload.images.slice(0, 4) : undefined,
     history: payload?.history,
     route: payload?.route === true,
     hasFile: payload?.hasFile === true,

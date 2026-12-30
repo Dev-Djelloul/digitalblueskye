@@ -120,7 +120,11 @@ function parseArguments(raw) {
   }
 }
 
-export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], style = '', about = '', summary = '', tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
+const withImages = (text, images) => (images.length
+  ? [{ type: 'text', text }, ...images.map((url) => ({ type: 'image_url', image_url: { url } }))]
+  : text);
+
+export async function runAgent({ objective, clarification, followsAccounts = false, canAsk = false, history = [], images = [], style = '', about = '', summary = '', tools, callModel, limits = {}, onStart = () => {}, signal, onStep = () => {}, onDelta, now = Date.now }) {
   const max = { ...AGENT_LIMITS, ...limits };
   const startedAt = now();
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -146,9 +150,9 @@ export async function runAgent({ objective, clarification, followsAccounts = fal
     ...history,
     {
       role: 'user',
-      content: clarification
+      content: withImages(clarification
         ? `${request}\n\nTu m’as demandé : ${clarification.question}\nMa réponse : ${clarification.answer}`
-        : request
+        : request, images)
     }
   ];
 
