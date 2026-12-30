@@ -181,8 +181,9 @@ test('le web n’est annoncé que si l’outil est fourni, et un passage de 2 50
     prompts.push(model.seen[0].messages[0].content);
     assert.match(model.seen[0].messages.at(-1).content, /a mobile/);
   }
-  assert.doesNotMatch(prompts[0], /web/i);
-  assert.match(prompts[1], /web/i);
+  assert.match(prompts[0], /recherche web n’est pas activée/);
+  assert.doesNotMatch(prompts[0], /sers-t’en/);
+  assert.match(prompts[1], /a activé la recherche web/);
 });
 
 const ask = (args) => call('ask_user', args);

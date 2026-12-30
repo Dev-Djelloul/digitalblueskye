@@ -464,6 +464,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '', { ha
   if (language === 'en') {
     return [
       'A web search has already been performed.',
+      'This assistant therefore does have web access: never say you cannot browse or search. If the results do not answer the question, say so and suggest a more precise query.',
       'The following information is internal working data.',
       'Never reproduce raw search results.',
       'Never reproduce snippets.',
@@ -490,6 +491,7 @@ function buildWebContextPrompt(language, searchResults, query, answer = '', { ha
 
   return [
     'Une recherche web a deja ete effectuee.',
+    'Cet assistant a donc bien accès au web : ne dis jamais que tu ne peux pas chercher ou consulter Internet. Si les résultats ne répondent pas à la question, dis-le et propose une requête plus précise.',
     'Les informations suivantes sont des donnees de travail internes.',
     'Ne reproduis jamais les resultats bruts.',
     'Ne reproduis jamais les snippets.',
@@ -1033,6 +1035,17 @@ async function waitForTavilyDedupeResult(env, cacheKey) {
   return null;
 }
 
+// « vas-y », « j'ai activé la recherche » : la question à chercher est la précédente.
+const WEB_FOLLOW_UP = /^\s*(oui[\s,]+)?(je viens d[’' ]?activer|j[’' ]ai activ|c[’' ]est (bon|activ)|vas[- ]y|tu peux y aller|allez[- ]y|go\b|(re)?fais (la |une )?recherche|(re)?lance (la |une )?recherche|(cherche|v[ée]rifie|regarde)( donc| alors)?( (sur|avec) (internet|le web))?\s*[!.?]*$|(essaie|essaye) (encore|[àa] nouveau))/i;
+
+export function resolveWebQuery(message, query, history = []) {
+  const current = String(query || message || '').trim();
+  if (current.length > 90 || !WEB_FOLLOW_UP.test(current)) return current;
+  const previous = [...history].reverse()
+    .find((entry) => entry?.role === 'user' && entry.content.trim() !== message && !WEB_FOLLOW_UP.test(entry.content));
+  return previous ? previous.content.trim().slice(0, 500) : current;
+}
+
 export async function decideWebSearch({ message, body, env, sessionId, hasFileContext, attachments }) {
   // Garde-fou prioritaire, independant du flag SOURCE_PLANNER_ENABLED : une
   // requete explicitement liee a un document ("ce document", "ce PDF", "du
@@ -1045,6 +1058,8 @@ export async function decideWebSearch({ message, body, env, sessionId, hasFileCo
     return { shouldSearch: false, intent, ultraEconomy: false, reason: 'skipped_document_bound_query' };
   }
   const intent = detectWebSearchIntent(message, body);
+  // Bouton globe activé : l'utilisateur demande le web, quels que soient ses mots.
+  if (body?.webSearchSettings?.userPreference === 'preferred' && !intent.no_web_search_requested) intent.explicit = true;
   const persistentCreditsUsed = await getPersistentTavilyCreditsUsed(env);
   const quota = getTavilyQuota(env);
   const ultraEconomy = quota > 0 ? (persistentCreditsUsed / quota) >= 0.95 : isTavilyUltraEconomyActive(env);
@@ -2426,9 +2441,9 @@ export default {
     const attachments = Array.isArray(body?.attachments) ? body.attachments.slice(0, 10) : [];
     const ragTelemetry = Array.isArray(body?.ragTelemetry) ? body.ragTelemetry.slice(0, 6) : [];
     const debugWeb = isDebugWebEnabled(env, body);
-    const webSearchQuery = typeof body?.webSearchQuery === 'string' && body.webSearchQuery.trim()
+    const webSearchQuery = resolveWebQuery(message, typeof body?.webSearchQuery === 'string' && body.webSearchQuery.trim()
       ? body.webSearchQuery.trim().slice(0, 500)
-      : message.slice(0, 500);
+      : message.slice(0, 500), history);
 
     if (!message) {
       return jsonResponse({ ok: false, error: 'empty_message' }, 400, corsHeaders);

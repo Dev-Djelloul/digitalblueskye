@@ -508,8 +508,8 @@ const BLOCKS = {
     en: 'If no document source was actually used for the answer, state it explicitly rather than implying otherwise.'
   },
   webNotTriggered: {
-    fr: "Aucune recherche web n'a été déclenchée pour ce message : ne prétends jamais avoir consulté le web ou des sources en temps réel.",
-    en: 'No web search was triggered for this message: never claim to have browsed the web or real-time sources.'
+    fr: "Aucune recherche web n'a été déclenchée pour ce message : ne prétends pas en avoir fait une. Cet assistant sait pourtant chercher sur le web (bouton globe sous la zone de saisie) : ne dis jamais que tu n'y as pas accès, propose de l'activer. Tes réponses précédentes ont pu s'appuyer sur une recherche : ne les rétracte pas au seul motif que tu n'en as plus les sources sous les yeux.",
+    en: 'No web search was triggered for this message: do not claim to have run one. This assistant can search the web (globe button under the input): never say you have no access, suggest turning it on. Your earlier answers may have relied on a search: do not retract them merely because you no longer see its sources.'
   },
   longDocument: {
     fr: 'Document long : produis une structure hiérarchique propre et exportable (titres, sous-titres, listes, tableaux si utiles), facilement convertible en HTML/PDF/DOCX. Évite les formulations décoratives.',
