@@ -24083,3 +24083,23 @@ a.link-preview:focus-visible {
   border-color: transparent;
   color: #fff;
 }
+
+/* Fenêtre des cookies : une seule police, trois tailles. */
+.consent-banner .consent-toggle .consent-toggle-badge {
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.consent-banner .consent-toggle .consent-toggle-label {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.consent-banner .consent-toggle .consent-toggle-desc {
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.consent-banner .consent-btn {
+  font-family: inherit;
+}
