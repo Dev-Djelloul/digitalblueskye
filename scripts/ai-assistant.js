@@ -7626,7 +7626,7 @@
     document.addEventListener('click', (event) => {
       if (sessionContextMenu.classList.contains('is-open') && !sessionContextMenu.contains(event.target)) closeSessionContextMenu();
       if (projectContextMenu?.classList.contains('is-open') && !projectContextMenu.contains(event.target)) closeProjectContextMenu();
-      if (sourcesPanel?.classList.contains('ai-sources-panel-open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger')) closeSourcesPanel();
+      if (sourcesPanel?.classList.contains('ai-sources-panel-open') && !sourcesPanel.contains(event.target) && !event.target.closest('.ai-sources-trigger, #ai-assistant-history-toggle, #ai-assistant-rail, .sky-brand button')) closeSourcesPanel();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeSessionContextMenu();
@@ -12468,7 +12468,7 @@
     // upstream saturation traite plus bas. Message dedie car l'utilisateur
     // doit attendre le prochain top horaire, pas juste "quelques instants".
     if (typeof apiError === 'object' && apiError !== null && apiError.error === 'RATE_LIMITED') {
-      return i18n.hourlyRateLimitError;
+      return apiError.reason && apiError.message ? apiError.message : i18n.hourlyRateLimitError;
     }
     const normalized = String(
       typeof apiError === 'object' && apiError !== null
@@ -13194,7 +13194,7 @@
   window.DBSAgentQuestion = () => chatHistory.at(-1)?.agentQuestion || null;
 
   // Mode Agent (scripts/agent-mode.js) : la réponse rejoint la discussion qui a lancé la mission.
-  async function askAgent(objective, fileContext = '', uploadMetadata = []) {
+  async function askAgent(objective, fileContext = '', uploadMetadata = [], attachments = []) {
     const session = getActiveSession();
     const project = window.DBSAssistantProject();
     // Le message envoyé juste après une question de l'agent est sa réponse.
@@ -13209,6 +13209,7 @@
         clarification: pending ? { question: pending.question, answer: objective } : undefined,
         project,
         attachedText: fileContext || undefined,
+        images: attachments.length ? attachments.map((image) => image.url) : undefined,
         previous: getPreviousMissionTools(),
         conversationSummary: normalizeSessionSummary(session?.summary),
         history: chatHistory.slice(0, -1).slice(-8).map(({ role, content }) => ({ role, content: String(content || '').slice(0, 5000) })),
@@ -13248,7 +13249,7 @@
     } finally {
       if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
       setAssistantRequestRunning(false);
-      if (fallback) askAI(objective, fileContext, [], uploadMetadata);
+      if (fallback) askAI(objective, fileContext, attachments, uploadMetadata);
     }
   }
 
@@ -13261,8 +13262,7 @@
 
   // true : mission ; false : discussion ; null : la personne a arrêté ou changé de conversation.
   async function chooseAgent(text, hasFile, hasImage) {
-    // Une image demande la vision : elle reste en discussion.
-    if (!window.DBSAgent || hasImage) return false;
+    if (!window.DBSAgent) return false;
     if (chatHistory.at(-2)?.agentQuestion) return true;
     const previous = getPreviousMissionTools();
     const followsAccounts = previous.some((tool) => ['read_mail', 'open_mail', 'read_calendar'].includes(tool));
@@ -13272,7 +13272,7 @@
     const controller = new AbortController();
     activeAssistantRequestController = controller;
     setAssistantRequestRunning(true);
-    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile, previous, signal: controller.signal });
+    const decided = await window.DBSAgent.classify(text, { projectId: project?.id || '', hasFile: hasFile || hasImage, previous, signal: controller.signal });
     if (activeAssistantRequestController === controller) activeAssistantRequestController = null;
     setAssistantRequestRunning(false);
     if (controller.signal.aborted || getActiveSession()?.id !== session?.id) return null;
@@ -13320,7 +13320,7 @@
     // L'assistant décide seul : mission dans un projet, ou réponse à sa propre question.
     chooseAgent(submission.promptText, Boolean(fileContext), attachments.length > 0).then((useAgent) => {
       if (useAgent === null) return;
-      if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata);
+      if (useAgent) askAgent(submission.promptText, fileContext, uploadMetadata, attachments);
       else askAI(submission.promptText, fileContext, attachments, uploadMetadata);
     });
   });

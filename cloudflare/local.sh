@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Le vrai assistant sur ton ordinateur : site, API et agent. Rien n'est déployé.
 #   zsh cloudflare/local.sh
-# Tes clés restent en mémoire le temps du lancement. Les appels aux modèles sont réels.
+# Tes clés restent en mémoire le temps du lancement. Par défaut, le modèle est simulé.
 cd "$(dirname "$0")/.." || exit 1
 
 # Un lancement précédent garde le port et l'ancien code : il est remplacé.
@@ -15,8 +15,17 @@ if lsof -nP -iTCP:8787 -sTCP:LISTEN >/dev/null; then
   fi
 fi
 
-read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
-read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+# Simulé par défaut : aucune clé demandée pour OpenRouter ni Tavily, aucune dépense.
+read "paid?Utiliser les vrais modèles, qui consomment des crédits ? (o/N) : "
+if [[ $paid == [oO]* ]]; then
+  unset SIMULATE_AI
+  read -s "OPENROUTER_API_KEY?Clé OpenRouter : "; echo
+  read -s "TAVILY_API_KEY?Clé Tavily pour le web (Entrée pour passer) : "; echo
+else
+  export SIMULATE_AI=1
+  OPENROUTER_API_KEY=sk-or-simule TAVILY_API_KEY=tvly-simule
+  echo "  Mode simulé : réponses factices, OpenRouter et Tavily ne sont pas appelés."
+fi
 read -s "KLIPY_APP_KEY?Clé KLIPY pour les GIF (Entrée pour passer) : "; echo
 read "GOOGLE_CLIENT_ID?ID client Google pour l'agenda (Entrée pour passer) : "
 if [[ -n $GOOGLE_CLIENT_ID ]]; then
@@ -43,9 +52,18 @@ for file in schema auth-schema user-preferences-v2 comment-emoji-reactions; do
   npx wrangler d1 execute digitalblueskye --local --persist-to "$state" -c cloudflare/wrangler.api.toml --file=cloudflare/d1/$file.sql >/dev/null 2>&1
 done
 
+# Par défaut les e-mails sont simulés. Sur demande, ils partent vraiment par Cloudflare :
+# les missions comme les liens de connexion arrivent alors dans ta boîte.
+config=cloudflare/wrangler.api.toml
+read "real?Envoyer de vrais e-mails ? (o/N) : "
+if [[ $real == [oO]* ]]; then
+  config=cloudflare/wrangler.api.local-mail.toml
+  sed 's/^name = "EMAIL"$/name = "EMAIL"\nremote = true/' cloudflare/wrangler.api.toml > $config
+fi
+
 site=""
 watcher=""
-trap 'kill $site $watcher 2>/dev/null' EXIT
+trap 'kill $site $watcher 2>/dev/null; rm -f cloudflare/wrangler.api.local-mail.toml' EXIT
 
 if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
   python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &
@@ -53,7 +71,11 @@ if ! lsof -nP -iTCP:8099 -sTCP:LISTEN >/dev/null; then
 fi
 
 echo "\n  Ouvre http://localhost:8099/chat.html?local"
-echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul."
+if [[ $real == [oO]* ]]; then
+  echo "  E-mails réels : le lien de connexion arrive dans ta boîte."
+else
+  echo "  Connecte-toi par e-mail : aucun e-mail ne part, le lien s'ouvre tout seul."
+fi
 echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papiers ; pour le recopier : pbcopy < $admin)\n"
 
 # Affiche et ouvre le lien de chaque nouvel « e-mail » de connexion écrit par Wrangler.
@@ -72,7 +94,7 @@ echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papier
 ) &
 watcher=$!
 
-npx wrangler dev -c cloudflare/wrangler.api.toml -c cloudflare/wrangler.ai.toml --port 8787 \
+npx wrangler dev -c $config -c cloudflare/wrangler.ai.toml --port 8787 \
   --persist-to "$state" \
   --var AUTH_BASE_URL:http://localhost:8787 \
   --var FRONTEND_ORIGIN:http://localhost:8099

@@ -721,6 +721,10 @@
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="security">${labels.security}</span>
         </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('connections')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-link-96.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="connections">${labels.connections}</span>
+        </a>
         <p class="dbs-account-popover-group" role="presentation" data-dbs-account-i18n="groupAssistant">${labels.groupAssistant}</p>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('companion')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/logo/Robot-icon.webp" alt="" aria-hidden="true">
@@ -733,6 +737,14 @@
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('ai-settings')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" aria-hidden="true">
           <span data-dbs-account-i18n="aiSettings">${labels.aiSettings}</span>
+        </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('memory')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-brain-96.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="memory">${labels.memory}</span>
+        </a>
+        <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('missions')}">
+          <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-alarm-clock-96.png" alt="" aria-hidden="true">
+          <span data-dbs-account-i18n="missions">${labels.missions}</span>
         </a>
         <a class="dbs-account-popover-action" role="menuitem" href="${accountUrl('usage')}">
           <img class="dbs-account-popover-action-icon" src="/assets/images/ui/icons8-conversation-64.png" alt="" aria-hidden="true">
@@ -795,6 +807,9 @@
   function accountPopoverI18nLabels(en) {
     return {
       groupAccount: en ? 'Account' : 'Compte',
+      connections: en ? 'Connections' : 'Connexions',
+      memory: en ? 'Memory' : 'Mémoire',
+      missions: en ? 'Scheduled missions' : 'Missions planifiées',
       groupAssistant: 'Assistant',
       groupApp: 'Application',
       identity: en ? 'Identity' : 'Identité',
@@ -803,7 +818,7 @@
       localData: en ? 'Local data' : 'Données locales',
       preferences: en ? 'Answers' : 'Réponses',
       aiSettings: en ? 'Voice and display' : 'Voix et affichage',
-      security: en ? 'Security and sign-ins' : 'Sécurité et connexions',
+      security: en ? 'Security' : 'Sécurité',
       appearance: en ? 'Appearance' : 'Apparence',
       back: en ? 'Back to the assistant' : 'Retour à l’assistant',
       collapse: en ? 'Hide menu' : 'Masquer le menu',

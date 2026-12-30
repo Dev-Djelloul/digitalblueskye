@@ -8,7 +8,7 @@
 import { createInterface } from 'node:readline/promises';
 import { createLocalSearch } from './agentLocalSearch.js';
 import { runAgent } from './agentLoop.js';
-import { createOpenRouterModel } from './agentModel.js';
+import { MISSION_MODEL, createOpenRouterModel } from './agentModel.js';
 import { createAgentTools } from './agentTools.js';
 import { loadDocuments, openSenseSearch, splitSections } from './senseSearch.mjs';
 
@@ -55,7 +55,7 @@ const mission = (clarification) => runAgent({
   clarification,
   canAsk: true,
   tools: makeTools(clarification ? `${objective}\n${clarification.answer}` : objective),
-  callModel: createOpenRouterModel({ apiKey }),
+  callModel: createOpenRouterModel({ apiKey, model: process.env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 }),
   onStep: (step) => {
     const label = step.type === 'tool' ? step.tool : ({ answer: 'rédaction de la réponse', question: 'question à l’utilisateur' })[step.type] || step.detail;
     console.log(`Étape ${step.step} : ${label}${step.query ? ` « ${step.query} »` : ''}${step.ok === false ? ` (${step.detail})` : ''}`);

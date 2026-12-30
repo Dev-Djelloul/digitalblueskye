@@ -266,7 +266,7 @@ async function scenarioStrongTierPrioritizesStrongModel() {
   args.modelTier = 'strong';
   const result = await routeChatCompletion(args);
   console.assert(result.ok === true, 'lot6-scenario2: should succeed');
-  console.assert(['anthropic/claude-haiku-5.5', 'mistralai/mistral-small-2603'].includes(result.model), 'lot6-scenario2: strong tier should try a strong model first');
+  console.assert(['anthropic/claude-haiku-5.5', 'google/gemini-3.5-flash-lite'].includes(result.model), 'lot6-scenario2: strong tier should try a strong model first');
   const used = events.find((e) => e.type === 'model_tier_used');
   console.assert(used?.payload?.tier_used === 'strong', 'lot6-scenario2: should infer tier_used=strong');
   console.log('lot6-scenario2 (strong -> modele robuste priorise):', result.ok, result.model);

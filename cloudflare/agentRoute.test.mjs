@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleAgentRequest } from './agentRoute.js';
+import { handleAgentRequest, readImages } from './agentRoute.js';
 import { handleAiAgent } from './auth.js';
 import aiWorker from './worker-openrouter.js';
 
@@ -180,4 +180,8 @@ test('un compte reconnu une fois garde les actions sans redonner le jeton', asyn
   assert.equal((await call({ Cookie: 'dbs_session=x' }, mission)).status, 200);
   assert.deepEqual(forwarded, [null, 'Bearer secret-long']);
   assert.equal((await call({}, mission)).status, 401);
+});
+
+test('seules les images intégrées sont transmises à l’agent', () => {
+  assert.deepEqual(readImages(['data:image/png;base64,aGk=', 'https://example.test/a.png', 'data:text/html;base64,aGk=', 5]), ['data:image/png;base64,aGk=']);
 });

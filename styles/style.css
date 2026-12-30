@@ -9886,19 +9886,6 @@ html.has-filter-dialog {
   color: var(--accent-color);
 }
 
-.admin-export-link-inline {
-  color: rgb(93 93 255 / 55%);
-  display: inline;
-  font-size: 1.35rem;
-  font-weight: 600;
-  margin-left: 8px;
-  text-decoration: none;
-}
-
-.admin-export-link-inline:hover {
-  color: var(--accent-color);
-}
-
 [data-theme="light"] #footer .footer-social a:hover img {
   filter: brightness(0.4);
 }
@@ -24046,3 +24033,73 @@ a.link-preview:focus-visible {
   font-weight: 600;
 }
 /* stylelint-enable no-descending-specificity */
+
+/* Données collectées : une carte par source. */
+.privacy-cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: 16px;
+}
+
+.privacy-card {
+  align-items: center;
+  border: 1px solid rgb(155 92 246 / 30%);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+.privacy-card .privacy-card-use {
+  background: linear-gradient(95deg, #4b63e6, #8a45e8, #c83fb6);
+  border-radius: 20px;
+  color: #fff;
+  font-size: 0.8rem;
+  margin-top: auto;
+  padding: 3px 12px;
+}
+
+/* Fenêtre des cookies : une carte par catégorie, refuser et accepter à égalité. */
+.consent-toggle .consent-toggle-icon {
+  flex: none;
+}
+
+.consent-toggle .consent-toggle-text {
+  flex: 1;
+  text-align: left;
+}
+
+.consent-toggle .consent-toggle-desc {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.consent-banner .consent-banner-actions .consent-btn[data-action="reject"],
+.consent-banner .consent-banner-actions .consent-btn[data-action="accept"] {
+  background: linear-gradient(95deg, #4b63e6, #8a45e8, #c83fb6);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* Fenêtre des cookies : une seule police, trois tailles. */
+.consent-banner .consent-toggle .consent-toggle-badge {
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.consent-banner .consent-toggle .consent-toggle-label {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.consent-banner .consent-toggle .consent-toggle-desc {
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.consent-banner .consent-btn {
+  font-family: inherit;
+}

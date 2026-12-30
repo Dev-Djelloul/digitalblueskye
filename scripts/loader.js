@@ -216,15 +216,18 @@ function getConsentCopy() {
   ) || 'fr';
   const copy = {
     fr: {
-      title: 'Gestion des données personnelles',
+      title: 'Vos cookies, votre choix',
       description:
-        "Nous utilisons des cookies pour améliorer l'expérience, mesurer l'audience et proposer du contenu pertinent. Vous pouvez accepter, refuser ou personnaliser.",
+        "Le strict nécessaire fait fonctionner le site. La mesure d'audience et la publicité ne s'activent qu'avec votre accord.",
       necessary: 'Strictement nécessaires',
       necessaryNote: 'Obligatoire',
       analytics: "Mesure d'audience",
       analyticsNote: 'GA4',
       marketing: 'Marketing et publicité',
       marketingNote: 'Ads',
+      necessaryDesc: 'Langue, thème, connexion à votre compte et ce choix.',
+      analyticsDesc: 'Pages consultées, avec Google Analytics, pour améliorer le site.',
+      marketingDesc: 'Annonces KLIPY dans le sélecteur de GIF, qui peuvent financer le site.',
       acceptAll: 'Tout accepter',
       rejectAll: 'Tout refuser',
       customize: 'Personnaliser',
@@ -237,15 +240,18 @@ function getConsentCopy() {
       manage: 'Cookies'
     },
     en: {
-      title: 'Personal data settings',
+      title: 'Your cookies, your choice',
       description:
-        'We use cookies to improve your experience, measure audience, and deliver relevant content. You can accept, refuse, or customize.',
+        'What is strictly necessary runs the site. Audience measurement and advertising only start with your consent.',
       necessary: 'Strictly necessary',
       necessaryNote: 'Required',
       analytics: 'Analytics',
       analyticsNote: 'GA4',
       marketing: 'Marketing & advertising',
       marketingNote: 'Ads',
+      necessaryDesc: 'Language, theme, your account sign-in and this choice.',
+      analyticsDesc: 'Pages viewed, with Google Analytics, to improve the site.',
+      marketingDesc: 'KLIPY ads in the GIF picker, which may help fund the site.',
       acceptAll: 'Accept all',
       rejectAll: 'Reject all',
       customize: 'Customize',
@@ -268,6 +274,9 @@ function updateConsentText(banner, floatingButton) {
   banner.querySelector('[data-consent="description"]').textContent = copy.description;
   banner.querySelector('[data-consent="necessary"]').textContent = copy.necessary;
   banner.querySelector('[data-consent="necessary-note"]').textContent = copy.necessaryNote;
+  ['necessary', 'analytics', 'marketing'].forEach((key) => {
+    banner.querySelector(`[data-consent="${key}-desc"]`).textContent = copy[`${key}Desc`];
+  });
   banner.querySelector('[data-consent="analytics"]').textContent = copy.analytics;
   banner.querySelector('[data-consent="analytics-note"]').textContent = copy.analyticsNote;
   banner.querySelector('[data-consent="marketing"]').textContent = copy.marketing;
@@ -299,9 +308,11 @@ function createConsentUI() {
       </div>
       <div class="consent-banner-details" hidden>
         <div class="consent-toggle">
+          <img class="consent-toggle-icon" src="/assets/images/ui/icons8-security-configuration-94.png" alt="" width="28" height="28">
           <div class="consent-toggle-text">
             <span class="consent-toggle-badge" data-consent="necessary-note"></span>
             <span class="consent-toggle-label" data-consent="necessary"></span>
+            <span class="consent-toggle-desc" data-consent="necessary-desc"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" checked disabled />
@@ -309,9 +320,11 @@ function createConsentUI() {
           </label>
         </div>
         <div class="consent-toggle">
+          <img class="consent-toggle-icon" src="/assets/images/ui/icons8-search-64.png" alt="" width="28" height="28">
           <div class="consent-toggle-text">
             <span class="consent-toggle-badge" data-consent="analytics-note"></span>
             <span class="consent-toggle-label" data-consent="analytics"></span>
+            <span class="consent-toggle-desc" data-consent="analytics-desc"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" id="consent-analytics" />
@@ -319,9 +332,11 @@ function createConsentUI() {
           </label>
         </div>
         <div class="consent-toggle">
+          <img class="consent-toggle-icon" src="/assets/images/ui/icons8-comment-48.png" alt="" width="28" height="28">
           <div class="consent-toggle-text">
             <span class="consent-toggle-badge" data-consent="marketing-note"></span>
             <span class="consent-toggle-label" data-consent="marketing"></span>
+            <span class="consent-toggle-desc" data-consent="marketing-desc"></span>
           </div>
           <label class="consent-switch">
             <input type="checkbox" id="consent-marketing" />

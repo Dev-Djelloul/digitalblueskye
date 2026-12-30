@@ -1070,6 +1070,7 @@
   "legal": {
     "lastUpdated": "Last updated: December 22, 2025",
     "privacy": {
+      "card": {"contact": {"title": "Contact form", "data": "Name, email, message", "use": "Replying to you"}, "comments": {"title": "Comments", "data": "Name, email, message", "use": "Publishing and moderating"}, "analytics": {"title": "Audience measurement", "data": "Anonymised browsing data via Google Analytics", "use": "Improving the site"}, "cookies": {"title": "Cookies", "data": "Language and theme preferences", "use": "Remembering your choices"}, "technical": {"title": "Technical data", "data": "Screen and window size, pixel ratio, browser language and type, in-app browser", "use": "Fixing display issues"}, "assistant": {"title": "AI assistant", "data": "Account, conversations, documents, memory; email and calendar if you connect them. <a href=\"#assistant\">Learn more</a>", "use": "Answering and following up with you"}},
       "bookingText": "The Contact page loads the Google Calendar booking agenda, which sets a Google cookie (_GRECAPTCHA, bot protection) as soon as the page is displayed.",
       "title": "Privacy Policy",
       "intro": "1. Introduction",
@@ -1095,7 +1096,7 @@
       "recipients": "6. Recipients and processors",
       "recipientsText": "Your data is not sold. It may be processed by technical providers needed to operate the site (hosting, analytics, maintenance), in compliance with GDPR.",
       "klipyText": "<strong>GIFs and advertising (KLIPY):</strong> the “GIF” and “Stickers” tabs of the reaction and project icon picker use the KLIPY service. Your browser then sends it your IP address, its technical details, your language, your searches and an anonymous identifier it keeps. Displaying a GIF or sticker chosen as a reaction or icon also loads the image from KLIPY’s servers, which receive your IP address. If you accept “Marketing & advertising” in the cookie banner, ads provided by KLIPY and its partners may be shown in a frame isolated from the rest of the site; they may earn us revenue. You can withdraw this consent at any time. See <a href=\"https://klipy.com/support/privacy-policy\" target=\"_blank\" rel=\"noopener noreferrer\">KLIPY’s privacy policy</a>.",
-      "lastUpdated": "Last updated: December 27, 2026",
+      "lastUpdated": "Last updated: December 30, 2026",
       "transfers": "7. Transfers outside the EU",
       "transfersText": "Some tools may involve transfers outside the European Union. In such cases, we apply the required safeguards (standard contractual clauses or equivalent mechanisms).",
       "retention": "8. Retention periods",

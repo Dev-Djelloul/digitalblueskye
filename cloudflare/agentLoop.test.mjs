@@ -246,3 +246,10 @@ test('les réglages de recherche du projet s’appliquent à l’agent', async (
   const off = createAgentTools({ env: {}, projectId: 'p1', searchDocuments, documents: { enabled: false } });
   assert.ok(!off.some((tool) => tool.name === 'search_documents'));
 });
+
+test('une image jointe accompagne la demande envoyée au modèle', async () => {
+  let first;
+  const url = 'data:image/png;base64,aGVsbG8=';
+  await runAgent({ objective: 'Que montre cette capture ?', images: [url], tools: [], callModel: async ({ messages }) => { first ??= messages.at(-1); return { content: 'Un bouton.', toolCalls: [], usage: {} }; } });
+  assert.deepEqual(first.content, [{ type: 'text', text: 'Que montre cette capture ?' }, { type: 'image_url', image_url: { url } }]);
+});

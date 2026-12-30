@@ -418,3 +418,4 @@ rag-backup-before-purge.sql
 # Local Netlify folder
 .netlify
 .wrangler/
+cloudflare/wrangler.api.local-mail.toml

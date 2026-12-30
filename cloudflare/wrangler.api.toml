@@ -20,6 +20,10 @@ service = "digitalblueskye-ai"
 [[send_email]]
 name = "EMAIL"
 
+# Missions planifiées : un passage par heure (heure UTC ; l'heure de Paris est calculée dans le code).
+[triggers]
+crons = ["0 * * * *"]
+
 [vars]
 ALLOWED_ORIGIN = "https://digitalblueskye.com,https://www.digitalblueskye.com,https://digitalblueskye.netlify.app"
 COMMENTS_REQUIRE_APPROVAL = "false"
@@ -34,6 +38,12 @@ EMAIL_FROM_ADDRESS = "connexion@digitalblueskye.com"
 AI_RATE_LIMIT_USER = "200"
 AI_RATE_LIMIT_IP = "10"
 EMAIL_LOGIN_RATE_LIMIT = "5"
+# Garde-fous de dépense, par jour (heure de Paris) : plafond commun en dollars,
+# puis missions et messages de discussion par compte.
+AI_DAILY_BUDGET_USD = "5"
+AI_MISSIONS_PER_DAY = "20"
+AI_MISSIONS_PER_DAY_OWNER = "100"
+AI_MESSAGES_PER_DAY = "200"
 # SameSite du cookie de session : "None" (defaut prod, cross-site Netlify<->Worker)
 # ou "Lax" si un jour un domaine API same-site (api.digitalblueskye.fr) est utilise.
 # AUTH_COOKIE_SAMESITE = "None"

@@ -47,7 +47,7 @@ export function normalizeModelTier(tier) {
 export const FAST_MODEL_HINTS = ['openai/gpt-6-luna'];
 // Le modele principal reste en tete des hints "strong" : sans lui, une requete
 // tier strong passerait sur un repli plus faible en premier.
-export const STRONG_MODEL_HINTS = ['anthropic/claude-haiku-5.5', 'mistralai/mistral-small-2603'];
+export const STRONG_MODEL_HINTS = ['anthropic/claude-haiku-5.5', 'google/gemini-3.5-flash-lite'];
 
 // Ces modeles refusent `temperature` et reflechissent par defaut : la
 // reflexion est coupee pour garder des reponses rapides et peu couteuses.
@@ -110,7 +110,7 @@ export const CLOUDFLARE_AI_MODEL_CHAIN = [
 export const DEFAULT_MODEL_CHAIN = [
   'anthropic/claude-haiku-5.5',
   'openai/gpt-6-luna',
-  'mistralai/mistral-small-2603'
+  'google/gemini-3.5-flash-lite'
 ];
 
 export const EVENT_TYPES = {
