@@ -92,3 +92,16 @@ Ces notes ont été obtenues avec Claude Haiku 5.5. Elles ne disent rien de l'ag
 
 - En ligne, connecté : la recherche web corrigée avec un vrai modèle, le navigateur, les tâches et fichiers.
 - La lecture vocale, le micro, le partage et les exports d'un projet, la densité et l'apparence.
+
+## Suite donnée le 30 décembre (branche `agent-autonome`, pas en ligne)
+
+| Point | Fait | Reste |
+|---|---|---|
+| Coût non borné | 5 $ par jour au total, 20 missions et 200 messages par compte ; `/ai/chat` ne relaie plus de mission | limite de dépense sur la clé OpenRouter, à poser par toi |
+| Confidentialité | section « Assistant IA » dans `pages/privacy.html` | à relire avant la mise en ligne |
+| Accès Google | vérifié : mode « Test », 11 testeurs, 100 au plus | accès expirés au bout de 7 jours tant que l'application reste en test |
+| GitHub | laissé de côté, paiement prévu vers le 10 janvier 2027 | |
+| Modèle de secours | Mistral Small remplacé par Gemini 3.5 Flash-Lite (0,30 $ et 2,50 $ par million de tokens, environ 2 et 4 fois plus cher) | jamais essayé en réel |
+| Missions planifiées | serveur, onglet du profil, e-mail, lecture seule, tests | aucun passage réel |
+
+L'essai réel et les bancs avec Claude Sonnet 5.6 restent à lancer avec ta clé.

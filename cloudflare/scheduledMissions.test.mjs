@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { memoryDb } from './spendGuard.test.mjs';
+import { handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
+import { handleAgentRequest } from './agentRoute.js';
+
+const morning = new Date('2026-12-30T06:00:00Z'); // 7 h à Paris, un mercredi
+const context = async () => ({ owner: false, projectMemory: '', calendarTokens: [], mailTokens: [], userMemories: [], userBio: '' });
+
+function setup(answer = 'Voici ton point du matin.') {
+  const db = memoryDb();
+  db.raw.exec("CREATE TABLE users (id TEXT, email TEXT); INSERT INTO users VALUES ('moi', 'moi@example.test')");
+  const sent = [];
+  const asked = [];
+  const env = {
+    DB: db,
+    EMAIL: { async send(mail) { sent.push(mail); } },
+    AI_WORKER: { async fetch(request) { asked.push({ body: await request.json(), headers: request.headers }); return new Response(JSON.stringify({ answer, usage: { costUsd: 0.04 } })); } }
+  };
+  const call = (action, body, method = 'POST', at = morning) => handleScheduleRequest(env, { userId: 'moi', method, action, body, context, now: at });
+  return { env, sent, asked, call };
+}
+
+test('une demande incomplète est refusée', () => {
+  assert.equal(readSchedule({ objective: 'x', frequency: 'daily', hour: 25 }), null);
+  assert.equal(readSchedule({ objective: 'x', frequency: 'weekly', hour: 8 }), null);
+  assert.equal(readSchedule({ objective: '', frequency: 'daily', hour: 8 }), null);
+});
+
+test('l’échéance suit l’heure de Paris, le jour et la fréquence', () => {
+  const row = { enabled: 1, frequency: 'daily', hour: 8 };
+  assert.equal(isDue(row, morning), false);
+  assert.equal(isDue(row, new Date('2026-12-30T07:00:00Z')), true);
+  assert.equal(isDue({ ...row, last_day: '2026-12-30' }, new Date('2026-12-30T12:00:00Z')), false);
+  assert.equal(isDue({ ...row, frequency: 'weekly', weekday: 1 }, new Date('2026-12-30T09:00:00Z')), false);
+});
+
+test('une mission due est jouée une fois, sans droits d’administrateur, et envoyée par e-mail', async () => {
+  const { env, sent, asked, call } = setup();
+  await call('', { objective: 'Fais mon point du matin', frequency: 'daily', hour: 8 });
+  const later = new Date('2026-12-30T07:00:00Z');
+  assert.equal(await runDueSchedules(env, { context, now: morning }), 0);
+  assert.equal(await runDueSchedules(env, { context, now: later }), 1);
+  assert.equal(await runDueSchedules(env, { context, now: later }), 0);
+  assert.equal(asked[0].body.background, true);
+  assert.equal(asked[0].headers.get('Authorization'), null);
+  assert.equal(sent[0].to, 'moi@example.test');
+  const { body } = await call('', null, 'GET');
+  assert.equal(body.runs[0].status, 'done');
+  assert.equal(env.DB.raw.prepare('SELECT cost_usd FROM ai_spend').get().cost_usd, 0.04);
+});
+
+test('une heure déjà passée attend le lendemain', async () => {
+  const { env, call } = setup();
+  await call('', { objective: 'x', frequency: 'daily', hour: 6 });
+  assert.equal(await runDueSchedules(env, { context, now: morning }), 0);
+});
+
+test('au plafond de dépense, la mission n’appelle pas l’agent', async () => {
+  const { env, asked, call } = setup();
+  env.AI_DAILY_BUDGET_USD = '0';
+  const { body } = await call('', { objective: 'x', frequency: 'daily', hour: 8 });
+  const run = await call('run', { id: body.id });
+  assert.equal(run.body.run.status, 'DAILY_BUDGET');
+  assert.equal(asked.length, 0);
+});
+
+test('en arrière-plan, l’agent n’a ni question ni production', async () => {
+  let offered = [];
+  const fetchImpl = async (_, options) => {
+    offered = (JSON.parse(options.body).tools || []).map((tool) => tool.function.name);
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+  };
+  await handleAgentRequest({ objective: 'Crée les tâches', projectId: 'p', background: true }, { RAG_OWNER_ID: 'moi' }, { apiKey: 'sk-or-test', fetchImpl, searchDocuments: async () => ({ ok: true, selected: [] }) });
+  assert.ok(offered.includes('search_documents'));
+  for (const name of ['create_tasks', 'create_file', 'propose_event', 'ask_user']) assert.ok(!offered.includes(name), name);
+});

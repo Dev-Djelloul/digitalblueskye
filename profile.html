@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=memoire-auto-1" />
+    <link rel="stylesheet" href="/styles/profile.css?v=missions-1" />
     <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
@@ -84,6 +84,7 @@
             <button type="button" class="pf-link" id="dbs-tab-preferences" aria-controls="dbs-panel-preferences" data-dbs-profile-tab="preferences"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-preferences-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabPreferences">Réponses</span></button>
             <button type="button" class="pf-link" id="dbs-tab-ai-settings" aria-controls="dbs-panel-ai-settings" data-dbs-profile-tab="ai-settings"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" width="20" height="20"><span data-i18n="tabAiSettings">Voix et affichage</span></button>
             <button type="button" class="pf-link" id="dbs-tab-memory" aria-controls="dbs-panel-memory" data-dbs-profile-tab="memory"><svg class="pf-ico" aria-hidden="true"><use href="#pf-data"/></svg><span data-i18n="tabMemory">Mémoire</span></button>
+            <button type="button" class="pf-link" id="dbs-tab-missions" aria-controls="dbs-panel-missions" data-dbs-profile-tab="missions"><svg class="pf-ico" aria-hidden="true"><use href="#pf-redo"/></svg><span data-i18n="tabScheduled">Missions planifiées</span></button>
             <button type="button" class="pf-link" id="dbs-tab-usage" aria-controls="dbs-panel-usage" data-dbs-profile-tab="usage"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-conversation-64.png" alt="" width="20" height="20"><span data-i18n="tabUsage">Utilisation</span></button>
             <p class="pf-group" data-i18n="groupApp">Application</p>
             <button type="button" class="pf-link" id="dbs-tab-appearance" aria-controls="dbs-panel-appearance" data-dbs-profile-tab="appearance"><img class="pf-ico pf-ico-img" src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="20" height="20"><span data-i18n="tabAppearance">Apparence</span></button>
@@ -320,6 +321,12 @@
               </div>
             </section>
 
+            <section class="pf-panel" id="dbs-panel-missions" aria-labelledby="pf-title-missions" data-dbs-profile-panel="missions" hidden>
+              <h1 id="pf-title-missions" data-i18n="tabScheduled">Missions planifiées</h1>
+              <p class="pf-lead" data-i18n="scheduledDesc">L'agent travaille seul à l'heure choisie et garde le résultat ici.</p>
+              <div data-schedules></div>
+            </section>
+
             <section class="pf-panel" id="dbs-panel-usage" aria-labelledby="pf-title-usage" data-dbs-profile-panel="usage" hidden>
               <h1 id="pf-title-usage" data-i18n="tabUsage">Utilisation</h1>
               <p class="pf-lead" data-i18n="usageDesc">Quotas et dernière activité, journalisés côté serveur.</p>
@@ -516,6 +523,8 @@
           tabSecurity: ['Sécurité et connexions', 'Security and sign-ins'],
           tabUsage: ['Utilisation', 'Usage'],
           tabMemory: ['Mémoire', 'Memory'],
+          tabScheduled: ['Missions planifiées', 'Scheduled missions'],
+          scheduledDesc: ["L'agent travaille seul à l'heure choisie et garde le résultat ici.", 'The agent works on its own at the chosen time and keeps the result here.'],
           memoryDesc: ["Ce que l'assistant retient de toi d'une conversation à l'autre. Tu peux tout corriger et effacer.", 'What the assistant remembers about you from one conversation to the next. You can fix and delete everything.'],
           memoryAddLabel: ['Une chose à retenir', 'Something to remember'],
           memoryPlaceholder: ['Ex. : la page Services présentera trois offres.', 'E.g. the Services page will present three offers.'],
@@ -728,7 +737,7 @@
           google: '/assets/images/ui/icons8-google-50.png',
           github: '/assets/images/ui/icons8-github-96.png'
         };
-        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'memory', 'usage', 'appearance', 'language', 'local-data'];
+        const VALID_TABS = ['identity', 'security', 'companion', 'preferences', 'ai-settings', 'memory', 'missions', 'usage', 'appearance', 'language', 'local-data'];
         const AVATAR_OVERRIDE_KEY = 'dbs_profile_avatar_override';
         // 256px suffisait pour le petit avatar circulaire, mais le rendait flou
         // une fois agrandi dans le lightbox (600px+). 768px reste largement
@@ -1784,6 +1793,7 @@
     </script>
     <script src="/scripts/memory-proposals.js?v=3"></script>
     <script src="/scripts/memory-page.js?v=4"></script>
+    <script src="/scripts/schedules-page.js?v=1"></script>
     <script src="/scripts/calendar-page.js?v=comptes-replies-1" defer></script>
     <script src="/scripts/scroll-to-top.js"></script>
     <script src="/scripts/chat-bg-constellation.js?v=ciel-3"></script>

@@ -174,7 +174,9 @@
         documents: project ? { enabled: project.ragEnabled !== false, maxPassages: Number(project.ragMaxPassages) || 5, globalLibrary: project.ragUseGlobalLibrary === true } : undefined,
         conversationSummary: conversationSummary || undefined, language: en ? 'en' : 'fr', preferences: window.DBSAuth?.getAssistantPreferences?.() || undefined }, controller.signal);
       if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/event-stream')) {
-        error = errors[response.status] || failures.unavailable;
+        // Une limite du jour vient avec sa propre explication.
+        const refused = response.status === 429 ? await response.json().catch(() => null) : null;
+        error = (refused?.reason && refused.message) || errors[response.status] || failures.unavailable;
       } else {
         started = true;
         await readEvents(response, onEvent);

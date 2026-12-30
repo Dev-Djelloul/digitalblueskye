@@ -26,6 +26,8 @@
  * et handleAiChat(). Toute la config vient de env (voir docs/CHATBOT_AUTH_SECURITY.md).
  */
 
+import { handleScheduleRequest, runDueSchedules } from './scheduledMissions.js';
+import { reserveSpend, spendMessage } from './spendGuard.js';
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
 import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES } from './userMemories.js';
 
@@ -1505,18 +1507,29 @@ async function logUsage(env, fields) {
 export const findModel = (text) => [...String(text || '').matchAll(/"(?:resolved_model|model)"\s*:\s*"([\w.-]+\/[\w.:-]+)"/g)].at(-1)?.[1] || '';
 
 // Un flux n'est pas mis en tampon : le modèle y est relevé au passage, puis inscrit à la fin.
-export function watchModel(body, save) {
+// Le coût d'une mission est dans le `usage` de son résultat ; les étapes ont aussi un `costUsd`.
+export const findCost = (text) => {
+  const found = [...String(text || '').matchAll(/"usage"\s*:\s*\{[^{}]*"costUsd"\s*:\s*([\d.e+-]+)/g)].at(-1);
+  return found ? Number(found[1]) : NaN;
+};
+
+export function watchModel(body, save, spend) {
   const decoder = new TextDecoder();
   let tail = '';
   let model = '';
+  let cost = NaN;
   return body.pipeThrough(new TransformStream({
     transform(chunk, controller) {
       controller.enqueue(chunk);
       tail = (tail + decoder.decode(chunk, { stream: true })).slice(-4000);
       model = findModel(tail) || model;
+      const seen = findCost(tail);
+      if (Number.isFinite(seen)) cost = seen;
     },
     async flush() {
       if (model) await save(model);
+      // Sans résultat final, l'estimation réservée reste comptée.
+      if (spend) await spend(cost);
     }
   }));
 }
@@ -1559,10 +1572,16 @@ export async function handleAiChat(request, env) {
 
   let payload = {};
   try { payload = await request.json(); } catch (_) { payload = {}; }
+  // Une mission passe par /ai/agent, qui la compte comme telle.
+  if (payload?.mode === 'agent') return authJson(request, env, { ok: false, error: 'invalid_mode' }, 400);
   const quota = aiQuota(payload, user.id, env);
   const userLimit = await checkRateLimit(env, quota.key, quota.limit);
   if (!userLimit.allowed) {
     return authJson(request, env, { ok: false, error: 'RATE_LIMITED', message: 'Limite temporaire atteinte. Réessaie plus tard.' }, 429);
+  }
+  if (payload?.mode !== 'event') {
+    const spend = await reserveSpend(env, { userId: user.id, kind: 'chat' });
+    if (!spend.ok) return authJson(request, env, { ok: false, error: 'RATE_LIMITED', reason: spend.error, message: spendMessage(spend.error) }, 429);
   }
 
   if (!env.AI_WORKER) {
@@ -1670,6 +1689,9 @@ export async function handleAiAgent(request, env) {
     : await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 200));
   if (!userLimit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+  // Le tri et l'exécution d'un accord ne sont pas des missions.
+  const spend = payload?.route === true || payload?.approval ? null : await reserveSpend(env, { userId: user.id, kind: 'mission', owner });
+  if (spend && !spend.ok) return authJson(request, env, { ok: false, error: 'RATE_LIMITED', reason: spend.error, message: spendMessage(spend.error) }, 429);
   const body = JSON.stringify({
     mode: 'agent',
     objective: payload?.objective,
@@ -1716,17 +1738,59 @@ export async function handleAiAgent(request, env) {
     status: aiResponse.ok ? 'ok' : 'error', errorCode: aiResponse.ok ? null : `http_${aiResponse.status}`
   });
   if ((aiResponse.headers.get('Content-Type') || '').includes('text/event-stream')) {
-    return new Response(usageId ? watchModel(aiResponse.body, saveModel(env, usageId)) : aiResponse.body, {
+    return new Response(usageId ? watchModel(aiResponse.body, saveModel(env, usageId), spend?.settle) : aiResponse.body, {
       status: aiResponse.status,
       headers: { ...authCorsHeaders(request, env, 'text/event-stream; charset=utf-8'), 'Cache-Control': 'no-cache' }
     });
   }
   const answered = await aiResponse.text();
   if (usageId && findModel(answered)) await saveModel(env, usageId)(findModel(answered));
+  await spend?.settle(findCost(answered));
   return new Response(answered, {
     status: aiResponse.status,
     headers: authCorsHeaders(request, env)
   });
+}
+
+// ---------------------------------------------------------------------------
+// Missions planifiees : /ai/schedules, et le declencheur horaire du Worker.
+// ---------------------------------------------------------------------------
+async function scheduleContext(env, userId, projectId) {
+  const project = projectId
+    ? await env.DB.prepare('SELECT memory FROM ai_projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL').bind(projectId, userId).first()
+    : null;
+  return {
+    owner: await isAgentOwner(env, userId),
+    projectMemory: String(project?.memory || ''),
+    calendarTokens: await calendarAccessTokens(env, userId),
+    mailTokens: await mailAccessTokens(env, userId),
+    userMemories: await loadUserMemories(env, userId, projectId),
+    userBio: await loadUserBio(env, userId)
+  };
+}
+
+export async function handleSchedules(request, env) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  let body = {};
+  if (request.method === 'POST') { try { body = await request.json(); } catch (_) { body = {}; } }
+  const action = new URL(request.url).pathname.split('/')[3] || '';
+  // « Lancer maintenant » coûte une mission : même limite horaire qu'un message.
+  if (action === 'run' && !(await checkRateLimit(env, `user:${user.id}`, Number(env.AI_RATE_LIMIT_USER || 200))).allowed) {
+    return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  }
+  const answer = await handleScheduleRequest(env, {
+    userId: user.id, method: request.method, action, body,
+    context: (userId, projectId) => scheduleContext(env, userId, projectId)
+  });
+  return authJson(request, env, answer.body, answer.status);
+}
+
+export async function runScheduledMissions(env) {
+  if (!env.DB || !env.AI_WORKER) return 0;
+  await ensureSchema(env);
+  return runDueSchedules(env, { context: (userId, projectId) => scheduleContext(env, userId, projectId) });
 }
 
 // ---------------------------------------------------------------------------
@@ -1927,7 +1991,8 @@ const SYNC_AI_PATHS = new Set([
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
-  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio'
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio',
+  '/ai/schedules', '/ai/schedules/delete', '/ai/schedules/toggle', '/ai/schedules/run'
 ]);
 
 export function isAuthOrAiPath(pathname) {

@@ -1450,3 +1450,58 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   gap: 10px;
   margin-bottom: 6px;
 }
+
+/* Missions planifiées */
+.pf-app .pf-sched-field {
+  display: grid;
+  gap: 6px;
+}
+
+.pf-app .pf-sched-field[hidden] {
+  display: none;
+}
+
+.pf-app .pf-sched-field :is(textarea, select, input) {
+  background: var(--sky-soft);
+  border: 1px solid var(--sky-strong);
+  border-radius: 11px;
+  color: inherit;
+  font: inherit;
+  min-height: 36px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.pf-app .pf-sched-form {
+  display: grid;
+  gap: 12px;
+}
+
+.pf-app .pf-sched-row {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.pf-app .pf-sched-check {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.pf-app .pf-sched-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-app .pf-sched-answer {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (width <= 768px) {
+  .pf-app .pf-sched-field :is(textarea, select, input) {
+    font-size: 16px;
+  }
+}

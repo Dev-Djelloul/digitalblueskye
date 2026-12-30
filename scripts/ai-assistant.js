@@ -12468,7 +12468,7 @@
     // upstream saturation traite plus bas. Message dedie car l'utilisateur
     // doit attendre le prochain top horaire, pas juste "quelques instants".
     if (typeof apiError === 'object' && apiError !== null && apiError.error === 'RATE_LIMITED') {
-      return i18n.hourlyRateLimitError;
+      return apiError.reason && apiError.message ? apiError.message : i18n.hourlyRateLimitError;
     }
     const normalized = String(
       typeof apiError === 'object' && apiError !== null

@@ -79,7 +79,9 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
 
   const clarification = readClarification(body?.clarification);
 
-  const tools = createAgentTools({
+  // En arrière-plan, personne ne peut répondre ni cliquer : lecture seule.
+  const background = body?.background === true;
+  const allTools = createAgentTools({
     env: env.RAG_ADMIN ? env : { ...env, AGENT_ACTION_SITES: '' },
     projectId,
     attachedText: String(body?.attachedText || '').trim().slice(0, MAX_ATTACHED_CHARS),
@@ -98,12 +100,13 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     pageImage: (url) => readPageImage(url),
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
+  const tools = background ? allTools.filter((tool) => !['create_tasks', 'create_file', 'propose_event'].includes(tool.name)) : allTools;
   const language = body?.language === 'en' ? 'en' : 'fr';
   const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language)}${buildPreferencesPromptBlock(body?.preferences, language)}`.trim();
   const summary = String(body?.conversationSummary || '').replace(/\s+/g, ' ').trim().slice(0, 1800);
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });
-    const result = await runAgent({ about: buildMemoriesBlock([], language, body?.userBio), objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: true, history: readHistory(body?.history), style, summary, tools, callModel, ...hooks });
+    const result = await runAgent({ about: buildMemoriesBlock([], language, body?.userBio), objective, clarification, followsAccounts: accountsRead(body?.previous).length > 0, canAsk: !background, history: readHistory(body?.history), style, summary, tools, callModel, ...hooks });
     return { ok: ['done', 'truncated', 'question', 'approval'].includes(result.status), ...result };
   };
   if (body?.stream) return { status: 200, stream: streamRun(run) };
