@@ -48,6 +48,8 @@
   const modelName = (id) => String(id).split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
     .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
+  const cost = (usd) => (Number(usd) > 0 ? `${Number(usd).toLocaleString(en ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 3, minimumFractionDigits: 3 })} $` : '');
+
   const answerBlock = (answer) => {
     const root = node('div', { className: 'pf-sched-answer' });
     let list = null;
@@ -155,7 +157,7 @@
     const results = runs.map((run) => node('details', {},
       node('summary', { textContent: `${new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' })}${run.status === 'done' ? '' : t(' · échec', ' · failed')}` }),
       answerBlock(run.answer || t('Aucune réponse.', 'No answer.')),
-      run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: modelName(run.model) }) : null));
+      run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: [modelName(run.model), cost(run.cost_usd)].filter(Boolean).join(' · ') }) : null));
     return node('div', { className: 'pf-card' },
       node('h2', { textContent: mission.objective }),
       node('p', { className: 'pf-hint', textContent: `${when(mission)}${mission.enabled ? '' : t(' · en pause', ' · paused')}` }),

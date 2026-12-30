@@ -59,7 +59,7 @@ export function isDue(row, now = new Date()) {
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Markdown simple vers HTML d'e-mail : styles en ligne, texte toujours échappé.
-export function emailHtml(objective, answer, link, model) {
+export function emailHtml(objective, answer, link, model, costUsd) {
   const inline = (text) => escapeHtml(text)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(?:\[S\d+\])+/g, (marks) => `<sup style="color:#8a45e8">${marks.match(/\d+/g).join(',')}</sup>`);
@@ -98,11 +98,11 @@ export function emailHtml(objective, answer, link, model) {
 </div>
 <div style="padding:26px 28px;font-size:15px;line-height:1.7">${body.join('')}
 <p style="margin:28px 0 0"><a href="${link}" style="display:inline-block;background:#6b4de6;color:#ffffff;text-decoration:none;border-radius:10px;padding:11px 20px">Gérer mes missions planifiées</a></p>${model ? `
-<p style="margin:20px 0 0;font-size:12px;color:#77738f">Réponse générée par ${escapeHtml(modelName(model))}</p>` : ''}
+<p style="margin:20px 0 0;font-size:12px;color:#77738f">Réponse générée par ${escapeHtml(modelName(model))}${costUsd > 0 ? ` · ${costUsd.toFixed(3).replace('.', ',')} $` : ''}</p>` : ''}
 </div></div></div>`;
 }
 
-async function sendResult(env, email, objective, answer, model) {
+async function sendResult(env, email, objective, answer, model, costUsd) {
   if (!env.EMAIL || !email) return;
   const title = objective.replace(/\s+/g, ' ').slice(0, 80);
   try {
@@ -111,7 +111,7 @@ async function sendResult(env, email, objective, answer, model) {
       from: { email: String(env.EMAIL_FROM_ADDRESS || '').trim() || 'connexion@digitalblueskye.com', name: 'Digital Blue Skye AI' },
       subject: `Ta mission : ${title}`,
       text: `${answer.replace(/\*\*/g, '')}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
-      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model)
+      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model, costUsd)
     });
   } catch (error) {
     console.warn('schedule_email_failed', String(error?.message || error));
@@ -160,7 +160,7 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
     .bind(run.id, row.id, row.user_id, status, answer, costUsd, run.createdAt, model).run();
   await env.DB.prepare(`DELETE FROM scheduled_runs WHERE mission_id = ? AND id NOT IN (SELECT id FROM scheduled_runs WHERE mission_id = ? ORDER BY created_at DESC LIMIT ${KEPT_RUNS})`)
     .bind(row.id, row.id).run();
-  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer, model);
+  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer, model, costUsd);
   return run;
 }
 

@@ -83,5 +83,5 @@ test('l’e-mail est mis en forme et échappe le contenu', () => {
 });
 
 test('le modèle qui a répondu est nommé dans l’e-mail', () => {
-  assert.match(emailHtml('Bilan', 'Fait.', 'https://example.test/m', 'anthropic/claude-sonnet-5.6'), /générée par Claude Sonnet 5\.6/);
+  assert.match(emailHtml('Bilan', 'Fait.', 'https://example.test/m', 'anthropic/claude-sonnet-5.6', 0.0421), /générée par Claude Sonnet 5\.6 · 0,042 \$/);
 });
