@@ -1668,3 +1668,13 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 [data-theme="light"] .pf-app dialog.pf-card.pf-sched-dialog {
   background: #fff;
 }
+
+.pf-app .pf-sched-answer sup a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pf-app .pf-sched-sources div.is-cited {
+  background: rgb(250 204 21 / 22%);
+  border-radius: 8px;
+}

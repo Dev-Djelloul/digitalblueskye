@@ -39,9 +39,24 @@
     return element;
   }
   // Markdown simple (gras, titres, listes, repères de source) rendu sans innerHTML.
-  const inline = (text) => String(text).split(/(\*\*[^*]+\*\*|(?:\[S\d+\])+)/).filter(Boolean).map((part) => {
-    if (/^\*\*.+\*\*$/.test(part)) return node('strong', {}, ...inline(part.slice(2, -2)));
-    if (/^(\[S\d+\])+$/.test(part)) return node('sup', { textContent: part.match(/\d+/g).join(',') });
+  // Un chiffre renvoie à sa source : lien réel dans les exports, défilement sur la page
+  // (changer l'adresse ferait changer d'onglet).
+  const noteLink = (key, n) => {
+    const link = node('a', { href: `#src-${key}-${n}`, textContent: n });
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = document.getElementById(`src-${key}-${n}`);
+      if (!target) return;
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target.classList.add('is-cited');
+      setTimeout(() => target.classList.remove('is-cited'), 2000);
+    });
+    return link;
+  };
+
+  const inline = (text, key) => String(text).split(/(\*\*[^*]+\*\*|(?:\[S\d+\])+)/).filter(Boolean).map((part) => {
+    if (/^\*\*.+\*\*$/.test(part)) return node('strong', {}, ...inline(part.slice(2, -2), key));
+    if (/^(\[S\d+\])+$/.test(part)) return node('sup', {}, ...part.match(/\d+/g).flatMap((n, index) => [index ? ',' : null, noteLink(key, n)]).filter(Boolean));
     return document.createTextNode(part);
   });
 
@@ -92,14 +107,14 @@
     return open;
   };
 
-  const legend = (json) => {
+  const legend = (json, key) => {
     const sources = readSources(json);
     if (!sources.length) return null;
     return node('div', { className: 'pf-hint pf-sched-sources' }, node('strong', { textContent: 'Sources' }),
-      ...sources.map((source) => node('div', {}, node('sup', { textContent: source.n }), ' ', sourceTitle(source))));
+      ...sources.map((source) => node('div', { id: `src-${key}-${source.n}` }, node('sup', { textContent: source.n }), ' ', sourceTitle(source))));
   };
 
-  const answerBlock = (answer) => {
+  const answerBlock = (answer, key) => {
     const root = node('div', { className: 'pf-sched-answer' });
     let list = null;
     let item = null;
@@ -116,14 +131,14 @@
           list = null;
           item = null;
         }
-        table.append(node('tr', {}, ...cells(line).map((cell) => node(head ? 'th' : 'td', {}, ...inline(cell)))));
+        table.append(node('tr', {}, ...cells(line).map((cell) => node(head ? 'th' : 'td', {}, ...inline(cell, key)))));
         return;
       }
       const entry = line.match(/^(\s*)(?:(\d+)\.|[-*•])\s+(.*)$/);
       if (entry) {
         const [, indent, number, text] = entry;
         table = null;
-        const element = node('li', {}, ...inline(text));
+        const element = node('li', {}, ...inline(text, key));
         if (indent && item) {
           if (item.lastElementChild?.tagName !== 'UL') item.append(node('ul', {}));
           item.lastElementChild.append(element);
@@ -143,7 +158,7 @@
       list = null;
       item = null;
       const heading = line.match(/^#{1,6}\s+(.*)$/);
-      root.append(node(heading ? 'h3' : 'p', {}, ...inline(heading ? heading[1] : line.trim())));
+      root.append(node(heading ? 'h3' : 'p', {}, ...inline(heading ? heading[1] : line.trim(), key)));
     });
     return root;
   };
@@ -268,6 +283,8 @@
     li::marker { color: var(--accent); font-weight: 700; }
     a { color: var(--accent); overflow-wrap: anywhere; }
     sup { color: var(--accent); font-weight: 650; }
+    sup a { text-decoration: none; }
+    .meta:target { color: var(--text); background: rgb(250 204 21 / 22%); border-radius: 8px; }
     .pf-sched-table { margin: 1.5em 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: .94rem; }
     th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -326,9 +343,9 @@
     // Le document est bâti avec les mêmes nœuds que l'écran : aucun texte n'est interprété comme du HTML.
     const word = format === 'doc';
     const logo = word ? '' : await signatureLogo();
-    const main = node('main', {}, answerBlock(run.answer),
+    const main = node('main', {}, answerBlock(run.answer, 'x'),
       sources.length ? node('h2', { textContent: 'Sources' }) : null,
-      ...sources.map((source) => node('p', { className: 'meta' }, node('sup', { textContent: source.n }), ' ',
+      ...sources.map((source) => node('p', { className: 'meta', id: `src-x-${source.n}` }, node('a', { name: `src-x-${source.n}` }), node('sup', { textContent: source.n }), ' ',
         /^https?:\/\//i.test(source.url) ? node('a', { href: source.url, textContent: source.title }) : source.title)));
     const signature = word ? null : node('a', { className: 'signature', href: 'https://digitalblueskye.com/', target: '_blank', rel: 'noopener author' },
       node('span', { textContent: 'Founded & Designed by' }), node('img', { src: logo, alt: 'Digital Blue Skye' }));
@@ -353,8 +370,8 @@
   function card(mission, runs) {
     const results = runs.map((run) => node('details', {},
       node('summary', { textContent: `${new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' })}${run.status === 'done' ? '' : t(' · échec', ' · failed')}` }),
-      answerBlock(run.answer || t('Aucune réponse.', 'No answer.')),
-      legend(run.sources),
+      answerBlock(run.answer || t('Aucune réponse.', 'No answer.'), run.id),
+      legend(run.sources, run.id),
       run.model ? node('p', { className: 'pf-hint pf-sched-model', title: run.model, textContent: [modelName(run.model), cost(run.cost_usd)].filter(Boolean).join(' · ') }) : null,
       exportBar(mission, run)));
     return node('div', { className: 'pf-card' },
