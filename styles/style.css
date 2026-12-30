@@ -24046,8 +24046,3 @@ a.link-preview:focus-visible {
   font-weight: 600;
 }
 /* stylelint-enable no-descending-specificity */
-
-.footer-bottom p a[href="https://icons8.com"] {
-  color: inherit;
-  text-decoration: underline;
-}
