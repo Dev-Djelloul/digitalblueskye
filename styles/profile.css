@@ -1496,15 +1496,10 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 }
 
 .pf-app .pf-sched-answer {
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  font-size: 16.5px; /* Cormorant : même taille à l’œil que le 13,5 px de l’onglet. */
+  font-size: 13.5px;
   line-height: 1.75;
   overflow-wrap: anywhere;
   padding: 16px 4px 4px;
-}
-
-.pf-app .pf-sched-answer :is(p, li, strong, h3, sup) {
-  font-family: inherit !important;
 }
 
 .pf-app .pf-sched-answer :is(strong) {
@@ -1563,7 +1558,7 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   background-image: linear-gradient(95deg, #3f5ae0, #7a3be0 55%, #b8309f);
 }
 
-/* Date d'un passage de mission : détachée des boutons, même police que le résumé. */
+/* Date d'un passage de mission : détachée des boutons, aérée. */
 .pf-app .pf-card details {
   border-top: 1px solid rgb(155 92 246 / 25%);
   margin-top: 20px;
@@ -1573,10 +1568,7 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
 .pf-app .pf-card summary {
   border-radius: 10px;
   cursor: pointer;
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  font-size: 1.15rem;
-  font-style: italic;
-  letter-spacing: 0.02em;
+  font-size: 13.5px;
   padding: 10px 8px;
 }
 
@@ -1584,17 +1576,14 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   outline: none;
 }
 
-/* Fréquence et boutons d'une mission : même police que la date, aérés. */
+/* Fréquence et boutons d'une mission : aérés. */
 .pf-app .pf-card h2 + :is(.pf-hint) {
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  font-size: 1.15rem;
-  font-style: italic;
+  font-size: 13.5px;
   margin: 10px 0 16px;
 }
 
 .pf-app .pf-card .pf-sched-actions .pf-btn {
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  font-size: 1.1rem;
+  font-size: 13.5px;
   padding: 8px 20px;
 }
 
