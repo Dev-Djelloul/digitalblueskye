@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { dayKey } from './localDay.js';
 import {
   buildExportFormatDistributionFromRows,
   buildExportActivitySeries,
@@ -56,7 +57,7 @@ const completedRows = [
 {
   const activity = buildExportActivitySeries(completedRows, 30);
   assert.equal(activity.length, 1);
-  assert.equal(activity[0].date, now.slice(0, 10));
+  assert.equal(activity[0].date, dayKey(now));
   assert.equal(activity[0].completed, 1);
   assert.equal(activity[0].failed, 0);
   assert.equal(activity[0].downloaded, 1);
