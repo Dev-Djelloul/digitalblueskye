@@ -1678,3 +1678,22 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   background: rgb(250 204 21 / 22%);
   border-radius: 8px;
 }
+
+.pf-app p.pf-sched-model {
+  background: linear-gradient(95deg, rgb(93 123 255 / 24%), rgb(227 95 208 / 24%));
+  border: 1px solid rgb(155 92 246 / 45%);
+  border-radius: 999px;
+  color: #e9e4ff;
+  display: inline-block;
+  font-weight: 600 !important;
+  margin: 20px 0 6px;
+  padding: 6px 14px;
+}
+
+[data-theme="light"] .pf-app p.pf-sched-model {
+  color: #3d2a86;
+}
+
+.pf-app .pf-sched-sources {
+  margin-top: 18px;
+}
