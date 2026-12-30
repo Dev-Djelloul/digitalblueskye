@@ -81,7 +81,7 @@
   font-size: 13px;
 }
 
-.sky-dialog-field input {
+.sky-dialog-field :is(input, textarea) {
   background: var(--sky-soft);
   border: 1px solid var(--sky-strong);
   border-radius: 12px;
@@ -94,7 +94,7 @@
   width: 100%;
 }
 
-.sky-dialog-field input:focus {
+.sky-dialog-field :is(input, textarea):focus {
   border-color: var(--sky-accent);
   outline: 2px solid var(--sky-glow);
 }

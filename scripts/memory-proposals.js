@@ -72,7 +72,7 @@
         } catch (_) { failed(); }
       }),
       control(t('Modifier', 'Edit'), '', async () => {
-        const edited = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: content, maxLength: 300 });
+        const edited = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: content, maxLength: 5000 });
         if (!edited) return;
         try {
           await request('/ai/memories', { id, content: edited, projectId: scopeOf(proposal, projectId) });
@@ -119,7 +119,7 @@
       }
     });
     button(t('Modifier', 'Edit'), '', async () => {
-      const edited = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: content, maxLength: 300 });
+      const edited = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: content, maxLength: 5000 });
       if (edited) { content = edited; show(); }
     });
     button(t('Ignorer', 'Dismiss'), '', () => box.remove());
@@ -175,7 +175,7 @@
     const hint = element('p', 'ai-memory-proposal-note', t('Une phrase par souvenir. Jamais de mot de passe ni de clé.', 'One sentence per memory. Never a password or a key.'));
     const form = element('form', 'ai-project-memories-form');
     const field = element('input', 'ai-project-memories-input');
-    field.maxLength = 300;
+    field.maxLength = 5000;
     field.required = true;
     field.setAttribute('aria-label', t('Une chose à retenir pour ce projet', 'Something to remember for this project'));
     field.placeholder = t('Une chose à retenir pour ce projet', 'Something to remember for this project');
@@ -205,7 +205,7 @@
       const actions = element('div', 'ai-memory-proposal-actions');
       actions.append(
         control(t('Modifier', 'Edit'), '', async () => {
-          const content = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: memory.content, maxLength: 300 });
+          const content = await window.DBSDialog?.prompt({ title: t('Modifier le souvenir', 'Edit the memory'), label: t('Une phrase', 'One sentence'), value: memory.content, maxLength: 5000 });
           if (content) save('/ai/memories', { id: memory.id, content, projectId });
         }),
         control(t('Effacer', 'Delete'), '', async () => {

@@ -22,8 +22,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/style.css?v=ciel-4" />
     <link rel="stylesheet" href="/styles/ambiance.css?v=ciel-3" />
-    <link rel="stylesheet" href="/styles/profile.css?v=mission-11" />
-    <link rel="stylesheet" href="/styles/sky-dialog.css?v=4" />
+    <link rel="stylesheet" href="/styles/profile.css?v=mission-12" />
+    <link rel="stylesheet" href="/styles/sky-dialog.css?v=long-1" />
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#1f1d2b">
   </head>
@@ -288,8 +288,8 @@
               <p class="pf-lead" data-i18n="memoryDesc">Ce que l'assistant retient de toi d'une conversation à l'autre. Tu peux tout corriger et effacer.</p>
               <form class="pf-card pf-memory-form" data-memory-form>
                 <label for="pf-memory-content" data-i18n="memoryAddLabel">Une chose à retenir</label>
-                <textarea id="pf-memory-content" maxlength="300" rows="3" required data-i18n-placeholder="memoryPlaceholder" placeholder="Ex. : la page Services présentera trois offres."></textarea>
-                <p class="pf-hint" data-i18n="memorySecretHint">Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.</p>
+                <textarea id="pf-memory-content" maxlength="5000" rows="5" required data-i18n-placeholder="memoryPlaceholder" placeholder="Ex. : la page Services présentera trois offres."></textarea>
+                <p class="pf-hint" data-i18n="memorySecretHint">Un fait ou un texte, 5 000 caractères au plus. Jamais de mot de passe ni de clé.</p>
                 <div class="pf-memory-actions">
                   <label for="pf-memory-scope" data-i18n="memoryScope">Portée</label>
                   <select id="pf-memory-scope"></select>
@@ -475,7 +475,7 @@
       "non connecte" ci-dessus ; rien ne doit dependre d'un await bloquant.
     -->
     <script src="/scripts/answer-languages.js?v=2"></script>
-    <script src="/scripts/sky-dialog.js?v=3"></script>
+    <script src="/scripts/sky-dialog.js?v=4"></script>
     <script src="/scripts/local-backup.js?v=1"></script>
     <script src="/scripts/dbs-auth.js?v=icones-1"></script>
     <script>
@@ -536,7 +536,7 @@
           memoryDesc: ["Ce que l'assistant retient de toi d'une conversation à l'autre. Tu peux tout corriger et effacer.", 'What the assistant remembers about you from one conversation to the next. You can fix and delete everything.'],
           memoryAddLabel: ['Une chose à retenir', 'Something to remember'],
           memoryPlaceholder: ['Ex. : la page Services présentera trois offres.', 'E.g. the Services page will present three offers.'],
-          memorySecretHint: ['Une phrase, 300 caractères au plus. Jamais de mot de passe ni de clé.', 'One sentence, 300 characters at most. Never a password or a key.'],
+          memorySecretHint: ['Un fait ou un texte, 5 000 caractères au plus. Jamais de mot de passe ni de clé.', 'A fact or a text, 5,000 characters at most. Never a password or a key.'],
           memoryScope: ['Portée', 'Scope'],
           memoryAdd: ['Ajouter', 'Add'],
           memoryMode: ['Pendant les conversations', 'During conversations'],
@@ -1799,7 +1799,7 @@
         }
       })();
     </script>
-    <script src="/scripts/memory-proposals.js?v=3"></script>
+    <script src="/scripts/memory-proposals.js?v=4"></script>
     <script src="/scripts/memory-page.js?v=4"></script>
     <script src="/scripts/schedules-page.js?v=10"></script>
     <script src="/scripts/calendar-page.js?v=comptes-replies-1" defer></script>

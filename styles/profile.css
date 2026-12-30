@@ -1705,3 +1705,8 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   resize: vertical;
   width: 100%;
 }
+
+/* Les souvenirs longs gardent leurs paragraphes. */
+.pf-app [data-dbs-profile-panel="memory"] :is(strong) {
+  white-space: pre-line;
+}

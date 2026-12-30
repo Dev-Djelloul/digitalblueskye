@@ -2,7 +2,7 @@
  * Souvenirs et bio de l'utilisateur (docs/MEMOIRE_PERSISTANTE.md) :
  * règles communes à l'API, à la Discussion et à l'Agent.
  */
-export const MAX_MEMORY_LENGTH = 300;
+export const MAX_MEMORY_LENGTH = 5000;
 export const MAX_MEMORIES_PER_USER = 1000;
 export const MAX_PROMPT_MEMORIES = 100;
 const MAX_PROMPT_CHARS = 8000;
@@ -23,7 +23,7 @@ export function looksSecret(text) {
 const oneLine = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 
 export function cleanMemoryContent(value) {
-  return oneLine(value).slice(0, MAX_MEMORY_LENGTH);
+  return String(value || '').replace(/\r/g, '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_MEMORY_LENGTH);
 }
 
 export function cleanBio(value) {
@@ -35,7 +35,8 @@ export function normalizeMemories(list) {
   const kept = [];
   let size = 0;
   for (const item of Array.isArray(list) ? list.slice(0, MAX_PROMPT_MEMORIES) : []) {
-    const content = cleanMemoryContent(item);
+    // Une seule ligne dans la consigne : un souvenir ne peut pas imiter une rubrique.
+    const content = oneLine(cleanMemoryContent(item));
     if (!content || size + content.length > MAX_PROMPT_CHARS) continue;
     size += content.length;
     kept.push(content);
