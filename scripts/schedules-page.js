@@ -245,9 +245,70 @@
     return element;
   }
 
-  const EXPORT_CSS = 'body{font-family:"Google Sans",Helvetica,Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;line-height:1.7;color:#1f1d36}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9d5ee;padding:8px;text-align:left;vertical-align:top}sup{color:#7a3fd1}a{color:#3f55d1}.meta{color:#77738f;font-size:13px}';
+  // Même habillage que les exports de l'assistant (buildExportHtml dans ai-assistant.js).
+  const EXPORT_CSS = `
+    :root { color-scheme: dark; --text: #f5f0ff; --muted: #c0b8dd; --line: rgb(121 230 255 / 16%); --soft: rgb(255 255 255 / 6%); --accent: #79e6ff; --violet: #c8a2ff; --panel: rgb(17 20 48 / 74%); --grad: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0); --title: "Cormorant Garamond", Gelasio, Georgia, serif; }
+    * { box-sizing: border-box; }
+    html { background: #0c0b12; }
+    body { margin: 0; min-height: 100vh; padding: clamp(12px, 4vw, 40px); background: linear-gradient(180deg, #0b284c 0, #241049 520px, #17122c 1100px, #0c0b12 100%); color: var(--text); font: 16px/1.75 "Google Sans", Inter, system-ui, sans-serif; -webkit-print-color-adjust: exact; }
+    .sheet { max-width: 880px; margin: 0 auto; overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: var(--panel); box-shadow: 0 30px 90px rgb(0 0 0 / 45%); }
+    .hero { position: relative; padding: clamp(24px, 6vw, 50px) clamp(20px, 6vw, 60px) 32px; background: radial-gradient(70% 90% at 88% 0, rgb(227 95 208 / 34%), transparent 70%), radial-gradient(60% 80% at 8% 0, rgb(93 123 255 / 42%), transparent 70%); }
+    .hero::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--grad); content: ""; }
+    .brand { margin: 0 0 24px; color: var(--accent); font-size: .76rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 0 0 14px; font: 700 clamp(1.6rem, 4vw, 2.3rem)/1.15 var(--title); text-wrap: balance; }
+    .date { margin: 0; color: var(--muted); font-size: .9rem; }
+    main { padding: clamp(24px, 5vw, 44px) clamp(20px, 6vw, 60px); }
+    h2 { margin: 2em 0 .7em; font: 700 1.7rem/1.15 var(--title); }
+    h3 { display: flex; align-items: center; gap: 12px; margin: 2em 0 .7em; color: var(--accent); font-size: 1.08rem; }
+    h3::before { flex: none; width: 4px; height: 1.1em; border-radius: 4px; background: var(--grad); content: ""; }
+    p { margin: 0 0 1em; }
+    strong { color: #fff; }
+    ul, ol { margin: 0 0 1.3em; padding-left: 1.4em; }
+    li { margin: .45em 0; }
+    li::marker { color: var(--accent); font-weight: 700; }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    sup { color: var(--accent); font-weight: 650; }
+    .pf-sched-table { margin: 1.5em 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th { background: rgb(121 230 255 / 14%); font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; }
+    .meta { color: var(--muted); font-size: .84rem; margin: 0 0 .4em; }
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 18px clamp(20px, 6vw, 60px) 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+    .signature { display: inline-flex; align-items: center; gap: .5em; padding: .25em .35em .25em .6em; border-radius: .5em; background: #0b1224; color: #a5acc2; font-size: .75rem; line-height: 1.2; text-decoration: none; }
+    .signature img { width: 2.6em; height: 2em; border-radius: .35em; object-fit: cover; }
+    @page { margin: 14mm; size: A4; }
+    @media print {
+      :root { color-scheme: light; --text: #171a3a; --muted: #5d6487; --line: #dfe2f1; --accent: #4a4fd6; }
+      html, body { background: #fff; }
+      body { min-height: 0; padding: 0; font-size: 10.5pt; }
+      .sheet { max-width: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+      .hero { padding: 0 0 16px; background: none; }
+      main { padding: 22px 0; }
+      footer { padding: 12px 0; }
+      strong { color: var(--text); }
+      th { background: #f1f2fb; }
+      tr { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+    }`;
+  // Word ignore les fonds et les dégradés : mêmes couleurs de titres, sur page claire.
+  const WORD_CSS = 'body{font-family:"Google Sans",Arial,sans-serif;color:#171a3a;line-height:1.6}.brand{color:#4a4fd6;font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:9pt}h1{color:#241049;font-family:Georgia,serif;font-size:19pt;border-bottom:3px solid #9b5cf6;padding-bottom:8pt}h2,h3{color:#4a4fd6}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dfe2f1;padding:6pt;text-align:left;vertical-align:top}th{background:#eef0fc}sup{color:#7a3fd1}.date,.meta{color:#5d6487;font-size:9pt}footer{border-top:1px solid #dfe2f1;margin-top:18pt;color:#5d6487;font-size:9pt}';
 
-  function exportRun(format, mission, run) {
+  async function signatureLogo() {
+    try {
+      const response = await fetch('/assets/signature-dbs/dbs.jpg');
+      const blob = response.ok && await response.blob();
+      if (!blob) throw new Error('logo');
+      return await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(blob); });
+    } catch (error) {
+      return 'https://digitalblueskye.com/assets/signature-dbs/dbs.jpg';
+    }
+  }
+
+  async function exportRun(format, mission, run) {
+    // Ouverte avant toute attente, sinon le navigateur bloque la fenêtre d'impression.
+    const printer = format === 'pdf' ? window.open('', '_blank') : null;
+    if (format === 'pdf' && !printer) { say(t('Autorise les fenêtres pour enregistrer en PDF.', 'Allow pop-ups to save as PDF.'), true); return; }
     const date = new Date(run.created_at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' });
     const meta = [date, run.model ? modelName(run.model) : '', cost(run.cost_usd)].filter(Boolean).join(' · ');
     const sources = readSources(run.sources);
@@ -263,19 +324,26 @@
       return;
     }
     // Le document est bâti avec les mêmes nœuds que l'écran : aucun texte n'est interprété comme du HTML.
-    const page = node('div', {}, node('h1', { textContent: mission.objective }), node('p', { className: 'meta', textContent: meta }), answerBlock(run.answer),
+    const word = format === 'doc';
+    const logo = word ? '' : await signatureLogo();
+    const main = node('main', {}, answerBlock(run.answer),
       sources.length ? node('h2', { textContent: 'Sources' }) : null,
       ...sources.map((source) => node('p', { className: 'meta' }, node('sup', { textContent: source.n }), ' ',
         /^https?:\/\//i.test(source.url) ? node('a', { href: source.url, textContent: source.title }) : source.title)));
-    const html = `<!doctype html><html lang="${en ? 'en' : 'fr'}"><head><meta charset="utf-8"><title>${fileName}</title><style>${EXPORT_CSS}</style></head><body>${page.innerHTML}</body></html>`;
+    const signature = word ? null : node('a', { className: 'signature', href: 'https://digitalblueskye.com/', target: '_blank', rel: 'noopener author' },
+      node('span', { textContent: 'Founded & Designed by' }), node('img', { src: logo, alt: 'Digital Blue Skye' }));
+    const sheet = node('div', { className: 'sheet' },
+      node('header', { className: 'hero' }, node('p', { className: 'brand', textContent: `Digital Blue Skye · ${t('Assistant IA', 'AI assistant')}` }), node('h1', { textContent: mission.objective }), node('p', { className: 'date', textContent: meta })),
+      main,
+      node('footer', {}, node('span', { textContent: t('Généré par l’assistant Digital Blue Skye AI', 'Generated by the Digital Blue Skye AI assistant') }), signature));
+    const fonts = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Google+Sans:wght@400..700&display=swap" rel="stylesheet">';
+    const html = `<!doctype html><html lang="${en ? 'en' : 'fr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${fileName}</title>${word ? '' : fonts}<style>${word ? WORD_CSS : EXPORT_CSS}</style></head><body>${sheet.outerHTML}</body></html>`;
     if (format === 'html') { save(html, 'text/html;charset=utf-8', 'html'); return; }
-    if (format === 'doc') { save(`\ufeff${html}`, 'application/msword', 'doc'); return; }
-    const printer = window.open('', '_blank');
-    if (!printer) { say(t('Autorise les fenêtres pour enregistrer en PDF.', 'Allow pop-ups to save as PDF.'), true); return; }
+    if (word) { save(`\ufeff${html}`, 'application/msword', 'doc'); return; }
     printer.document.write(html);
     printer.document.close();
     printer.focus();
-    printer.print();
+    setTimeout(() => printer.print(), 500);
   }
 
   const exportBar = (mission, run) => (run.answer ? node('div', { className: 'pf-sched-actions pf-sched-export' },
