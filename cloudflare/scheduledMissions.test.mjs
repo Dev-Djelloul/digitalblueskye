@@ -81,3 +81,7 @@ test('l’e-mail est mis en forme et échappe le contenu', () => {
   assert.match(html, /<li[^>]*><strong>Cadrage<\/strong> à valider <sup[^>]*>4,3<\/sup>/);
   assert.ok(!html.includes('<script>') && !html.includes('<b>') && !html.includes('**'));
 });
+
+test('le modèle qui a répondu est nommé dans l’e-mail', () => {
+  assert.match(emailHtml('Bilan', 'Fait.', 'https://example.test/m', 'anthropic/claude-sonnet-5.6'), /générée par Claude Sonnet 5\.6/);
+});

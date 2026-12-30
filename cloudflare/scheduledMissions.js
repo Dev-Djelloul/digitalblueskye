@@ -20,9 +20,14 @@ export async function ensureScheduleTables(env) {
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS scheduled_runs (
       id TEXT PRIMARY KEY, mission_id TEXT NOT NULL, user_id TEXT NOT NULL,
-      status TEXT NOT NULL, answer TEXT, cost_usd REAL, created_at TEXT NOT NULL)`
+      status TEXT NOT NULL, answer TEXT, cost_usd REAL, created_at TEXT NOT NULL, model TEXT)`
   ).run();
+  // Base créée avant l'ajout de la colonne : l'erreur « déjà présente » est attendue.
+  await env.DB.prepare('ALTER TABLE scheduled_runs ADD COLUMN model TEXT').run().catch(() => {});
 }
+
+export const modelName = (id) => String(id || '').split('/').pop().replace(/[-:]\d{6,8}$/, '').split('-')
+  .map((word) => (word === 'gpt' ? 'GPT' : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
 export function readSchedule(body) {
   const objective = String(body?.objective || '').trim().slice(0, 2000);
@@ -54,7 +59,7 @@ export function isDue(row, now = new Date()) {
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Markdown simple vers HTML d'e-mail : styles en ligne, texte toujours échappé.
-export function emailHtml(objective, answer, link) {
+export function emailHtml(objective, answer, link, model) {
   const inline = (text) => escapeHtml(text)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(?:\[S\d+\])+/g, (marks) => `<sup style="color:#8a45e8">${marks.match(/\d+/g).join(',')}</sup>`);
@@ -92,11 +97,12 @@ export function emailHtml(objective, answer, link) {
 <div style="font-size:19px;font-weight:bold;margin-top:6px;line-height:1.4">${escapeHtml(objective)}</div>
 </div>
 <div style="padding:26px 28px;font-size:15px;line-height:1.7">${body.join('')}
-<p style="margin:28px 0 0"><a href="${link}" style="display:inline-block;background:#6b4de6;color:#ffffff;text-decoration:none;border-radius:10px;padding:11px 20px">Gérer mes missions planifiées</a></p>
+<p style="margin:28px 0 0"><a href="${link}" style="display:inline-block;background:#6b4de6;color:#ffffff;text-decoration:none;border-radius:10px;padding:11px 20px">Gérer mes missions planifiées</a></p>${model ? `
+<p style="margin:20px 0 0;font-size:12px;color:#77738f">Réponse générée par ${escapeHtml(modelName(model))}</p>` : ''}
 </div></div></div>`;
 }
 
-async function sendResult(env, email, objective, answer) {
+async function sendResult(env, email, objective, answer, model) {
   if (!env.EMAIL || !email) return;
   const title = objective.replace(/\s+/g, ' ').slice(0, 80);
   try {
@@ -105,7 +111,7 @@ async function sendResult(env, email, objective, answer) {
       from: { email: String(env.EMAIL_FROM_ADDRESS || '').trim() || 'connexion@digitalblueskye.com', name: 'Digital Blue Skye AI' },
       subject: `Ta mission : ${title}`,
       text: `${answer.replace(/\*\*/g, '')}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
-      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions')
+      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions', model)
     });
   } catch (error) {
     console.warn('schedule_email_failed', String(error?.message || error));
@@ -121,6 +127,7 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
   let status = 'error';
   let answer = '';
   let costUsd = 0;
+  let model = '';
   if (!spend.ok) {
     status = spend.error;
     answer = spendMessage(spend.error);
@@ -142,17 +149,18 @@ export async function runSchedule(env, row, { context, now = new Date() }) {
       answer = String(result?.answer || '').slice(0, 20000);
       status = response.ok && answer ? 'done' : 'error';
       costUsd = Number(result?.usage?.costUsd) || 0;
+      model = String(result?.model || '').slice(0, 100);
       await spend.settle(result?.usage?.costUsd);
     } catch (error) {
       console.warn('schedule_run_failed', String(error?.message || error));
     }
   }
-  const run = { id: crypto.randomUUID(), status, answer, costUsd, createdAt: now.toISOString() };
-  await env.DB.prepare('INSERT INTO scheduled_runs (id, mission_id, user_id, status, answer, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(run.id, row.id, row.user_id, status, answer, costUsd, run.createdAt).run();
+  const run = { id: crypto.randomUUID(), status, answer, costUsd, model, createdAt: now.toISOString() };
+  await env.DB.prepare('INSERT INTO scheduled_runs (id, mission_id, user_id, status, answer, cost_usd, created_at, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(run.id, row.id, row.user_id, status, answer, costUsd, run.createdAt, model).run();
   await env.DB.prepare(`DELETE FROM scheduled_runs WHERE mission_id = ? AND id NOT IN (SELECT id FROM scheduled_runs WHERE mission_id = ? ORDER BY created_at DESC LIMIT ${KEPT_RUNS})`)
     .bind(row.id, row.id).run();
-  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer);
+  if (row.send_email === 1 && answer) await sendResult(env, user.email, row.objective, answer, model);
   return run;
 }
 
@@ -183,7 +191,7 @@ export async function handleScheduleRequest(env, { userId, method, action, body,
 
   if (method === 'GET' && !action) {
     const missions = (await env.DB.prepare('SELECT * FROM scheduled_missions WHERE user_id = ? ORDER BY created_at DESC').bind(userId).all())?.results || [];
-    const runs = (await env.DB.prepare('SELECT id, mission_id, status, answer, cost_usd, created_at FROM scheduled_runs WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(userId).all())?.results || [];
+    const runs = (await env.DB.prepare('SELECT id, mission_id, status, answer, cost_usd, created_at, model FROM scheduled_runs WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(userId).all())?.results || [];
     return { status: 200, body: { ok: true, missions, runs, max: MAX_SCHEDULES_PER_USER } };
   }
   if (method !== 'POST') return fail(405, 'method_not_allowed');
