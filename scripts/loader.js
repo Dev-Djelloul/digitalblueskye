@@ -54,9 +54,9 @@ function applyConsent(consent) {
   }
 
   window.gtag('consent', 'update', {
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
+    ad_storage: consent.marketing ? 'granted' : 'denied',
+    ad_user_data: consent.marketing ? 'granted' : 'denied',
+    ad_personalization: consent.marketing ? 'granted' : 'denied',
     analytics_storage: consent.analytics ? 'granted' : 'denied'
   });
 }
@@ -218,13 +218,16 @@ function getConsentCopy() {
     fr: {
       title: 'Vos cookies, votre choix',
       description:
-        "Nous utilisons le strict nécessaire pour faire fonctionner le site et, avec votre accord, une mesure d'audience. Aucune publicité.",
+        "Le strict nécessaire fait fonctionner le site. La mesure d'audience et la publicité ne s'activent qu'avec votre accord.",
       necessary: 'Strictement nécessaires',
       necessaryNote: 'Obligatoire',
       analytics: "Mesure d'audience",
       analyticsNote: 'GA4',
+      marketing: 'Marketing et publicité',
+      marketingNote: 'Ads',
       necessaryDesc: 'Langue, thème, connexion à votre compte et ce choix.',
       analyticsDesc: 'Pages consultées, avec Google Analytics, pour améliorer le site.',
+      marketingDesc: 'Annonces KLIPY dans le sélecteur de GIF, qui peuvent financer le site.',
       acceptAll: 'Tout accepter',
       rejectAll: 'Tout refuser',
       customize: 'Personnaliser',
@@ -239,13 +242,16 @@ function getConsentCopy() {
     en: {
       title: 'Your cookies, your choice',
       description:
-        'We use what is strictly necessary to run the site and, with your consent, audience measurement. No advertising.',
+        'What is strictly necessary runs the site. Audience measurement and advertising only start with your consent.',
       necessary: 'Strictly necessary',
       necessaryNote: 'Required',
       analytics: 'Analytics',
       analyticsNote: 'GA4',
+      marketing: 'Marketing & advertising',
+      marketingNote: 'Ads',
       necessaryDesc: 'Language, theme, your account sign-in and this choice.',
       analyticsDesc: 'Pages viewed, with Google Analytics, to improve the site.',
+      marketingDesc: 'KLIPY ads in the GIF picker, which may help fund the site.',
       acceptAll: 'Accept all',
       rejectAll: 'Reject all',
       customize: 'Customize',
@@ -268,10 +274,13 @@ function updateConsentText(banner, floatingButton) {
   banner.querySelector('[data-consent="description"]').textContent = copy.description;
   banner.querySelector('[data-consent="necessary"]').textContent = copy.necessary;
   banner.querySelector('[data-consent="necessary-note"]').textContent = copy.necessaryNote;
-  banner.querySelector('[data-consent="necessary-desc"]').textContent = copy.necessaryDesc;
-  banner.querySelector('[data-consent="analytics-desc"]').textContent = copy.analyticsDesc;
+  ['necessary', 'analytics', 'marketing'].forEach((key) => {
+    banner.querySelector(`[data-consent="${key}-desc"]`).textContent = copy[`${key}Desc`];
+  });
   banner.querySelector('[data-consent="analytics"]').textContent = copy.analytics;
   banner.querySelector('[data-consent="analytics-note"]').textContent = copy.analyticsNote;
+  banner.querySelector('[data-consent="marketing"]').textContent = copy.marketing;
+  banner.querySelector('[data-consent="marketing-note"]').textContent = copy.marketingNote;
   banner.querySelector('[data-consent="accept"]').textContent = copy.acceptAll;
   banner.querySelector('[data-consent="reject"]').textContent = copy.rejectAll;
   banner.querySelector('[data-consent="customize"]').textContent = copy.customize;
@@ -322,6 +331,18 @@ function createConsentUI() {
             <span class="consent-slider"></span>
           </label>
         </div>
+        <div class="consent-toggle">
+          <img class="consent-toggle-icon" src="/assets/images/ui/icons8-comment-48.png" alt="" width="28" height="28">
+          <div class="consent-toggle-text">
+            <span class="consent-toggle-badge" data-consent="marketing-note"></span>
+            <span class="consent-toggle-label" data-consent="marketing"></span>
+            <span class="consent-toggle-desc" data-consent="marketing-desc"></span>
+          </div>
+          <label class="consent-switch">
+            <input type="checkbox" id="consent-marketing" />
+            <span class="consent-slider"></span>
+          </label>
+        </div>
         <p class="consent-banner-info" data-consent="info"></p>
         <div class="consent-banner-links">
           <a href="/pages/privacy.html" data-consent="privacy"></a>
@@ -358,6 +379,7 @@ function createConsentUI() {
   const saveActions = banner.querySelector('.consent-banner-actions-save');
   const customizeButton = banner.querySelector('[data-action="customize"]');
   const analyticsInput = banner.querySelector('#consent-analytics');
+  const marketingInput = banner.querySelector('#consent-marketing');
 
   if (customizeButton && !customizeButton.dataset.defaultLabel) {
     customizeButton.dataset.defaultLabel = customizeButton.textContent || '';
@@ -424,7 +446,7 @@ function createConsentUI() {
     }
 
     if (action === 'accept') {
-      const consent = { necessary: true, analytics: true, marketing: false };
+      const consent = { necessary: true, analytics: true, marketing: true };
       saveConsent(consent);
       sendConsentToServer(consent);
       applyConsent(consent);
@@ -445,7 +467,7 @@ function createConsentUI() {
       const consent = {
         necessary: true,
         analytics: analyticsInput.checked,
-        marketing: false
+        marketing: marketingInput.checked
       };
       saveConsent(consent);
       sendConsentToServer(consent);
@@ -461,6 +483,7 @@ function createConsentUI() {
       const saved = getSavedConsent();
       if (saved) {
         analyticsInput.checked = !!saved.analytics;
+        marketingInput.checked = !!saved.marketing;
       }
       showBanner();
       openPreferences();
@@ -470,6 +493,7 @@ function createConsentUI() {
   const savedConsent = getSavedConsent();
   if (savedConsent) {
     analyticsInput.checked = !!savedConsent.analytics;
+    marketingInput.checked = !!savedConsent.marketing;
     applyConsent(savedConsent);
     if (shouldSendConsent(savedConsent)) {
       sendConsentToServer(savedConsent);
