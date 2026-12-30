@@ -221,19 +221,48 @@
         </section>
 
         <section>
-          <h2>
-            <a class="admin-export-link admin-export-link-inline" href="/export-csv.html" data-i18n="legal.privacy.dataCollectionCsv">3. Données collectées</a>
-          </h2>
+          <h2 data-i18n="legal.privacy.dataCollection">3. Données collectées</h2>
           <p data-i18n="legal.privacy.dataCollectionText">
             Nous collectons les données suivantes :
           </p>
-          <ul>
-            <li><strong data-i18n="legal.privacy.contactForm">Formulaire de contact :</strong> nom, email, message</li>
-            <li><strong data-i18n="legal.privacy.comments">Commentaires :</strong> nom, email, message</li>
-            <li><strong data-i18n="legal.privacy.analytics">Analytics :</strong> données de navigation anonymisées via Google Analytics</li>
-            <li><strong data-i18n="legal.privacy.cookies">Cookies :</strong> préférences de langue et thème</li>
-            <li><strong data-i18n="legal.privacy.technical">Données techniques :</strong> taille de l'écran et du viewport, devicePixelRatio, langue navigateur, UA data, indicateur navigateur in-app</li>
-          </ul>
+          <div class="privacy-cards">
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-send-64.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.contact.title">Formulaire de contact</h3>
+              <p data-i18n="legal.privacy.card.contact.data">Nom, e-mail, message</p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.contact.use">Vous répondre</span>
+            </div>
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-comment-48.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.comments.title">Commentaires</h3>
+              <p data-i18n="legal.privacy.card.comments.data">Nom, e-mail, message</p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.comments.use">Publier et modérer</span>
+            </div>
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-search-64.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.analytics.title">Mesure d’audience</h3>
+              <p data-i18n="legal.privacy.card.analytics.data">Navigation anonymisée via Google Analytics</p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.analytics.use">Améliorer le site</span>
+            </div>
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-cat-eyes-48.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.cookies.title">Cookies</h3>
+              <p data-i18n="legal.privacy.card.cookies.data">Préférences de langue et de thème</p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.cookies.use">Retenir vos choix</span>
+            </div>
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-parameters-ai-48.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.technical.title">Données techniques</h3>
+              <p data-i18n="legal.privacy.card.technical.data">Taille de l’écran et de la fenêtre, densité de pixels, langue et type de navigateur, navigateur intégré à une application</p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.technical.use">Corriger l’affichage</span>
+            </div>
+            <div class="privacy-card">
+              <img src="/assets/images/ui/icons8-brain-96.png" alt="" width="28" height="28">
+              <h3 data-i18n="legal.privacy.card.assistant.title">Assistant IA</h3>
+              <p data-i18n="legal.privacy.card.assistant.data">Compte, conversations, documents, mémoire ; e-mails et agenda si vous les reliez. <a href="#assistant">En savoir plus</a></p>
+              <span class="privacy-card-use" data-i18n="legal.privacy.card.assistant.use">Vous répondre et vous suivre</span>
+            </div>
+          </div>
         </section>
 
         <section>

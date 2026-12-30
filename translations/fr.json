@@ -1069,6 +1069,7 @@
   "legal": {
     "lastUpdated": "Dernière mise à jour : 22 décembre 2025",
     "privacy": {
+      "card": {"contact": {"title": "Formulaire de contact", "data": "Nom, e-mail, message", "use": "Vous répondre"}, "comments": {"title": "Commentaires", "data": "Nom, e-mail, message", "use": "Publier et modérer"}, "analytics": {"title": "Mesure d’audience", "data": "Navigation anonymisée via Google Analytics", "use": "Améliorer le site"}, "cookies": {"title": "Cookies", "data": "Préférences de langue et de thème", "use": "Retenir vos choix"}, "technical": {"title": "Données techniques", "data": "Taille de l’écran et de la fenêtre, densité de pixels, langue et type de navigateur, navigateur intégré à une application", "use": "Corriger l’affichage"}, "assistant": {"title": "Assistant IA", "data": "Compte, conversations, documents, mémoire ; e-mails et agenda si vous les reliez. <a href=\"#assistant\">En savoir plus</a>", "use": "Vous répondre et vous suivre"}},
       "bookingText": "La page Contact charge l’agenda de prise de rendez-vous Google Agenda, qui dépose un cookie Google (_GRECAPTCHA, protection anti-robots) dès l’affichage de la page.",
       "title": "Politique de confidentialité",
       "intro": "1. Introduction",

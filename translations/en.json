@@ -1070,6 +1070,7 @@
   "legal": {
     "lastUpdated": "Last updated: December 22, 2025",
     "privacy": {
+      "card": {"contact": {"title": "Contact form", "data": "Name, email, message", "use": "Replying to you"}, "comments": {"title": "Comments", "data": "Name, email, message", "use": "Publishing and moderating"}, "analytics": {"title": "Audience measurement", "data": "Anonymised browsing data via Google Analytics", "use": "Improving the site"}, "cookies": {"title": "Cookies", "data": "Language and theme preferences", "use": "Remembering your choices"}, "technical": {"title": "Technical data", "data": "Screen and window size, pixel ratio, browser language and type, in-app browser", "use": "Fixing display issues"}, "assistant": {"title": "AI assistant", "data": "Account, conversations, documents, memory; email and calendar if you connect them. <a href=\"#assistant\">Learn more</a>", "use": "Answering and following up with you"}},
       "bookingText": "The Contact page loads the Google Calendar booking agenda, which sets a Google cookie (_GRECAPTCHA, bot protection) as soon as the page is displayed.",
       "title": "Privacy Policy",
       "intro": "1. Introduction",
