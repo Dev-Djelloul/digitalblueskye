@@ -1936,6 +1936,38 @@ export async function handleMemories(request, env) {
   return authJson(request, env, { ok: true, id: newId });
 }
 
+// POST /ai/companions/suggest : une consigne tirée d'un 👍 ou d'un 👎. Rien n'est enregistré ici.
+export async function handleCompanionSuggestion(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const limit = await checkRateLimit(env, `companion:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 200));
+  if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const companion = USER_PREFERENCE_OPTIONS.companion.includes(body?.companion) ? body.companion : 'skye';
+  let data = null;
+  try {
+    const response = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'companion', rating: body?.rating, reason: body?.reason, answer: body?.answer,
+        notes: await loadCompanionNotes(env, user.id, companion),
+        user: { userId: user.id, email: user.email, verified: true }
+      })
+    }));
+    data = await response.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!data?.ok) return authJson(request, env, { ok: false, error: data?.error || 'suggestion_failed' }, 502);
+  return authJson(request, env, { ok: true, companion, suggestion: data.suggestion || '' });
+}
+
 // POST /ai/memories/propose : demande au worker IA des souvenirs a valider.
 export async function handleMemoryProposal(request, env) {
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -2039,7 +2071,7 @@ const SYNC_AI_PATHS = new Set([
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
-  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio', '/ai/companions',
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio', '/ai/companions', '/ai/companions/suggest',
   '/ai/schedules', '/ai/schedules/delete', '/ai/schedules/toggle', '/ai/schedules/run'
 ]);
 

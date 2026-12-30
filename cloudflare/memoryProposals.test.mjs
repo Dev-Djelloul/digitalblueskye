@@ -60,3 +60,12 @@ test('la bio est rédigée à partir des seuls souvenirs, et rien sans souvenir'
   assert.equal((await run(['Product builder.'])).body.bio, 'Je construis des produits.');
   assert.equal((await run([])).body.bio, '');
 });
+
+test('un retour donne une consigne à valider, jamais enregistrée par le modèle', async () => {
+  const { handleCompanionSuggestionRequest } = await import('./memoryProposals.js');
+  const fetchImpl = async () => new Response(JSON.stringify({ choices: [{ message: { content: '- « Donne une échéance. »' } }] }));
+  const env = { RAG_OWNER_ID: 'u' };
+  const ok = await handleCompanionSuggestionRequest({ rating: 'down', reason: 'pas de date', answer: 'Voici.' }, env, { apiKey: 'k', fetchImpl });
+  assert.deepEqual(ok.body, { ok: true, suggestion: 'Donne une échéance.' });
+  assert.equal((await handleCompanionSuggestionRequest({ reason: '', answer: 'x' }, env, { apiKey: 'k', fetchImpl })).status, 400);
+});

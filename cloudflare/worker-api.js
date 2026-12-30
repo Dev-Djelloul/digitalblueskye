@@ -36,7 +36,7 @@ import {
   handleAuthRoutes, handleAiChat, handleAiAgent,
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
-  handleBio, handleCompanions, handleSchedules, runScheduledMissions,
+  handleBio, handleCompanions, handleCompanionSuggestion, handleSchedules, runScheduledMissions,
   handleMemories,
   handleMemoryProposal,
   handleDocumentsGet, handleDocumentsPush,
@@ -6868,6 +6868,7 @@ export default {
       if (pathname === "/ai/memories/propose") return await handleMemoryProposal(request, env);
       if (pathname === "/ai/memories/bio") return await handleBio(request, env);
       if (pathname === "/ai/companions") return await handleCompanions(request, env);
+      if (pathname === "/ai/companions/suggest") return await handleCompanionSuggestion(request, env);
       if (pathname === "/ai/schedules" || pathname.startsWith("/ai/schedules/")) return await handleSchedules(request, env);
       if (pathname === "/ai/documents") return await handleDocumentsGet(request, env);
       if (pathname === "/ai/documents/push") return await handleDocumentsPush(request, env);

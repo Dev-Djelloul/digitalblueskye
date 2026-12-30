@@ -62,7 +62,7 @@ import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
-import { handleMemoryProposalRequest } from './memoryProposals.js';
+import { handleCompanionSuggestionRequest, handleMemoryProposalRequest } from './memoryProposals.js';
 import { installSimulation } from './simulate.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
@@ -2339,6 +2339,11 @@ export default {
 
     if (mode === 'memory') {
       const { status, body: result } = await handleMemoryProposalRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      return jsonResponse(result, status, corsHeaders);
+    }
+
+    if (mode === 'companion') {
+      const { status, body: result } = await handleCompanionSuggestionRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
       return jsonResponse(result, status, corsHeaders);
     }
 
