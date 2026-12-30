@@ -53,6 +53,49 @@ export function isDue(row, now = new Date()) {
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Markdown simple vers HTML d'e-mail : styles en ligne, texte toujours échappé.
+export function emailHtml(objective, answer, link) {
+  const inline = (text) => escapeHtml(text)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(?:\[S\d+\])+/g, (marks) => `<sup style="color:#8a45e8">${marks.match(/\d+/g).join(',')}</sup>`);
+  const body = [];
+  let list = '';
+  const close = () => { if (list) body.push(`</${list}>`); list = ''; };
+  for (const line of String(answer).split('\n')) {
+    const entry = line.match(/^(\s*)(?:(\d+)\.|[-*•])\s+(.*)$/);
+    if (entry) {
+      const [, indent, number, text] = entry;
+      if (indent && list) {
+        body.push(`<div style="margin:0 0 10px 20px">◦ ${inline(text)}</div>`);
+        continue;
+      }
+      const tag = number ? 'ol' : 'ul';
+      if (list !== tag) {
+        close();
+        list = tag;
+        body.push(`<${tag}${number ? ` start="${number}"` : ''} style="margin:0 0 18px;padding-left:24px">`);
+      }
+      body.push(`<li style="margin:0 0 14px">${inline(text)}</li>`);
+    } else if (line.trim()) {
+      close();
+      const heading = line.match(/^#{1,6}\s+(.*)$/);
+      body.push(heading
+        ? `<h3 style="margin:22px 0 12px;font-size:17px">${inline(heading[1])}</h3>`
+        : `<p style="margin:0 0 18px">${inline(line.trim())}</p>`);
+    }
+  }
+  close();
+  return `<div style="background:#f4f2fb;padding:24px 12px;font-family:'Google Sans',Helvetica,Arial,sans-serif;color:#1f1d36">
+<div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
+<div style="background:#6b4de6;background-image:linear-gradient(95deg,#4b63e6,#8a45e8,#c83fb6);color:#ffffff;padding:22px 28px">
+<div style="font-size:13px;opacity:0.85">Digital Blue Skye AI · Mission planifiée</div>
+<div style="font-size:19px;font-weight:bold;margin-top:6px;line-height:1.4">${escapeHtml(objective)}</div>
+</div>
+<div style="padding:26px 28px;font-size:15px;line-height:1.7">${body.join('')}
+<p style="margin:28px 0 0"><a href="${link}" style="display:inline-block;background:#6b4de6;color:#ffffff;text-decoration:none;border-radius:10px;padding:11px 20px">Gérer mes missions planifiées</a></p>
+</div></div></div>`;
+}
+
 async function sendResult(env, email, objective, answer) {
   if (!env.EMAIL || !email) return;
   const title = objective.replace(/\s+/g, ' ').slice(0, 80);
@@ -61,8 +104,8 @@ async function sendResult(env, email, objective, answer) {
       to: email,
       from: { email: String(env.EMAIL_FROM_ADDRESS || '').trim() || 'connexion@digitalblueskye.com', name: 'Digital Blue Skye AI' },
       subject: `Ta mission : ${title}`,
-      text: `${answer}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
-      html: `<div style="white-space:pre-wrap;font-family:sans-serif">${escapeHtml(answer)}</div><p><a href="https://digitalblueskye.com/profile.html#missions">Gérer tes missions planifiées</a></p>`
+      text: `${answer.replace(/\*\*/g, '')}\n\nGérer tes missions planifiées : https://digitalblueskye.com/profile.html#missions`,
+      html: emailHtml(objective, answer, 'https://digitalblueskye.com/profile.html#missions')
     });
   } catch (error) {
     console.warn('schedule_email_failed', String(error?.message || error));

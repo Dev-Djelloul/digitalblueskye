@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from './spendGuard.test.mjs';
-import { handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
+import { emailHtml, handleScheduleRequest, isDue, readSchedule, runDueSchedules } from './scheduledMissions.js';
 import { handleAgentRequest } from './agentRoute.js';
 
 const morning = new Date('2026-12-30T06:00:00Z'); // 7 h à Paris, un mercredi
@@ -74,4 +74,10 @@ test('en arrière-plan, l’agent n’a ni question ni production', async () => 
   await handleAgentRequest({ objective: 'Crée les tâches', projectId: 'p', background: true }, { RAG_OWNER_ID: 'moi' }, { apiKey: 'sk-or-test', fetchImpl, searchDocuments: async () => ({ ok: true, selected: [] }) });
   assert.ok(offered.includes('search_documents'));
   for (const name of ['create_tasks', 'create_file', 'propose_event', 'ask_user']) assert.ok(!offered.includes(name), name);
+});
+
+test('l’e-mail est mis en forme et échappe le contenu', () => {
+  const html = emailHtml('Bilan <b>', 'Voici :\n\n1. **Cadrage** à valider [S4][S3]\n - <script>', 'https://example.test/m');
+  assert.match(html, /<li[^>]*><strong>Cadrage<\/strong> à valider <sup[^>]*>4,3<\/sup>/);
+  assert.ok(!html.includes('<script>') && !html.includes('<b>') && !html.includes('**'));
 });
