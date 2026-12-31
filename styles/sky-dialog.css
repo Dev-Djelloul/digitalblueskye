@@ -325,3 +325,64 @@
 .sky-run-found b.sky-cite {
   margin-right: 6px;
 }
+
+/* Aperçu HTML : barre, code facultatif, puis le rendu. */
+.sky-preview {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 14px;
+  box-sizing: border-box;
+  color: var(--sky-text);
+  height: 90vh;
+  margin: auto;
+  padding: 12px;
+  width: min(1100px, 94vw);
+}
+
+.sky-preview[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sky-preview-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sky-preview-bar strong {
+  margin-right: auto;
+}
+
+.sky-preview-code {
+  background: transparent;
+  color: inherit;
+  display: none;
+  font: 0.8rem/1.5 ui-monospace, monospace;
+  height: 35%;
+  padding: 10px;
+}
+
+.sky-preview.shows-code .sky-preview-code {
+  display: block;
+}
+
+.sky-preview-frame {
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sky-preview-open {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  margin-left: 12px;
+}
