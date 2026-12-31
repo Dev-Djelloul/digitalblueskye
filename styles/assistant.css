@@ -2340,3 +2340,14 @@ body.chat-page #ai-assistant-panel textarea.ai-project-memories-input {
   min-height: 44px;
   resize: vertical;
 }
+
+/* Le bouton garde sa taille quand le champ est étiré. */
+body.chat-page #ai-assistant-panel .ai-project-memories-form .ai-memory-proposal-btn {
+  align-self: flex-start;
+  flex: none;
+  height: 44px;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-content .char-counter {
+  text-align: left;
+}
