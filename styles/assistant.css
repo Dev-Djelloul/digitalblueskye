@@ -1775,6 +1775,7 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 }
 
 .ai-project-memories-form {
+  align-items: flex-start;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2332,4 +2333,10 @@ body.chat-page #dbs-account-popover p.dbs-account-popover-group {
 .sky-rate-note {
   font-size: 0.8rem;
   opacity: 0.75;
+}
+
+/* Souvenir d'un projet : champ étirable en hauteur. */
+body.chat-page #ai-assistant-panel textarea.ai-project-memories-input {
+  min-height: 44px;
+  resize: vertical;
 }

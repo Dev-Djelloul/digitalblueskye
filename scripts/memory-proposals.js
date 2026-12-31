@@ -228,9 +228,10 @@
       section.append(element('p', 'ai-memory-proposal-note', t('Connecte-toi pour retrouver tes souvenirs.', 'Sign in to see your memories.')));
       return;
     }
-    const hint = element('p', 'ai-memory-proposal-note', t('Une phrase par souvenir. Jamais de mot de passe ni de clé.', 'One sentence per memory. Never a password or a key.'));
+    const hint = element('p', 'ai-memory-proposal-note', t('Un fait ou un texte par souvenir. Jamais de mot de passe ni de clé.', 'One fact or text per memory. Never a password or a key.'));
     const form = element('form', 'ai-project-memories-form');
-    const field = element('input', 'ai-project-memories-input');
+    const field = element('textarea', 'ai-project-memories-input');
+    field.rows = 2;
     field.maxLength = 5000;
     field.required = true;
     field.setAttribute('aria-label', t('Une chose à retenir pour ce projet', 'Something to remember for this project'));
