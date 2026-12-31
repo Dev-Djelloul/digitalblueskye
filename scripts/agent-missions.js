@@ -408,8 +408,18 @@
       apply.addEventListener('click', async () => {
         apply.disabled = true;
         const result = await window.DBSDocuments.applyEdit(edit).catch(() => 'failed');
-        if (result === 'done') row.remove();
-        else apply.disabled = false;
+        if (result === 'done') {
+          const undo = element('button', 'sky-run-stop', t('Annuler', 'Undo'));
+          undo.type = 'button';
+          undo.addEventListener('click', async () => {
+            undo.disabled = true;
+            const undone = await window.DBSDocuments.undo(edit.name).catch(() => false);
+            if (undone) row.remove();
+            else undo.disabled = false;
+            state.textContent = undone ? t('Modification annulée.', 'Change undone.') : t('Impossible d’annuler.', 'Cannot undo.');
+          });
+          row.replaceChildren(undo);
+        } else apply.disabled = false;
         state.textContent = ({
           done: t('Document modifié et réindexé.', 'Document updated and reindexed.'),
           missing: t('Document introuvable dans ta bibliothèque sur cet appareil.', 'Document not found in your library on this device.'),

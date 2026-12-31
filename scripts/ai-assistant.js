@@ -10059,8 +10059,34 @@
     return original?.blob ? original.blob.text() : null;
   }
 
+  // Dix versions précédentes par document, gardées dans ce navigateur.
+  const versionsKey = (name) => `versions:${name}`;
+
+  async function readDocumentVersions(name) {
+    const stored = await getKnowledgeOriginalFile({ id: versionsKey(name) });
+    try { return stored?.blob ? JSON.parse(await stored.blob.text()) : []; } catch (_) { return []; }
+  }
+
+  function writeDocumentVersions(name, versions) {
+    return putKnowledgeOriginalFile(versionsKey(name), new File([JSON.stringify(versions.slice(-10))], 'versions.json', { type: 'application/json' }));
+  }
+
+  async function undoDocumentEdit(name) {
+    const doc = (knowledgeLibrary.documents || []).find((item) => item.name === name);
+    const versions = await readDocumentVersions(name);
+    const previous = versions.pop();
+    if (!doc || !previous) return null;
+    const restored = await saveDocumentText(doc, previous.text, { keep: false });
+    await writeDocumentVersions(name, versions);
+    return restored;
+  }
+
   // Comme un réimport : nouveau contenu indexé, ancienne version retirée de l'index.
-  async function saveDocumentText(doc, text) {
+  async function saveDocumentText(doc, text, { keep = true } = {}) {
+    const current = keep ? await readEditableDocument(doc) : null;
+    if (current !== null && current !== text) {
+      await writeDocumentVersions(doc.name, [...await readDocumentVersions(doc.name), { at: Date.now(), text: current }]);
+    }
     const file = new File([text], doc.name, { type: doc.mimeType || 'text/plain' });
     const next = createStoredKnowledgeDocument(file, await extractKnowledgeDocumentFromFile(file), doc.projectId || null, buildKnowledgeDocumentId(doc.name));
     Object.assign(next, { projectId: doc.projectId, projectIds: doc.projectIds, importedAt: doc.importedAt });
@@ -10083,7 +10109,8 @@
       if (parts.length !== 2) return 'passage';
       await saveDocumentText(doc, parts.join(after));
       return 'done';
-    }
+    },
+    undo: async (name) => Boolean(await undoDocumentEdit(name))
   };
 
   // Bouton « Modifier » sous l'aperçu d'un fichier texte.
@@ -10114,7 +10141,19 @@
       row.append(save, button(en ? 'Cancel' : 'Annuler', () => openKnowledgeDocumentPreview(doc)));
       mediaPreviewBody.replaceChildren(field, row);
     });
-    mediaPreviewBody.prepend(edit);
+    const versions = await readDocumentVersions(doc.name);
+    if (activePreviewDocId !== doc.id) return;
+    const bar = document.createElement('div');
+    bar.className = 'sky-approval-buttons';
+    bar.append(edit);
+    if (versions.length) {
+      const last = new Date(versions[versions.length - 1].at).toLocaleString(en ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      bar.append(button(`${en ? 'Undo the last change' : 'Annuler la dernière modification'} (${last})`, async () => {
+        const restored = await undoDocumentEdit(doc.name);
+        if (restored) openKnowledgeDocumentPreview(restored);
+      }));
+    }
+    mediaPreviewBody.prepend(bar);
   }
 
   function openKnowledgeDocumentPreview(doc) {
