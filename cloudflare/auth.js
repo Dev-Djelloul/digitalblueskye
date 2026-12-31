@@ -29,7 +29,8 @@
 import { handleScheduleRequest, runDueSchedules } from './scheduledMissions.js';
 import { reserveSpend, spendMessage } from './spendGuard.js';
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
-import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES } from './userMemories.js';
+import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES, sentMemories } from './userMemories.js';
+import { cleanCompanionNotes } from './promptPreferences.js';
 
 import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, CALENDAR_WRITE_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars, removeWriteLink, saveWriteLink, writeAccessToken, writeAccounts } from './googleCalendar.js';
 import { checkEvent, createCalendarEvent } from './calendarEvents.js';
@@ -439,6 +440,7 @@ async function ensureSchema(env) {
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, project_id TEXT,
       content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`,
+    `CREATE TABLE IF NOT EXISTS ai_companions (user_id TEXT NOT NULL, companion TEXT NOT NULL, notes TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, companion))`,
     `CREATE TABLE IF NOT EXISTS ai_bios (user_id TEXT PRIMARY KEY, content TEXT NOT NULL, auto INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`,
     // Comptes administrateurs (jeton prouve une fois) : eux seuls ont les actions sur les sites.
     `CREATE TABLE IF NOT EXISTS agent_owners (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL)`
@@ -1594,6 +1596,7 @@ export async function handleAiChat(request, env) {
   // Lus en base pour ce compte : le navigateur ne peut pas en glisser.
   payload.userMemories = await loadUserMemories(env, user.id, payload.projectId);
   payload.userBio = await loadUserBio(env, user.id);
+  payload.companionNotes = await loadCompanionNotes(env, user.id, payload.preferences?.companion);
 
   const promptChars = JSON.stringify(payload.messages || payload.message || '').length;
 
@@ -1718,7 +1721,8 @@ export async function handleAiAgent(request, env) {
     calendarTokens: payload?.route === true ? undefined : await calendarAccessTokens(env, user.id),
     mailTokens: payload?.route === true ? undefined : await mailAccessTokens(env, user.id),
     userMemories: payload?.route === true ? [] : await loadUserMemories(env, user.id, payload?.projectId),
-    userBio: payload?.route === true ? '' : await loadUserBio(env, user.id)
+    userBio: payload?.route === true ? '' : await loadUserBio(env, user.id),
+    companionNotes: payload?.route === true ? '' : await loadCompanionNotes(env, user.id, payload?.preferences?.companion)
   });
 
   let aiResponse;
@@ -1756,6 +1760,12 @@ export async function handleAiAgent(request, env) {
 // ---------------------------------------------------------------------------
 // Missions planifiees : /ai/schedules, et le declencheur horaire du Worker.
 // ---------------------------------------------------------------------------
+// Une mission suit le compagnon actif du compte.
+async function companionContext(env, userId) {
+  const companion = (await readUserPreferences(env, userId).catch(() => null))?.companion || 'skye';
+  return { companion, companionNotes: await loadCompanionNotes(env, userId, companion) };
+}
+
 async function scheduleContext(env, userId, projectId) {
   const project = projectId
     ? await env.DB.prepare('SELECT memory FROM ai_projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL').bind(projectId, userId).first()
@@ -1766,7 +1776,8 @@ async function scheduleContext(env, userId, projectId) {
     calendarTokens: await calendarAccessTokens(env, userId),
     mailTokens: await mailAccessTokens(env, userId),
     userMemories: await loadUserMemories(env, userId, projectId),
-    userBio: await loadUserBio(env, userId)
+    userBio: await loadUserBio(env, userId),
+    ...await companionContext(env, userId)
   };
 }
 
@@ -1817,6 +1828,42 @@ async function loadUserBio(env, userId) {
   } catch (_) {
     return '';
   }
+}
+
+async function loadCompanionNotes(env, userId, companion) {
+  try {
+    const row = await env.DB.prepare('SELECT notes FROM ai_companions WHERE user_id = ? AND companion = ?')
+      .bind(userId, String(companion || 'skye')).first();
+    return String(row?.notes || '');
+  } catch (_) {
+    return '';
+  }
+}
+
+// GET / POST /ai/companions : les consignes personnelles de chaque compagnon.
+export async function handleCompanions(request, env) {
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  if (request.method === 'GET') {
+    const rows = (await env.DB.prepare('SELECT companion, notes FROM ai_companions WHERE user_id = ?').bind(user.id).all())?.results || [];
+    return authJson(request, env, { ok: true, notes: Object.fromEntries(rows.map((row) => [row.companion, row.notes])) });
+  }
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const companion = String(body?.companion || '');
+  if (!USER_PREFERENCE_OPTIONS.companion.includes(companion)) return authJson(request, env, { ok: false, error: 'unknown_companion' }, 400);
+  const notes = cleanCompanionNotes(body?.notes);
+  if (looksSecret(notes)) return authJson(request, env, { ok: false, error: 'secret_refused' }, 400);
+  if (notes) {
+    await env.DB.prepare('INSERT INTO ai_companions (user_id, companion, notes, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, companion) DO UPDATE SET notes = excluded.notes, updated_at = excluded.updated_at')
+      .bind(user.id, companion, notes, nowIso()).run();
+  } else {
+    await env.DB.prepare('DELETE FROM ai_companions WHERE user_id = ? AND companion = ?').bind(user.id, companion).run();
+  }
+  return authJson(request, env, { ok: true, notes });
 }
 
 // GET / POST /ai/memories/bio : la bio de la personne, écrite ou validée par elle.
@@ -1889,6 +1936,38 @@ export async function handleMemories(request, env) {
   return authJson(request, env, { ok: true, id: newId });
 }
 
+// POST /ai/companions/suggest : une consigne tirée d'un 👍 ou d'un 👎. Rien n'est enregistré ici.
+export async function handleCompanionSuggestion(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  const limit = await checkRateLimit(env, `companion:${user.id}`, Number(env.AI_RATE_LIMIT_MEMORY || 200));
+  if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  if (!env.AI_WORKER) return authJson(request, env, { ok: false, error: 'ai_unavailable' }, 502);
+
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  const companion = USER_PREFERENCE_OPTIONS.companion.includes(body?.companion) ? body.companion : 'skye';
+  let data = null;
+  try {
+    const response = await env.AI_WORKER.fetch(new Request('https://ai-worker/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'companion', rating: body?.rating, reason: body?.reason, answer: body?.answer,
+        notes: await loadCompanionNotes(env, user.id, companion),
+        user: { userId: user.id, email: user.email, verified: true }
+      })
+    }));
+    data = await response.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!data?.ok) return authJson(request, env, { ok: false, error: data?.error || 'suggestion_failed' }, 502);
+  return authJson(request, env, { ok: true, companion, suggestion: data.suggestion || '' });
+}
+
 // POST /ai/memories/propose : demande au worker IA des souvenirs a valider.
 export async function handleMemoryProposal(request, env) {
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
@@ -1908,6 +1987,8 @@ export async function handleMemoryProposal(request, env) {
     : `SELECT id, project_id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
        ORDER BY updated_at DESC LIMIT ${MAX_PROMPT_MEMORIES}`
   ).bind(...(drafting ? [user.id] : [user.id, String(body?.projectId || '')])).all())?.results || [];
+  const sent = sentMemories(rows);
+  const companion = USER_PREFERENCE_OPTIONS.companion.includes(body?.companion) ? body.companion : 'skye';
 
   let data;
   try {
@@ -1919,7 +2000,8 @@ export async function handleMemoryProposal(request, env) {
         message: body?.message,
         batch: body?.batch === true,
         bio: drafting,
-        existing: rows.map((row) => row.content),
+        existing: sent.map((row) => row.content),
+        notes: drafting ? '' : await loadCompanionNotes(env, user.id, companion),
         user: { userId: user.id, email: user.email, verified: true }
       })
     }));
@@ -1930,14 +2012,15 @@ export async function handleMemoryProposal(request, env) {
   if (!data?.ok) return authJson(request, env, { ok: false, error: 'proposal_failed' }, 502);
   if (drafting) return authJson(request, env, { ok: true, bio: data.bio || '' });
   const proposals = (data.proposals || []).map((proposal) => {
-    const old = rows[proposal.replaces];
+    const old = sent[proposal.replaces];
     return {
       content: proposal.content,
       replaces: old ? { id: old.id, content: old.content, ...(old.project_id ? { projectId: old.project_id } : {}) } : null,
       ...(proposal.general ? { general: true } : {})
     };
   });
-  return authJson(request, env, { ok: true, proposals });
+  const forget = (data.forget || []).map((index) => sent[index]).filter(Boolean).map((row) => ({ id: row.id, content: row.content }));
+  return authJson(request, env, { ok: true, proposals, forget, instruction: data.instruction || '', companion });
 }
 
 // ---------------------------------------------------------------------------
@@ -1992,7 +2075,7 @@ const SYNC_AI_PATHS = new Set([
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
-  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio',
+  '/ai/memories', '/ai/memories/delete', '/ai/memories/propose', '/ai/memories/bio', '/ai/companions', '/ai/companions/suggest',
   '/ai/schedules', '/ai/schedules/delete', '/ai/schedules/toggle', '/ai/schedules/run'
 ]);
 

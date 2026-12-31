@@ -3069,7 +3069,10 @@
           .map((file) => ({ name: String(file.name).slice(0, 100), content: String(file.content).slice(0, 20000) })),
         events: (Array.isArray(value.produced.events) ? value.produced.events : []).slice(0, 6)
           .filter((event) => event?.title && /^\d{4}-\d{2}-\d{2}$/.test(event.date))
-          .map((event) => Object.fromEntries(['title', 'date', 'start', 'end', 'location', 'notes'].map((key) => [key, String(event[key] || '').slice(0, 500)])))
+          .map((event) => Object.fromEntries(['title', 'date', 'start', 'end', 'location', 'notes'].map((key) => [key, String(event[key] || '').slice(0, 500)]))),
+        edits: (Array.isArray(value.produced.edits) ? value.produced.edits : []).slice(0, 5)
+          .filter((edit) => edit?.name && edit?.before)
+          .map((edit) => ({ name: String(edit.name).slice(0, 200), before: String(edit.before).slice(0, 4000), after: String(edit.after || '').slice(0, 4000) }))
       } } : {})
     };
   }
@@ -6239,6 +6242,7 @@
     Object.assign(bubble, { _agentRun: run, _agentAnswer: answer });
     showBubbleModel(bubble, run.model, run.at);
     if (run.produced?.events?.length && window.DBSMissions) bubble.append(window.DBSMissions.eventCards(run.produced.events));
+    if (run.produced?.edits?.length && window.DBSMissions) bubble.append(window.DBSMissions.editCards(run.produced.edits));
     if (run.mails?.length && window.DBSMissions) {
       if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.
@@ -6458,6 +6462,7 @@
       ? 'Long context for this project: goals, preferences, constraints.'
       : 'Contexte long du projet : objectifs, préférences, contraintes.';
     textarea.rows = 7;
+    textarea.maxLength = 10000;
     textarea.addEventListener('change', () => {
       project.memory = textarea.value.slice(0, 10000);
       project.updatedAt = Date.now();
@@ -6661,7 +6666,7 @@
           </div>
           <div class="ai-assistant-identity-title">
             <input data-field="name" class="ai-assistant-identity-name-input" value="${escapeHtml(project.name)}" placeholder="${en ? 'Project name' : 'Nom du projet'}" maxlength="120">
-            <textarea data-field="description" class="ai-assistant-identity-desc-input" rows="3" placeholder="${en ? 'Add a description…' : 'Ajouter une description…'}">${escapeHtml(project.description || '')}</textarea>
+            <textarea data-field="description" class="ai-assistant-identity-desc-input" rows="3" maxlength="5000" placeholder="${en ? 'Add a description…' : 'Ajouter une description…'}">${escapeHtml(project.description || '')}</textarea>
             <button type="button" data-photo-action="remove" class="ai-assistant-identity-photo-remove" ${project.iconImage ? '' : 'hidden'}>${en ? 'Remove photo' : 'Retirer la photo'}</button>
           </div>
         </div>
@@ -10045,6 +10050,73 @@
     persistActiveConversation();
   }
 
+  // Seuls les fichiers texte se réécrivent sans rien perdre ; un PDF ou un Word se réimporte.
+  const editableDocumentName = /\.(md|markdown|txt|csv|json|html?|xml|ya?ml|css|[cm]?js|ts|py|sql)$/i;
+
+  async function readEditableDocument(doc) {
+    if (!editableDocumentName.test(doc?.name || '')) return null;
+    const original = await getKnowledgeOriginalFile(doc);
+    return original?.blob ? original.blob.text() : null;
+  }
+
+  // Comme un réimport : nouveau contenu indexé, ancienne version retirée de l'index.
+  async function saveDocumentText(doc, text) {
+    const file = new File([text], doc.name, { type: doc.mimeType || 'text/plain' });
+    const next = createStoredKnowledgeDocument(file, await extractKnowledgeDocumentFromFile(file), doc.projectId || null, buildKnowledgeDocumentId(doc.name));
+    Object.assign(next, { projectId: doc.projectId, projectIds: doc.projectIds, importedAt: doc.importedAt });
+    next.hasOriginalFile = await putKnowledgeOriginalFile(next.id, file);
+    knowledgeLibrary.documents = (knowledgeLibrary.documents || []).map((existing) => (existing.id === doc.id ? next : existing));
+    deleteDocumentRemotely(doc.id);
+    saveKnowledgeLibrary();
+    indexDocumentRemotely(next);
+    return next;
+  }
+
+  window.DBSDocuments = {
+    async applyEdit({ name, before, after }) {
+      const doc = (knowledgeLibrary.documents || []).find((item) => item.name === name);
+      if (!doc) return 'missing';
+      const text = await readEditableDocument(doc);
+      if (text === null) return 'readonly';
+      const source = text.replace(/\r\n/g, '\n');
+      const parts = source.split(before.replace(/\r\n/g, '\n'));
+      if (parts.length !== 2) return 'passage';
+      await saveDocumentText(doc, parts.join(after));
+      return 'done';
+    }
+  };
+
+  // Bouton « Modifier » sous l'aperçu d'un fichier texte.
+  async function addDocumentEditor(doc) {
+    const text = await readEditableDocument(doc);
+    if (text === null || activePreviewDocId !== doc.id) return;
+    const en = currentLanguage === 'en';
+    const button = (label, run) => {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'sky-run-stop';
+      node.textContent = label;
+      node.addEventListener('click', run);
+      return node;
+    };
+    const edit = button(en ? 'Edit' : 'Modifier', () => {
+      const field = document.createElement('textarea');
+      field.className = 'sky-document-editor';
+      field.rows = 16;
+      field.maxLength = maxKnowledgeCharsPerDocument;
+      field.value = text;
+      const row = document.createElement('div');
+      row.className = 'sky-approval-buttons';
+      const save = button(en ? 'Save' : 'Enregistrer', async () => {
+        save.disabled = true;
+        openKnowledgeDocumentPreview(await saveDocumentText(doc, field.value));
+      });
+      row.append(save, button(en ? 'Cancel' : 'Annuler', () => openKnowledgeDocumentPreview(doc)));
+      mediaPreviewBody.replaceChildren(field, row);
+    });
+    mediaPreviewBody.prepend(edit);
+  }
+
   function openKnowledgeDocumentPreview(doc) {
     if (!doc || !mediaPreview || !mediaPreviewBody) return;
     activePreviewDocId = doc.id;
@@ -10069,6 +10141,7 @@
     }
     mediaPreview.hidden = false;
     mediaPreview.setAttribute('aria-hidden', 'false');
+    addDocumentEditor(doc);
   }
 
   function cleanExportHtmlContent(content) {

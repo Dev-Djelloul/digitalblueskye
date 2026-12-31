@@ -1705,3 +1705,39 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   resize: vertical;
   width: 100%;
 }
+
+/* Les souvenirs longs gardent leurs paragraphes. */
+.pf-app [data-dbs-profile-panel="memory"] :is(strong) {
+  white-space: pre-line;
+}
+
+.pf-app .pf-companion-avatar {
+  border-radius: 13px;
+  flex: none;
+  height: 44px;
+  width: 44px;
+}
+
+.pf-app .pf-companion-notes {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pf-app .pf-companion-notes textarea {
+  background: rgb(127 127 160 / 12%);
+  border: 1px solid rgb(155 92 246 / 30%);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  padding: 12px 14px;
+  resize: vertical;
+  width: 100%;
+}
+
+.pf-app .pf-companion-notes-actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}

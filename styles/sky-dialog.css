@@ -81,7 +81,7 @@
   font-size: 13px;
 }
 
-.sky-dialog-field input {
+.sky-dialog-field :is(input, textarea) {
   background: var(--sky-soft);
   border: 1px solid var(--sky-strong);
   border-radius: 12px;
@@ -94,7 +94,7 @@
   width: 100%;
 }
 
-.sky-dialog-field input:focus {
+.sky-dialog-field :is(input, textarea):focus {
   border-color: var(--sky-accent);
   outline: 2px solid var(--sky-glow);
 }
@@ -286,4 +286,42 @@
 .is-icon .reaction-dialog-grid.is-gifs .reaction-gif,
 .sky-dialog-icon-preview img[src^="https:"] {
   object-fit: contain;
+}
+
+/* Compteur de caractères sous les champs longs. */
+.char-counter {
+  display: block;
+  font-size: 0.78rem;
+  grid-column: 1 / -1;
+  opacity: 0.7;
+  width: 100%;
+}
+
+/* Dans un formulaire en ligne, sous le champ et son bouton. */
+.ai-project-memories-form .char-counter {
+  order: 1;
+}
+
+.char-counter.is-low {
+  color: #f59e0b;
+  opacity: 1;
+}
+
+/* Repère de source en pastille. */
+.sky-cite {
+  background: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 2px;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  text-align: center;
+}
+
+.sky-run-found b.sky-cite {
+  margin-right: 6px;
 }

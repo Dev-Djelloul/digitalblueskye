@@ -62,7 +62,7 @@ import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
-import { handleMemoryProposalRequest } from './memoryProposals.js';
+import { handleCompanionSuggestionRequest, handleMemoryProposalRequest } from './memoryProposals.js';
 import { installSimulation } from './simulate.js';
 
 // Aligne sur OPENROUTER_MODEL dans wrangler.ai.toml (Claude Haiku 5.5,
@@ -2342,6 +2342,11 @@ export default {
       return jsonResponse(result, status, corsHeaders);
     }
 
+    if (mode === 'companion') {
+      const { status, body: result } = await handleCompanionSuggestionRequest(body, env, { apiKey: normalizeOpenRouterApiKey(env) });
+      return jsonResponse(result, status, corsHeaders);
+    }
+
     if (mode === 'rag_diagnose') {
       // Bout-en-bout, sans toucher OpenRouter : testable meme si le LLM est
       // en 429/402.
@@ -2846,7 +2851,7 @@ export default {
     let preferredModel = primaryModel;
     const dateContext = normalizeDateContext(body?.currentDate);
     const systemPrompt = buildSystemPrompt(language, dateContext);
-    const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language);
+    const companionBlock = buildCompanionPromptBlock(body?.preferences?.companion, language, body?.companionNotes);
     const preferencesBlock = buildPreferencesPromptBlock(body?.preferences, language);
     const configuredMaxTokens = Number(env.OPENROUTER_MAX_TOKENS);
     const requestedMaxTokens = Number(body?.maxTokens);

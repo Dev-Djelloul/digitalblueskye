@@ -12,10 +12,11 @@ import { createAgentTools } from './agentTools.js';
 import { MISSION_MODEL, createOpenRouterModel } from './agentModel.js';
 import { runTeam } from './agentTeam.js';
 import { accountsRead, chooseMission } from './agentRouter.js';
-import { buildMemoriesBlock } from './userMemories.js';
+import { buildMemoriesBlock, memoryRules } from './userMemories.js';
 
 const MAX_OBJECTIVE_CHARS = 2000;
-const MAX_MEMORY_CHARS = 4000;
+// Les notes du projet sont gardées jusqu’à 10 000 caractères : l’agent les lit toutes.
+const MAX_MEMORY_CHARS = 10000;
 const MAX_ATTACHED_CHARS = 12000;
 
 function readClarification(value) {
@@ -103,10 +104,10 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     pageImage: (url) => readPageImage(url),
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
-  const readOnly = (all) => (background ? all.filter((tool) => !['create_tasks', 'create_file', 'propose_event'].includes(tool.name)) : all);
+  const readOnly = (all) => (background ? all.filter((tool) => !['create_tasks', 'create_file', 'propose_event', 'propose_document_edit'].includes(tool.name)) : all);
   const tools = readOnly(makeTools());
   const language = body?.language === 'en' ? 'en' : 'fr';
-  const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language)}${buildPreferencesPromptBlock(body?.preferences, language)}`.trim();
+  const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language, body?.companionNotes)}${buildPreferencesPromptBlock(body?.preferences, language)}\n${memoryRules(language)}`.trim();
   const summary = String(body?.conversationSummary || '').replace(/\s+/g, ' ').trim().slice(0, 1800);
   const run = async (hooks) => {
     const callModel = createOpenRouterModel({ apiKey, fetchImpl, model: env.AGENT_MODEL || MISSION_MODEL, maxTokens: 8000, timeoutMs: 90000 });

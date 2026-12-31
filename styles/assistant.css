@@ -1775,6 +1775,7 @@ body.chat-page #ai-assistant-panel.is-peek #ai-assistant-rail {
 }
 
 .ai-project-memories-form {
+  align-items: flex-start;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2303,4 +2304,81 @@ body.chat-page #dbs-account-popover p.dbs-account-popover-group {
 [data-theme="light"] body.chat-page #dbs-account-popover p.dbs-account-popover-group {
   background-clip: text;
   background-image: linear-gradient(95deg, #3f5ae0, #7a3be0 55%, #b8309f);
+}
+
+/* 👍 👎 sous une réponse. */
+.sky-rate {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sky-rate :is(button) {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 4px 8px;
+}
+
+.sky-rate :is(button):hover,
+.sky-rate :is(button):focus-visible,
+.sky-rate :is(button)[aria-pressed="true"] {
+  border-color: rgb(155 92 246 / 45%);
+  opacity: 1;
+}
+
+.sky-rate-note {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* Souvenir d'un projet : champ étirable en hauteur. */
+body.chat-page #ai-assistant-panel textarea.ai-project-memories-input {
+  min-height: 44px;
+  resize: vertical;
+}
+
+/* Le bouton garde sa taille quand le champ est étiré. */
+body.chat-page #ai-assistant-panel .ai-project-memories-form .ai-memory-proposal-btn {
+  align-self: flex-start;
+  flex: none;
+  height: 34px;
+  order: 2;
+}
+
+body.chat-page #ai-assistant-panel .ai-assistant-project-content .char-counter {
+  text-align: left;
+}
+
+/* Champ sur toute la largeur, puis son compteur, puis le bouton. */
+body.chat-page #ai-assistant-panel .ai-project-memories-form textarea.ai-project-memories-input {
+  flex: 1 1 100%;
+}
+
+/* Modification d'un document : éditeur et avant / après. */
+.sky-document-editor {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: var(--sky-text);
+  font: 0.85rem/1.6 ui-monospace, monospace;
+  padding: 12px;
+  resize: vertical;
+  width: 100%;
+}
+
+.sky-edit-before,
+.sky-edit-after {
+  border-left: 3px solid #e2557a;
+  display: block;
+  padding: 6px 10px;
+  white-space: pre-wrap;
+}
+
+.sky-edit-after {
+  border-left-color: #2fbf8f;
 }

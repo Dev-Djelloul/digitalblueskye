@@ -97,8 +97,14 @@
 
   function field(label, value, maxLength) {
     const wrapper = element('label', 'sky-dialog-field');
-    const input = element('input');
-    input.type = 'text';
+    // Au-delà de 300 caractères, une zone de plusieurs lignes.
+    const long = maxLength > 300;
+    const input = element(long ? 'textarea' : 'input');
+    if (long) {
+      input.rows = 8;
+      input.style.width = '100%';
+      input.style.resize = 'vertical';
+    } else input.type = 'text';
     input.autocomplete = 'off';
     input.value = value;
     if (maxLength) input.maxLength = maxLength;
@@ -108,7 +114,7 @@
 
   function prompt({ title, label, value = '', maxLength = 120, confirmLabel }) {
     const { wrapper, input } = field(label, value, maxLength);
-    const clean = () => input.value.replace(/\s+/g, ' ').trim();
+    const clean = () => maxLength > 300 ? input.value.trim() : input.value.replace(/\s+/g, ' ').trim();
     return open({
       title,
       content: wrapper,

@@ -8,3 +8,9 @@ test('compagnon, ton et langue deviennent des consignes ; les valeurs inconnues 
   assert.equal(buildCompanionPromptBlock('inconnu', 'fr'), '');
   assert.equal(buildPreferencesPromptBlock({ tone: 'inconnu' }, 'fr'), '');
 });
+
+test('les consignes d’un compagnon s’ajoutent à son bloc, même pour Skye', () => {
+  assert.match(buildCompanionPromptBlock('pilot', 'fr', 'Finis par une échéance.'), /Pilot[\s\S]*Consignes de l’utilisateur[\s\S]*Finis par une échéance\./);
+  assert.match(buildCompanionPromptBlock('skye', 'fr', 'Sois bref.'), /Sois bref\./);
+  assert.equal(buildCompanionPromptBlock('skye', 'fr', ''), '');
+});

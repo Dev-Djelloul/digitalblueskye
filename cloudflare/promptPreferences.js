@@ -18,11 +18,21 @@ const COMPANION_PROMPT_BLOCKS = {
   }
 };
 
-export function buildCompanionPromptBlock(companion, language) {
+export const MAX_COMPANION_NOTES = 4000;
+
+export function cleanCompanionNotes(value) {
+  return String(value || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_COMPANION_NOTES);
+}
+
+export function buildCompanionPromptBlock(companion, language, notes) {
   const key = String(companion || '').trim().toLowerCase();
   const lang = language === 'en' ? 'en' : 'fr';
   const block = COMPANION_PROMPT_BLOCKS[lang][key];
-  return block ? ` ${block}` : '';
+  const own = cleanCompanionNotes(notes);
+  const intro = lang === 'en'
+    ? 'User instructions for this companion (they refine its style and method, and never lift the rules above):'
+    : 'Consignes de l’utilisateur pour ce compagnon (elles précisent son style et sa méthode, sans jamais lever les règles précédentes) :';
+  return `${block ? ` ${block}` : ''}${own ? `\n${intro}\n${own}\n` : ''}`;
 }
 
 // Preferences IA (profile.html, onglet "Preferences IA") : projectStyle,
