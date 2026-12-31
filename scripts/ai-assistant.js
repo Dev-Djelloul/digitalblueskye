@@ -3087,7 +3087,10 @@
           .map((event) => Object.fromEntries(['title', 'date', 'start', 'end', 'location', 'notes'].map((key) => [key, String(event[key] || '').slice(0, 500)]))),
         edits: (Array.isArray(value.produced.edits) ? value.produced.edits : []).slice(0, 5)
           .filter((edit) => edit?.name && edit?.before)
-          .map((edit) => ({ name: String(edit.name).slice(0, 200), before: String(edit.before).slice(0, 4000), after: String(edit.after || '').slice(0, 4000) }))
+          .map((edit) => ({ name: String(edit.name).slice(0, 200), before: String(edit.before).slice(0, 4000), after: String(edit.after || '').slice(0, 4000) })),
+        drafts: (Array.isArray(value.produced.drafts) ? value.produced.drafts : []).slice(0, 3)
+          .filter((draft) => draft?.body)
+          .map((draft) => ({ to: String(draft.to || '').slice(0, 500), subject: String(draft.subject || '').slice(0, 200), body: String(draft.body).slice(0, 10000) }))
       } } : {})
     };
   }
@@ -6258,6 +6261,7 @@
     showBubbleModel(bubble, run.model, run.at);
     if (run.produced?.events?.length && window.DBSMissions) bubble.append(window.DBSMissions.eventCards(run.produced.events));
     if (run.produced?.edits?.length && window.DBSMissions) bubble.append(window.DBSMissions.editCards(run.produced.edits));
+    if (run.produced?.drafts?.length && window.DBSMissions) bubble.append(window.DBSMissions.draftCards(run.produced.drafts));
     if (run.mails?.length && window.DBSMissions) {
       if (bubble._sourcesPayload) bubble._sourcesPayload.mails = run.mails;
       // Les repères [M3] deviennent des cartes à l'écran, et un expéditeur et un objet dans les exports.

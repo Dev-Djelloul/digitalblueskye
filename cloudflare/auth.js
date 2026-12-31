@@ -34,7 +34,7 @@ import { cleanCompanionNotes } from './promptPreferences.js';
 
 import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, CALENDAR_WRITE_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars, removeWriteLink, saveWriteLink, writeAccessToken, writeAccounts } from './googleCalendar.js';
 import { checkEvent, createCalendarEvent } from './calendarEvents.js';
-import { MAIL_SCOPE, mailAccessTokens, mailAccountOf, mailAccounts, removeMailLink, saveMailLink } from './googleMail.js';
+import { MAIL_DRAFT_SCOPE, MAIL_SCOPE, checkDraft, createMailDraft, draftAccessToken, draftAccounts, mailAccessTokens, mailAccountOf, mailAccounts, removeDraftLink, removeMailLink, saveDraftLink, saveMailLink } from './googleMail.js';
 const SESSION_COOKIE = 'dbs_session';
 const OAUTH_COOKIE = 'dbs_oauth';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -783,11 +783,12 @@ async function handleCalendar(request, env, pathname) {
   if (pathname === '/auth/calendar' && request.method === 'GET') {
     const mailed = await mailAccounts(env, user.id);
     const writable = await writeAccounts(env, user.id);
+    const drafting = await draftAccounts(env, user.id);
     const accounts = await Promise.all((await calendarAccessTokens(env, user.id)).map(async ({ account, token, hidden }) => {
       const list = await listCalendars(token).catch(() => null);
       const calendars = (list || [{ id: 'primary', primary: true }])
         .map(({ id, name = '', primary }) => ({ id, name, primary, selected: !(hidden || []).includes(id) }));
-      return { account, limited: !list, calendars, mail: mailed.includes(account), write: writable.includes(account) };
+      return { account, limited: !list, calendars, mail: mailed.includes(account), write: writable.includes(account), draft: drafting.includes(account) };
     }));
     return authJson(request, env, { ok: true, available, accounts });
   }
@@ -799,12 +800,13 @@ async function handleCalendar(request, env, pathname) {
     const query = new URL(request.url).searchParams;
     const mail = String(query.get('mail') || '').slice(0, 200);
     const write = String(query.get('write') || '').slice(0, 200);
-    const extra = mail || write;
+    const draft = String(query.get('draft') || '').slice(0, 200);
+    const extra = mail || write || draft;
     const params = new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID,
       redirect_uri: `${authBase(env, request)}/auth/callback/google`,
       response_type: 'code',
-      scope: mail ? MAIL_SCOPE : write ? CALENDAR_WRITE_SCOPE : `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
+      scope: mail ? MAIL_SCOPE : write ? CALENDAR_WRITE_SCOPE : draft ? MAIL_DRAFT_SCOPE : `${CALENDAR_SCOPE} ${CALENDAR_LIST_SCOPE}`,
       state,
       access_type: 'offline',
       // Le choix du compte permet d'en relier plusieurs, l'un après l'autre.
@@ -813,7 +815,7 @@ async function handleCalendar(request, env, pathname) {
       code_challenge: await pkceChallenge(codeVerifier),
       code_challenge_method: 'S256'
     });
-    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', mail, write, userId: user.id, state, codeVerifier, ts: Date.now() });
+    const cookie = await signPayload(env.AUTH_SESSION_SECRET, { provider: 'google', purpose: 'calendar', mail, write, draft, userId: user.id, state, codeVerifier, ts: Date.now() });
     return authRedirect(`${PROVIDERS.google.authorizeUrl}?${params.toString()}`, {
       'Set-Cookie': buildCookie(OAUTH_COOKIE, cookie, request, env, Math.floor(OAUTH_STATE_TTL_MS / 1000))
     });
@@ -823,6 +825,7 @@ async function handleCalendar(request, env, pathname) {
     const body = await request.json().catch(() => ({}));
     await removeMailLink(env, user.id, String(body?.account || ''));
     await removeWriteLink(env, user.id, String(body?.account || ''));
+    await removeDraftLink(env, user.id, String(body?.account || ''));
     await removeCalendarLink(env, user.id, String(body?.account || ''));
     return authJson(request, env, { ok: true });
   }
@@ -835,6 +838,21 @@ async function handleCalendar(request, env, pathname) {
     const body = await request.json().catch(() => ({}));
     await removeWriteLink(env, user.id, String(body?.account || ''));
     return authJson(request, env, { ok: true });
+  }
+  if (pathname === '/auth/calendar/draft-off' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    await removeDraftLink(env, user.id, String(body?.account || ''));
+    return authJson(request, env, { ok: true });
+  }
+  // Un brouillon, jamais un envoi : la personne le relit et l'envoie depuis Gmail.
+  if (pathname === '/auth/calendar/draft' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    const draft = checkDraft(body?.draft);
+    if (!draft) return authJson(request, env, { ok: false, error: 'invalid_draft' }, 400);
+    const token = await draftAccessToken(env, user.id, String(body?.account || ''));
+    if (!token) return authJson(request, env, { ok: false, error: 'draft_not_allowed' }, 403);
+    const result = await createMailDraft(token, draft);
+    return authJson(request, env, result, result.ok ? 200 : 502);
   }
   // Le clic de la personne vaut accord ; le rendez-vous est revérifié ici.
   if (pathname === '/auth/calendar/event' && request.method === 'POST' && (request.headers.get('Content-Type') || '').includes('application/json')) {
@@ -864,13 +882,19 @@ async function finishCalendarLink(request, env, payload, tokens) {
   const user = await getSessionUser(env, request);
   if (!user || user.id !== payload.userId) return back('erreur');
   const granted = String(tokens?.scope || '').split(' ');
-  const needed = payload.mail ? MAIL_SCOPE : payload.write ? CALENDAR_WRITE_SCOPE : CALENDAR_SCOPE;
+  const needed = payload.mail ? MAIL_SCOPE : payload.write ? CALENDAR_WRITE_SCOPE : payload.draft ? MAIL_DRAFT_SCOPE : CALENDAR_SCOPE;
   if (!tokens?.refresh_token || !granted.includes(needed)) return back('erreur');
   if (payload.write) {
     // Le compte choisi chez Google doit être celui dont la case a été cochée.
     const chosen = await calendarAccountOf(tokens.access_token).catch(() => '');
     if (chosen.toLowerCase() !== payload.write.toLowerCase()) return back('erreur');
     await saveWriteLink(env, user.id, payload.write, tokens.refresh_token);
+    return back('ok');
+  }
+  if (payload.draft) {
+    const mailbox = await mailAccountOf(tokens.access_token).catch(() => '');
+    if (mailbox.toLowerCase() !== payload.draft.toLowerCase()) return back('erreur');
+    await saveDraftLink(env, user.id, payload.draft, tokens.refresh_token);
     return back('ok');
   }
   if (payload.mail) {
