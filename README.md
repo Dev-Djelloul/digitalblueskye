@@ -511,3 +511,5 @@ Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille
 * pour ajouter un morceau : dupliquer une page `musique-*.html`, changer le fichier audio (`assets/audio/`), ajouter la pochette, la carte, les entrées `inspirationPages.entries.<slug>` dans `translations/fr.json` et `en.json`, et l'URL dans `sitemap.xml`.
 
 **Aperçu HTML** : bouton « Aperçu » sur un bloc de code HTML, ou menu « + ». Le rendu est isolé (`sandbox`, sans réseau ni accès à la session).
+
+**Console JavaScript** : menu « + » ou bouton « Console » sur un bloc de code JavaScript. Exécution isolée dans le navigateur (sans réseau ni accès à la session, sans `eval`) ; ce n’est pas un terminal.
