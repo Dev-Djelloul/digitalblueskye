@@ -2351,3 +2351,12 @@ body.chat-page #ai-assistant-panel .ai-project-memories-form .ai-memory-proposal
 body.chat-page #ai-assistant-panel .ai-assistant-project-content .char-counter {
   text-align: left;
 }
+
+/* Champ sur toute la largeur, puis son compteur, puis le bouton. */
+body.chat-page #ai-assistant-panel .ai-project-memories-form textarea.ai-project-memories-input {
+  flex: 1 1 100%;
+}
+
+body.chat-page #ai-assistant-panel .ai-project-memories-form .ai-memory-proposal-btn {
+  order: 2;
+}
