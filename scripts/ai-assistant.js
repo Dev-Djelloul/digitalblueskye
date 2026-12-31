@@ -9121,7 +9121,10 @@
     // sorties de modele reelles (tableaux colles sur une ligne, titres
     // agglutines), pas des defauts du parser.
     const normalized = splitInlineMarkdownTableLines(normalizeMarkdownBeforeRender(rawText));
-    const parsed = window.marked.parse(normalized, { gfm: true, breaks: true, async: false });
+    // Une liste qui reprend à 4 sous un texte n'est reconnue qu'après une ligne vide.
+    const spaced = normalized.split(/(```[\s\S]*?```)/).map((part, index) => (index % 2 ? part
+      : part.replace(/^(?!\s|\d+[.)]\s|[-*+|>])(.*\S.*)\n(?=\d{1,2}[.)][ \t]+\S)/gm, '$1\n\n'))).join('');
+    const parsed = window.marked.parse(spaced, { gfm: true, breaks: true, async: false });
     // FORBID_TAGS img : le parser legacy echappait tout HTML brut, donc une
     // <img> injectee (reponse modele ou document RAG malveillant) ne se
     // rendait jamais — on conserve cette garantie (anti-pixel de tracking).
