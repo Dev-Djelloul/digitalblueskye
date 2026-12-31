@@ -7,6 +7,11 @@
   const ZONE = '.ai-assistant-message-bot .ai-assistant-message-content';
 
   function decorate(zone) {
+    // Un mot en code qui n'est qu'un repère devient une pastille ; les blocs de code restent intacts.
+    zone.querySelectorAll('code').forEach((code) => {
+      const text = code.textContent.trim();
+      if (!code.closest('pre') && /^(\[S\d{1,3}\])+$/.test(text)) code.replaceWith(document.createTextNode(text));
+    });
     const walker = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT);
     const found = [];
     while (walker.nextNode()) {
