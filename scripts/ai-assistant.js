@@ -12020,7 +12020,7 @@
       node.dispatchEvent(new CustomEvent('sky:fold', { bubbles: true }));
     });
     node.append(card, toggle);
-    setSourceFolded(node, false);
+    setSourceFolded(node, true);
     return node;
   }
 

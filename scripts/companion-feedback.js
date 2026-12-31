@@ -78,7 +78,7 @@
     row.append(box);
   }
 
-  const scan = () => document.querySelectorAll('.ai-assistant-bubble-actions-left').forEach(decorate);
+  const scan = () => document.querySelectorAll('.ai-assistant-message-bot .ai-assistant-bubble-actions-left').forEach(decorate);
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
 })();
