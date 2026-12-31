@@ -6458,6 +6458,7 @@
       ? 'Long context for this project: goals, preferences, constraints.'
       : 'Contexte long du projet : objectifs, préférences, contraintes.';
     textarea.rows = 7;
+    textarea.maxLength = 10000;
     textarea.addEventListener('change', () => {
       project.memory = textarea.value.slice(0, 10000);
       project.updatedAt = Date.now();
@@ -6661,7 +6662,7 @@
           </div>
           <div class="ai-assistant-identity-title">
             <input data-field="name" class="ai-assistant-identity-name-input" value="${escapeHtml(project.name)}" placeholder="${en ? 'Project name' : 'Nom du projet'}" maxlength="120">
-            <textarea data-field="description" class="ai-assistant-identity-desc-input" rows="3" placeholder="${en ? 'Add a description…' : 'Ajouter une description…'}">${escapeHtml(project.description || '')}</textarea>
+            <textarea data-field="description" class="ai-assistant-identity-desc-input" rows="3" maxlength="5000" placeholder="${en ? 'Add a description…' : 'Ajouter une description…'}">${escapeHtml(project.description || '')}</textarea>
             <button type="button" data-photo-action="remove" class="ai-assistant-identity-photo-remove" ${project.iconImage ? '' : 'hidden'}>${en ? 'Remove photo' : 'Retirer la photo'}</button>
           </div>
         </div>
