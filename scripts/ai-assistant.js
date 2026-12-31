@@ -11998,6 +11998,29 @@
     return card;
   }
 
+  function setSourceFolded(node, folded) {
+    node.classList.toggle('is-folded', folded);
+    const toggle = node.querySelector('.sky-src-fold-toggle');
+    toggle.setAttribute('aria-expanded', String(!folded));
+    toggle.setAttribute('aria-label', currentLanguage === 'en' ? (folded ? 'Unfold' : 'Fold') : (folded ? 'Déplier' : 'Replier'));
+  }
+
+  // La flèche est à côté de la carte, pas dedans : la carte reste un lien qui ouvre la source.
+  function buildFoldableSource(card) {
+    const node = document.createElement('div');
+    node.className = 'sky-src-fold';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'sky-src-fold-toggle';
+    toggle.addEventListener('click', () => {
+      setSourceFolded(node, !node.classList.contains('is-folded'));
+      node.dispatchEvent(new CustomEvent('sky:fold', { bubbles: true }));
+    });
+    node.append(card, toggle);
+    setSourceFolded(node, false);
+    return node;
+  }
+
   function renderSourcesPanelBody(payload) {
     if (!sourcesPanelBody) return;
     sourcesPanelBody.innerHTML = '';
@@ -12035,9 +12058,26 @@
         heading.textContent = title;
         section.appendChild(heading);
       }
-      cards.forEach((card) => section.appendChild(card));
+      cards.forEach((card) => section.appendChild(buildFoldableSource(card)));
       sourcesPanelBody.appendChild(section);
     });
+    if (groups.reduce((total, group) => total + group.cards.length, 0) > 1) {
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'sky-src-fold-all';
+      const label = () => {
+        const open = sourcesPanelBody.querySelector('.sky-src-fold:not(.is-folded)');
+        all.textContent = currentLanguage === 'en' ? (open ? 'Fold all' : 'Unfold all') : (open ? 'Tout replier' : 'Tout déplier');
+      };
+      all.addEventListener('click', () => {
+        const fold = Boolean(sourcesPanelBody.querySelector('.sky-src-fold:not(.is-folded)'));
+        sourcesPanelBody.querySelectorAll('.sky-src-fold').forEach((node) => setSourceFolded(node, fold));
+        label();
+      });
+      sourcesPanelBody.addEventListener('sky:fold', label);
+      sourcesPanelBody.prepend(all);
+      label();
+    }
 
     // Compteur global dans l'en-tete, facon ChatGPT ("Sources · N").
     const totalSources = webSources.length + projectSources.length + globalSources.length;
