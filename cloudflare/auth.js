@@ -441,6 +441,7 @@ async function ensureSchema(env) {
       content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS idx_ai_memories_user ON ai_memories(user_id)`,
     `CREATE TABLE IF NOT EXISTS ai_companions (user_id TEXT NOT NULL, companion TEXT NOT NULL, notes TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, companion))`,
+    `CREATE TABLE IF NOT EXISTS ai_companion_log (user_id TEXT NOT NULL, companion TEXT NOT NULL, line TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, companion, line))`,
     `CREATE TABLE IF NOT EXISTS ai_bios (user_id TEXT PRIMARY KEY, content TEXT NOT NULL, auto INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)`,
     // Comptes administrateurs (jeton prouve une fois) : eux seuls ont les actions sur les sites.
     `CREATE TABLE IF NOT EXISTS agent_owners (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL)`
@@ -1840,6 +1841,19 @@ async function loadCompanionNotes(env, userId, companion) {
   }
 }
 
+// Date chaque consigne ajoutée, et oublie celles qui sont retirées.
+async function logCompanionLines(env, userId, companion, before, after) {
+  const lines = (text) => [...new Set(String(text || '').split('\n').map((line) => line.trim()).filter(Boolean))];
+  const old = lines(before);
+  const next = lines(after);
+  for (const line of next.filter((item) => !old.includes(item)).slice(0, 20)) {
+    await env.DB.prepare('INSERT OR IGNORE INTO ai_companion_log (user_id, companion, line, created_at) VALUES (?, ?, ?, ?)').bind(userId, companion, line, nowIso()).run();
+  }
+  for (const line of old.filter((item) => !next.includes(item))) {
+    await env.DB.prepare('DELETE FROM ai_companion_log WHERE user_id = ? AND companion = ? AND line = ?').bind(userId, companion, line).run();
+  }
+}
+
 // GET / POST /ai/companions : les consignes personnelles de chaque compagnon.
 export async function handleCompanions(request, env) {
   await ensureSchema(env);
@@ -1847,7 +1861,8 @@ export async function handleCompanions(request, env) {
   if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
   if (request.method === 'GET') {
     const rows = (await env.DB.prepare('SELECT companion, notes FROM ai_companions WHERE user_id = ?').bind(user.id).all())?.results || [];
-    return authJson(request, env, { ok: true, notes: Object.fromEntries(rows.map((row) => [row.companion, row.notes])) });
+    const log = (await env.DB.prepare('SELECT companion, line, created_at FROM ai_companion_log WHERE user_id = ? ORDER BY created_at DESC LIMIT 50').bind(user.id).all())?.results || [];
+    return authJson(request, env, { ok: true, notes: Object.fromEntries(rows.map((row) => [row.companion, row.notes])), log: log.map((row) => ({ companion: row.companion, line: row.line, createdAt: row.created_at })) });
   }
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
 
@@ -1857,6 +1872,7 @@ export async function handleCompanions(request, env) {
   if (!USER_PREFERENCE_OPTIONS.companion.includes(companion)) return authJson(request, env, { ok: false, error: 'unknown_companion' }, 400);
   const notes = cleanCompanionNotes(body?.notes);
   if (looksSecret(notes)) return authJson(request, env, { ok: false, error: 'secret_refused' }, 400);
+  await logCompanionLines(env, user.id, companion, await loadCompanionNotes(env, user.id, companion), notes);
   if (notes) {
     await env.DB.prepare('INSERT INTO ai_companions (user_id, companion, notes, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, companion) DO UPDATE SET notes = excluded.notes, updated_at = excluded.updated_at')
       .bind(user.id, companion, notes, nowIso()).run();
