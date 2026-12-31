@@ -36,3 +36,7 @@ Fait par lecture du code et tests locaux en mode simulé. Aucun appel à un mod�
 | 4 | Recherche dans le texte des conversations (aujourd’hui : titres et résumés, hors projets) | retrouver une décision | rien |
 | 5 | Dictée et réponse vocale en continu | parler avec Orion | essais avec micro |
 | 6 | Découpage de `ai-assistant.js` | moins de régressions | à faire par petites étapes |
+
+## Suite du même jour
+
+Les six propositions sont développées. Restent à essayer en réel : les brouillons Gmail (accès à accorder), la voix en continu (micro), l’annulation d’un document. `ai-assistant.js` reste très gros : seul l’export Word en est sorti.

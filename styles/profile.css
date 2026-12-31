@@ -1741,3 +1741,18 @@ body.profile-page:has(.pf-app:not([hidden])) .profile-floating-logo {
   display: flex;
   gap: 12px;
 }
+
+/* « Ce que j'ai appris » : un ajout par ligne. */
+.pf-app .pf-learned-list {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+}
+
+.pf-app .pf-learned-list li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}

@@ -54,3 +54,11 @@ test('une modification de document est proposée, jamais écrite par le serveur'
   assert.deepEqual(edit.run({ document: 'a.md › extrait 2', old_text: 'un', new_text: 'deux' }), [{ name: 'a.md', before: 'un', after: 'deux' }]);
   assert.deepEqual(edit.run({ document: 'a.md', old_text: ' ', new_text: 'x' }), []);
 });
+
+test('un brouillon de mail ne peut pas cacher de destinataire et n’est proposé qu’avec les mails', async () => {
+  const { createProduceTools } = await import('./agentProduce.js');
+  assert.ok(!createProduceTools({}).some((tool) => tool.name === 'propose_mail_draft'));
+  const draft = createProduceTools({ mail: true }).find((tool) => tool.name === 'propose_mail_draft');
+  assert.deepEqual(draft.run({ to: 'a@example.test\r\nBcc: b@example.test', subject: 'x', body: 'y' }), []);
+  assert.equal(draft.run({ to: 'a@example.test', subject: 'Point\nBcc: z', body: 'Bonjour [S1]' })[0].subject, 'Point Bcc: z');
+});

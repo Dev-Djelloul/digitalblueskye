@@ -408,8 +408,18 @@
       apply.addEventListener('click', async () => {
         apply.disabled = true;
         const result = await window.DBSDocuments.applyEdit(edit).catch(() => 'failed');
-        if (result === 'done') row.remove();
-        else apply.disabled = false;
+        if (result === 'done') {
+          const undo = element('button', 'sky-run-stop', t('Annuler', 'Undo'));
+          undo.type = 'button';
+          undo.addEventListener('click', async () => {
+            undo.disabled = true;
+            const undone = await window.DBSDocuments.undo(edit.name).catch(() => false);
+            if (undone) row.remove();
+            else undo.disabled = false;
+            state.textContent = undone ? t('Modification annulée.', 'Change undone.') : t('Impossible d’annuler.', 'Cannot undo.');
+          });
+          row.replaceChildren(undo);
+        } else apply.disabled = false;
         state.textContent = ({
           done: t('Document modifié et réindexé.', 'Document updated and reindexed.'),
           missing: t('Document introuvable dans ta bibliothèque sur cet appareil.', 'Document not found in your library on this device.'),
@@ -418,6 +428,48 @@
         })[result] || t('La modification a échoué.', 'The edit failed.');
       });
       list.append(node);
+    });
+    return list;
+  }
+
+  // Brouillons proposés : enregistrés dans Gmail au clic, jamais envoyés.
+  function draftCards(drafts) {
+    const base = () => window.DBSAuth?.API_BASE || window.DBS_API_BASE || 'https://api.digitalblueskye.com';
+    const call = async (path, options) => (await fetch(`${base()}${path}`, { credentials: 'include', ...options })).json();
+    const accounts = call('/auth/calendar').then((data) => (data.accounts || []).filter((item) => item.draft).map((item) => item.account)).catch(() => []);
+    const list = element('div', 'sky-events');
+    drafts.forEach((draft) => {
+      const node = element('section', 'sky-approval');
+      node.append(element('strong', '', draft.subject || t('(sans objet)', '(no subject)')),
+        element('span', '', `${t('À', 'To')} : ${draft.to || t('à compléter dans Gmail', 'fill in Gmail')}`),
+        element('p', 'sky-approval-text', draft.body));
+      const state = element('p', 'sky-run-budget', t('Rien n’est envoyé.', 'Nothing is sent.'));
+      state.setAttribute('role', 'status');
+      const row = element('div', 'sky-approval-buttons');
+      node.append(row, state);
+      list.append(node);
+      accounts.then((allowed) => {
+        if (!allowed.length) {
+          const link = element('a', 'sky-run-stop sky-event-allow', t('Autoriser les brouillons dans mon profil', 'Allow drafts in my profile'));
+          link.href = '/profile.html#connections';
+          row.append(link);
+          return;
+        }
+        const select = element('select', 'sky-event-account');
+        select.setAttribute('aria-label', t('Compte', 'Account'));
+        allowed.forEach((account) => select.append(new Option(account, account)));
+        if (allowed.length > 1) row.append(select);
+        const save = element('button', 'sky-run-stop', t('Enregistrer dans mes brouillons', 'Save to my drafts'));
+        save.type = 'button';
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          const result = await call('/auth/calendar/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: select.value, draft }) }).catch(() => ({}));
+          if (result.ok) row.remove();
+          else save.disabled = false;
+          state.textContent = result.ok ? t('Brouillon enregistré dans Gmail.', 'Draft saved in Gmail.') : t('L’enregistrement a échoué. Vérifie l’accès dans ton profil.', 'Saving failed. Check the access in your profile.');
+        });
+        row.append(save);
+      });
     });
     return list;
   }
@@ -485,5 +537,5 @@
     return list;
   }
 
-  globalThis.DBSMissions = { editCards, eventCards, approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
+  globalThis.DBSMissions = { draftCards, editCards, eventCards, approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
 })();

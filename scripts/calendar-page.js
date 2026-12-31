@@ -49,7 +49,7 @@
     return { item, input };
   }
 
-  function accountBlock({ account, calendars = [], limited, mail, write }, index) {
+  function accountBlock({ account, calendars = [], limited, mail, write, draft }, index) {
     const color = colors[index % colors.length];
     const block = element('div', 'pf-cal-account');
     block.style.setProperty('--cal', color);
@@ -142,6 +142,17 @@
     writing.item.classList.add('pf-cal-mail');
     writing.input.checked = write === true;
     body.append(writing.item);
+    const drafting = checkbox(t('Préparer des brouillons de mail', 'Prepare email drafts'), color, async (selected) => {
+      if (selected) {
+        window.location.href = `${base()}/auth/calendar/connect?draft=${encodeURIComponent(account)}`;
+        return;
+      }
+      await post('/auth/calendar/draft-off', { account }).catch(() => {});
+      refresh();
+    });
+    drafting.item.classList.add('pf-cal-mail');
+    drafting.input.checked = draft === true;
+    body.append(drafting.item);
     if (limited) body.append(element('p', 'pf-hint', t('Agenda principal seul : délie puis relie pour les lire tous.', 'Primary calendar only: disconnect and reconnect to read them all.')));
     sync();
     return block;

@@ -180,3 +180,69 @@ export async function readMailMessage({ token, id }, fetchImpl = fetch) {
     attachments: parts.filter((part) => part.filename).map((part) => clean(part.filename, 100)).slice(0, 10)
   };
 }
+
+// Brouillons : un accord de plus, compte par compte. L'assistant ne fait que créer des
+// brouillons ; aucun appel d'envoi n'existe ici.
+export const MAIL_DRAFT_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
+
+const draftTable = (env) => env.DB.prepare(
+  'CREATE TABLE IF NOT EXISTS mail_drafts (user_id TEXT NOT NULL, account TEXT NOT NULL, token TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (user_id, account))'
+).run();
+
+export async function draftAccounts(env, userId) {
+  await draftTable(env);
+  const { results } = await env.DB.prepare('SELECT account FROM mail_drafts WHERE user_id = ? ORDER BY created_at').bind(userId).all();
+  return (results || []).map((row) => row.account);
+}
+
+export async function saveDraftLink(env, userId, account, refreshToken) {
+  await draftTable(env);
+  await env.DB.prepare('INSERT OR REPLACE INTO mail_drafts (user_id, account, token, created_at) VALUES (?, ?, ?, ?)')
+    .bind(userId, account, await seal(env, refreshToken), new Date().toISOString()).run();
+}
+
+export async function removeDraftLink(env, userId, account) {
+  await draftTable(env);
+  await env.DB.prepare('DELETE FROM mail_drafts WHERE user_id = ? AND account = ?').bind(userId, account).run();
+}
+
+export async function draftAccessToken(env, userId, account, fetchImpl = fetch) {
+  await draftTable(env);
+  const row = await env.DB.prepare('SELECT token FROM mail_drafts WHERE user_id = ? AND account = ?').bind(userId, account).first();
+  const stored = row ? await unseal(env, row.token) : '';
+  if (!stored) return '';
+  const data = await accessTokenFor(env, stored, fetchImpl);
+  if (data?.error === 'invalid_grant') await removeDraftLink(env, userId, account);
+  return data?.access_token || '';
+}
+
+// Un retour à la ligne dans un en-tête ajouterait un destinataire caché : il est retiré.
+export function checkDraft(input) {
+  const line = (value, max) => String(value || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
+  const to = line(input?.to, 500).split(/[,;]/).map((item) => item.trim()).filter(Boolean);
+  const subject = line(input?.subject, 200);
+  const body = String(input?.body || '').trim().slice(0, 10000);
+  if (to.some((item) => !/^[^\s<>@"]+@[^\s<>@"]+\.[^\s<>@"]+$/.test(item)) || !body) return null;
+  return { to: to.join(', '), subject, body };
+}
+
+const base64 = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(value)));
+
+export async function createMailDraft(accessToken, draft, fetchImpl = fetch) {
+  const subject = draft.subject.match(/.{1,30}/gu) || [];
+  const message = [
+    ...(draft.to ? [`To: ${draft.to}`] : []),
+    `Subject: ${subject.map((part) => `=?UTF-8?B?${base64(part)}?=`).join('\r\n ')}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    base64(draft.body).replace(/.{76}/g, '$&\r\n')
+  ].join('\r\n');
+  const response = await fetchImpl(`${API}/drafts`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { raw: base64(message).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') } })
+  });
+  return response.ok ? { ok: true } : { ok: false, error: response.status === 403 ? 'gmail_refused' : 'gmail_unavailable' };
+}

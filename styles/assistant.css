@@ -2382,3 +2382,15 @@ body.chat-page #ai-assistant-panel .ai-project-memories-form textarea.ai-project
 .sky-edit-after {
   border-left-color: #2fbf8f;
 }
+
+/* Recherche : extrait du message trouvé, sous le titre. */
+.ai-assistant-search-result-excerpt {
+  flex: 1 0 100%;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+.ai-assistant-search-result:has(.ai-assistant-search-result-excerpt) {
+  flex-wrap: wrap;
+}
