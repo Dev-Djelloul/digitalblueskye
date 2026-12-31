@@ -2345,7 +2345,7 @@ body.chat-page #ai-assistant-panel textarea.ai-project-memories-input {
 body.chat-page #ai-assistant-panel .ai-project-memories-form .ai-memory-proposal-btn {
   align-self: flex-start;
   flex: none;
-  height: 44px;
+  height: 34px;
   order: 2;
 }
 
