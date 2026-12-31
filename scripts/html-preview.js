@@ -10,6 +10,18 @@
 
   const render = () => { frame.srcdoc = POLICY + field.value; };
 
+  // Le code tel qu'il est à l'écran, modifications comprises ; le nom vient du <title>.
+  function download() {
+    if (!field.value) return;
+    const title = /<title[^>]*>([^<]*)<\/title>/i.exec(field.value)?.[1] || '';
+    const name = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    const link = element('a', '');
+    link.href = URL.createObjectURL(new Blob([field.value], { type: 'text/html;charset=utf-8' }));
+    link.download = `${name || 'apercu'}.html`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   function build() {
     dialog = element('dialog', 'sky-preview');
     dialog.setAttribute('aria-label', t('Aperçu HTML', 'HTML preview'));
@@ -29,6 +41,7 @@
     bar.append(element('strong', '', t('Aperçu HTML', 'HTML preview')),
       button(t('Actualiser', 'Refresh'), render),
       button(t('Code', 'Code'), () => dialog.classList.toggle('shows-code')),
+      button(t('Télécharger', 'Download'), download),
       button(t('Fermer', 'Close'), () => dialog.close()));
     dialog.append(bar, field, frame);
     document.body.append(dialog);
