@@ -33,6 +33,6 @@ Fait par lecture du code et tests locaux en mode simulé. Aucun appel à un mod�
 | 1 | Versions d’un document et « Annuler » | modifier sans risque | rien |
 | 2 | Brouillons de mails Gmail | l’agent prépare, tu envoies | un accès Google en plus, à valider dans ta console |
 | 3 | Page « Ce que j’ai appris » | voir et annuler consignes et souvenirs ajoutés, avec leur date | rien |
-| 4 | Recherche dans toutes les conversations | retrouver une décision | rien |
+| 4 | Recherche dans le texte des conversations (aujourd’hui : titres et résumés, hors projets) | retrouver une décision | rien |
 | 5 | Dictée et réponse vocale en continu | parler avec Orion | essais avec micro |
 | 6 | Découpage de `ai-assistant.js` | moins de régressions | à faire par petites étapes |
