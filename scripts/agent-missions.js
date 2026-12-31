@@ -388,6 +388,40 @@
   }
 
   // Les rendez-vous proposés : rien n'est créé sans le clic sur « Ajouter ».
+  // Modifications proposées par l'agent : le document ne change qu'au clic.
+  function editCards(edits) {
+    const list = element('div', 'sky-events');
+    edits.forEach((edit) => {
+      const node = element('section', 'sky-approval');
+      node.append(element('strong', '', `${t('Modifier', 'Edit')} ${edit.name}`),
+        element('span', 'sky-edit-before', edit.before), element('span', 'sky-edit-after', edit.after || t('(passage supprimé)', '(passage removed)')));
+      const state = element('p', 'sky-run-budget', t('Rien n’est encore modifié.', 'Nothing is changed yet.'));
+      state.setAttribute('role', 'status');
+      const row = element('div', 'sky-approval-buttons');
+      const apply = element('button', 'sky-run-stop', t('Appliquer', 'Apply'));
+      const refuse = element('button', 'sky-run-stop', t('Refuser', 'Reject'));
+      apply.type = 'button';
+      refuse.type = 'button';
+      row.append(apply, refuse);
+      node.append(row, state);
+      refuse.addEventListener('click', () => { row.remove(); state.textContent = t('Refusé : le document est inchangé.', 'Rejected: the document is unchanged.'); });
+      apply.addEventListener('click', async () => {
+        apply.disabled = true;
+        const result = await window.DBSDocuments.applyEdit(edit).catch(() => 'failed');
+        if (result === 'done') row.remove();
+        else apply.disabled = false;
+        state.textContent = ({
+          done: t('Document modifié et réindexé.', 'Document updated and reindexed.'),
+          missing: t('Document introuvable dans ta bibliothèque sur cet appareil.', 'Document not found in your library on this device.'),
+          readonly: t('Ce format ne se modifie pas ici : réimporte le fichier.', 'This format cannot be edited here: import the file again.'),
+          passage: t('Le passage n’existe pas, ou plus d’une fois : modifie-le depuis l’aperçu du document.', 'The passage is missing or appears more than once: edit it from the document preview.')
+        })[result] || t('La modification a échoué.', 'The edit failed.');
+      });
+      list.append(node);
+    });
+    return list;
+  }
+
   function eventCards(events) {
     const base = () => window.DBSAuth?.API_BASE || window.DBS_API_BASE || 'https://api.digitalblueskye.com';
     const call = async (path, options) => (await fetch(`${base()}${path}`, { credentials: 'include', ...options })).json();
@@ -451,5 +485,5 @@
     return list;
   }
 
-  globalThis.DBSMissions = { eventCards, approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
+  globalThis.DBSMissions = { editCards, eventCards, approvalBlock, preview, card, stepList, renderTab, money, calls, decorateMails, nameMails, superscript, exportPlan, extractTasks, renderTasks };
 })();

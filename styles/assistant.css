@@ -2357,3 +2357,28 @@ body.chat-page #ai-assistant-panel .ai-assistant-project-content .char-counter {
 body.chat-page #ai-assistant-panel .ai-project-memories-form textarea.ai-project-memories-input {
   flex: 1 1 100%;
 }
+
+/* Modification d'un document : éditeur et avant / après. */
+.sky-document-editor {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: var(--sky-text);
+  font: 0.85rem/1.6 ui-monospace, monospace;
+  padding: 12px;
+  resize: vertical;
+  width: 100%;
+}
+
+.sky-edit-before,
+.sky-edit-after {
+  border-left: 3px solid #e2557a;
+  display: block;
+  padding: 6px 10px;
+  white-space: pre-wrap;
+}
+
+.sky-edit-after {
+  border-left-color: #2fbf8f;
+}

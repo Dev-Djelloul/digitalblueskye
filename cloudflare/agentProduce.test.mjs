@@ -12,7 +12,7 @@ test('les noms de fichiers restent de simples fichiers texte', () => {
 });
 
 test('les tâches ne sont proposées que dans un projet', () => {
-  assert.deepEqual(createProduceTools({ projectId: '' }).map((tool) => tool.name), ['create_file']);
+  assert.deepEqual(createProduceTools({ projectId: '' }).map((tool) => tool.name), ['create_file', 'propose_document_edit']);
 });
 
 test('une mission rend les tâches et le fichier préparés, sans les compter comme sources', async () => {
@@ -45,4 +45,12 @@ test('la mention de lecture seule ne suit ni une question ni une demande de tâc
   assert.equal(await answer('Crée les tâches de ce plan', { toolCalls: [{ id: '1', name: 'ask_user', arguments: '{"question":"Quel plan ?"}' }] }), 'Quel plan ?');
   assert.equal(await answer('Crée les tâches de ce plan', { content: 'Il me manque le plan.' }), 'Il me manque le plan.');
   assert.match(await answer('Déploie le site', { content: 'Voici comment faire.' }), /Je n’ai rien modifié ni mis en ligne\./);
+});
+
+test('une modification de document est proposée, jamais écrite par le serveur', async () => {
+  const { createProduceTools } = await import('./agentProduce.js');
+  const edit = createProduceTools({}).find((tool) => tool.name === 'propose_document_edit');
+  assert.equal(edit.produces, 'edits');
+  assert.deepEqual(edit.run({ document: 'a.md › extrait 2', old_text: 'un', new_text: 'deux' }), [{ name: 'a.md', before: 'un', after: 'deux' }]);
+  assert.deepEqual(edit.run({ document: 'a.md', old_text: ' ', new_text: 'x' }), []);
 });

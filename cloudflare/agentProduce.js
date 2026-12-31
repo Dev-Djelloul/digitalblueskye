@@ -88,5 +88,26 @@ export function createProduceTools({ projectId, calendar = false, now = () => ne
       return [checked];
     }
   };
-  return [...(projectId ? [tasks, file] : [file]), ...(calendar ? [event] : [])];
+  const edit = {
+    name: 'propose_document_edit',
+    description: 'Propose de remplacer un passage d’un document texte de la personne ; rien n’est modifié avant son clic. Seulement si elle demande de modifier ou corriger un document. Lis d’abord le document avec search_documents.',
+    parameters: {
+      type: 'object',
+      properties: {
+        document: { type: 'string', description: 'Nom exact du document, sans « › extrait »' },
+        old_text: { type: 'string', description: 'Passage actuel, recopié à l’identique' },
+        new_text: { type: 'string', description: 'Texte qui le remplace ; vide pour le supprimer' }
+      },
+      required: ['document', 'old_text', 'new_text']
+    },
+    produces: 'edits',
+    maxCalls: 5,
+    run(input) {
+      const name = String(input?.document || '').split(' › ')[0].trim().slice(0, 200);
+      const before = String(input?.old_text || '').slice(0, 4000);
+      const after = String(input?.new_text ?? '').slice(0, 4000);
+      return name && before.trim() && before !== after ? [{ name, before, after }] : [];
+    }
+  };
+  return [...(projectId ? [tasks, file] : [file]), edit, ...(calendar ? [event] : [])];
 }

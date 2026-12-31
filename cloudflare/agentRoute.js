@@ -104,7 +104,7 @@ export async function handleAgentRequest(body, env, { apiKey, searchDocuments, s
     pageImage: (url) => readPageImage(url),
     browser: body?.searchWeb === true ? env.BROWSER : undefined
   });
-  const readOnly = (all) => (background ? all.filter((tool) => !['create_tasks', 'create_file', 'propose_event'].includes(tool.name)) : all);
+  const readOnly = (all) => (background ? all.filter((tool) => !['create_tasks', 'create_file', 'propose_event', 'propose_document_edit'].includes(tool.name)) : all);
   const tools = readOnly(makeTools());
   const language = body?.language === 'en' ? 'en' : 'fr';
   const style = `${buildCompanionPromptBlock(body?.preferences?.companion, language, body?.companionNotes)}${buildPreferencesPromptBlock(body?.preferences, language)}\n${memoryRules(language)}`.trim();
