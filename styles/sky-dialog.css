@@ -325,3 +325,118 @@
 .sky-run-found b.sky-cite {
   margin-right: 6px;
 }
+
+/* Aperçu HTML : barre, code facultatif, puis le rendu. */
+.sky-preview {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 14px;
+  box-sizing: border-box;
+  color: var(--sky-text);
+  height: 90vh;
+  margin: auto;
+  padding: 12px;
+  width: min(1100px, 94vw);
+}
+
+.sky-preview[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sky-preview-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sky-preview-bar strong {
+  margin-right: auto;
+}
+
+.sky-preview-code {
+  background: transparent;
+  color: inherit;
+  display: none;
+  font: 0.8rem/1.5 ui-monospace, monospace;
+  height: 35%;
+  padding: 10px;
+}
+
+.sky-preview.shows-code .sky-preview-code {
+  display: block;
+}
+
+.sky-preview-frame {
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sky-preview-open {
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  margin-left: 12px;
+}
+
+/* Console : sorties au-dessus, saisie en bas. */
+.sky-console-output {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.sky-console-line {
+  font: 0.82rem/1.5 ui-monospace, monospace;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 3px 6px;
+  white-space: pre-wrap;
+}
+
+.sky-console-line.is-input {
+  opacity: 0.65;
+}
+
+.sky-console-line.is-error {
+  color: #ff7b93;
+}
+
+.sky-console-line.is-warn {
+  color: #ffc46b;
+}
+
+.sky-console-input {
+  background: transparent;
+  border: 1px solid var(--sky-line);
+  border-radius: 8px;
+  color: inherit;
+  font: 0.85rem/1.5 ui-monospace, monospace;
+  padding: 10px;
+  resize: vertical;
+}
+
+/* Boutons « Aperçu » et « Console » : de l'air autour du mot. */
+body.chat-page .ai-assistant-code-block figcaption button.sky-preview-open {
+  flex: none;
+  height: auto;
+  line-height: 1.5;
+  margin-left: 12px;
+  padding: 3px 14px;
+  white-space: nowrap;
+  width: auto;
+}
+
+/* Fond plein : la page ne doit pas transparaître sous le code. */
+dialog.sky-preview {
+  background-color: #16162a;
+  color: #e9e9f5;
+}

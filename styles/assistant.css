@@ -2394,3 +2394,48 @@ body.chat-page #ai-assistant-panel .ai-project-memories-form textarea.ai-project
 .ai-assistant-search-result:has(.ai-assistant-search-result-excerpt) {
   flex-wrap: wrap;
 }
+
+/* Sources repliables : repliée, la carte ne garde que son numéro et son titre. */
+.sky-src-fold {
+  position: relative;
+}
+
+.sky-src-fold-toggle {
+  background: var(--sky-surface);
+  border: 1px solid var(--sky-line);
+  border-radius: 50%;
+  color: var(--sky-text);
+  cursor: pointer;
+  height: 30px;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 30px;
+}
+
+.sky-src-fold-toggle::before {
+  content: "▴";
+}
+
+.sky-src-fold.is-folded .sky-src-fold-toggle::before {
+  content: "▾";
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-fold.is-folded :is(.sky-src-preview, .ai-source-snippet, .ai-source-meta, .ai-source-added, .ai-source-badge) {
+  display: none;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-fold.is-folded .ai-source-card-content {
+  padding-right: 46px;
+}
+
+.sky-src-fold-all {
+  align-self: flex-end;
+  background: transparent;
+  border: 1px solid var(--sky-line);
+  border-radius: 999px;
+  color: var(--sky-text);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+}
