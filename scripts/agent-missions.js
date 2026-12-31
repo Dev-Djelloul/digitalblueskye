@@ -109,7 +109,12 @@
       if (step.query) item.append(element('em', '', ` « ${step.query} »`));
       if (!step.running) {
         const found = element('div', 'sky-run-found');
-        step.found.forEach((label) => found.append(element('span', '', label)));
+        step.found.forEach((label) => {
+          const source = /^\[?S(\d{1,3})\]?[ :]+(.*)$/s.exec(label);
+          const chip = element('span', '', source ? source[2] : label);
+          if (source) chip.prepend(element('b', 'sky-cite', source[1]));
+          found.append(chip);
+        });
         if (!step.ok) {
           found.append(element('span', '', step.detail === 'requete_web_bloquee'
             ? t('Requête bloquée : elle n’a pas été envoyée', 'Blocked: the query was not sent')

@@ -306,3 +306,22 @@
   color: #f59e0b;
   opacity: 1;
 }
+
+/* Repère de source en pastille. */
+.sky-cite {
+  background: linear-gradient(95deg, #5d7bff, #9b5cf6 55%, #e35fd0);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 2px;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  text-align: center;
+}
+
+.sky-run-found b.sky-cite {
+  margin-right: 6px;
+}
