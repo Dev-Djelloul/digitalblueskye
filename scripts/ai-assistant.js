@@ -5103,6 +5103,7 @@
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const speechRecognition = SpeechRecognition ? new SpeechRecognition() : null;
+  let voiceTurn = false;
   if (speechRecognition) {
     speechRecognition.lang = currentLanguage === 'en' ? 'en-US' : 'fr-FR';
     speechRecognition.interimResults = false;
@@ -13023,7 +13024,14 @@
         startEstimatedSpeechTracking(utterance.rate || 1);
       }, 420);
     };
-    utterance.onend = () => clearSpeechTrackingVisual();
+    utterance.onend = () => {
+      clearSpeechTrackingVisual();
+      // Conversation à voix haute : après la réponse, le micro se rouvre. Un silence y met fin.
+      if (voiceTurn && isVoiceOutputEnabled && !isListening) {
+        voiceTurn = false;
+        try { speechRecognition?.start(); } catch (_) { /* déjà ouvert */ }
+      }
+    };
     utterance.onerror = () => clearSpeechTrackingVisual();
     window.speechSynthesis.speak(utterance);
   }
@@ -13488,11 +13496,17 @@
       micButton.title = i18n.speechUnsupported;
       micButton.setAttribute('aria-label', i18n.speechUnsupported);
     } else {
-      micButton.addEventListener('click', () => { if (isListening) speechRecognition.stop(); else speechRecognition.start(); });
+      // Appuyer sur le micro pendant la lecture coupe la parole.
+      micButton.addEventListener('click', () => {
+        if (isListening) { speechRecognition.stop(); return; }
+        window.speechSynthesis?.cancel();
+        speechRecognition.start();
+      });
       speechRecognition.onstart = () => { isListening = true; setMicState(true); };
       speechRecognition.onend = () => { isListening = false; setMicState(false); };
       speechRecognition.onerror = () => { isListening = false; setMicState(false); };
       speechRecognition.onresult = (event) => {
+        voiceTurn = true;
         const transcript = event.results?.[0]?.[0]?.transcript?.trim();
         if (!transcript) return;
         input.value = transcript;
