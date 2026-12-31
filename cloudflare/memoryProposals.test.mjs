@@ -69,3 +69,14 @@ test('un retour donne une consigne à valider, jamais enregistrée par le modèl
   assert.deepEqual(ok.body, { ok: true, suggestion: 'Donne une échéance.' });
   assert.equal((await handleCompanionSuggestionRequest({ reason: '', answer: 'x' }, env, { apiKey: 'k', fetchImpl })).status, 400);
 });
+
+test('oublier et consigne : numéros bornés, demandes courtes comprises', async () => {
+  const { parseExtras, worthProposing } = await import('./memoryProposals.js');
+  const { sentMemories } = await import('./userMemories.js');
+  assert.deepEqual(parseExtras('{"souvenirs":[],"oublie":[2,9,2],"consigne":"Sois bref."}', ['a', 'b']), { forget: [1], instruction: 'Sois bref.' });
+  assert.deepEqual(parseExtras('pas du JSON', ['a']), {});
+  assert.equal(worthProposing('Sois plus court.'), true);
+  assert.equal(worthProposing('Peux-tu oublier mon vélo ?'), true);
+  const rows = [{ id: 1, content: 'x'.repeat(5000) }, { id: 2, content: 'y'.repeat(5000) }, { id: 3, content: 'court' }];
+  assert.deepEqual(sentMemories(rows).map((row) => row.id), [1, 3]);
+});

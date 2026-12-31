@@ -12,7 +12,10 @@ function reply(messages) {
   if (system.startsWith('Tu tries les demandes')) return /document|mail|agenda|plan|point|bilan|veille|projet/i.test(asked) ? 'MISSION' : 'DISCUSSION';
   if (system.startsWith('Tu améliores les consignes')) return 'Termine chaque réponse par une prochaine action datée.';
   if (system.startsWith('Tu diriges'))  return '["Première enquête simulée","Seconde enquête simulée"]';
-  if (/JSON/.test(system) && /souvenir|retenir/i.test(system)) return '[]';
+  if (/JSON/.test(system) && /souvenir|retenir/i.test(system)) {
+    const message = String(last || '').split('Message :').pop();
+    return JSON.stringify({ souvenirs: [], oublie: /oublie|forget/i.test(message) ? [1] : [], consigne: /sois |réponds|désormais/i.test(message) ? 'Réponds plus brièvement.' : null });
+  }
   const cited = messages?.some((message) => message.role === 'tool' && String(message.content).includes('"S1"')) || /\[S1\]/.test(asked) ? ' [S1]' : '';
   return `**Réponse simulée** : aucun modèle n’a été appelé.\n\n- Demande reçue : ${asked}${cited}\n- Cette réponse sert à tester l’affichage, les exports et l’e-mail.\n\n| Élément | État |\n|---|---|\n| Modèle | factice |\n| Coût | 0 $ |`;
 }

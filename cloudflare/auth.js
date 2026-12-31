@@ -29,7 +29,7 @@
 import { handleScheduleRequest, runDueSchedules } from './scheduledMissions.js';
 import { reserveSpend, spendMessage } from './spendGuard.js';
 import { ANSWER_LANGUAGES } from './answerLanguages.js';
-import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES } from './userMemories.js';
+import { cleanBio, cleanMemoryContent, looksSecret, MAX_MEMORIES_PER_USER, MAX_PROMPT_MEMORIES, sentMemories } from './userMemories.js';
 import { cleanCompanionNotes } from './promptPreferences.js';
 
 import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, CALENDAR_WRITE_SCOPE, calendarAccessTokens, calendarAccountOf, listCalendars, removeCalendarLink, saveCalendarLink, selectCalendars, removeWriteLink, saveWriteLink, writeAccessToken, writeAccounts } from './googleCalendar.js';
@@ -1987,6 +1987,8 @@ export async function handleMemoryProposal(request, env) {
     : `SELECT id, project_id, content FROM ai_memories WHERE user_id = ? AND (project_id IS NULL OR project_id = ?)
        ORDER BY updated_at DESC LIMIT ${MAX_PROMPT_MEMORIES}`
   ).bind(...(drafting ? [user.id] : [user.id, String(body?.projectId || '')])).all())?.results || [];
+  const sent = sentMemories(rows);
+  const companion = USER_PREFERENCE_OPTIONS.companion.includes(body?.companion) ? body.companion : 'skye';
 
   let data;
   try {
@@ -1998,7 +2000,8 @@ export async function handleMemoryProposal(request, env) {
         message: body?.message,
         batch: body?.batch === true,
         bio: drafting,
-        existing: rows.map((row) => row.content),
+        existing: sent.map((row) => row.content),
+        notes: drafting ? '' : await loadCompanionNotes(env, user.id, companion),
         user: { userId: user.id, email: user.email, verified: true }
       })
     }));
@@ -2009,14 +2012,15 @@ export async function handleMemoryProposal(request, env) {
   if (!data?.ok) return authJson(request, env, { ok: false, error: 'proposal_failed' }, 502);
   if (drafting) return authJson(request, env, { ok: true, bio: data.bio || '' });
   const proposals = (data.proposals || []).map((proposal) => {
-    const old = rows[proposal.replaces];
+    const old = sent[proposal.replaces];
     return {
       content: proposal.content,
       replaces: old ? { id: old.id, content: old.content, ...(old.project_id ? { projectId: old.project_id } : {}) } : null,
       ...(proposal.general ? { general: true } : {})
     };
   });
-  return authJson(request, env, { ok: true, proposals });
+  const forget = (data.forget || []).map((index) => sent[index]).filter(Boolean).map((row) => ({ id: row.id, content: row.content }));
+  return authJson(request, env, { ok: true, proposals, forget, instruction: data.instruction || '', companion });
 }
 
 // ---------------------------------------------------------------------------

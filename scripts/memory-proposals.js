@@ -127,13 +127,67 @@
     return box;
   }
 
+  // Oublier et changer les consignes demandent toujours un clic, quel que soit le réglage.
+  function forgetCard(memory) {
+    const box = element('div', 'ai-memory-proposal');
+    box.append(element('p', 'ai-memory-proposal-text', `${t('Oublier :', 'Forget:')} ${memory.content}`));
+    const actions = element('div', 'ai-memory-proposal-actions');
+    const status = element('p', 'ai-memory-proposal-note');
+    status.setAttribute('role', 'status');
+    actions.append(
+      control(t('Oublier', 'Forget'), 'is-primary', async () => {
+        try {
+          await request('/ai/memories/delete', { id: memory.id });
+          actions.remove();
+          status.textContent = t('Oublié.', 'Forgotten.');
+        } catch (error) { status.textContent = explain(error); }
+      }),
+      control(t('Garder', 'Keep'), '', () => box.remove())
+    );
+    box.append(actions, status);
+    return box;
+  }
+
+  function instructionCard(suggestion, companion) {
+    const name = companion.charAt(0).toUpperCase() + companion.slice(1);
+    let content = suggestion;
+    const box = element('div', 'ai-memory-proposal');
+    const label = element('p', 'ai-memory-proposal-text');
+    const show = () => { label.textContent = `${t(`Consigne pour ${name} :`, `Instruction for ${name}:`)} ${content}`; };
+    show();
+    const actions = element('div', 'ai-memory-proposal-actions');
+    const status = element('p', 'ai-memory-proposal-note');
+    status.setAttribute('role', 'status');
+    actions.append(
+      control(t('Ajouter', 'Add'), 'is-primary', async () => {
+        try {
+          const current = (await request('/ai/companions')).notes?.[companion] || '';
+          const gap = /(^|\n)- [^\n]*$/.test(current) ? '\n' : '\n\n';
+          const notes = current ? `${current}${gap}- ${content}` : `- ${content}`;
+          if (notes.length > 4000) { status.textContent = t('Consignes pleines : allège-les dans Profil › Compagnon.', 'Instructions are full: trim them in Profile › Companion.'); return; }
+          await request('/ai/companions', { companion, notes });
+          actions.remove();
+          status.textContent = t('Ajoutée. Modifiable dans Profil › Compagnon.', 'Added. Editable in Profile › Companion.');
+        } catch (error) { status.textContent = explain(error); }
+      }),
+      control(t('Modifier', 'Edit'), '', async () => {
+        const edited = await window.DBSDialog?.prompt({ title: t('Modifier la consigne', 'Edit the instruction'), label: t('Consigne', 'Instruction'), value: content, maxLength: 500 });
+        if (edited) { content = edited; show(); }
+      }),
+      control(t('Refuser', 'Refuse'), '', () => box.remove())
+    );
+    box.append(label, actions, status);
+    return box;
+  }
+
   async function offer(message, projectId, bubble) {
     const chosen = mode();
     if (chosen === 'off') return;
     if (!bubble || !window.DBSAuth?.isAuthenticated?.()) return;
     try {
-      const { proposals = [] } = await request('/ai/memories/propose', { message, projectId: projectId || null });
-      if (!proposals.length) return;
+      const companion = window.DBSAuth?.getAssistantPreferences?.()?.companion || 'skye';
+      const { proposals = [], forget = [], instruction = '' } = await request('/ai/memories/propose', { message, projectId: projectId || null, companion });
+      if (!proposals.length && !forget.length && !instruction) return;
       const cards = [];
       for (const proposal of proposals) {
         if (chosen === 'ask') { cards.push(card(proposal, projectId)); continue; }
@@ -141,6 +195,8 @@
         cards.push(savedCard(proposal, id, projectId));
       }
       if (chosen === 'auto' && proposals.some((proposal) => !scopeOf(proposal, projectId))) refreshBio().catch(() => {});
+      cards.push(...forget.map(forgetCard));
+      if (instruction) cards.push(instructionCard(instruction, companion));
       if (!bubble.isConnected) return;
       const group = element('div', 'ai-memory-proposals');
       group.append(...cards);
