@@ -662,8 +662,17 @@
     results.appendChild(newRow);
 
     const sessions = (sessionsState.sessions || [])
-      .map((session) => ({ session, title: getSessionDisplayTitle(session) }))
-      .filter(({ title }) => !q || title.toLowerCase().includes(q))
+      .map((session) => {
+        const title = getSessionDisplayTitle(session);
+        const inTitle = !q || title.toLowerCase().includes(q);
+        // Sinon, le premier message qui contient la recherche, avec un extrait autour.
+        const found = inTitle ? null : normalizeHistory(session.history).find((entry) => String(entry.content || '').toLowerCase().includes(q));
+        const content = String(found?.content || '');
+        const at = content.toLowerCase().indexOf(q);
+        const excerpt = found ? `${at > 40 ? '…' : ''}${content.slice(Math.max(0, at - 40), at + 80).replace(/\s+/g, ' ')}` : '';
+        return { session, title, excerpt, matches: inTitle || Boolean(found) };
+      })
+      .filter(({ matches }) => matches)
       .sort((a, b) => (b.session.updatedAt || 0) - (a.session.updatedAt || 0));
 
     if (!sessions.length) {
@@ -674,7 +683,7 @@
       return;
     }
 
-    sessions.forEach(({ session, title }) => {
+    sessions.forEach(({ session, title, excerpt }) => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'ai-assistant-search-result';
@@ -687,6 +696,12 @@
       row.innerHTML = `<span class="ai-assistant-search-result-title"></span><span class="ai-assistant-search-result-meta"></span>`;
       row.querySelector('.ai-assistant-search-result-title').textContent = title;
       row.querySelector('.ai-assistant-search-result-meta').textContent = meta;
+      if (excerpt) {
+        const node = document.createElement('span');
+        node.className = 'ai-assistant-search-result-excerpt';
+        node.textContent = excerpt;
+        row.appendChild(node);
+      }
       results.appendChild(row);
     });
   }
