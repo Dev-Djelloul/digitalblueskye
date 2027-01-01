@@ -1,0 +1,21 @@
+# Terminal dans le cloud. Non déployé automatiquement : déploiement à la main, sur accord.
+name = "digitalblueskye-terminal"
+main = "terminalWorker.js"
+compatibility_date = "2026-12-31"
+# Aucune adresse publique : seule l’API l’appelle.
+workers_dev = false
+
+[[containers]]
+class_name = "Terminal"
+scheduling_policy = "durable_object"
+
+[[durable_objects.bindings]]
+class_name = "Terminal"
+name = "TERMINAL_SESSION"
+
+[exports.Terminal]
+type = "durable-object"
+storage = "sqlite"
+
+[observability]
+enabled = true

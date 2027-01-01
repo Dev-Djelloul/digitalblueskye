@@ -33,7 +33,7 @@ import { dayKey, parisParts } from './localDay.js';
 import { loadExportFile, deleteExportFiles, saveExportFile, toBase64 } from './chatExports.js';
 import { ARCHIVED_SESSIONS, ensureArchiveTable, isArchived, setArchived, duplicateConversation } from './conversationActions.js';
 import {
-  handleAuthRoutes, handleAiChat, handleAiAgent,
+  handleAuthRoutes, handleAiChat, handleAiAgent, handleAiTerminal,
   handleConversationsGet, handleConversationsPush,
   handleProjectsGet, handleProjectsPush,
   handleBio, handleCompanions, handleCompanionSuggestion, handleSchedules, runScheduledMissions,
@@ -6860,6 +6860,7 @@ export default {
       // Authentification serveur OAuth + proxy IA protege (cf. cloudflare/auth.js).
       if (pathname === "/ai/chat") return await handleAiChat(request, env);
       if (pathname === "/ai/agent") return await handleAiAgent(request, env);
+      if (pathname === "/ai/terminal") return await handleAiTerminal(request, env);
       if (pathname === "/ai/conversations") return await handleConversationsGet(request, env);
       if (pathname === "/ai/conversations/push") return await handleConversationsPush(request, env);
       if (pathname === "/ai/projects") return await handleProjectsGet(request, env);

@@ -1687,6 +1687,28 @@ export async function handleAiChat(request, env) {
 // seuls documents. Les actions sur les sites restent reservees aux comptes
 // reconnus avec le jeton ADMIN_TOKEN.
 // ---------------------------------------------------------------------------
+// Terminal dans le cloud : réservé au compte propriétaire, et seulement si son Worker est relié.
+export async function handleAiTerminal(request, env) {
+  if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
+  // Le type JSON impose un contrôle d’origine au navigateur : un autre site ne peut rien lancer.
+  if (!String(request.headers.get('Content-Type') || '').startsWith('application/json')) {
+    return authJson(request, env, { ok: false, error: 'INVALID' }, 415);
+  }
+  await ensureSchema(env);
+  const user = await getSessionUser(env, request);
+  if (!user) return authJson(request, env, { ok: false, error: 'AUTH_REQUIRED' }, 401);
+  if (!env.TERMINAL || !(await isAgentOwner(env, user.id))) return authJson(request, env, { ok: false, error: 'UNAVAILABLE' }, 403);
+  let payload = {};
+  try { payload = await request.json(); } catch (_) { payload = {}; }
+  const limit = await checkRateLimit(env, `terminal:${user.id}`, 300);
+  if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
+  const reply = await env.TERMINAL.fetch('https://terminal/', {
+    method: 'POST',
+    body: JSON.stringify({ owner: user.id, action: payload?.action, command: payload?.command, online: payload?.online === true })
+  });
+  return authJson(request, env, await reply.json(), reply.status);
+}
+
 export async function handleAiAgent(request, env) {
   if (request.method !== 'POST') return authJson(request, env, { ok: false, error: 'method_not_allowed' }, 405);
   await ensureSchema(env);

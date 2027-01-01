@@ -440,3 +440,9 @@ dialog.sky-preview {
   background-color: #16162a;
   color: #e9e9f5;
 }
+
+/* Console et terminal se lisent de gauche à droite. */
+.sky-console-output,
+.sky-console-input {
+  text-align: left;
+}
