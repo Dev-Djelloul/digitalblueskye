@@ -55,3 +55,8 @@ test('le temps allumé compte l’attente jusqu’à la mise en veille', async (
   await terminal.run('ls');
   assert.equal(terminal.state().seconds, 600);
 });
+
+test('la route du terminal envoie le cookie de session depuis le navigateur', async () => {
+  const { isAuthOrAiPath } = await import('./auth.js');
+  assert.equal(isAuthOrAiPath('/ai/terminal'), true);
+});

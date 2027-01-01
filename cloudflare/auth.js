@@ -2133,7 +2133,7 @@ export function authOptionsResponse(request, env) {
 }
 
 const SYNC_AI_PATHS = new Set([
-  '/ai/chat', '/ai/agent',
+  '/ai/chat', '/ai/agent', '/ai/terminal',
   '/ai/conversations', '/ai/conversations/push',
   '/ai/projects', '/ai/projects/push',
   '/ai/documents', '/ai/documents/push',
