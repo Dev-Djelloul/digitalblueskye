@@ -11,8 +11,9 @@ const MAX_REQUESTS = 3000;
 const CA = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 const BUNDLE = '/etc/ssl/certs/ca-certificates.crt';
 // Services connus pour recevoir des données volées, et l’API du site elle-même.
-// Fait confiance au certificat du Worker qui relaie le web, une fois par séance.
-const TRUST = `[ -e /tmp/.sky_ca ] || { for i in $(seq 50); do [ -s ${CA} ] && break; sleep 0.1; done; cat ${CA} >>${BUNDLE} && touch /tmp/.sky_ca; } >/dev/null 2>&1`;
+// Fait confiance au certificat du Worker qui relaie le web.
+// Vérifié à chaque commande : installer des paquets peut réécrire la liste des certificats.
+const TRUST = `{ for i in $(seq 50); do [ -s ${CA} ] && break; sleep 0.1; done; grep -qF "$(sed -n 2p ${CA})" ${BUNDLE} || cat ${CA} >>${BUNDLE}; } >/dev/null 2>&1`;
 const BLOCKED = ['pastebin.com', 'transfer.sh', 'webhook.site', 'requestbin.com', 'pipedream.net', 'ngrok.io', 'ngrok-free.app', 'api.digitalblueskye.com'];
 
 export const isBlocked = (host) => BLOCKED.some((name) => host === name || host.endsWith(`.${name}`));
@@ -60,7 +61,9 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
 
   return {
     state,
-    async run(command) {
+    async run(command, tab) {
+      // Chaque onglet garde son propre dossier courant.
+      const cwd = `/tmp/.sky_cwd_${Number.isInteger(tab) && tab > 0 && tab < 100 ? tab : 1}`;
       const text = String(command || '').trim();
       if (!text || text.length > MAX_COMMAND) return { ok: false, error: 'INVALID_COMMAND' };
       if (usage().seconds >= MONTHLY_SECONDS) return { ok: false, error: 'MONTHLY_LIMIT' };
@@ -68,7 +71,7 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       count(0);
       await start();
       // Le dossier courant est retrouvé d’une commande à la suivante.
-      const script = `exec 2>&1\n${TRUST}\ncd "$(cat /tmp/.sky_cwd 2>/dev/null || echo /root)"\ntrap 'pwd > /tmp/.sky_cwd' EXIT\n${text}`;
+      const script = `exec 2>&1\n${TRUST}\ncd "$(cat ${cwd} 2>/dev/null || echo /root)"\ntrap 'pwd > ${cwd}' EXIT\n${text}`;
       const process = await container.exec(['timeout', '--kill-after=5', String(COMMAND_SECONDS), 'bash', '-c', script]);
       const output = await process.output();
       count(now() - began);

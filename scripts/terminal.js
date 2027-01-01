@@ -18,15 +18,51 @@
   let available = false;
   let dialog = null;
   let field = null;
-  let output = null;
+  let tabs = null;
+  let screens = null;
+  let current = null;
+  let count = 0;
   let info = null;
   let internet = null;
   let online = true;
-  let busy = false;
 
-  function print(kind, text) {
-    output.append(element('pre', `sky-console-line is-${kind}`, text));
-    output.scrollTop = output.scrollHeight;
+  function print(kind, text, tab = current) {
+    const line = element('pre', `sky-console-line is-${kind}`, text);
+    tab.screen.append(line);
+    tab.screen.scrollTop = tab.screen.scrollHeight;
+    return line;
+  }
+
+  function select(tab) {
+    current = tab;
+    for (const node of tabs.querySelectorAll('[role="tab"]')) node.setAttribute('aria-selected', String(node === tab.button));
+    for (const node of screens.children) node.hidden = node !== tab.screen;
+    field.focus();
+  }
+
+  // Un onglet : son écran et son dossier courant, dans la même machine.
+  function addTab() {
+    const id = ++count;
+    const tab = { id, busy: false, screen: element('div', 'sky-console-output'), button: element('button', 'sky-term-tab', `Shell ${id}`) };
+    tab.screen.setAttribute('role', 'log');
+    tab.button.type = 'button';
+    tab.button.setAttribute('role', 'tab');
+    tab.button.addEventListener('click', () => select(tab));
+    const close = element('button', 'sky-term-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', t(`Fermer l’onglet ${id}`, `Close tab ${id}`));
+    const item = element('span', 'sky-term-item');
+    item.append(tab.button, close);
+    close.addEventListener('click', () => {
+      item.remove();
+      tab.screen.remove();
+      const last = tabs.querySelector('.sky-term-item:last-of-type [role="tab"]');
+      if (!last) addTab();
+      else if (current === tab) last.click();
+    });
+    tabs.insertBefore(item, tabs.lastElementChild);
+    screens.append(tab.screen);
+    select(tab);
   }
 
   function show(state) {
@@ -34,31 +70,44 @@
     online = state.online;
     internet.textContent = online ? t('Couper Internet', 'Turn Internet off') : t('Rétablir Internet', 'Turn Internet on');
     const hours = (seconds) => (seconds / 3600).toFixed(1).replace('.', en ? '.' : ',');
-    info.textContent = `${online ? t('Internet actif', 'Internet on') : t('Internet coupé', 'Internet off')} · ${hours(state.seconds)} h / ${hours(state.limit)} h`;
+    const used = state.seconds / state.limit;
+    const level = used >= 0.8 ? 'high' : used >= 0.5 ? 'mid' : 'low';
+    info.replaceChildren(
+      element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? t('Internet actif', 'Internet on') : t('Internet coupé', 'Internet off')),
+      ' · ',
+      element('span', `sky-term-hours is-${level}`, `${hours(state.seconds)} h / ${hours(state.limit)} h`));
   }
 
-  async function send(body, done) {
-    if (busy) return;
-    busy = true;
+  async function send(body, done, tab = current) {
     try {
       const result = await call(body);
-      if (!result.ok) print('error', ERRORS[result.error] || t('Le terminal n’a pas répondu.', 'The terminal did not answer.'));
+      if (!result.ok) print('error', ERRORS[result.error] || t('Le terminal n’a pas répondu.', 'The terminal did not answer.'), tab);
       else { done?.(result); show(result); }
     } catch (_) {
-      print('error', t('Le terminal est injoignable.', 'The terminal cannot be reached.'));
+      print('error', t('Le terminal est injoignable.', 'The terminal cannot be reached.'), tab);
     }
-    busy = false;
   }
 
-  function run() {
+  async function run() {
     const command = field.value.trim();
-    if (!command || busy) return;
+    const tab = current;
+    if (!command || tab.busy) return;
     field.value = '';
-    print('input', `$ ${command}`);
-    send({ action: 'run', command }, (result) => {
-      if (result.output) print('log', result.truncated ? `…\n${result.output}` : result.output);
-      if (result.exitCode) print('warn', `${t('Code de sortie', 'Exit code')} ${result.exitCode}`);
-    });
+    tab.busy = true;
+    tab.button.classList.add('is-busy');
+    print('input', `$ ${command}`, tab);
+    const waiting = print('wait', t('En cours… (3 minutes au maximum)', 'Running… (3 minutes at most)'), tab);
+    const began = Date.now();
+    await send({ action: 'run', command, tab: tab.id }, (result) => {
+      if (result.output) print('log', result.truncated ? `…\n${result.output}` : result.output, tab);
+      const seconds = Math.max(1, Math.round((Date.now() - began) / 1000));
+      if (result.exitCode === 124) print('error', t(`Arrêtée après ${seconds} s : délai dépassé.`, `Stopped after ${seconds} s: time limit.`), tab);
+      else if (result.exitCode) print('error', `✗ ${t('Échec, code', 'Failed, code')} ${result.exitCode} (${seconds} s)`, tab);
+      else print('done', `✓ ${t('Terminé', 'Done')} (${seconds} s)`, tab);
+    }, tab);
+    waiting.remove();
+    tab.busy = false;
+    tab.button.classList.remove('is-busy');
   }
 
   function build() {
@@ -80,8 +129,12 @@
       })),
       button(t('Détruire la séance', 'Destroy session'), () => send({ action: 'destroy' }, () => print('warn', t('Séance détruite : ses fichiers sont effacés.', 'Session destroyed: its files are gone.')))),
       button(t('Fermer', 'Close'), () => dialog.close()));
-    output = element('div', 'sky-console-output');
-    output.setAttribute('role', 'log');
+    tabs = element('div', 'sky-term-tabs');
+    tabs.setAttribute('role', 'tablist');
+    const more = button('+', addTab);
+    more.setAttribute('aria-label', t('Nouvel onglet', 'New tab'));
+    tabs.append(more);
+    screens = element('div', 'sky-term-screens');
     field = element('textarea', 'sky-console-input');
     field.rows = 2;
     field.spellcheck = false;
@@ -89,8 +142,9 @@
     field.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); run(); }
     });
-    dialog.append(bar, output, field);
+    dialog.append(bar, tabs, screens, field);
     document.body.append(dialog);
+    addTab();
   }
 
   function open() {

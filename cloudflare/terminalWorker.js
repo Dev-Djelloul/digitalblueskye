@@ -20,7 +20,7 @@ export class Terminal extends DurableObject {
   }
 
   state() { return this.terminal.state(); }
-  run(command) { return this.terminal.run(command); }
+  run(command, tab) { return this.terminal.run(command, tab); }
   allow(host) { return this.terminal.allow(host); }
   setOnline(value) { return this.terminal.setOnline(value); }
   destroy() { return this.terminal.destroy(); }
@@ -39,11 +39,11 @@ export class Outbound extends WorkerEntrypoint {
 
 export default {
   async fetch(request, env, ctx) {
-    const { owner, action, command, online } = await request.json().catch(() => ({}));
+    const { owner, action, command, online, tab } = await request.json().catch(() => ({}));
     if (!owner) return Response.json({ ok: false, error: 'INVALID' }, { status: 400 });
     const session = ctx.exports.Terminal.getByName(String(owner));
     try {
-      if (action === 'run') return Response.json(await session.run(command));
+      if (action === 'run') return Response.json(await session.run(command, tab));
       if (action === 'online') return Response.json({ ok: true, ...(await session.setOnline(online)) });
       if (action === 'destroy') return Response.json({ ok: true, ...(await session.destroy()) });
       return Response.json({ ok: true, ...(await session.state()) });

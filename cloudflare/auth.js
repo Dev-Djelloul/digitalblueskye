@@ -1704,7 +1704,7 @@ export async function handleAiTerminal(request, env) {
   if (!limit.allowed) return authJson(request, env, { ok: false, error: 'RATE_LIMITED' }, 429);
   const reply = await env.TERMINAL.fetch('https://terminal/', {
     method: 'POST',
-    body: JSON.stringify({ owner: user.id, action: payload?.action, command: payload?.command, online: payload?.online === true })
+    body: JSON.stringify({ owner: user.id, action: payload?.action, command: payload?.command, tab: payload?.tab, online: payload?.online === true })
   });
   return authJson(request, env, await reply.json(), reply.status);
 }
