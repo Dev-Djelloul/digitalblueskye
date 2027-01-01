@@ -1,13 +1,11 @@
 /* Terminal dans le cloud : visible seulement pour le compte propriétaire, quand il est disponible. */
 (() => {
-  const en = (document.documentElement.lang || '').toLowerCase().startsWith('en');
-  const t = (fr, english) => (en ? english : fr);
   const endpoint = (String(window.DBS_AI_ENDPOINT || '').trim() || 'https://api.digitalblueskye.com/ai/chat').replace(/chat$/, 'terminal');
   const element = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || '' });
   const ERRORS = {
-    MONTHLY_LIMIT: t('Plafond mensuel atteint.', 'Monthly limit reached.'),
-    RATE_LIMITED: t('Trop de commandes, réessaie plus tard.', 'Too many commands, try later.'),
-    INVALID_COMMAND: t('Commande vide ou trop longue.', 'Empty or too long command.')
+    MONTHLY_LIMIT: 'Monthly limit reached.',
+    RATE_LIMITED: 'Too many commands, try later.',
+    INVALID_COMMAND: 'Empty or too long command.'
   };
 
   const call = async (body) => {
@@ -50,7 +48,8 @@
     tab.button.addEventListener('click', () => select(tab));
     const close = element('button', 'sky-term-close', '×');
     close.type = 'button';
-    close.setAttribute('aria-label', t(`Fermer l’onglet ${id}`, `Close tab ${id}`));
+    close.setAttribute('aria-label', `Close tab ${id}`);
+    close.title = `Close tab ${id}`;
     const item = element('span', 'sky-term-item');
     item.append(tab.button, close);
     close.addEventListener('click', () => {
@@ -68,7 +67,9 @@
   function show(state) {
     if (!state?.limit) return;
     online = state.online;
-    internet.textContent = online ? t('Couper Internet', 'Turn Internet off') : t('Rétablir Internet', 'Turn Internet on');
+    internet.title = online ? 'Turn Internet off' : 'Turn Internet on';
+    internet.setAttribute('aria-label', internet.title);
+    internet.classList.toggle('is-off', !online);
     // « 6 min », « 1 h 05 min » : plus parlant qu'une fraction d'heure.
     const time = (seconds) => {
       const minutes = Math.round(seconds / 60);
@@ -79,7 +80,7 @@
     const used = state.seconds / state.limit;
     const level = used >= 0.8 ? 'high' : used >= 0.5 ? 'mid' : 'low';
     info.replaceChildren(
-      element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? t('Internet actif', 'Internet on') : t('Internet coupé', 'Internet off')),
+      element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? 'Online' : 'Offline'),
       ' · ',
       element('span', `sky-term-hours is-${level}`, `${time(state.seconds)} / ${time(state.limit)}`));
   }
@@ -87,10 +88,10 @@
   async function send(body, done, tab = current) {
     try {
       const result = await call(body);
-      if (!result.ok) print('error', ERRORS[result.error] || t('Le terminal n’a pas répondu.', 'The terminal did not answer.'), tab);
+      if (!result.ok) print('error', ERRORS[result.error] || 'The terminal did not answer.', tab);
       else { done?.(result); show(result); }
     } catch (_) {
-      print('error', t('Le terminal est injoignable.', 'The terminal cannot be reached.'), tab);
+      print('error', 'The terminal cannot be reached.', tab);
     }
   }
 
@@ -102,14 +103,14 @@
     tab.busy = true;
     tab.button.classList.add('is-busy');
     print('input', `$ ${command}`, tab);
-    const waiting = print('wait', t('En cours… (3 minutes au maximum)', 'Running… (3 minutes at most)'), tab);
+    const waiting = print('wait', 'Running… (3 minutes at most)', tab);
     const began = Date.now();
     await send({ action: 'run', command, tab: tab.id }, (result) => {
       if (result.output) print('log', result.truncated ? `…\n${result.output}` : result.output, tab);
       const seconds = Math.max(1, Math.round((Date.now() - began) / 1000));
-      if (result.exitCode === 124) print('error', t(`Arrêtée après ${seconds} s : délai dépassé.`, `Stopped after ${seconds} s: time limit.`), tab);
-      else if (result.exitCode) print('error', `✗ ${t('Échec, code', 'Failed, code')} ${result.exitCode} (${seconds} s)`, tab);
-      else print('done', `✓ ${t('Terminé', 'Done')} (${seconds} s)`, tab);
+      if (result.exitCode === 124) print('error', `Stopped after ${seconds} s: time limit.`, tab);
+      else if (result.exitCode) print('error', `✗ ${'Failed, code'} ${result.exitCode} (${seconds} s)`, tab);
+      else print('done', `✓ ${'Done'} (${seconds} s)`, tab);
     }, tab);
     waiting.remove();
     tab.busy = false;
@@ -120,31 +121,32 @@
     dialog = element('dialog', 'sky-preview sky-console');
     dialog.setAttribute('aria-label', 'Terminal');
     const bar = element('div', 'sky-preview-bar');
-    const button = (label, action) => {
-      const node = element('button', 'sky-run-stop', label);
+    const button = (symbol, name, action) => {
+      const node = element('button', 'sky-run-stop sky-term-key', symbol);
       node.type = 'button';
+      node.title = name;
+      node.setAttribute('aria-label', name);
       node.addEventListener('click', action);
       return node;
     };
     const title = element('strong', '', 'Terminal');
     info = element('small', '');
-    internet = button(t('Couper Internet', 'Turn Internet off'), () => send({ action: 'online', online: !online }));
+    internet = button('⇅', 'Turn Internet off', () => send({ action: 'online', online: !online }));
     bar.append(title, info, internet,
-      button(t('Sites contactés', 'Contacted sites'), () => send({ action: 'status' }, (state) => {
-        print('log', state.hosts.map((item) => `${item.allowed ? '✓' : '✗'} ${item.host}`).join('\n') || t('Aucun site contacté.', 'No site contacted.'));
+      button('≡', 'Contacted sites', () => send({ action: 'status' }, (state) => {
+        print('log', state.hosts.map((item) => `${item.allowed ? '✓' : '✗'} ${item.host}`).join('\n') || 'No site contacted.');
       })),
-      button(t('Détruire la séance', 'Destroy session'), () => send({ action: 'destroy' }, () => print('warn', t('Séance détruite : ses fichiers sont effacés.', 'Session destroyed: its files are gone.')))),
-      button(t('Fermer', 'Close'), () => dialog.close()));
+      button('⟲', 'Reset machine', () => send({ action: 'destroy' }, () => print('warn', 'Machine reset: its files are gone.'))),
+      button('✕', 'Close terminal', () => dialog.close()));
     tabs = element('div', 'sky-term-tabs');
     tabs.setAttribute('role', 'tablist');
-    const more = button('+', addTab);
-    more.setAttribute('aria-label', t('Nouvel onglet', 'New tab'));
+    const more = button('+', 'New tab', addTab);
     tabs.append(more);
     screens = element('div', 'sky-term-screens');
     field = element('textarea', 'sky-console-input');
     field.rows = 2;
     field.spellcheck = false;
-    field.placeholder = t('Une commande, puis Entrée (Maj Entrée pour une ligne).', 'A command, then Enter (Shift Enter for a new line).');
+    field.placeholder = 'A command, then Enter (Shift Enter for a new line).';
     field.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); run(); }
     });
