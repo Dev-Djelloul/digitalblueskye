@@ -119,5 +119,6 @@
 
   new MutationObserver(addItem).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('dbs-auth-changed', check);
+  document.addEventListener('dbs-agent-enrolled', check);
   check();
 })();

@@ -12,7 +12,8 @@
   const demo = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     && new URLSearchParams(window.location.search).has('demo');
   // Jeton posé par la connexion à /admin dans le même onglet : il ouvre les actions sur les sites.
-  const adminToken = () => sessionStorage.getItem('dbs_admin_token') || '';
+  // En local, le Studio range son jeton à part de celui du site en ligne.
+  const adminToken = () => sessionStorage.getItem(window.DBS_LOCAL_API ? 'dbs_admin_token_local' : 'dbs_admin_token') || '';
 
   const en = document.documentElement.lang.startsWith('en');
   const t = (fr, english) => (en ? english : fr);
@@ -24,7 +25,7 @@
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
       body: JSON.stringify({ enroll: true })
-    }).catch(() => {});
+    }).then(() => document.dispatchEvent(new Event('dbs-agent-enrolled'))).catch(() => {});
     document.addEventListener('dbs-auth-changed', enroll);
     enroll();
   }
