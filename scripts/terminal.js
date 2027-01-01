@@ -69,13 +69,19 @@
     if (!state?.limit) return;
     online = state.online;
     internet.textContent = online ? t('Couper Internet', 'Turn Internet off') : t('Rétablir Internet', 'Turn Internet on');
-    const hours = (seconds) => (seconds / 3600).toFixed(1).replace('.', en ? '.' : ',');
+    // « 6 min », « 1 h 05 min » : plus parlant qu'une fraction d'heure.
+    const time = (seconds) => {
+      const minutes = Math.round(seconds / 60);
+      if (minutes < 60) return `${minutes} min`;
+      const rest = minutes % 60;
+      return `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')} min` : ''}`;
+    };
     const used = state.seconds / state.limit;
     const level = used >= 0.8 ? 'high' : used >= 0.5 ? 'mid' : 'low';
     info.replaceChildren(
       element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? t('Internet actif', 'Internet on') : t('Internet coupé', 'Internet off')),
       ' · ',
-      element('span', `sky-term-hours is-${level}`, `${hours(state.seconds)} h / ${hours(state.limit)} h`));
+      element('span', `sky-term-hours is-${level}`, `${time(state.seconds)} / ${time(state.limit)}`));
   }
 
   async function send(body, done, tab = current) {
