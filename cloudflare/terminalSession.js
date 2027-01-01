@@ -4,13 +4,15 @@
  */
 export const IDLE_MS = 10 * 60 * 1000;
 export const MONTHLY_SECONDS = 20 * 3600;
-const COMMAND_SECONDS = 60;
+const COMMAND_SECONDS = 180;
 const MAX_COMMAND = 2000;
 const MAX_OUTPUT = 100000;
 const MAX_REQUESTS = 3000;
 const CA = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 const BUNDLE = '/etc/ssl/certs/ca-certificates.crt';
 // Services connus pour recevoir des données volées, et l’API du site elle-même.
+// Fait confiance au certificat du Worker qui relaie le web, une fois par séance.
+const TRUST = `[ -e /tmp/.sky_ca ] || { for i in $(seq 50); do [ -s ${CA} ] && break; sleep 0.1; done; cat ${CA} >>${BUNDLE} && touch /tmp/.sky_ca; } >/dev/null 2>&1`;
 const BLOCKED = ['pastebin.com', 'transfer.sh', 'webhook.site', 'requestbin.com', 'pipedream.net', 'ngrok.io', 'ngrok-free.app', 'api.digitalblueskye.com'];
 
 export const isBlocked = (host) => BLOCKED.some((name) => host === name || host.endsWith(`.${name}`));
@@ -44,7 +46,8 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       store.put('requests', 0);
       container.start({
         image: 'cloudflare/debian-trixie',
-        instance: 'basic',
+        // La taille « basic » : 1/4 de processeur, 1 Gio de mémoire, 4 Go de disque.
+        instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000 },
         entrypoint: ['sleep', 'infinity'],
         env: { NODE_EXTRA_CA_CERTS: CA, REQUESTS_CA_BUNDLE: BUNDLE, SSL_CERT_FILE: BUNDLE },
         // Aucune sortie directe : seul le web passe, par le Worker qui le note.
@@ -52,10 +55,6 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       });
     }
     await intercept();
-    if (fresh) {
-      const trust = await container.exec(['sh', '-c', `timeout 10 sh -c 'until [ -s ${CA} ]; do sleep 0.1; done' && cat ${CA} >>${BUNDLE}`]);
-      if ((await trust.exitCode) !== 0) throw new Error('certificate');
-    }
     await container.setInactivityTimeout(IDLE_MS);
   }
 
@@ -69,7 +68,7 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       count(0);
       await start();
       // Le dossier courant est retrouvé d’une commande à la suivante.
-      const script = `exec 2>&1\ncd "$(cat /tmp/.sky_cwd 2>/dev/null || echo /root)"\ntrap 'pwd > /tmp/.sky_cwd' EXIT\n${text}`;
+      const script = `exec 2>&1\n${TRUST}\ncd "$(cat /tmp/.sky_cwd 2>/dev/null || echo /root)"\ntrap 'pwd > /tmp/.sky_cwd' EXIT\n${text}`;
       const process = await container.exec(['timeout', '--kill-after=5', String(COMMAND_SECONDS), 'bash', '-c', script]);
       const output = await process.output();
       count(now() - began);

@@ -1,7 +1,7 @@
 # Terminal dans le cloud. Non déployé automatiquement : déploiement à la main, sur accord.
 name = "digitalblueskye-terminal"
 main = "terminalWorker.js"
-compatibility_date = "2026-12-31"
+compatibility_date = "2026-10-01"
 # Aucune adresse publique : seule l’API l’appelle.
 workers_dev = false
 

@@ -26,7 +26,7 @@ test('le conteneur démarre sans sortie directe, interception posée avant la co
   const result = await terminal.run('uname');
   assert.equal(result.output, 'ok\n');
   assert.equal(calls[0][1].enableInternet, false);
-  assert.deepEqual(calls.map(([name]) => name), ['start', 'intercept', 'exec', 'exec']);
+  assert.deepEqual(calls.map(([name]) => name), ['start', 'intercept', 'exec']);
   assert.match(calls.at(-1)[1].at(-1), /uname$/);
 });
 
