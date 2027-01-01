@@ -27,11 +27,22 @@ Les requêtes Workers et Durable Objects, les journaux et le trafic sortant (1 T
 ## Règles proposées
 
 1. Réservé à ton compte.
-2. Accès à Internet coupé par défaut.
+2. **Internet inclus** (décidé le 2027-01-01), avec les protections ci-dessous.
 3. Aucune clé ni secret dans le conteneur.
 4. L’agent propose une commande, elle ne part qu’à ton clic.
 5. Mise en veille après 10 minutes d’inactivité, durée limitée par commande.
 6. Worker séparé (`digitalblueskye-terminal`), pour ne pas fragiliser l’API et l’assistant.
+
+## Sécurité avec Internet
+
+- Le trafic web sortant passe par un Worker ([contrôle du trafic sortant](https://developers.cloudflare.com/sandbox/sdk/migrate/outbound-traffic/)) : journal des sites contactés, visible dans le terminal.
+- Liste de sites bloqués et limite de requêtes par séance.
+- Aucune clé ni secret dans le conteneur : rien d’important à voler.
+- Aucun fichier du compte (documents, mails, mémoire) copié sans ton clic.
+- Bouton « Couper Internet » et bouton « Détruire la séance ».
+- Plafond mensuel d’heures dans l’application.
+
+Risque restant : un fichier que tu as toi-même mis dans le terminal peut en sortir.
 
 ## Lots
 
@@ -41,6 +52,7 @@ Les requêtes Workers et Durable Objects, les journaux et le trafic sortant (1 T
 
 ## À vérifier avant de coder
 
-- Essai en local : Docker est-il nécessaire ?
+- Essai en local avec Docker (présent sur le Mac).
+- Le contrôle couvre-t-il le HTTPS, et que faire des autres protocoles ?
 - Ce que devient le disque à la mise en veille.
 - Déploiement avec Workers Builds.
