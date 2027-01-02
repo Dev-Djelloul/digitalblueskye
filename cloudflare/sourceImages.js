@@ -5,7 +5,7 @@
 import { publicUrl } from './agentBrowser.js';
 
 const MAX_HTML = 200000;
-export const MAX_IMAGE_BYTES = 400000;
+export const MAX_IMAGE_BYTES = 700000;
 const TYPES = /^image\/(jpeg|png|gif|webp)$/;
 
 export function toDataUrl(type, bytes) {

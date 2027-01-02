@@ -22,6 +22,7 @@
 import { recordChatExport } from './chatExports.js';
 import { unverifiedNote } from './unverifiedNames.js';
 import { handleAgentRequest } from './agentRoute.js';
+import { readPageImage } from './sourceImages.js';
 import { buildCompanionPromptBlock, buildPreferencesPromptBlock } from './promptPreferences.js';
 import { indexDocumentChunks, deleteDocumentVectors, queryRag, diagnoseRagPipeline, checkVectorizeHealth, listIndexedDocuments, reindexChunksBatch, reindexSingleDocument, getRagOwnerId } from './ragPipeline.js';
 import { routeChatCompletion, routeChatCompletionStream, diagnoseCloudflareAi, diagnoseOpenAi, diagnoseOpenRouterKey, samplingParams, buildModelChain } from './modelRouter.js';
@@ -3083,6 +3084,8 @@ export default {
     }
     let webSearchResults = [];
     let webSearchRawResults = [];
+    // Images d'aperçu des premières pages, pour les cartes de sources.
+    let webImages = [];
     let webSearchAnswer = '';
     let webSearchError = '';
     let webSearchResolvedQuery = webSearchQuery;
@@ -3254,6 +3257,7 @@ export default {
       webSearchError = webSearch.error || '';
       webSearchResolvedQuery = webSearch.transformedQuery || webSearchQuery;
       webSearchPerformed = webSearchResults.length > 0;
+      webImages = await Promise.all(webSearchResults.slice(0, 5).map((result) => readPageImage(result.link)));
       const webSearchDiagnostics = webSearch.diagnostics || {};
       if (webSearch.cacheHit) {
         queueAiEvent(ctx, env, request, {
@@ -3633,7 +3637,8 @@ export default {
             title: r.title,
             link: r.link,
             snippet: r.snippet || '',
-            publishedDate: r.publishedDate || ''
+            publishedDate: r.publishedDate || '',
+            image: webImages[i] || ''
           })),
           knowledge_citations: buildKnowledgeCitationsPayload(knowledgeResult)
         };
@@ -3803,7 +3808,8 @@ export default {
             title: r.title,
             link: r.link,
             snippet: r.snippet || '',
-            publishedDate: r.publishedDate || ''
+            publishedDate: r.publishedDate || '',
+            image: webImages[i] || ''
           }))
         },
         200,
@@ -4165,7 +4171,8 @@ export default {
         title: r.title,
         link: r.link,
         snippet: r.snippet || '',
-        publishedDate: r.publishedDate || ''
+        publishedDate: r.publishedDate || '',
+        image: webImages[i] || ''
       }));
     }
 

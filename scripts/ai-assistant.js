@@ -11682,64 +11682,25 @@
     return preview;
   }
 
-  // Carte web entierement cliquable (toute la carte est un <a>), ouvre
-  // l'URL source dans un nouvel onglet. Les cartes RAG (projet/bibliotheque)
-  // restent des <article> non cliquables : elles n'ont pas d'URL reelle.
-  function buildWebSourcePanelCard(source, index) {
+  function buildWebSourcePanelCard(source) {
+    const en = currentLanguage === 'en';
     const domain = getWebSourceDomain(source.link);
-    const card = document.createElement('a');
-    card.className = 'ai-source-card ai-source-card--web';
-    card.href = source.link;
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-    card.setAttribute('aria-label', currentLanguage === 'en' ? `Open source: ${source.title}` : `Ouvrir la source : ${source.title}`);
-
-    // Conteneur gauche pour le contenu textuel
-    const contentWrapper = document.createElement('div');
-    contentWrapper.className = 'ai-source-card-content';
-
-    const head = document.createElement('div');
-    head.className = 'ai-source-card-head';
-    head.appendChild(buildSourceFaviconElement(domain));
-    const domainEl = document.createElement('span');
-    domainEl.className = 'ai-source-domain';
-    domainEl.textContent = domain || source.link;
-    head.appendChild(domainEl);
-    contentWrapper.appendChild(head);
-
-    const titleEl = document.createElement('strong');
-    titleEl.className = 'ai-source-title';
-    titleEl.textContent = source.title;
-    contentWrapper.appendChild(titleEl);
-
-    if (source.snippet) {
-      const snippet = document.createElement('p');
-      snippet.className = 'ai-source-snippet';
-      snippet.textContent = source.snippet;
-      contentWrapper.appendChild(snippet);
-    }
-
-    if (source.publishedDate) {
-      const meta = document.createElement('span');
-      meta.className = 'ai-source-meta';
-      meta.textContent = source.publishedDate;
-      contentWrapper.appendChild(meta);
-    }
-
-    const badge = document.createElement('span');
-    badge.className = 'ai-source-badge ai-source-badge-web';
-    badge.textContent = currentLanguage === 'en' ? 'WEB' : 'WEB';
-    contentWrapper.appendChild(badge);
-
-    const preview = document.createElement('div');
-    preview.className = 'sky-src-preview sky-src-preview-web';
-    // Image de la page, ou sa capture : absente d'une conversation rechargée, d'où le logo.
-    const picture = buildSourcePicture(source.image);
-    if (picture) preview.classList.add('sky-src-preview-photo');
-    preview.appendChild(picture || buildSourceFaviconElement(domain));
-    card.append(preview, contentWrapper);
-
-    return card;
+    const site = domain || source.link;
+    return window.DBSSources.card({
+      site,
+      icon: () => buildSourceFaviconElement(domain),
+      title: source.title,
+      text: source.snippet,
+      date: source.publishedDate,
+      // Image de la page ou sa capture : absente d'une conversation rechargée, d'où le logo.
+      picture: () => buildSourcePicture(source.image || window.DBSSources.kept(source.link)) || buildSourceFaviconElement(domain),
+      excerpt: source.snippet,
+      about: [site, source.publishedDate ? `${en ? 'Published' : 'Publié'} : ${source.publishedDate}` : ''].filter(Boolean),
+      actions: [
+        { label: en ? 'Open the site' : 'Accéder au site', href: source.link },
+        { label: en ? 'Copy the link' : 'Copier le lien', run: () => navigator.clipboard.writeText(source.link).then(() => true, () => false), failed: en ? 'Copy failed' : 'Copie impossible' }
+      ]
+    });
   }
 
   // Ouvre un document RAG dans un nouvel onglet — fichier original si
@@ -11885,143 +11846,38 @@
     const doc = getKnowledgeDocumentById(source.documentId)
       || (type === 'document' ? (knowledgeLibrary.documents || []).find((item) => item.name === getSourceFileName(source)) : null);
     const target = doc && !source.documentId ? { ...source, documentId: doc.id } : source;
-    const card = document.createElement('article');
-    // Sans document rattaché (agent, mémoire), la carte montre l'extrait et ne s'ouvre pas.
-    const openable = Boolean(target.documentId);
-    card.className = `ai-source-card sky-src-${type} ${openable ? 'ai-source-card-openable' : ''} ${isGlobal ? 'ai-source-card--global' : 'ai-source-card--project'}`;
-    if (openable) {
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `${en ? 'Open document: ' : 'Ouvrir le document : '}${source.documentName}`);
-    }
-
-    // Conteneur gauche pour le contenu textuel
-    const contentWrapper = document.createElement('div');
-    contentWrapper.className = 'ai-source-card-content';
-
-    const head = document.createElement('div');
-    head.className = 'ai-source-card-head';
-
-    if (number) {
-      const badge = document.createElement('span');
-      badge.className = 'ai-source-number-badge';
-      badge.textContent = number;
-      head.appendChild(badge);
-    }
-
-    const isProjectMemory = source?.documentType === 'project_memory';
-    const titleEl = document.createElement('div');
-    titleEl.className = `ai-source-title ${isProjectMemory ? 'ai-source-title-centered' : ''}`;
-    titleEl.textContent = source.documentName;
-    head.appendChild(titleEl);
-    contentWrapper.appendChild(head);
-
-    const meta = document.createElement('span');
-    meta.className = 'ai-source-meta';
-    meta.textContent = (source.locators || []).join(', ');
-    contentWrapper.appendChild(meta);
-
-    if (source.excerpt && type !== 'mail' && type !== 'calendar') {
-      const snippet = document.createElement('p');
-      snippet.className = 'ai-source-snippet';
-      snippet.textContent = source.excerpt;
-      contentWrapper.appendChild(snippet);
-    }
-
-    // Date et heure d'ajout (tracabilite) depuis l'import du document.
-    const added = Number(doc?.importedAt) || 0;
-    if (added) {
-      const addedEl = document.createElement('span');
-      addedEl.className = 'ai-source-added';
-      const when = new Date(added);
-      const datePart = when.toLocaleDateString(en ? 'en-US' : 'fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      const timePart = when.toLocaleTimeString(en ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
-      addedEl.textContent = en ? `Added ${datePart} at ${timePart}` : `Ajouté le ${datePart} à ${timePart}`;
-      contentWrapper.appendChild(addedEl);
-    }
-
-    const badge = document.createElement('span');
-    badge.className = `ai-source-badge ${isGlobal ? 'ai-source-badge-global' : 'ai-source-badge-project'}`;
-    badge.textContent = {
+    const site = {
       mail: 'Gmail',
       calendar: 'Google Agenda',
       memory: en ? 'Memory' : 'Mémoire',
       attachment: en ? 'Attached file' : 'Fichier joint',
       document: isGlobal ? (en ? 'Global library' : 'Bibliothèque globale') : 'Document'
     }[type];
-    contentWrapper.appendChild(badge);
-
-    if (source.excerpt) card.dataset.excerpt = source.excerpt;
-
-    let preview;
-    if (type === 'mail' || type === 'calendar') {
-      preview = buildSourceListPreview(type, source, mails);
-    } else {
-      preview = document.createElement('div');
-      preview.className = `sky-src-preview sky-src-preview-${type}`;
-      preview.appendChild(type === 'document' ? buildRagSourceThumb(source, doc) : buildSourceIcon(type));
-    }
-    card.append(preview, contentWrapper);
-
-    // Clic / Entrée -> ouvre le document local dans un nouvel onglet (fichier
-    // original si disponible, sinon apercu). Cf. openRagSourceDocument,
-    // partagee avec les pastilles de citation inline.
-    //
-    // openRagCitationTarget renvoie false quand le document n'a jamais ete
-    // mis en cache dans CE navigateur (cf. getKnowledgeDocumentById) — cas
-    // frequent pour des sources RAG projet indexees depuis un autre appareil
-    // ou importees hors upload manuel. Avant ce correctif, ce cas echouait
-    // silencieusement : la carte semblait "morte" au clic (aucune ouverture,
-    // aucun retour visuel), ce qui a ete signale comme "les liens des cartes
-    // ne sont plus cables". Ce n'est pas une regression du clic lui-meme
-    // (toujours cable, cf. addEventListener ci-dessous) mais l'absence de
-    // feedback quand l'ouverture reelle echoue : on l'ajoute ici plutot que
-    // de laisser l'utilisateur croire a un bug de cablage.
-    let feedbackTimer = null;
-    const showUnavailableFeedback = () => {
-      clearTimeout(feedbackTimer);
-      const previousText = meta.textContent;
-      card.classList.add('ai-source-card-unavailable');
-      meta.textContent = i18n.sourceDocumentUnavailable;
-      feedbackTimer = window.setTimeout(() => {
-        card.classList.remove('ai-source-card-unavailable');
-        meta.textContent = previousText;
-      }, 2200);
-    };
-    const openDocument = async () => {
-      const opened = await openRagCitationTarget(target);
-      if (!opened) showUnavailableFeedback();
-    };
-    if (!openable) return card;
-    card.addEventListener('click', openDocument);
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDocument(); }
+    // Date et heure d'ajout (traçabilité) depuis l'import du document.
+    const added = Number(doc?.importedAt) ? new Date(Number(doc.importedAt)) : null;
+    const locale = en ? 'en-US' : 'fr-FR';
+    const locators = (source.locators || []).join(', ');
+    const listed = type === 'mail' || type === 'calendar';
+    const images = (source.images || []).filter((image) => buildSourcePicture(image));
+    return window.DBSSources.card({
+      number,
+      site,
+      title: source.documentName,
+      text: source.excerpt || locators,
+      picture: () => (type === 'document'
+        ? buildRagSourceThumb(source, doc)
+        : buildSourcePicture(images[0]) || buildSourceIcon(type)),
+      excerpt: listed ? '' : source.excerpt,
+      // Mails et agenda : la liste des éléments lus, chacun avec son lien.
+      extra: listed ? () => buildSourceListPreview(type, source, mails) : null,
+      about: [
+        site,
+        locators,
+        added ? `${en ? 'Added' : 'Ajouté le'} ${added.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })} ${en ? 'at' : 'à'} ${added.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}` : ''
+      ].filter(Boolean),
+      // Sans document rattaché (agent, mémoire), il n'y a rien à ouvrir.
+      actions: target.documentId ? [{ label: en ? 'Open document' : 'Ouvrir le document', run: () => openRagCitationTarget(target), failed: i18n.sourceDocumentUnavailable }] : []
     });
-
-    return card;
-  }
-
-  function setSourceFolded(node, folded) {
-    node.classList.toggle('is-folded', folded);
-    const toggle = node.querySelector('.sky-src-fold-toggle');
-    toggle.setAttribute('aria-expanded', String(!folded));
-    toggle.setAttribute('aria-label', currentLanguage === 'en' ? (folded ? 'Unfold' : 'Fold') : (folded ? 'Déplier' : 'Replier'));
-  }
-
-  // La flèche est à côté de la carte, pas dedans : la carte reste un lien qui ouvre la source.
-  function buildFoldableSource(card) {
-    const node = document.createElement('div');
-    node.className = 'sky-src-fold';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'sky-src-fold-toggle';
-    toggle.addEventListener('click', () => {
-      setSourceFolded(node, !node.classList.contains('is-folded'));
-      node.dispatchEvent(new CustomEvent('sky:fold', { bubbles: true }));
-    });
-    node.append(card, toggle);
-    setSourceFolded(node, true);
-    return node;
   }
 
   function renderSourcesPanelBody(payload) {
@@ -12061,27 +11917,9 @@
         heading.textContent = title;
         section.appendChild(heading);
       }
-      cards.forEach((card) => section.appendChild(buildFoldableSource(card)));
+      cards.forEach((card) => section.appendChild(card));
       sourcesPanelBody.appendChild(section);
     });
-    if (groups.reduce((total, group) => total + group.cards.length, 0) > 1) {
-      const all = document.createElement('button');
-      all.type = 'button';
-      all.className = 'sky-src-fold-all';
-      const label = () => {
-        const open = sourcesPanelBody.querySelector('.sky-src-fold:not(.is-folded)');
-        all.textContent = currentLanguage === 'en' ? (open ? 'Fold all' : 'Unfold all') : (open ? 'Tout replier' : 'Tout déplier');
-      };
-      all.addEventListener('click', () => {
-        const fold = Boolean(sourcesPanelBody.querySelector('.sky-src-fold:not(.is-folded)'));
-        sourcesPanelBody.querySelectorAll('.sky-src-fold').forEach((node) => setSourceFolded(node, fold));
-        label();
-      });
-      sourcesPanelBody.addEventListener('sky:fold', label);
-      sourcesPanelBody.prepend(all);
-      label();
-    }
-
     // Compteur global dans l'en-tete, facon ChatGPT ("Sources · N").
     const totalSources = webSources.length + projectSources.length + globalSources.length;
     const countEl = document.getElementById('ai-assistant-sources-panel-count');
@@ -12138,6 +11976,8 @@
   // PDF/DOCX) sous la reponse, pas se meler au texte rendu.
   function attachSourcesPanelTrigger(bubble, { ragSources = [], webSources = [] } = {}) {
     if (!bubble) return;
+    // L'image d'une page n'est pas gardée avec la conversation : une vignette à part.
+    (webSources || []).forEach((source) => window.DBSSources?.keep(source.link, source.image));
     // Même compte que le panneau : un document cité par plusieurs extraits vaut une source.
     const count = new Set((ragSources || []).map(ragSourceDedupeKey)).size + (webSources?.length || 0);
     if (!count || bubble.dataset.sourcesPanelReady === '1') return;
@@ -12196,6 +12036,7 @@
         link: String(result?.link || '').trim(),
         snippet: String(result?.snippet || '').replace(/\s+/g, ' ').trim().slice(0, 220),
         publishedDate: String(result?.publishedDate || '').trim(),
+        image: String(result?.image || ''),
         score: result?.score ?? null
       }))
       .filter((result) => result.title && /^https?:\/\//i.test(result.link))
