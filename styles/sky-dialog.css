@@ -440,3 +440,134 @@ dialog.sky-preview {
   background-color: #16162a;
   color: #e9e9f5;
 }
+
+/* Console et terminal se lisent de gauche à droite. */
+.sky-console-output,
+.sky-console-input {
+  text-align: left;
+}
+
+/* Terminal : onglets, état d'Internet et heures utilisées. */
+.sky-term-tabs,
+.sky-term-item {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sky-term-item {
+  border: 1px solid var(--sky-line);
+  border-radius: 999px;
+  gap: 0;
+}
+
+.sky-term-tab,
+.sky-term-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 4px 12px;
+}
+
+.sky-term-close {
+  opacity: 0.6;
+  padding-left: 0;
+}
+
+.sky-term-tab[aria-selected="true"] {
+  color: #a78bfa;
+  font-weight: 700;
+}
+
+.sky-term-tab.is-busy::after {
+  content: " …";
+}
+
+.sky-term-screens {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sky-term-screens > [hidden] {
+  display: none;
+}
+
+.sky-term-online {
+  background: linear-gradient(90deg, #7c83ff, #d166e0);
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+
+.sky-term-offline {
+  color: #ff6b7d;
+  font-weight: 700;
+}
+
+.sky-term-hours {
+  font-weight: 700;
+}
+
+.sky-term-hours.is-low {
+  color: #ffd966;
+}
+
+.sky-term-hours.is-mid {
+  color: #ff9f43;
+}
+
+.sky-term-hours.is-high {
+  color: #ff6b7d;
+}
+
+.sky-console-line.is-done {
+  color: #6ee7a8;
+}
+
+.sky-console-line.is-wait {
+  opacity: 0.6;
+}
+
+/* Terminal sur un fond choisi : les lignes prennent la couleur du texte. */
+.sky-term-skin option {
+  background: #16162a;
+  color: #e9e9f5;
+}
+
+.sky-term.is-skinned :is(button, select, .sky-term-tab) {
+  color: inherit;
+}
+
+.sky-term.is-skinned .sky-console-input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sky-term.is-light .sky-term-online {
+  background: none;
+  color: #5b21b6;
+}
+
+.sky-term.is-light .sky-term-hours {
+  color: inherit;
+}
+
+.sky-term.is-light :is(.sky-term-offline, .sky-term-hours.is-high, .sky-console-line.is-error) {
+  color: #b00020;
+}
+
+.sky-term.is-light :is(.sky-console-line.is-warn, .sky-term-hours.is-mid) {
+  color: #8a4b00;
+}
+
+.sky-term.is-light .sky-console-line.is-done {
+  color: #0b6b3a;
+}
+
+.sky-term.is-light :is(.sky-run-stop, .sky-term-item, .sky-console-input) {
+  border-color: rgb(0 0 0 / 32%);
+}

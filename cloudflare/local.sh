@@ -61,6 +61,19 @@ if [[ $real == [oO]* ]]; then
   sed 's/^name = "EMAIL"$/name = "EMAIL"\nremote = true/' cloudflare/wrangler.api.toml > $config
 fi
 
+# Terminal dans le cloud, seulement si Docker tourne et si Wrangler est assez récent.
+terminal=()
+if docker info >/dev/null 2>&1; then
+  read "term?Activer le terminal (Docker) ? (o/N) : "
+  if [[ $term == [oO]* ]]; then
+    local_config=cloudflare/wrangler.api.local-mail.toml
+    [[ $config == $local_config ]] || cp $config $local_config
+    config=$local_config
+    printf '\n[[services]]\nbinding = "TERMINAL"\nservice = "digitalblueskye-terminal"\n' >> $config
+    terminal=(-c cloudflare/wrangler.terminal.toml)
+  fi
+fi
+
 site=""
 watcher=""
 trap 'kill $site $watcher 2>/dev/null; rm -f cloudflare/wrangler.api.local-mail.toml' EXIT
@@ -94,7 +107,10 @@ echo "  Studio : http://localhost:8099/admin/?local (jeton dans le presse-papier
 ) &
 watcher=$!
 
-npx wrangler dev -c $config -c cloudflare/wrangler.ai.toml --port 8787 \
+wrangler=(npx wrangler)
+# Le conteneur demande Wrangler 4.141 ou plus.
+(( ${#terminal} )) && wrangler=(npx -y wrangler@4.141.0)
+$wrangler dev -c $config -c cloudflare/wrangler.ai.toml $terminal --port 8787 \
   --persist-to "$state" \
   --var AUTH_BASE_URL:http://localhost:8787 \
   --var FRONTEND_ORIGIN:http://localhost:8099

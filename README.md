@@ -515,3 +515,11 @@ Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille
 **Aperçu HTML** : bouton « Aperçu » sur un bloc de code HTML, ou menu « + ». Le rendu est isolé (`sandbox`, sans réseau ni accès à la session).
 
 **Console JavaScript** : menu « + » ou bouton « Console » sur un bloc de code JavaScript. Exécution isolée dans le navigateur (sans réseau ni accès à la session, sans `eval`) ; ce n’est pas un terminal.
+
+**Terminal dans le cloud** (non déployé, [cadrage](docs/TERMINAL_CLOUD.md)) : Worker `cloudflare/wrangler.terminal.toml`, réservé au compte propriétaire. En local : lancer Docker, puis `zsh cloudflare/local.sh`.
+
+Remise en veille après 2 minutes. Image `cloudflare/terminal/Dockerfile` : Node.js, Python, `git`, `curl` et outils courants.
+
+Onglets « Shell » : même machine et mêmes fichiers, dossier courant propre à chacun. Heures en jaune, orange à partir de 50 %, rouge à partir de 80 %.
+
+Fond au choix (profils inspirés du Terminal de macOS), mémorisé dans le navigateur.
