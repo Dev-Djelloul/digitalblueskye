@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from './worker-openrouter.js';
+import { WEB_QUERY_PROMPT } from './webQuery.js';
 
 console.log = console.warn = () => {};
 
@@ -44,9 +45,21 @@ const env = {
 
 let webResults = [];
 let sent = [];
+// Requêtes parties chez le moteur de recherche, et ce que le modèle répond avant chacune.
+let searched = [];
+let planned = [];
+let plan = null;
 globalThis.fetch = async (url, options) => {
-  if (String(url).includes('tavily')) return Response.json({ results: webResults });
-  sent.push(JSON.parse(options.body));
+  if (String(url).includes('tavily')) {
+    searched.push(JSON.parse(options.body).query);
+    return Response.json({ results: webResults });
+  }
+  const request = JSON.parse(options.body);
+  if (request.messages[0].content === WEB_QUERY_PROMPT) {
+    planned.push(request.messages[1].content);
+    return plan ? Response.json({ choices: [{ message: { content: JSON.stringify(plan) } }] }) : new Response('panne', { status: 500 });
+  }
+  sent.push(request);
   return Response.json({ choices: [{ message: { content: 'Réponse de test.' }, finish_reason: 'stop' }] });
 };
 
@@ -129,4 +142,63 @@ test('le contrôle de santé dit quels interrupteurs de consigne sont allumés, 
   const refuse = await health({}, {});
   assert.equal(refuse.status, 401);
   assert.equal(refuse.body.prompt_flags, undefined);
+});
+
+// Bouton globe allumé, au milieu d'une conversation (pépin du 31/12 : cinq « sources » sans rapport).
+const GLOBE = { webSearchSettings: { userPreference: 'preferred' } };
+const STRIPE = [
+  { role: 'user', content: 'Comment vérifier que mon compte Stripe est en production ?' },
+  { role: 'assistant', content: 'Dans Développeurs puis Clés API, les clés live commencent par sk_live_.' }
+];
+
+async function globe(message, answer) {
+  searched = [];
+  planned = [];
+  plan = answer;
+  webResults = [{ title: 'Page web', url: 'https://exemple.test/b', content: 'Extrait venu du web.', score: 0.9 }];
+  return ask(message, { ...GLOBE, history: STRIPE, webSearchQuery: message });
+}
+
+test('globe allumé : une excuse ne lance aucune recherche', async () => {
+  const { reply, system } = await globe('pardon je m’étais trompé de projet 😅', { chercher: false, requete: '' });
+  assert.deepEqual(searched, []);
+  assert.ok(!reply.web_search_requested);
+  assert.ok(!system.includes('Extrait venu du web.'));
+});
+
+test('globe allumé : un simple merci ne coûte même pas la reformulation', async () => {
+  await globe('Super, merci beaucoup !', { chercher: true, requete: 'merci' });
+  assert.deepEqual(planned, []);
+  assert.deepEqual(searched, []);
+});
+
+test('globe allumé : une suite de conversation est cherchée avec son sujet', async () => {
+  const { system } = await globe('je ne vois que la publishable key !', { chercher: true, requete: 'Stripe clé secrète live introuvable' });
+  assert.deepEqual(searched, ['Stripe clé secrète live introuvable']);
+  assert.match(planned[0], /compte Stripe/);
+  assert.ok(system.includes('Extrait venu du web.'));
+  assert.match(system, /n’en cite aucun/);
+});
+
+test('reformulation en panne : l’excuse reste sans recherche, la question part telle quelle', async () => {
+  await globe('désolé, fausse manipulation de ma part', null);
+  assert.deepEqual(searched, []);
+  await globe('Où créer le webhook du mode live ?', null);
+  assert.deepEqual(searched, ['Où créer le webhook du mode live ?']);
+});
+
+test('une recherche demandée en toutes lettres part même si le modèle dit non', async () => {
+  await globe('Fais une recherche web sur les webhooks Stripe', { chercher: false, requete: '' });
+  assert.equal(searched.length, 1);
+});
+
+test('ni clé ni adresse ne partent chez le moteur de recherche', async () => {
+  await globe('Ma clé sk_live_abcdefghijklmnop ne marche pas, écris à moi@exemple.test ?', null);
+  assert.ok(!/abcdefghijklmnop|@exemple/.test(`${searched[0]} ${planned[0]}`), searched[0]);
+});
+
+test('la question cherchée reste celle posée, même avec « action » et le nom d’une entreprise', async () => {
+  const question = 'Quel plan d’action pour le parcours Google Analytics ?';
+  await globe(question, null);
+  assert.deepEqual(searched, [question]);
 });

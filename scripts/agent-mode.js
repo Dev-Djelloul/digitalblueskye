@@ -212,9 +212,11 @@
     if (error) return { error, run: record };
     const truncated = result.status === 'truncated' ? `\n\n_${t('Réponse coupée par la limite de longueur.', 'Answer cut by the length limit.')}_` : '';
     // Une page web s'affiche comme un lien : [S4] devient [1], sa place parmi les sources web.
-    const webSources = (result.sources || []).filter((source) => source.url)
+    // [S1, S4] devient [S1][S4] ; seules les pages citées dans la réponse sont des sources.
+    const cited = String(result.answer || '').replace(/\[(S\d+(?:\s*,\s*S\d+)+)\]/g, (_, list) => list.split(',').map((id) => `[${id.trim()}]`).join(''));
+    const webSources = (result.sources || []).filter((source) => source.url && cited.includes(`[${source.id}]`))
       .map((source, index) => ({ id: source.id, index: index + 1, title: source.title, link: source.url, snippet: source.excerpt || '', image: source.image || record.steps.find((entry) => entry.page?.url === source.url)?.preview || '' }));
-    const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), result.answer);
+    const answer = webSources.reduce((text, source) => text.replaceAll(`[${source.id}]`, `[${source.index}]`), cited);
     return {
       answer: `${answer}${truncated}`,
       run: record,

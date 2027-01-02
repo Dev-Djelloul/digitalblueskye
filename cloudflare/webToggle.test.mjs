@@ -16,4 +16,7 @@ test('une relance cherche la question précédente, pas la relance', () => {
     assert.equal(resolveWebQuery(relance, relance, history), 'qu’en est-il de GPT Ada ?', relance);
   }
   assert.equal(resolveWebQuery('Cherche le tarif de GPT Ada', '', history), 'Cherche le tarif de GPT Ada');
+  assert.equal(resolveWebQuery('Refais la recherche sur internet !', '', history), 'qu’en est-il de GPT Ada ?');
+  // Une nouvelle demande n'est pas une relance : c'est elle qu'on cherche.
+  assert.equal(resolveWebQuery('Fais une recherche web sur les webhooks', '', history), 'Fais une recherche web sur les webhooks');
 });

@@ -61,6 +61,7 @@ import { createKnowledgeSourceRegistry, collectSourceHealth } from './knowledge/
 import { runKnowledgeOrchestrator } from './knowledge/knowledgeOrchestrator.js';
 import { createRagKnowledgeSource } from './knowledge/sources/ragSource.js';
 import { createTavilyKnowledgeSource } from './knowledge/sources/tavilySource.js';
+import { planWebQuery } from './webQuery.js';
 import { createProjectMemoryKnowledgeSource } from './knowledge/sources/projectMemorySource.js';
 import { buildMemoriesBlock, memoryRules, noMemoryNote } from './userMemories.js';
 import { handleCompanionSuggestionRequest, handleMemoryProposalRequest } from './memoryProposals.js';
@@ -477,7 +478,8 @@ function buildWebContextPrompt(language, searchResults, query, answer = '', { ha
       'Build the requested answer.',
       'The web results are not the final answer.',
       'The final answer must be produced from these data.',
-      'You may cite sources by identifier such as [1] only when useful; never print the URLs.',
+      'Cite every fact taken from these results with its source identifier, such as [1]; never print the URLs. Only cited sources are shown to the user.',
+      'If none of the results is about the question, ignore them all and cite none.',
       'Use only the source identifiers present in the internal source index below. If there are 3 sources, valid citations are only [1], [2], and [3].',
       hasProjectPassages ? 'The project passages provided above remain valid: use them too and cite them with their own identifiers, such as [K1].' : '',
       `Query: ${query}`,
@@ -504,7 +506,8 @@ function buildWebContextPrompt(language, searchResults, query, answer = '', { ha
     'Construis la reponse demandee.',
     'Les resultats web ne constituent pas la reponse finale.',
     'La reponse finale doit etre produite a partir de ces donnees.',
-    'Tu peux citer les sources par identifiant comme [1] uniquement lorsque cela apporte de la valeur ; ne reproduis jamais les URLs.',
+    'Cite chaque information tirée de ces résultats avec l’identifiant de sa source, comme [1] ; ne reproduis jamais les URLs. Seules les sources citées sont montrées à l’utilisateur.',
+    'Si aucun résultat ne porte sur la question, ignore-les tous et n’en cite aucun.',
     'Utilise uniquement les identifiants présents dans l’index interne des sources ci-dessous. S’il y a 3 sources, les seules citations valides sont [1], [2] et [3].',
     hasProjectPassages ? 'Les passages du projet fournis plus haut restent valables : utilise-les aussi et cite-les avec leurs propres identifiants, comme [K1].' : '',
     `Requete : ${query}`,
@@ -574,96 +577,6 @@ function buildDeterministicWebReply(language, searchResults, query, answer = '',
   const tavilyAnswer = answer ? `\n\n**Réponse Tavily**\n${answer}` : '';
   return `${heading}${tavilyAnswer}\n\n${resultBlocks.join('\n\n')}`.trim();
 }
-function isFinancialQuery(query) {
-  const lower = query.toLowerCase();
-  const financialKeywords = ['action', 'cours', 'stock', 'bourse', 'nasdaq', 'nyse', 'ticker'];
-  return financialKeywords.some(k => lower.includes(k));
-}
-
-function extractTicker(query) {
-  const map = {
-    'nvidia': 'NVDA',
-    'apple': 'AAPL',
-    'microsoft': 'MSFT',
-    'google': 'GOOGL',
-    'alphabet': 'GOOGL',
-    'amazon': 'AMZN',
-    'tesla': 'TSLA',
-    'meta': 'META',
-    'facebook': 'META',
-    'netflix': 'NFLX',
-    'intel': 'INTC',
-    'amd': 'AMD',
-    'oracle': 'ORCL',
-    'cisco': 'CSCO',
-    'adobe': 'ADBE',
-    'salesforce': 'CRM',
-    'ibm': 'IBM',
-    'qualcomm': 'QCOM',
-    'broadcom': 'AVGO',
-    'texas instruments': 'TXN',
-    'intuit': 'INTU',
-    'paypal': 'PYPL',
-    'shopify': 'SHOP',
-    'snowflake': 'SNOW',
-    'zoom': 'ZM',
-    'uber': 'UBER',
-    'lyft': 'LYFT',
-    'spotify': 'SPOT',
-    'airbnb': 'ABNB',
-    'doordash': 'DASH',
-    'palantir': 'PLTR',
-    // common lowercase tickers
-    'nvda': 'NVDA',
-    'aapl': 'AAPL',
-    'msft': 'MSFT',
-    'googl': 'GOOGL',
-    'goog': 'GOOGL',
-    'amzn': 'AMZN',
-    'tsla': 'TSLA',
-    'nflx': 'NFLX',
-    'intc': 'INTC',
-    'orcl': 'ORCL',
-    'csco': 'CSCO',
-    'adbe': 'ADBE',
-    'crm': 'CRM',
-    'qcom': 'QCOM',
-    'avgo': 'AVGO',
-    'txn': 'TXN',
-    'intu': 'INTU',
-    'pypl': 'PYPL',
-    'shop': 'SHOP',
-    'snow': 'SNOW',
-    'zm': 'ZM',
-    'spot': 'SPOT',
-    'abnb': 'ABNB',
-    'dash': 'DASH',
-    'pltr': 'PLTR'
-  };
-  const words = query.split(/\s+/);
-  for (const w of words) {
-    const low = w.toLowerCase();
-    if (map[low]) return map[low];
-  }
-  // detect uppercase ticker pattern
-  const maybeTicker = query.match(/\b[A-Z]{1,5}\b/);
-  if (maybeTicker) return maybeTicker[0];
-  return null;
-}
-
-function buildFinancialQuery(originalQuery) {
-  if (!isFinancialQuery(originalQuery)) return originalQuery;
-  let ticker = extractTicker(originalQuery);
-  let base = ticker ? `${ticker} stock price today` : originalQuery;
-  const lower = originalQuery.toLowerCase();
-  const nasdaqTickers = new Set(['NVDA','AAPL','MSFT','GOOGL','AMZN','TSLA','META','NFLX','INTC','AMD','CSCO','ADBE','CBMG','ORCL','IBM','QCOM','AVGO','TXN','INTU','PYPL','SHOP','SNOW','ZM','UBER','LYFT','SPOT','ABNB','DASH','PLTR']);
-  const addNasdaq = lower.includes('nasdaq') || (ticker && nasdaqTickers.has(ticker));
-  if (addNasdaq && !base.toLowerCase().includes('nasdaq')) {
-    base += ' NASDAQ';
-  }
-  return base;
-}
-
 function normalizeForKeywordMatching(value) {
   return String(value || '')
     .toLowerCase()
@@ -1038,7 +951,7 @@ async function waitForTavilyDedupeResult(env, cacheKey) {
 }
 
 // « vas-y », « j'ai activé la recherche » : la question à chercher est la précédente.
-const WEB_FOLLOW_UP = /^\s*(oui[\s,]+)?(je viens d[’' ]?activer|j[’' ]ai activ|c[’' ]est (bon|activ)|vas[- ]y|tu peux y aller|allez[- ]y|go\b|(re)?fais (la |une )?recherche|(re)?lance (la |une )?recherche|(cherche|v[ée]rifie|regarde)( donc| alors)?( (sur|avec) (internet|le web))?\s*[!.?]*$|(essaie|essaye) (encore|[àa] nouveau))/i;
+const WEB_FOLLOW_UP = /^\s*(oui[\s,]+)?(je viens d[’' ]?activer|j[’' ]ai activ|c[’' ]est (bon|activ)|vas[- ]y|tu peux y aller|allez[- ]y|go\b|(re)?(fais|lance) (la |une )?recherche( web| internet| (sur|avec) (internet|le web))?( alors| maintenant| stp| svp)?\s*[!.?]*$|(cherche|v[ée]rifie|regarde)( donc| alors)?( (sur|avec) (internet|le web))?\s*[!.?]*$|(essaie|essaye) (encore|[àa] nouveau))/i;
 
 export function resolveWebQuery(message, query, history = []) {
   const current = String(query || message || '').trim();
@@ -1293,7 +1206,7 @@ async function performWebSearch(query, env, intent = {}) {
   }
   const normalizedQuery = normalizeWebSearchQuery(query);
   if (!normalizedQuery) return { results: [], answer: '', error: 'empty_web_search_query', transformedQuery: query };
-  const transformedQuery = buildFinancialQuery(normalizedQuery);
+  const transformedQuery = normalizedQuery;
   const stableQueryKey = transformedQuery.toLowerCase().trim();
   const cacheKey = hashQuery(stableQueryKey);
   const now = Date.now();
@@ -2449,7 +2362,7 @@ export default {
     const attachments = Array.isArray(body?.attachments) ? body.attachments.slice(0, 10) : [];
     const ragTelemetry = Array.isArray(body?.ragTelemetry) ? body.ragTelemetry.slice(0, 6) : [];
     const debugWeb = isDebugWebEnabled(env, body);
-    const webSearchQuery = resolveWebQuery(message, typeof body?.webSearchQuery === 'string' && body.webSearchQuery.trim()
+    let webSearchQuery = resolveWebQuery(message, typeof body?.webSearchQuery === 'string' && body.webSearchQuery.trim()
       ? body.webSearchQuery.trim().slice(0, 500)
       : message.slice(0, 500), history);
 
@@ -2826,7 +2739,7 @@ export default {
     // documentBound l'emporte sur tous les signaux additifs ci-dessus (Lot 9/
     // 10/11 inclus) : une requete liee a un document precis ne doit jamais
     // declencher le web, meme si un planificateur amont l'aurait force.
-    const shouldSearchWeb = !documentBound && (
+    let shouldSearchWeb = !documentBound && (
       webSearchDecision.shouldSearch
       || Boolean(executionPlan ? executionPlan.plan.forceWeb : sourcePlan?.plan?.forceWeb)
       || Boolean(toolPlan?.plan?.toolsNeeded?.includes('web_search'))
@@ -2845,6 +2758,25 @@ export default {
         meta: { error: 'missing_openrouter_key', route: url.pathname, mode }
       });
       return jsonResponse({ ok: false, error: 'missing_openrouter_key' }, 500, corsHeaders);
+    }
+
+    // Le bouton globe autorise le web ; encore faut-il une question à lui poser.
+    if (shouldSearchWeb) {
+      const planned = await planWebQuery({
+        message: webSearchQuery,
+        history,
+        requested: detectWebSearchIntent(webSearchQuery).explicit,
+        env,
+        apiKey: normalizeOpenRouterApiKey(env)
+      });
+      if (planned.search) {
+        webSearchQuery = planned.query;
+      } else {
+        shouldSearchWeb = false;
+        Object.assign(webSearchDecision.intent, { explicit: false, mandatory: false });
+        webSearchDecision.reason = planned.reason;
+        tavilyRuntimeStats.skipped += 1;
+      }
     }
 
     const primaryModel = env.OPENROUTER_MODEL || DEFAULT_MODEL;

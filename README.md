@@ -378,7 +378,7 @@ Pour tester sans consommer de crédits IA : <http://localhost:8099/chat.html?dem
 
 ### Recherche web
 
-Le bouton globe déclenche la recherche à chaque message, quels que soient les mots (un crédit Tavily par recherche) ; une relance comme « vas-y » cherche la question précédente. Sans lui, la Discussion ne cherche que sur demande explicite ou information datée.
+Le bouton globe autorise le web à chaque question, quels que soient les mots (un crédit Tavily par recherche). Avant de chercher, la Discussion écrit sa requête avec la conversation (`cloudflare/webQuery.js`, un appel au modèle rapide) et ne cherche rien pour une excuse, un merci ou une politesse ; ni clé ni adresse e-mail ne partent chez Tavily. Une relance comme « vas-y » cherche la question précédente. Sans le globe, elle ne cherche que sur demande explicite ou information datée. En Discussion comme en mission, seules les pages citées dans la réponse apparaissent dans les sources.
 
 ### Mémoire persistante
 

@@ -9,6 +9,9 @@ function reply(messages) {
   // La demande, pas le dernier résultat d'outil.
   const last = messages?.filter((message) => message.role === 'user').at(-1)?.content;
   const asked = String(Array.isArray(last) ? last[0]?.text : last || '').replace(/\s+/g, ' ').slice(0, 160);
+  if (system.startsWith('Tu prépares la recherche web')) {
+    return JSON.stringify({ chercher: true, requete: String(last || '').split('Dernier message :').pop().trim() });
+  }
   if (system.startsWith('Tu tries les demandes')) return /document|mail|agenda|plan|point|bilan|veille|projet/i.test(asked) ? 'MISSION' : 'DISCUSSION';
   if (system.startsWith('Tu améliores les consignes')) return 'Termine chaque réponse par une prochaine action datée.';
   if (system.startsWith('Tu diriges'))  return '["Première enquête simulée","Seconde enquête simulée"]';

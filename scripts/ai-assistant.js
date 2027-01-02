@@ -9534,11 +9534,11 @@
     bubble.className = `ai-assistant-message ai-assistant-message-${kind}`;
     bubble.setAttribute('data-role', kind === 'bot' ? 'assistant' : 'user');
     if (kind === 'bot') {
-      const normalizedText = normalizeAssistantMarkdown(text);
+      // Les anciennes conversations gardaient tous les résultats : on ne montre que les cités.
+      const { text: normalizedText, sources: webSourcesUsed } = keepCitedWebSources(normalizeAssistantMarkdown(text), sourcesMeta?.webSourcesUsed);
       bubble._assistantRawText = normalizedText;
       bubble.innerHTML = renderMarkdownToHtml(normalizedText);
       const ragSourcesUsed = Array.isArray(sourcesMeta?.ragSourcesUsed) ? sourcesMeta.ragSourcesUsed : [];
-      const webSourcesUsed = Array.isArray(sourcesMeta?.webSourcesUsed) ? sourcesMeta.webSourcesUsed : [];
       // Remplace les marqueurs de citation [S1] / [1] par le nom de la source.
       replaceCitationsWithSourceNames(bubble, ragSourcesUsed, webSourcesUsed);
       enhanceBotBubble(bubble);
@@ -12030,13 +12030,32 @@
     else bubble.appendChild(trigger);
   }
 
+  // Comme pour les documents : seules les pages citées dans la réponse sont des sources.
+  // Elles sont renumérotées à la suite, dans le texte comme dans la liste.
+  function keepCitedWebSources(text, sources) {
+    const byNumber = new Map((sources || []).map((source, position) => [Number(source.index) || position + 1, source]));
+    if (!byNumber.size) return { text, sources: [] };
+    const markers = /\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\](?!\()/g;
+    const cited = new Set();
+    outsideCode(text, (part) => {
+      for (const [, list] of part.matchAll(markers)) list.split(',').map(Number).forEach((n) => byNumber.has(n) && cited.add(n));
+      return part;
+    });
+    const numbers = new Map([...cited].sort((a, b) => a - b).map((n, position) => [n, position + 1]));
+    return {
+      text: outsideCode(text, (part) => part.replace(markers, (marker, list) => list.split(',').map(Number)
+        .map((n) => (numbers.has(n) ? `[${numbers.get(n)}]` : '')).join('') || marker)),
+      sources: [...numbers].map(([old, index]) => ({ ...byNumber.get(old), index }))
+    };
+  }
+
   function buildWebSourcesMarkdown(results) {
     const sources = normalizeWebSearchResults(results);
     if (!sources.length) return '';
     const heading = currentLanguage === 'en' ? '### Web references' : '### Références web';
-    const lines = sources.map((source, index) => {
+    const lines = sources.map((source) => {
       const title = escapeMarkdownLinkText(source.title || getReadableSourceName(source));
-      return `${index + 1}. [${title}](${source.link})`;
+      return `${source.index}. [${title}](${source.link})`;
     });
     return [heading, ...lines].join('\n');
   }
@@ -12103,7 +12122,7 @@
     const content = bubble?.querySelector('.ai-assistant-message-content');
     if (!content || !sources.length) return;
 
-    const sourceByIndex = new Map(sources.map((source, index) => [index + 1, source]));
+    const sourceByIndex = new Map(sources.map((source) => [source.index, source]));
     content.querySelectorAll('.ai-assistant-citation').forEach((citation) => {
       const sourceIndex = Number((citation.textContent || '').match(/\d+/)?.[0] || 0);
       const source = sourceByIndex.get(sourceIndex);
@@ -12746,6 +12765,8 @@
             : `\n\n**Statut recherche web**\nLa recherche web temps réel n’a pas pu aboutir : ${data.web_search_error}.`;
           cleanedReply += searchErrorNote;
         }
+        const { text: finalReply, sources: citedWebSources } = keepCitedWebSources(cleanedReply, normalizedWebSources);
+        cleanedReply = finalReply;
         // Flux SSE : la bulle existe deja et contient le texte brut streame —
         // on la finalise en place avec le texte nettoye (citations, sources).
         // Sinon (reponse JSON classique), animation historique.
@@ -12753,16 +12774,16 @@
           ? liveStream.finalize(cleanedReply)
           : await addStreamingBotMessage(cleanedReply);
         const displaySources = validCitedSources.length && isRagCitationsDisplayEnabled(ragCandidateProject) ? validCitedSources : [];
-        if (data.web_search_performed && data.web_search_results?.length) {
-          appendWebSearchSources(botBubble, data.web_search_results);
+        if (citedWebSources.length) {
+          appendWebSearchSources(botBubble, citedWebSources);
         }
         if (displaySources.length) {
           appendRagSources(botBubble, displaySources);
         }
         // Réponse en streaming : remplace ici aussi les [S1]/[1] par le nom de la
         // source (le chemin addMessage ne couvre que le rechargement d'historique).
-        replaceCitationsWithSourceNames(botBubble, displaySources, normalizedWebSources);
-        attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: normalizedWebSources });
+        replaceCitationsWithSourceNames(botBubble, displaySources, citedWebSources);
+        attachSourcesPanelTrigger(botBubble, { ragSources: displaySources, webSources: citedWebSources });
         markBubbleRegenerable(botBubble);
         const servedModel = data.resolved_model || data.model || '';
         const answeredAt = Date.now();
@@ -12774,7 +12795,7 @@
           ...(servedModel ? { model: servedModel } : {}),
           at: answeredAt,
           ...(displaySources.length ? { ragSourcesUsed: displaySources } : {}),
-          ...(normalizedWebSources.length ? { webSourcesUsed: normalizedWebSources } : {})
+          ...(citedWebSources.length ? { webSourcesUsed: citedWebSources } : {})
         });
         persistActiveConversation();
         window.DBSMemory?.offer(userText, conversationProject?.id, botBubble);
