@@ -2499,3 +2499,33 @@ body.chat-page #ai-assistant-sources-panel :is(.sky-src-excerpt, .sky-src-about)
 body.chat-page #ai-assistant-sources-panel .ai-sources-panel-body > [hidden] {
   display: none;
 }
+
+body.chat-page #ai-assistant-sources-panel .sky-src-head .ai-source-domain {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-count,
+body.chat-page #ai-assistant-sources-panel .ai-sources-section-title {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-count {
+  align-items: center;
+  background: var(--sky-chip);
+  border-radius: 999px;
+  color: var(--sky-accent);
+  display: inline-flex;
+  font-size: 0.75rem;
+  gap: 4px;
+  padding: 2px 8px;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-count svg {
+  height: 14px;
+  width: 14px;
+}

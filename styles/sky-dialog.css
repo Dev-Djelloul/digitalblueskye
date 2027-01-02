@@ -571,3 +571,58 @@ dialog.sky-preview {
 .sky-term.is-light :is(.sky-run-stop, .sky-term-item, .sky-console-input) {
   border-color: rgb(0 0 0 / 32%);
 }
+
+/* Menu « + » : les outils de développement sous une seule entrée, en violet. */
+.sky-tools {
+  position: relative;
+}
+
+.sky-tools :is(b, span, i) {
+  background: linear-gradient(95deg, #6d7bff, #a855f7, #d946ef);
+  background-clip: text;
+  color: transparent;
+}
+
+.sky-tools i {
+  font-style: normal;
+  margin-left: auto;
+}
+
+.sky-tools-list {
+  background: rgb(14 17 40 / 98%);
+  border: 1px solid rgb(168 85 247 / 40%);
+  border-radius: 10px;
+  bottom: -7px;
+  display: none;
+  left: calc(100% + 6px);
+  min-width: 220px;
+  padding: 6px;
+  position: absolute;
+}
+
+/* Le pont invisible garde le survol entre l'entrée et sa liste. */
+.sky-tools-list::before {
+  content: "";
+  inset: 0 100% 0 auto;
+  position: absolute;
+  width: 14px;
+}
+
+[data-theme="light"] .sky-tools-list {
+  background: #fff;
+}
+
+.sky-tools:is(:hover, :focus-within, .is-open) .sky-tools-list {
+  display: block;
+}
+
+@media (width <= 600px) {
+  .sky-tools-list {
+    left: 0;
+    position: static;
+  }
+
+  .sky-tools-list::before {
+    content: none;
+  }
+}

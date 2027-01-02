@@ -16,6 +16,8 @@
 
   // L'extrait sans les signes de mise en forme (titres, puces, gras, liens).
   const plain = (text) => String(text || '')
+    .replace(/^\s*(Publié : [^.]*\. )?Consulté le \d{4}-\d{2}-\d{2}\.\s*/, '')
+    .replace(/(^|\s)#{1,6}\s+/g, '$1')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/^\s*(#{1,6}|>|[-*+])\s+/gm, '')
     .replace(/[*_`|]+/g, ' ')
@@ -44,7 +46,7 @@
     return node;
   }
 
-  function action({ label, href, run, failed }) {
+  function action({ label, href, run, done, failed }) {
     const node = element(href ? 'a' : 'button', 'sky-src-action', label);
     if (href) {
       node.href = href;
@@ -54,7 +56,10 @@
     }
     node.type = 'button';
     node.addEventListener('click', async () => {
-      if (await run() === false) node.textContent = failed;
+      const text = (await run()) === false ? failed : done;
+      if (!text) return;
+      node.textContent = text;
+      window.setTimeout(() => { node.textContent = label; }, 2200);
     });
     return node;
   }
@@ -63,7 +68,8 @@
     const node = element('article', 'sky-src-detail');
     const close = element('button', 'sky-src-back', t('← Toutes les sources', '← All sources'));
     close.type = 'button';
-    close.addEventListener('click', back);
+    // Sans cela, le bouton disparu passe pour un clic hors du panneau, qui se ferme.
+    close.addEventListener('click', (event) => { event.stopPropagation(); back(); });
     const picture = element('div', 'sky-src-hero');
     picture.append(source.picture());
     const actions = element('div', 'sky-src-actions');
@@ -121,5 +127,35 @@
 
   const kept = (link) => thumbs()[link] || '';
 
-  window.DBSSources = { card, keep, kept };
+  const KINDS = {
+    web: ['<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', 'Web', 'Web'],
+    local: ['<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', 'Sources locales', 'Local sources']
+  };
+
+  // Logo et nombre : en tête du panneau et devant chaque sous-titre.
+  function count(kind, number) {
+    const [shape, fr, en] = KINDS[kind];
+    const node = element('span', 'sky-src-count');
+    node.title = `${t(fr, en)} : ${number}`;
+    node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+    node.append(String(number));
+    return node;
+  }
+
+  // Copie dans le presse-papiers ; l'ancienne méthode prend le relais si le navigateur refuse.
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* suite */ }
+    const field = element('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.append(field);
+    field.select();
+    const done = document.execCommand('copy');
+    field.remove();
+    return done;
+  }
+
+  window.DBSSources = { card, keep, kept, count, copy };
 })();

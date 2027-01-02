@@ -11698,7 +11698,7 @@
       about: [site, source.publishedDate ? `${en ? 'Published' : 'Publié'} : ${source.publishedDate}` : ''].filter(Boolean),
       actions: [
         { label: en ? 'Open the site' : 'Accéder au site', href: source.link },
-        { label: en ? 'Copy the link' : 'Copier le lien', run: () => navigator.clipboard.writeText(source.link).then(() => true, () => false), failed: en ? 'Copy failed' : 'Copie impossible' }
+        { label: en ? 'Copy the link' : 'Copier le lien', run: () => window.DBSSources.copy(source.link), done: en ? 'Link copied ✓' : 'Lien copié ✓', failed: en ? 'Copy failed' : 'Copie impossible' }
       ]
     });
   }
@@ -11902,21 +11902,17 @@
     // plusieurs groupes a distinguer : avec un seul groupe il fait doublon
     // avec le compteur "Sources · N" de l'en-tete (cf. ChatGPT).
     const groups = [
-      { title: currentLanguage === 'en' ? 'Web sources' : 'Sources web', cards: webSources.map((source, index) => buildWebSourcePanelCard(source, index)) },
-      { title: 'Sources', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) },
-      { title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) }
+      { kind: 'web', title: currentLanguage === 'en' ? 'Web sources' : 'Sources web', cards: webSources.map((source, index) => buildWebSourcePanelCard(source, index)) },
+      { kind: 'local', title: currentLanguage === 'en' ? 'Local sources' : 'Sources locales', cards: projectSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) },
+      { kind: 'local', title: currentLanguage === 'en' ? 'Global library' : 'Bibliothèque globale', cards: globalSources.map((source) => buildRagSourcePanelCard(source, ragNumberById.get(Number(source.id)), payload?.mails)) }
     ].filter((group) => group.cards.length);
-    const showSectionTitles = groups.length > 1;
-
-    groups.forEach(({ title, cards }) => {
+    groups.forEach(({ kind, title, cards }) => {
       const section = document.createElement('section');
       section.className = 'ai-sources-section';
-      if (showSectionTitles) {
-        const heading = document.createElement('h4');
-        heading.className = 'ai-sources-section-title';
-        heading.textContent = title;
-        section.appendChild(heading);
-      }
+      const heading = document.createElement('h4');
+      heading.className = 'ai-sources-section-title';
+      heading.append(window.DBSSources.count(kind, cards.length), ` ${title}`);
+      section.appendChild(heading);
       cards.forEach((card) => section.appendChild(card));
       sourcesPanelBody.appendChild(section);
     });
@@ -11925,7 +11921,10 @@
     const countEl = document.getElementById('ai-assistant-sources-panel-count');
     if (countEl) {
       if (totalSources > 0) {
+        const localSources = projectSources.length + globalSources.length;
         countEl.textContent = `· ${totalSources}`;
+        if (webSources.length) countEl.append(window.DBSSources.count('web', webSources.length));
+        if (localSources) countEl.append(window.DBSSources.count('local', localSources));
         countEl.hidden = false;
       } else {
         countEl.textContent = '';
