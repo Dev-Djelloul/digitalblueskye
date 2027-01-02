@@ -530,15 +530,3 @@ dialog.sky-preview {
 .sky-console-line.is-wait {
   opacity: 0.6;
 }
-
-/* Boutons du terminal : un symbole, son nom en infobulle. */
-.sky-term-key {
-  font-family: ui-monospace, monospace;
-  font-size: 1.1rem;
-  min-width: 38px;
-}
-
-.sky-term-key.is-off {
-  opacity: 0.55;
-  text-decoration: line-through;
-}

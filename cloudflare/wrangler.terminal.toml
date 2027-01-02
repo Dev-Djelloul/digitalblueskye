@@ -9,6 +9,9 @@ workers_dev = false
 class_name = "Terminal"
 scheduling_policy = "durable_object"
 
+[containers.images.sandbox]
+dockerfile = "./terminal/Dockerfile"
+
 [[durable_objects.bindings]]
 class_name = "Terminal"
 name = "TERMINAL_SESSION"

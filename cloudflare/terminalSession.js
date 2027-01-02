@@ -54,7 +54,8 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       store.put('hosts', []);
       store.put('requests', 0);
       container.start({
-        image: 'cloudflare/debian-trixie',
+        // Notre image (terminal/Dockerfile).
+        image: container.images.sandbox,
         // La taille « basic » : 1/4 de processeur, 1 Gio de mémoire, 4 Go de disque.
         instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000 },
         entrypoint: ['sleep', 'infinity'],

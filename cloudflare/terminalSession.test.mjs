@@ -7,6 +7,7 @@ function setup() {
   const saved = new Map();
   const container = {
     running: false,
+    images: { sandbox: 'image-essai' },
     start(options) { this.running = true; calls.push(['start', options]); },
     async exec(argv) {
       calls.push(['exec', argv]);

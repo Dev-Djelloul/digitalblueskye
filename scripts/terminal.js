@@ -69,9 +69,7 @@
   function show(state) {
     if (!state?.limit) return;
     online = state.online;
-    internet.title = online ? 'Turn Internet off' : 'Turn Internet on';
-    internet.setAttribute('aria-label', internet.title);
-    internet.classList.toggle('is-off', !online);
+    internet.textContent = online ? 'Couper Internet' : 'Rétablir Internet';
     const badge = element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? 'Online' : 'Offline');
     hours = element('span', '');
     info.replaceChildren(badge, ' · ', hours);
@@ -138,10 +136,10 @@
   // La machine efface tout : on demande avant. Sans la fenêtre de confirmation, rien n'est fait.
   async function reset() {
     const yes = await window.DBSDialog?.confirm({
-      title: 'Reset machine?',
-      message: 'Files, installed packages and cloned projects will be erased.',
-      confirmLabel: 'Reset',
-      cancelLabel: 'Cancel',
+      title: 'Réinitialiser la machine ?',
+      message: 'Les fichiers, les paquets installés et les projets clonés seront effacés.',
+      confirmLabel: 'Réinitialiser',
+      cancelLabel: 'Annuler',
       danger: true
     });
     if (yes) send({ action: 'destroy' }, () => print('warn', 'Machine reset: its files are gone.'));
@@ -151,26 +149,24 @@
     dialog = element('dialog', 'sky-preview sky-console');
     dialog.setAttribute('aria-label', 'Terminal');
     const bar = element('div', 'sky-preview-bar');
-    const button = (symbol, name, action) => {
-      const node = element('button', 'sky-run-stop sky-term-key', symbol);
+    const button = (label, action) => {
+      const node = element('button', 'sky-run-stop', label);
       node.type = 'button';
-      node.title = name;
-      node.setAttribute('aria-label', name);
       node.addEventListener('click', action);
       return node;
     };
     const title = element('strong', '', 'Terminal');
     info = element('small', '');
-    internet = button('⇅', 'Turn Internet off', () => send({ action: 'online', online: !online }));
+    internet = button('Couper Internet', () => send({ action: 'online', online: !online }));
     bar.append(title, info, internet,
-      button('≡', 'Contacted sites', () => send({ action: 'status' }, (state) => {
+      button('Sites contactés', () => send({ action: 'status' }, (state) => {
         print('log', state.hosts.map((item) => `${item.allowed ? '✓' : '✗'} ${item.host}`).join('\n') || 'No site contacted.');
       })),
-      button('⟲', 'Reset machine', reset),
-      button('✕', 'Close terminal', () => dialog.close()));
+      button('Réinitialiser', reset),
+      button('Fermer', () => dialog.close()));
     tabs = element('div', 'sky-term-tabs');
     tabs.setAttribute('role', 'tablist');
-    const more = button('+', 'New tab', addTab);
+    const more = button('+ Onglet', addTab);
     tabs.append(more);
     screens = element('div', 'sky-term-screens');
     field = element('textarea', 'sky-console-input');
