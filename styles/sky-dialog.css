@@ -504,7 +504,8 @@ dialog.sky-preview {
 }
 
 .sky-term-offline {
-  opacity: 0.7;
+  color: #ff6b7d;
+  font-weight: 700;
 }
 
 .sky-term-hours {

@@ -166,7 +166,9 @@
       button('Fermer', () => dialog.close()));
     tabs = element('div', 'sky-term-tabs');
     tabs.setAttribute('role', 'tablist');
-    const more = button('+ Onglet', addTab);
+    const more = button('+', addTab);
+    more.title = 'Nouvel onglet';
+    more.setAttribute('aria-label', 'Nouvel onglet');
     tabs.append(more);
     screens = element('div', 'sky-term-screens');
     field = element('textarea', 'sky-console-input');
