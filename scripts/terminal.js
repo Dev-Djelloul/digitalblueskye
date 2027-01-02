@@ -13,6 +13,21 @@
     return reply.json();
   };
 
+  // Fonds inspirés des profils du Terminal de macOS : [fond, texte, fond clair].
+  const SKINS = {
+    'Ciel': [],
+    'Basic': ['#ffffff', '#111111', true],
+    'Pro': ['#000000', '#f2f2f2'],
+    'Homebrew': ['#000000', '#28fe14'],
+    'Ocean': ['#224fbc', '#ffffff'],
+    'Grass': ['#13773d', '#fff0a5'],
+    'Red Sands': ['#7a251e', '#d7c9a7'],
+    'Man Page': ['#fef49c', '#111111', true],
+    'Novel': ['#dfdbc3', '#3b2322', true],
+    'Silver Aerogel': ['#c9c9c9', '#111111', true]
+  };
+  const SKIN_KEY = 'dbs_terminal_skin';
+
   let available = false;
   let dialog = null;
   let field = null;
@@ -145,8 +160,32 @@
     if (yes) send({ action: 'destroy' }, () => print('warn', 'Machine reset: its files are gone.'));
   }
 
+  function paint(name) {
+    const [background = '', color = '', light = false] = SKINS[name] || [];
+    dialog.style.backgroundColor = background;
+    dialog.style.color = color;
+    dialog.classList.toggle('is-skinned', Boolean(background));
+    dialog.classList.toggle('is-light', light);
+  }
+
+  function skinPicker() {
+    const picker = element('select', 'sky-run-stop sky-term-skin');
+    picker.title = 'Fond du terminal';
+    picker.setAttribute('aria-label', picker.title);
+    for (const name of Object.keys(SKINS)) picker.append(element('option', '', name));
+    let saved = null;
+    try { saved = localStorage.getItem(SKIN_KEY); } catch (_) { saved = null; }
+    picker.value = SKINS[saved] ? saved : 'Ciel';
+    paint(picker.value);
+    picker.addEventListener('change', () => {
+      paint(picker.value);
+      try { localStorage.setItem(SKIN_KEY, picker.value); } catch (_) { /* choix gardé le temps de la page */ }
+    });
+    return picker;
+  }
+
   function build() {
-    dialog = element('dialog', 'sky-preview sky-console');
+    dialog = element('dialog', 'sky-preview sky-console sky-term');
     dialog.setAttribute('aria-label', 'Terminal');
     const bar = element('div', 'sky-preview-bar');
     const button = (label, action) => {
@@ -158,7 +197,7 @@
     const title = element('strong', '', 'Terminal');
     info = element('small', '');
     internet = button('Couper Internet', () => send({ action: 'online', online: !online }));
-    bar.append(title, info, internet,
+    bar.append(title, info, skinPicker(), internet,
       button('Sites contactés', () => send({ action: 'status' }, (state) => {
         print('log', state.hosts.map((item) => `${item.allowed ? '✓' : '✗'} ${item.host}`).join('\n') || 'No site contacted.');
       })),

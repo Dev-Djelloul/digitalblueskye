@@ -531,3 +531,43 @@ dialog.sky-preview {
 .sky-console-line.is-wait {
   opacity: 0.6;
 }
+
+/* Terminal sur un fond choisi : les lignes prennent la couleur du texte. */
+.sky-term-skin option {
+  background: #16162a;
+  color: #e9e9f5;
+}
+
+.sky-term.is-skinned :is(button, select, .sky-term-tab) {
+  color: inherit;
+}
+
+.sky-term.is-skinned .sky-console-input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sky-term.is-light .sky-term-online {
+  background: none;
+  color: #5b21b6;
+}
+
+.sky-term.is-light .sky-term-hours {
+  color: inherit;
+}
+
+.sky-term.is-light :is(.sky-term-offline, .sky-term-hours.is-high, .sky-console-line.is-error) {
+  color: #b00020;
+}
+
+.sky-term.is-light :is(.sky-console-line.is-warn, .sky-term-hours.is-mid) {
+  color: #8a4b00;
+}
+
+.sky-term.is-light .sky-console-line.is-done {
+  color: #0b6b3a;
+}
+
+.sky-term.is-light :is(.sky-run-stop, .sky-term-item, .sky-console-input) {
+  border-color: rgb(0 0 0 / 32%);
+}

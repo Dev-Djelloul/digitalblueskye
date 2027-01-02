@@ -519,3 +519,5 @@ Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille
 Remise en veille après 2 minutes. Image `cloudflare/terminal/Dockerfile` : Node.js, Python, `git`, `curl` et outils courants.
 
 Onglets « Shell » : même machine et mêmes fichiers, dossier courant propre à chacun. Heures en jaune, orange à partir de 50 %, rouge à partir de 80 %.
+
+Fond au choix (profils inspirés du Terminal de macOS), mémorisé dans le navigateur.
