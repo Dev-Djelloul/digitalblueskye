@@ -577,10 +577,23 @@ dialog.sky-preview {
   position: relative;
 }
 
-.sky-tools :is(b, span, i) {
+.sky-tools :is(b, i) {
   background: linear-gradient(95deg, #6d7bff, #a855f7, #d946ef);
   background-clip: text;
   color: transparent;
+}
+
+/* Même case que les icônes « Fichiers » et « Google Drive » : les textes s'alignent. */
+.sky-tools .ai-assistant-attach-item {
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.sky-tools b {
+  flex: none;
+  font: 700 10px/18px ui-monospace, monospace;
+  text-align: center;
+  width: 18px;
 }
 
 .sky-tools i {
@@ -625,4 +638,9 @@ dialog.sky-preview {
   .sky-tools-list::before {
     content: none;
   }
+}
+
+/* La flèche « revenir en bas » ne recouvre pas le menu « + » ouvert. */
+body.chat-page #ai-assistant-panel:has(#ai-assistant-attach-menu.is-open) > #ai-assistant-scroll-bottom {
+  visibility: hidden;
 }
