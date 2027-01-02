@@ -133,12 +133,12 @@
   };
 
   // Logo et nombre : en tête du panneau et devant chaque sous-titre.
-  function count(kind, number) {
+  function count(kind, number, label) {
     const [shape, fr, en] = KINDS[kind];
     const node = element('span', 'sky-src-count');
     node.title = `${t(fr, en)} : ${number}`;
     node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
-    node.append(String(number));
+    node.append(label ? `${label} ${number}` : String(number));
     return node;
   }
 

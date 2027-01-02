@@ -2,6 +2,7 @@
 
 body.chat-page {
   --sky-side-w: 260px;
+  --sky-sources-w: 330px;
   --code-bg: rgb(8 10 28 / 62%);
   --code-text: #e8ebff;
   --tok-keyword: #c8a2ff;
@@ -699,7 +700,7 @@ body.chat-page .sky-card small {
 
 @media (width >= 1100px) {
   body.chat-page #ai-assistant-panel.has-sources-open {
-    padding-right: var(--sky-side-w);
+    padding-right: var(--sky-sources-w);
   }
 }
 
@@ -971,13 +972,13 @@ body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
   color: var(--sky-text);
   right: 0;
   top: 0;
-  width: var(--sky-side-w);
+  width: var(--sky-sources-w);
 }
 
 body.chat-page #ai-assistant-sources-panel .ai-sources-panel-header {
   border-bottom-color: var(--sky-line);
   min-height: 52px;
-  padding: 0 14px 0 16px;
+  padding: 12px 14px 12px 16px;
 }
 
 body.chat-page #ai-assistant-sources-panel :is(.ai-sources-panel-title, .ai-source-title) {
@@ -1051,7 +1052,7 @@ body.chat-page :is(.ai-source-number-badge, .ai-citation-badge) {
   body.chat-page #ai-assistant-panel > #ai-assistant-sources-panel {
     background: var(--sky-surface);
     left: auto;
-    width: min(var(--sky-side-w), 90%);
+    width: min(var(--sky-sources-w), 90%);
     z-index: 32;
   }
 }
@@ -2528,4 +2529,34 @@ body.chat-page #ai-assistant-sources-panel .sky-src-count {
 body.chat-page #ai-assistant-sources-panel .sky-src-count svg {
   height: 14px;
   width: 14px;
+}
+
+/* Titre du panneau : « Sources » et le total, puis la répartition dessous. */
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-title {
+  display: grid;
+  gap: 8px 10px;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+  place-items: center start;
+}
+
+body.chat-page #ai-assistant-sources-panel .ai-sources-panel-count:not([hidden]) {
+  display: contents;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-total {
+  background: linear-gradient(95deg, #4b63e6, #8a45e8, #c83fb6);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-width: 26px;
+  padding: 2px 9px;
+  text-align: center;
+}
+
+body.chat-page #ai-assistant-sources-panel .sky-src-kinds {
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
 }

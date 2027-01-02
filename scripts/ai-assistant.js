@@ -11922,9 +11922,14 @@
     if (countEl) {
       if (totalSources > 0) {
         const localSources = projectSources.length + globalSources.length;
-        countEl.textContent = `· ${totalSources}`;
-        if (webSources.length) countEl.append(window.DBSSources.count('web', webSources.length));
-        if (localSources) countEl.append(window.DBSSources.count('local', localSources));
+        const total = document.createElement('span');
+        total.className = 'sky-src-total';
+        total.textContent = totalSources;
+        const kinds = document.createElement('span');
+        kinds.className = 'sky-src-kinds';
+        if (webSources.length) kinds.append(window.DBSSources.count('web', webSources.length, 'Web'));
+        if (localSources) kinds.append(window.DBSSources.count('local', localSources, currentLanguage === 'en' ? 'Local' : 'Locales'));
+        countEl.replaceChildren(total, kinds);
         countEl.hidden = false;
       } else {
         countEl.textContent = '';
