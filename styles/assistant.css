@@ -2560,3 +2560,15 @@ body.chat-page #ai-assistant-sources-panel .sky-src-kinds {
   gap: 8px;
   grid-column: 1 / -1;
 }
+
+/* Passage utilisé : violet dégradé, éclairci sur fond sombre pour rester lisible. */
+body.chat-page #ai-assistant-sources-panel .sky-src-excerpt {
+  background: linear-gradient(95deg, #9ba8ff, #c084fc, #e879f9);
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="light"] body.chat-page #ai-assistant-sources-panel .sky-src-excerpt,
+body[data-theme="light"].chat-page #ai-assistant-sources-panel .sky-src-excerpt {
+  background-image: linear-gradient(95deg, #3730d9, #7c22ce, #a21caf);
+}
