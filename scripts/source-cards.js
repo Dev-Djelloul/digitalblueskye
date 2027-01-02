@@ -56,7 +56,10 @@
     }
     node.type = 'button';
     node.addEventListener('click', async () => {
-      const text = (await run()) === false ? failed : done;
+      const result = await run();
+      // null : l'utilisateur a renoncé ; une chaîne : le message à afficher.
+      if (result === null) return;
+      const text = result === false ? failed : (typeof result === 'string' ? result : done);
       if (!text) return;
       node.textContent = text;
       window.setTimeout(() => { node.textContent = label; }, 2200);
@@ -157,5 +160,19 @@
     return done;
   }
 
-  window.DBSSources = { card, keep, kept, count, copy };
+  // Partage du système quand le navigateur le propose, sinon copie.
+  async function share(data) {
+    if (navigator.share) {
+      try {
+        await navigator.share(data);
+        return t('Partagé ✓', 'Shared ✓');
+      } catch (error) {
+        if (error.name === 'AbortError') return null;
+      }
+    }
+    const copied = await copy([data.title, data.text, data.url].filter(Boolean).join('\n'));
+    return copied ? t('Copié ✓', 'Copied ✓') : false;
+  }
+
+  window.DBSSources = { card, keep, kept, count, copy, share };
 })();

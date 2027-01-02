@@ -4700,7 +4700,7 @@
     if (panel?.classList.contains('is-project-view')) renderProjectWorkspace();
   }
 
-  async function importFilesToKnowledgeLibrary(files, projectId = null) {
+  async function importFilesToKnowledgeLibrary(files, projectId = null, { quiet = false } = {}) {
     const selected = Array.from(files || []).slice(0, maxLocalFilesPerPrompt);
     if (!selected.length) return;
     const targetProject = getProjectById(projectId);
@@ -4710,7 +4710,7 @@
       fileCount: selected.length,
       fileNames: selected.map((file) => file.name)
     });
-    const loadingBubble = addMessage('bot', i18n.libraryImporting);
+    const loadingBubble = quiet ? null : addMessage('bot', i18n.libraryImporting);
     const importedNames = [];
     const failedNames = [];
     try {
@@ -4782,6 +4782,7 @@
       : i18n.libraryImportErrorView;
     renderKnowledgeLibrary();
     if (targetProject && panel?.classList.contains('is-project-view')) renderProjectWorkspace();
+    if (quiet) return;
     if (!isLibraryViewOpen && importedNames.length) addMessage('bot', `${i18n.libraryReady} ${importedNames.join(', ')}`);
     if (!isLibraryViewOpen && failedNames.length) addMessage('bot', `${i18n.libraryImportFailed} ${failedNames.join(', ')}`);
   }
@@ -11682,6 +11683,16 @@
     return preview;
   }
 
+  const getSourceSaveName = (title) => String(title || '').replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'source';
+
+  // Une page web enregistrée devient une fiche .md de la bibliothèque, sans message dans la discussion.
+  async function saveWebSourceToLibrary(source) {
+    const name = `${getSourceSaveName(source.title)}.md`;
+    const content = [`# ${source.title}`, source.link, source.publishedDate, source.snippet].filter(Boolean).join('\n\n');
+    await importFilesToKnowledgeLibrary([new File([content], name, { type: 'text/markdown' })], null, { quiet: true });
+    return (knowledgeLibrary.documents || []).some((doc) => doc.name === name);
+  }
+
   function buildWebSourcePanelCard(source) {
     const en = currentLanguage === 'en';
     const domain = getWebSourceDomain(source.link);
@@ -11698,6 +11709,8 @@
       about: [site, source.publishedDate ? `${en ? 'Published' : 'Publié'} : ${source.publishedDate}` : ''].filter(Boolean),
       actions: [
         { label: en ? 'Open the site' : 'Accéder au site', href: source.link },
+        { label: en ? 'Share' : 'Partager', run: () => window.DBSSources.share({ title: source.title, url: source.link }), failed: en ? 'Share failed' : 'Partage impossible' },
+        { label: en ? 'Save' : 'Enregistrer', run: () => saveWebSourceToLibrary(source), done: en ? 'In your library ✓' : 'Dans la bibliothèque ✓', failed: en ? 'Save failed' : 'Enregistrement impossible' },
         { label: en ? 'Copy the link' : 'Copier le lien', run: () => window.DBSSources.copy(source.link), done: en ? 'Link copied ✓' : 'Lien copié ✓', failed: en ? 'Copy failed' : 'Copie impossible' }
       ]
     });
@@ -11876,7 +11889,14 @@
         added ? `${en ? 'Added' : 'Ajouté le'} ${added.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })} ${en ? 'at' : 'à'} ${added.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}` : ''
       ].filter(Boolean),
       // Sans document rattaché (agent, mémoire), il n'y a rien à ouvrir.
-      actions: target.documentId ? [{ label: en ? 'Open document' : 'Ouvrir le document', run: () => openRagCitationTarget(target), failed: i18n.sourceDocumentUnavailable }] : []
+      actions: [
+        ...(target.documentId ? [{ label: en ? 'Open document' : 'Ouvrir le document', run: () => openRagCitationTarget(target), failed: i18n.sourceDocumentUnavailable }] : []),
+        // Le document est déjà dans la bibliothèque : on partage ou télécharge le passage.
+        ...(!listed && source.excerpt ? [
+          { label: en ? 'Share' : 'Partager', run: () => window.DBSSources.share({ title: source.documentName, text: source.excerpt }), failed: en ? 'Share failed' : 'Partage impossible' },
+          { label: en ? 'Save' : 'Enregistrer', run: () => downloadTextFile(`${en ? 'excerpt' : 'extrait'} - ${getSourceSaveName(source.documentName)}.md`, `# ${source.documentName}\n\n${source.excerpt}\n`, 'text/markdown;charset=utf-8'), done: en ? 'Downloaded ✓' : 'Téléchargé ✓' }
+        ] : [])
+      ]
     });
   }
 
