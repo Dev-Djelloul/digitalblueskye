@@ -58,6 +58,7 @@
     const { min, max } = tabRange();
     const y = clamp((docTop(heroTitle) + docTop(heroPromise) + heroPromise.offsetHeight) / 2, min, max);
     html.style.setProperty('--hero-anchor-y', `${y}px`);
+    html.style.setProperty('--hero-title-y', `${docTop(heroTitle) + heroTitle.offsetHeight / 2}px`);
     return y;
   }
 

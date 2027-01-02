@@ -13189,7 +13189,16 @@
           localStorage.removeItem('ai-assistant-collapsed');
           localStorage.removeItem('ai-assistant-launcher-position');
         } catch (error) { /* stockage indisponible */ }
-        if (!window.matchMedia('(min-width: 1024px)').matches) return;
+        // Sur écran étroit, la fiche arrive rabattue pour ne rien cacher.
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+          // Sur l'accueil, à la hauteur du titre (repère posé par hero-card.js).
+          if (document.querySelector('.animated-title')) {
+            root.dataset.aiEdge = 'right';
+            root.style.setProperty('--ai-dock-top', 'var(--hero-title-y, 27%)');
+          }
+          applyCollapseState(true);
+          return;
+        }
         root.dataset.aiEdge = 'right';
         root.style.setProperty('--ai-dock-top', 'var(--hero-anchor-y, 50%)');
         applyCollapseState(false);
