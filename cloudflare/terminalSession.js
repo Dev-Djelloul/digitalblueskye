@@ -2,7 +2,7 @@
  * La logique du terminal, sans dépendance à Cloudflare pour rester testable :
  * démarrage du conteneur, commandes, trafic sortant et plafond mensuel.
  */
-export const IDLE_MS = 10 * 60 * 1000;
+export const IDLE_MS = 2 * 60 * 1000;
 export const MONTHLY_SECONDS = 20 * 3600;
 const COMMAND_SECONDS = 180;
 const MAX_COMMAND = 2000;
@@ -25,19 +25,27 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
     return saved?.month === month() ? saved : { month: month(), seconds: 0, last: 0 };
   };
   const online = () => store.get('online') !== false;
+  // Commandes en cours : tant qu'il y en a, tout le temps écoulé compte.
+  let active = 0;
+  // Temps allumé depuis le dernier relevé ; au repos, il s'arrête à la mise en veille.
+  const pending = () => {
+    const { last } = usage();
+    if (!last || !(container.running || active)) return 0;
+    return active ? now() - last : Math.min(now() - last, IDLE_MS);
+  };
   const state = () => ({
     running: Boolean(container.running),
     online: online(),
-    seconds: Math.round(usage().seconds),
+    seconds: Math.round(usage().seconds + pending() / 1000),
+    // Secondes pendant lesquelles la machine reste allumée sans nouvelle commande.
+    awake: container.running && usage().last ? Math.max(0, Math.round((IDLE_MS - (now() - usage().last)) / 1000)) : 0,
     limit: MONTHLY_SECONDS,
     hosts: store.get('hosts') || []
   });
 
-  // Compte le temps allumé : l’attente depuis la commande précédente, jusqu’à la mise en veille.
-  function count(extraMs) {
+  function count() {
     const current = usage();
-    const idle = container.running && current.last ? Math.min(now() - current.last, IDLE_MS) : 0;
-    store.put('usage', { month: current.month, seconds: current.seconds + (idle + extraMs) / 1000, last: now() });
+    store.put('usage', { month: current.month, seconds: current.seconds + pending() / 1000, last: now() });
   }
 
   async function start() {
@@ -67,14 +75,19 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
       const text = String(command || '').trim();
       if (!text || text.length > MAX_COMMAND) return { ok: false, error: 'INVALID_COMMAND' };
       if (usage().seconds >= MONTHLY_SECONDS) return { ok: false, error: 'MONTHLY_LIMIT' };
-      const began = now();
-      count(0);
-      await start();
-      // Le dossier courant est retrouvé d’une commande à la suivante.
-      const script = `exec 2>&1\n${TRUST}\ncd "$(cat ${cwd} 2>/dev/null || echo /root)"\ntrap 'pwd > ${cwd}' EXIT\n${text}`;
-      const process = await container.exec(['timeout', '--kill-after=5', String(COMMAND_SECONDS), 'bash', '-c', script]);
-      const output = await process.output();
-      count(now() - began);
+      count();
+      active += 1;
+      let output;
+      try {
+        await start();
+        // Le dossier courant est retrouvé d’une commande à la suivante.
+        const script = `exec 2>&1\n${TRUST}\ncd "$(cat ${cwd} 2>/dev/null || echo /root)"\ntrap 'pwd > ${cwd}' EXIT\n${text}`;
+        const process = await container.exec(['timeout', '--kill-after=5', String(COMMAND_SECONDS), 'bash', '-c', script]);
+        output = await process.output();
+      } finally {
+        count();
+        active -= 1;
+      }
       const decoded = new TextDecoder().decode(output.stdout);
       return { ok: true, output: decoded.slice(-MAX_OUTPUT), truncated: decoded.length > MAX_OUTPUT, exitCode: output.exitCode, ...state() };
     },
@@ -95,7 +108,7 @@ export function createTerminal({ container, store, intercept, now = Date.now }) 
     },
     async destroy() {
       if (container.running) {
-        count(0);
+        count();
         await container.destroy();
       }
       return state();

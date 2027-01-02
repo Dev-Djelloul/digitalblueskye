@@ -53,10 +53,22 @@ test('le temps allumé compte l’attente jusqu’à la mise en veille', async (
   await terminal.run('ls');
   wait(60 * 60 * 1000);
   await terminal.run('ls');
-  assert.equal(terminal.state().seconds, 600);
+  assert.equal(terminal.state().seconds, 120);
 });
 
 test('la route du terminal envoie le cookie de session depuis le navigateur', async () => {
   const { isAuthOrAiPath } = await import('./auth.js');
   assert.equal(isAuthOrAiPath('/ai/terminal'), true);
+});
+
+test('la durée d’une commande n’est comptée qu’une fois, et l’attente avance jusqu’à la veille', async () => {
+  const { terminal, container, wait } = setup();
+  const exec = container.exec.bind(container);
+  container.exec = async (argv) => { wait(30000); return exec(argv); };
+  await terminal.run('sleep 30');
+  assert.equal(terminal.state().seconds, 30);
+  assert.equal(terminal.state().awake, 120);
+  wait(50000);
+  assert.equal(terminal.state().seconds, 80);
+  assert.equal(terminal.state().awake, 70);
 });

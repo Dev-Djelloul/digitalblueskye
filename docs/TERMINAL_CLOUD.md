@@ -30,7 +30,7 @@ Les requêtes Workers et Durable Objects, les journaux et le trafic sortant (1 T
 2. **Internet inclus** (décidé le 2027-01-01), avec les protections ci-dessous.
 3. Aucune clé ni secret dans le conteneur.
 4. L’agent propose une commande, elle ne part qu’à ton clic.
-5. Mise en veille après 10 minutes d’inactivité, durée limitée par commande.
+5. Mise en veille après 2 minutes d’inactivité, durée limitée par commande.
 6. Worker séparé (`digitalblueskye-terminal`), pour ne pas fragiliser l’API et l’assistant.
 
 ## Sécurité avec Internet

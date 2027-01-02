@@ -36,7 +36,7 @@
   }
 
   // Résout avec la valeur de readValue(), ou null si la personne annule.
-  function open({ title, message, note, content, confirmLabel, danger = false, focus, readValue = () => true, canConfirm }) {
+  function open({ title, message, note, content, confirmLabel, cancelLabel, danger = false, focus, readValue = () => true, canConfirm }) {
     cancelCurrent?.();
     return new Promise((resolve) => {
       const dialog = element('dialog', 'sky-dialog');
@@ -54,7 +54,7 @@
       if (content) form.append(content);
       if (note) form.append(element('p', 'sky-dialog-note', note));
 
-      const cancel = button('', t('Annuler', 'Cancel'));
+      const cancel = button('', cancelLabel || t('Annuler', 'Cancel'));
       const confirm = button(danger ? 'is-danger' : 'is-primary', confirmLabel || t('Confirmer', 'Confirm'), 'submit');
       const actions = element('div', 'sky-dialog-actions');
       actions.append(cancel, confirm);

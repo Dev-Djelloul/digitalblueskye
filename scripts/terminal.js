@@ -23,6 +23,8 @@
   let info = null;
   let internet = null;
   let online = true;
+  let meter = null;
+  let hours = null;
 
   function print(kind, text, tab = current) {
     const line = element('pre', `sky-console-line is-${kind}`, text);
@@ -70,20 +72,36 @@
     internet.title = online ? 'Turn Internet off' : 'Turn Internet on';
     internet.setAttribute('aria-label', internet.title);
     internet.classList.toggle('is-off', !online);
-    // « 6 min », « 1 h 05 min » : plus parlant qu'une fraction d'heure.
-    const time = (seconds) => {
-      const minutes = Math.round(seconds / 60);
-      if (minutes < 60) return `${minutes} min`;
-      const rest = minutes % 60;
-      return `${Math.floor(minutes / 60)} h${rest ? ` ${String(rest).padStart(2, '0')} min` : ''}`;
-    };
-    const used = state.seconds / state.limit;
-    const level = used >= 0.8 ? 'high' : used >= 0.5 ? 'mid' : 'low';
-    info.replaceChildren(
-      element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? 'Online' : 'Offline'),
-      ' · ',
-      element('span', `sky-term-hours is-${level}`, `${time(state.seconds)} / ${time(state.limit)}`));
+    const badge = element('span', online ? 'sky-term-online' : 'sky-term-offline', online ? 'Online' : 'Offline');
+    hours = element('span', '');
+    info.replaceChildren(badge, ' · ', hours);
+    meter = { seconds: state.seconds, awake: state.awake || 0, limit: state.limit };
+    draw();
   }
+
+  // « 4 min 12 s », puis « 1 h 05 min ».
+  function time(seconds) {
+    const pad = (value) => String(value).padStart(2, '0');
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return seconds % 60 || !minutes ? `${minutes} min ${pad(seconds % 60)} s` : `${minutes} min`;
+    return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${pad(minutes % 60)} min` : ''}`;
+  }
+
+  function draw() {
+    const used = meter.seconds / meter.limit;
+    hours.className = `sky-term-hours is-${used >= 0.8 ? 'high' : used >= 0.5 ? 'mid' : 'low'}`;
+    hours.textContent = `${time(meter.seconds)} / ${time(meter.limit).replace(' 00 s', '')}`;
+  }
+
+  // Le compteur avance pendant une commande, puis jusqu'à la mise en veille.
+  setInterval(() => {
+    if (!meter || !dialog?.open) return;
+    const busy = Boolean(tabs.querySelector('.is-busy'));
+    if (!busy && meter.awake <= 0) return;
+    meter.seconds += 1;
+    if (!busy) meter.awake -= 1;
+    draw();
+  }, 1000);
 
   async function send(body, done, tab = current) {
     try {
@@ -117,6 +135,18 @@
     tab.button.classList.remove('is-busy');
   }
 
+  // La machine efface tout : on demande avant. Sans la fenêtre de confirmation, rien n'est fait.
+  async function reset() {
+    const yes = await window.DBSDialog?.confirm({
+      title: 'Reset machine?',
+      message: 'Files, installed packages and cloned projects will be erased.',
+      confirmLabel: 'Reset',
+      cancelLabel: 'Cancel',
+      danger: true
+    });
+    if (yes) send({ action: 'destroy' }, () => print('warn', 'Machine reset: its files are gone.'));
+  }
+
   function build() {
     dialog = element('dialog', 'sky-preview sky-console');
     dialog.setAttribute('aria-label', 'Terminal');
@@ -136,7 +166,7 @@
       button('≡', 'Contacted sites', () => send({ action: 'status' }, (state) => {
         print('log', state.hosts.map((item) => `${item.allowed ? '✓' : '✗'} ${item.host}`).join('\n') || 'No site contacted.');
       })),
-      button('⟲', 'Reset machine', () => send({ action: 'destroy' }, () => print('warn', 'Machine reset: its files are gone.'))),
+      button('⟲', 'Reset machine', reset),
       button('✕', 'Close terminal', () => dialog.close()));
     tabs = element('div', 'sky-term-tabs');
     tabs.setAttribute('role', 'tablist');

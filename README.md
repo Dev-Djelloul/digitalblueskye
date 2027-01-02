@@ -516,6 +516,6 @@ Ajouter une fiche : sa carte va dans la page Photos ou Musique, avec la pastille
 
 **Terminal dans le cloud** (non déployé, [cadrage](docs/TERMINAL_CLOUD.md)) : Worker `cloudflare/wrangler.terminal.toml`, réservé au compte propriétaire. En local : lancer Docker, puis `zsh cloudflare/local.sh`.
 
-Remise en veille après 10 minutes. `git` et `curl` ne sont pas dans l’image : `apt-get update && apt-get install -y git curl`.
+Remise en veille après 2 minutes. `git` et `curl` ne sont pas dans l’image : `apt-get update && apt-get install -y git curl`.
 
 Onglets « Shell » : même machine et mêmes fichiers, dossier courant propre à chacun. Heures en jaune, orange à partir de 50 %, rouge à partir de 80 %.
